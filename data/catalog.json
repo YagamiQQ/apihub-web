@@ -1,0 +1,154 @@
+{
+  "groups": [
+    {
+      "id": "suggest",
+      "icon": "💡",
+      "title": "API Подсказки",
+      "sort": 1,
+      "items": [
+        {
+          "slug": "suggest-address",
+          "name": "Адрес",
+          "desc": "автодополнение адресов из ГАР/ФИАС",
+          "logo": "АД",
+          "logoClass": "suggest",
+          "endpoint": "POST /v1/suggest/address",
+          "price": "0 ₽"
+        },
+        {
+          "slug": "suggest-party",
+          "name": "Компания",
+          "desc": "поиск по ИНН, ОГРН или названию",
+          "logo": "КО",
+          "logoClass": "company",
+          "endpoint": "POST /v1/suggest/party",
+          "price": "0 ₽"
+        },
+        {
+          "slug": "suggest-bank",
+          "name": "Банк",
+          "desc": "поиск по БИК, SWIFT или названию",
+          "logo": "БК",
+          "logoClass": "bank",
+          "endpoint": "POST /v1/suggest/bank",
+          "price": "0 ₽"
+        },
+        {
+          "slug": "suggest-fio",
+          "name": "ФИО",
+          "desc": "подсказки по фамилии, имени, отчеству",
+          "logo": "ФИ",
+          "logoClass": "suggest",
+          "endpoint": "POST /v1/suggest/fio",
+          "price": "0 ₽"
+        },
+        {
+          "slug": "suggest-metro",
+          "name": "Метро",
+          "desc": "станции всех городов РФ",
+          "logo": "МТ",
+          "logoClass": "suggest",
+          "endpoint": "POST /v1/suggest/metro",
+          "price": "0 ₽"
+        },
+        {
+          "slug": "suggest-okved",
+          "name": "ОКВЭД",
+          "desc": "коды видов экономической деятельности",
+          "logo": "ОК",
+          "logoClass": "suggest",
+          "endpoint": "POST /v1/suggest/okved",
+          "price": "0 ₽"
+        },
+        {
+          "slug": "suggest-oktmo",
+          "name": "ОКТМО",
+          "desc": "муниципальные образования",
+          "logo": "ОТ",
+          "logoClass": "suggest",
+          "endpoint": "POST /v1/suggest/oktmo",
+          "price": "0 ₽"
+        },
+        {
+          "slug": "suggest-fms",
+          "name": "ФМС",
+          "desc": "подразделения по выдаче паспортов",
+          "logo": "ФМ",
+          "logoClass": "suggest",
+          "endpoint": "POST /v1/suggest/fms",
+          "price": "0 ₽"
+        }
+      ]
+    },
+    {
+      "id": "company",
+      "icon": "🏢",
+      "title": "API Компании",
+      "sort": 2,
+      "items": [
+        {
+          "slug": "find-party",
+          "name": "Компания по ИНН",
+          "desc": "полная карточка: реквизиты, руководитель, ОКВЭД",
+          "logo": "ИН",
+          "logoClass": "company",
+          "endpoint": "GET /v1/find-party/{id}",
+          "price": "0 ₽"
+        },
+        {
+          "slug": "find-affiliated",
+          "name": "Аффилированные",
+          "desc": "связанные юрлица по руководителю",
+          "logo": "АФ",
+          "logoClass": "company",
+          "endpoint": "GET /v1/find-affiliated/{inn}",
+          "price": "0 ₽"
+        },
+        {
+          "slug": "buh",
+          "name": "Бухотчётность",
+          "desc": "финансовая отчётность компании за годы",
+          "logo": "БУ",
+          "logoClass": "company",
+          "endpoint": "GET /v1/buh/{inn}",
+          "price": "0 ₽"
+        },
+        {
+          "slug": "bankrupt",
+          "name": "Банкротство",
+          "desc": "процедуры банкротства из ЕФРСБ",
+          "logo": "БН",
+          "logoClass": "company",
+          "endpoint": "GET /v1/bankrupt/{inn}",
+          "price": "0 ₽"
+        },
+        {
+          "slug": "email-company",
+          "name": "Компания по email",
+          "desc": "юрлицо по корпоративному адресу почты",
+          "logo": "EM",
+          "logoClass": "email",
+          "endpoint": "GET /v1/find-by-email",
+          "price": "5 ₽"
+        }
+      ]
+    },
+    {
+      "id": "geocode",
+      "icon": "📍",
+      "title": "API Геокодирование",
+      "sort": 3,
+      "items": [
+        {
+          "slug": "geocode-address",
+          "name": "Геокодирование",
+          "desc": "координаты по адресу из ГАР + OSM",
+          "logo": "ГЕ",
+          "logoClass": "suggest",
+          "endpoint": "POST /v1/suggest/address",
+          "price": "0 ₽"
+        }
+      ]
+    }
+  ]
+}

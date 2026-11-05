@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@source "../../app.vue";
+@source "../../pages/**/*.vue";
+@source "../../components/**/*.vue";
+@source "../../layouts/**/*.vue";
+@source "../../composables/**/*.{ts,js}";
+/* Тема @nuxt/ui: tv()-классы (absolute, inset-y-0, ps-10, inline-flex и др.) живут здесь,
+   а не в шаблонах компонентов — поэтому явно добавляем .nuxt/ui в источники Tailwind */
+@source "../../.nuxt/ui/**/*.ts";
+
+@import "./legacy.css";
+
+@theme static {
+  --font-sans: 'Plus Jakarta Sans', 'Noto Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+
+  --color-brand-50:  #f0fdfa;
+  --color-brand-100: #ccfbf1;
+  --color-brand-200: #99f6e4;
+  --color-brand-300: #5eead4;
+  --color-brand-400: #2dd4bf;
+  --color-brand-500: #14b8a6;
+  --color-brand-600: #0d9488;
+  --color-brand-700: #0f766e;
+  --color-brand-800: #115e59;
+  --color-brand-900: #134e4a;
+  --color-brand-950: #042f2e;
+}
+
+html { color-scheme: light; }
+
+/* ========== @nuxt/ui CSS variable overrides ========== */
+/* Align @nuxt/ui border color tokens with our design system */
+:root {
+  /* ring-accented = border used by UInput outline variant. Align with our --line (#e2e8f0 = slate-200) */
+  --ui-border-accented: var(--color-slate-200);
+}
+
+/* ========== @nuxt/ui UInput — style to match our design system ========== */
+/* UInput renders <input class="border-0 ..."> inside a flex wrapper.
+   We target it via .border-0 (class @nuxt/ui always adds) to avoid
+   conflicting with native <input> elements styled by legacy.css.       */
+input.border-0 {
+  border-radius: var(--radius-md) !important;
+  font-family: var(--font-sans) !important;
+  /* Ring-based border inherits from @nuxt/ui theme (neutral = slate-200/300) */
+  /* Focus ring inherits ring-primary = brand teal via app.config.ts           */
+}
+
+/* ========== UIcon в legacy-кнопках ========== */
+.btn .iconify,
+.btn-icon,
+.adm-btn-icon {
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+.adm-icon-btn .iconify {
+  width: 14px;
+  height: 14px;
+}

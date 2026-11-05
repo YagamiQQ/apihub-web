@@ -1,0 +1,28 @@
+{
+  "name": "apihub-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev --port 3001",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "@nuxt/ui": "^3.3.7",
+    "markdown-it": "^14.1.1",
+    "nuxt": "^3.15.0",
+    "vue": "^3.5.0",
+    "vue-router": "^4.5.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@iconify-json/lucide": "^1.2.103",
+    "@nuxtjs/google-fonts": "^3.2.0",
+    "typescript": "^5.7.0"
+  },
+  "overrides": {
+    "@vueuse/core": "^13.9.0"
+  }
+}
