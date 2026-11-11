@@ -506,12 +506,12 @@ function onPriceCta(tier: FixedTier | null, period: 'year' | 'month', amount: nu
   box-shadow: var(--shadow-sm);
 }
 .tier--highlight {
-  border-color: rgba(13, 148, 136, 0.35);
-  background: rgba(204, 251, 241, 0.25);
+  border-color: rgba(29, 78, 216, 0.35);
+  background: rgba(219, 234, 254, 0.25);
 }
 .tier--active {
-  border-color: rgba(13, 148, 136, 0.5);
-  box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.15), var(--shadow-sm);
+  border-color: rgba(29, 78, 216, 0.5);
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15), var(--shadow-sm);
 }
 .tier--max { background: var(--brand-bg); }
 
@@ -520,11 +520,11 @@ function onPriceCta(tier: FixedTier | null, period: 'year' | 'month', amount: nu
   padding: 4px 10px; border-radius: 999px;
   font-size: 11px; font-weight: 700;
   background: var(--brand-soft); color: var(--brand-dark);
-  border: 1px solid rgba(20, 184, 166, 0.25);
+  border: 1px solid rgba(59, 130, 246, 0.25);
 }
 .tier__chip--active {
-  background: #d1fae5; color: #065f46;
-  border-color: rgba(16, 185, 129, 0.35);
+  background: var(--brand-soft); color: var(--brand-dark);
+  border-color: rgba(37, 99, 235, 0.35);
 }
 
 .tier__head {
@@ -697,7 +697,7 @@ function onPriceCta(tier: FixedTier | null, period: 'year' | 'month', amount: nu
   outline: none; transition: border-color 0.15s, box-shadow 0.15s;
   height: auto; min-height: unset; appearance: none;
 }
-.billing-input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(13,148,136,0.12); }
+.billing-input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(29,78,216,0.12); }
 .billing-input::placeholder { color: var(--text-mute); }
 .billing-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 

@@ -40,6 +40,7 @@ export default defineNuxtConfig({
 
   app: {
     head: {
+      htmlAttrs: { lang: 'ru' },
       title: 'API Hub — проверка авто, ОСАГО, залогов и штрафов через JSON API',
       meta: [
         { charset: 'utf-8' },

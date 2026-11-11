@@ -17,6 +17,37 @@ const products = [
   { slug: 'email-company', name: 'Компания по email', desc: 'Найти юрлицо по адресу почты сотрудника',         logo: 'EM', logoClass: 'email'   },
 ]
 
+const menuOpen = ref(false)
+const drawerRef = ref<HTMLElement | null>(null)
+const burgerRef = ref<HTMLButtonElement | null>(null)
+
+function openMenu() {
+  menuOpen.value = true
+  nextTick(() => {
+    const first = drawerRef.value?.querySelector<HTMLElement>('a[href], button:not([disabled]), summary')
+    first?.focus()
+  })
+}
+function closeMenu() {
+  menuOpen.value = false
+  burgerRef.value?.focus()
+}
+function onDrawerKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape') { e.preventDefault(); closeMenu(); return }
+  if (e.key !== 'Tab' || !drawerRef.value) return
+  const nodes = Array.from(
+    drawerRef.value.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), summary')
+  ).filter(el => el.offsetParent !== null)
+  if (!nodes.length) return
+  const first = nodes[0]
+  const last = nodes[nodes.length - 1]
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+}
+watch(menuOpen, (open) => { document.body.style.overflow = open ? 'hidden' : '' })
+watch(() => route.fullPath, () => { menuOpen.value = false })
+onUnmounted(() => { document.body.style.overflow = '' })
+
 const productsOpen = ref(false)
 let productsCloseTimer: ReturnType<typeof setTimeout> | null = null
 function openProducts() {
@@ -204,8 +235,90 @@ const statusTitle = computed(() => {
           <button class="btn btn--primary btn--sm-cta" type="button" @click="openSignup">Получить ключ</button>
         </template>
       </div>
+
+      <button
+        ref="burgerRef"
+        type="button"
+        class="header__burger"
+        :aria-expanded="menuOpen"
+        aria-controls="mobile-menu"
+        :aria-label="menuOpen ? 'Закрыть меню' : 'Открыть меню'"
+        @click="menuOpen ? closeMenu() : openMenu()"
+      >
+        <span class="header__burger-icon" :class="{ 'header__burger-icon--open': menuOpen }" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
+      </button>
     </div>
   </header>
+
+  <Teleport to="body">
+    <Transition name="drawer">
+      <div v-if="menuOpen" class="drawer">
+        <div class="drawer__backdrop" @click="closeMenu" />
+        <div
+          id="mobile-menu"
+          ref="drawerRef"
+          class="drawer__panel"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Меню сайта"
+          @keydown="onDrawerKeydown"
+        >
+          <div class="drawer__head">
+            <AppLogo />
+            <button type="button" class="drawer__close" aria-label="Закрыть меню" @click="closeMenu">✕</button>
+          </div>
+
+          <nav class="drawer__nav" aria-label="Мобильное меню">
+            <details class="drawer__group">
+              <summary class="drawer__summary">Каталог API</summary>
+              <div class="drawer__sub">
+                <template v-for="group in catalogGroups" :key="group.title">
+                  <p class="drawer__subtitle">{{ group.title }}</p>
+                  <NuxtLink
+                    v-for="item in group.items"
+                    :key="item.slug"
+                    :to="`/docs/${item.slug}`"
+                    class="drawer__link"
+                    @click="menuOpen = false"
+                  >{{ item.name }}</NuxtLink>
+                </template>
+              </div>
+            </details>
+
+            <details class="drawer__group">
+              <summary class="drawer__summary">Продукты</summary>
+              <div class="drawer__sub">
+                <NuxtLink
+                  v-for="p in products"
+                  :key="p.slug"
+                  :to="`/products/${p.slug}`"
+                  class="drawer__link"
+                  @click="menuOpen = false"
+                >{{ p.name }}</NuxtLink>
+              </div>
+            </details>
+
+            <NuxtLink to="/pricing" class="drawer__link drawer__link--top" @click="menuOpen = false">Цены</NuxtLink>
+            <NuxtLink to="/faq" class="drawer__link drawer__link--top" @click="menuOpen = false">FAQ</NuxtLink>
+            <NuxtLink v-if="isAdmin" to="/status" class="drawer__link drawer__link--top" @click="menuOpen = false">Статус сервисов</NuxtLink>
+
+            <div class="drawer__actions">
+              <template v-if="isAuth">
+                <NuxtLink to="/account" class="btn btn--ghost" @click="menuOpen = false">Личный кабинет</NuxtLink>
+                <button type="button" class="btn btn--primary" @click="closeMenu(); logout()">Выйти</button>
+              </template>
+              <template v-else>
+                <button type="button" class="btn btn--ghost" @click="closeMenu(); openLogin()">Войти</button>
+                <button type="button" class="btn btn--primary" @click="closeMenu(); openSignup()">Получить ключ</button>
+              </template>
+            </div>
+          </nav>
+        </div>
+      </div>
+    </Transition>
+  </Teleport>
 </template>
 
 <style scoped>
@@ -220,5 +333,146 @@ const statusTitle = computed(() => {
   .nav__status span:not(.visually-hidden):not(.status-dot) {
     display: none;
   }
+}
+
+/* ═══════════ Burger + mobile drawer ═══════════ */
+.header__burger {
+  display: none;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.header__burger-icon {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 18px;
+}
+.header__burger-icon > span {
+  height: 2px;
+  background: var(--text);
+  border-radius: 2px;
+  transition: transform 0.18s var(--ease-out), opacity 0.18s var(--ease-out);
+}
+.header__burger-icon--open > span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.header__burger-icon--open > span:nth-child(2) { opacity: 0; }
+.header__burger-icon--open > span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+@media (max-width: 1100px) {
+  .header__burger { display: inline-flex; }
+}
+
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+}
+.drawer__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+}
+.drawer__panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(360px, 88vw);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 16px;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+}
+.drawer-enter-active .drawer__panel,
+.drawer-leave-active .drawer__panel { transition: transform 0.2s var(--ease-out); }
+.drawer-enter-from .drawer__panel,
+.drawer-leave-to .drawer__panel { transform: translateX(100%); }
+.drawer-enter-active .drawer__backdrop,
+.drawer-leave-active .drawer__backdrop { transition: opacity 0.2s ease; }
+.drawer-enter-from .drawer__backdrop,
+.drawer-leave-to .drawer__backdrop { opacity: 0; }
+
+.drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.drawer__close {
+  width: 36px;
+  height: 36px;
+  font-size: 15px;
+  color: var(--text-soft);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.drawer__nav { display: flex; flex-direction: column; }
+.drawer__group { border-bottom: 1px solid var(--line); }
+.drawer__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  list-style: none;
+  cursor: pointer;
+}
+.drawer__summary::-webkit-details-marker { display: none; }
+.drawer__summary::after { content: '⌄'; color: var(--text-mute); }
+.drawer__group[open] .drawer__summary::after { color: var(--brand); }
+.drawer__sub { display: flex; flex-direction: column; padding: 0 0 10px 4px; }
+.drawer__subtitle {
+  padding: 8px 4px 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+}
+.drawer__link {
+  display: block;
+  padding: 9px 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-soft);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+.drawer__link:hover { color: var(--text); background: var(--bg-subtle); }
+.drawer__link--top {
+  padding: 13px 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.drawer__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header__burger-icon > span,
+  .drawer-enter-active .drawer__panel,
+  .drawer-leave-active .drawer__panel,
+  .drawer-enter-active .drawer__backdrop,
+  .drawer-leave-active .drawer__backdrop { transition: none; }
 }
 </style>

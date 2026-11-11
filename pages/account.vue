@@ -1012,9 +1012,9 @@ const chartData = computed(() => {
 
 .pw-form__success {
   font-size: 13px;
-  color: #065f46;
-  background: #d1fae5;
-  border: 1px solid #a7f3d0;
+  color: var(--ok);
+  background: var(--ok-bg);
+  border: 1px solid var(--ok);
   border-radius: var(--radius-sm);
   padding: 8px 12px;
 }
@@ -1410,7 +1410,7 @@ const chartData = computed(() => {
 }
 .billing-input:focus {
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
 }
 .billing-input::placeholder { color: var(--text-mute); }
 

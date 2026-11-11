@@ -1,5 +1,5 @@
 <template>
-  <NuxtLink to="/" class="logo" aria-label="API Hub">
+  <NuxtLink to="/" class="logo" aria-label="APIHub">
     <span class="logo__mark">
       <svg viewBox="0 0 24 24" class="logo__mark-icon" aria-hidden="true">
         <polyline points="8,8 3,12 8,16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>

@@ -329,7 +329,7 @@ r = requests.get(
                   <UIcon name="i-lucide-map-pin" class="demo-input__icon" aria-hidden="true" />
                   <span class="demo-input__text">{{ suggestTyped }}<span class="demo-cursor" aria-hidden="true">|</span></span>
                 </div>
-                <ul class="demo-suggest" role="listbox">
+                <ul class="demo-suggest" role="listbox" aria-label="Пример подсказок адреса">
                   <li
                     v-for="(item, idx) in suggestItems"
                     :key="item.title"
@@ -627,7 +627,7 @@ r = requests.get(
   border-radius: 5px;
   border: none;
   background: transparent;
-  color: #64748b;
+  color: #94a3b8;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -1115,7 +1115,7 @@ r = requests.get(
 
 .cta-banner__desc {
   font-size: 16px;
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--brand-soft);
 }
 
 .cta-banner__actions {
@@ -1132,7 +1132,7 @@ r = requests.get(
 }
 
 .cta-banner .btn--primary:hover {
-  background: #f0fdfa;
+  background: var(--brand-bg);
   box-shadow: none;
 }
 

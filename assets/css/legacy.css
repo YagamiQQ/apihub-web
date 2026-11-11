@@ -17,41 +17,49 @@
 
   /* Surface */
   --bg:           #ffffff;
-  --bg-subtle:    #f8fafc;
-  --bg-muted:     #f1f5f9;
+  --bg-subtle:    #f7f9fc;
+  --bg-muted:     #eef2f7;
   --surface:      #ffffff;
-  --surface-muted:#f8fafc;
+  --surface-muted:#f7f9fc;
 
   /* Borders */
-  --line:         #e2e8f0;
-  --line-strong:  #cbd5e1;
+  --line:         #e4e9f0;
+  --line-strong:  #7a8797;
 
   /* Text */
   --text:         #0f172a;
   --text-soft:    #475569;
-  --text-mute:    #94a3b8;
+  --text-mute:    #5b6675;
 
   /* Legacy aliases — kept for backward compat with admin/docs pages */
   --text-2:        #475569;
-  --accent:        #0d9488;
-  --border:        #e2e8f0;
-  --surface-soft:  #f8fafc;
+  --accent:        #1d4ed8;
+  --border:        #e4e9f0;
+  --surface-soft:  #f7f9fc;
   --surface-solid: #ffffff;
 
-  /* Brand — teal */
-  --brand:        #0d9488;
-  --brand-hover:  #0f766e;
-  --brand-dark:   #115e59;
-  --brand-soft:   #ccfbf1;
-  --brand-bg:     #f0fdfa;
-  --brand-glow:   rgba(13, 148, 136, 0.2);
+  /* Brand — blue primary (WCAG AA on white: 6.70:1) */
+  --brand:        #1d4ed8;
+  --brand-hover:  #1e40af;
+  --brand-dark:   #1e3a8a;
+  --brand-soft:   #dbeafe;
+  --brand-bg:     #eef2ff;
+  --brand-glow:   rgba(29, 78, 216, 0.2);
+  --brand-200:    #bfdbfe;
+  --brand-300:    #93c5fd;
+
+  /* Warm accent — only for «Начать бесплатно» and the free-tier chip */
+  --accent-warm:        #f59e0b;
+  --accent-warm-hover:  #d97706;
+  --accent-warm-strong: #b45309;
+  --on-accent-warm:     #1f1300;
 
   /* State colors */
-  --ok:           #059669;
+  --ok:           #047857;
   --ok-bg:        #ecfdf5;
-  --warn:         #d97706;
+  --warn:         #b45309;
   --warn-bg:      #fffbeb;
-  --bad:          #dc2626;
+  --bad:          #b91c1c;
   --bad-bg:       #fef2f2;
 
   /* Radius */
@@ -325,7 +333,7 @@ code, pre {
 .catalog-menu__logo.logo-zalog { background: #b45309; }
 .catalog-menu__logo.logo-vin   { background: #1e293b; }
 .catalog-menu__logo.logo-nomer { background: #9333ea; }
-.catalog-menu__logo.logo-suggest { background: #0d9488; }
+.catalog-menu__logo.logo-suggest { background: var(--brand); }
 .catalog-menu__logo.logo-company { background: #2563eb; }
 .catalog-menu__logo.logo-email   { background: #7c3aed; }
 .catalog-menu__logo.logo-auto    { background: #ea580c; }
@@ -745,7 +753,7 @@ section {
 
 .suggest-demo__tab--active {
   background: var(--brand-bg);
-  border-color: rgba(13, 148, 136, 0.3);
+  border-color: rgba(29, 78, 216, 0.3);
   color: var(--brand-dark);
   font-weight: 700;
 }
@@ -820,7 +828,7 @@ select {
   padding: 4px 12px;
   background: var(--brand-bg);
   color: var(--brand);
-  border: 1px solid rgba(13, 148, 136, 0.22);
+  border: 1px solid rgba(29, 78, 216, 0.22);
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
@@ -1162,7 +1170,7 @@ select {
 .product-cta {
   text-align: center;
   padding: 48px 24px;
-  border: 1px solid rgba(13, 148, 136, 0.2);
+  border: 1px solid rgba(29, 78, 216, 0.2);
   border-radius: var(--radius-xl);
   background: var(--brand-bg);
   margin-top: 8px;
@@ -1395,20 +1403,20 @@ select {
 }
 
 .footer__brand .logo__accent {
-  color: #5eead4;
+  color: #93c5fd;
 }
 
 .footer__brand p {
   margin-top: 10px;
   font-size: 14px;
-  color: #64748b;
+  color: #94a3b8;
   line-height: 1.6;
   max-width: 260px;
 }
 
 .footer__col h4 {
   font-size: 11px;
-  color: #475569;
+  color: #94a3b8;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   margin-bottom: 14px;
@@ -1429,7 +1437,7 @@ select {
 }
 
 .footer__hours {
-  color: #64748b !important;
+  color: #94a3b8 !important;
   font-size: 12px !important;
 }
 
@@ -1439,27 +1447,24 @@ select {
 
 .footer__disclaimer {
   margin-bottom: 12px;
-  color: #475569;
+  color: #94a3b8;
   font-size: 12px;
   line-height: 1.65;
   max-width: 800px;
 }
 
 .footer__bottom > p:last-child {
-  color: #475569;
+  color: #94a3b8;
   font-size: 13px;
 }
 
 
 /* ====================== RESPONSIVE ====================== */
-@media (max-width: 1024px) {
-  .nav {
-    order: 3;
-    width: 100%;
-    overflow-x: auto;
-    padding-bottom: 4px;
-  }
+@media (max-width: 1100px) {
+  .header__inner .nav { display: none; }
+}
 
+@media (max-width: 1024px) {
   .footer__grid {
     grid-template-columns: 1fr 1fr;
   }
