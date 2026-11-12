@@ -452,7 +452,7 @@ onUnmounted(() => {
 
                 <p class="modal-legal">
                   Регистрируясь, вы принимаете
-                  <a href="#oferta" @click="close">условия использования</a>
+                  <NuxtLink to="/legal#oferta" @click="close">условия использования</NuxtLink>
                 </p>
               </form>
             </template>

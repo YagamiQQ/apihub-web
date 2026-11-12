@@ -15,7 +15,7 @@
         </div>
 
         <div class="footer__col">
-          <h4>Продукты</h4>
+          <h2 class="footer__col-title">Продукты</h2>
           <NuxtLink to="/products/suggestions">Подсказки</NuxtLink>
           <NuxtLink to="/products/find-party">Компания по ИНН</NuxtLink>
           <NuxtLink to="/products/email-company">Компания по email</NuxtLink>
@@ -23,15 +23,16 @@
         </div>
 
         <div class="footer__col">
-          <h4>Компания</h4>
-          <a href="#about">О нас</a>
-          <a href="#contact">Контакты</a>
-          <a href="#oferta">Публичная оферта</a>
-          <a href="#policy">Политика ПД</a>
+          <h2 class="footer__col-title">Компания</h2>
+          <NuxtLink to="/faq">Вопросы и ответы</NuxtLink>
+          <NuxtLink to="/status">Статус сервиса</NuxtLink>
+          <a href="mailto:support@apihub.ru">Контакты</a>
+          <NuxtLink to="/legal#oferta">Публичная оферта</NuxtLink>
+          <NuxtLink to="/legal#policy">Политика обработки ПД</NuxtLink>
         </div>
 
         <div class="footer__col">
-          <h4>Поддержка</h4>
+          <h2 class="footer__col-title">Поддержка</h2>
           <a href="mailto:support@apihub.ru">support@apihub.ru</a>
           <a href="https://t.me/apihub_support" target="_blank" rel="noopener">@apihub_support</a>
           <p class="footer__hours">Пн–Пт 9:00–19:00 МСК</p>

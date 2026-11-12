@@ -28,6 +28,8 @@ let page
 try {
   const width = Number(process.env.WIDTH || 1440)
   page = await browser.newPage({ viewport: { width, height: 1200 } })
+  // audit the settled layout: entrance animations must not skew contrast
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   // domcontentloaded: analytics/long-polling must not block the audit.
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {})
   await page.waitForTimeout(500)

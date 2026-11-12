@@ -1,1193 +1,2649 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { computed, onUnmounted, ref } from 'vue'
+
+useHead({
+  title: 'Проверка контрагентов по ИНН — APIHub',
+  meta: [
+    {
+      name: 'description',
+      content:
+        'Проверка контрагентов по ИНН и ОГРН: карточка компании из ЕГРЮЛ, руководитель, статус и адрес. JSON API без SDK, 10 000 запросов в день бесплатно.',
+    },
+  ],
+})
 
 const { openSignup } = useAuthModal()
+const { accessToken } = useAuth()
 
-// ==================== STATE ====================
-type CodeTab = 'curl' | 'python' | 'js' | 'php' | 'java'
-const activeCodeTab = ref<CodeTab>('curl')
-const codeTabs: CodeTab[] = ['curl', 'python', 'js', 'php', 'java']
+// ===================== DEMO =====================
+interface DemoCompany {
+  name: string
+  status: string
+  inn: string
+  kpp: string
+  ogrn: string
+  manager: string
+  address: string
+  employees: string
+}
 
-// ==================== DEMO ANIMATIONS ====================
-const suggestScenarios = [
+interface DemoFixture extends DemoCompany {
+  aliases: string[]
+}
+
+interface DemoSuggestion {
+  name: string
+  inn: string
+  meta: string
+  fixture?: DemoFixture
+}
+
+interface DemoExample {
+  label: string
+  query: string
+}
+
+type DemoState = 'empty' | 'loading' | 'suggestions' | 'card' | 'not-found' | 'error'
+type DemoRequestResult =
+  | { ok: true; payload: unknown }
+  | { ok: false; reason: 'not-found' | 'error' | 'aborted' }
+
+const FIXTURES: DemoFixture[] = [
   {
-    query: 'москва тверская',
-    items: [
-      { title: 'г Москва, ул Тверская', meta: '125009, ЦАО' },
-      { title: 'г Москва, пер Тверской', meta: '125009' },
-      { title: 'г Москва, ул Тверская-Ямская', meta: '125047' },
-      { title: 'г Москва, ул 1-я Тверская-Ямская', meta: '125047' },
-    ],
+    name: 'ООО «Ромашка»',
+    status: 'ACTIVE',
+    inn: '7701234567',
+    kpp: '770101001',
+    ogrn: '1027700123456',
+    manager: 'Иванов Иван Иванович',
+    address: '125009, г Москва, ул Тверская, д 7',
+    employees: '42',
+    aliases: ['ромашка', 'ооо ромашка', 'ооо «ромашка»'],
   },
   {
-    query: 'санкт петербург невский',
-    items: [
-      { title: 'г Санкт-Петербург, Невский пр-кт', meta: '191025, Центральный р-н' },
-      { title: 'г Санкт-Петербург, Невский пр-кт, 24', meta: '191186' },
-      { title: 'г Санкт-Петербург, Невский пр-кт, 100', meta: '191036' },
-      { title: 'г Санкт-Петербург, Невский пр-кт, 172', meta: '191119' },
-    ],
+    name: 'ООО «Вектор»',
+    status: 'ACTIVE',
+    inn: '7802345678',
+    kpp: '780201001',
+    ogrn: '1027800234567',
+    manager: 'Петрова Анна Сергеевна',
+    address: '191025, г Санкт-Петербург, Невский пр-кт, д 28',
+    employees: '128',
+    aliases: ['вектор', 'ооо вектор', 'ооо «вектор»'],
   },
-]
-const suggestScenarioIdx = ref(0)
-const suggestTyped = ref('')
-const suggestSelected = ref(0)
-const suggestItems = computed(() => suggestScenarios[suggestScenarioIdx.value].items)
-
-const partyScenarios = [
   {
-    inn: '7707083893',
     name: 'ПАО «Сбербанк России»',
-    status: '● Действующая · с 1991 года',
-    grid: [
-      ['ИНН', '7707083893'],
-      ['ОГРН', '1027700132195'],
-      ['КПП', '773601001'],
-      ['ОКВЭД', '64.19'],
-      ['Сотрудники', '286 700'],
-      ['Выручка', '4,2 трлн ₽'],
-    ],
-  },
-  {
-    inn: '7736207543',
-    name: 'ООО «Яндекс»',
-    status: '● Действующая · с 2000 года',
-    grid: [
-      ['ИНН', '7736207543'],
-      ['ОГРН', '1027700229193'],
-      ['КПП', '770401001'],
-      ['ОКВЭД', '62.01'],
-      ['Сотрудники', '26 361'],
-      ['Выручка', '800 млрд ₽'],
-    ],
+    status: 'ACTIVE',
+    inn: '7707083893',
+    kpp: '773601001',
+    ogrn: '1027700132195',
+    manager: 'Греф Герман Оскарович',
+    address: '117312, г Москва, ул Вавилова, д 19',
+    employees: '286 700',
+    aliases: ['сбербанк', 'сбер', 'пао сбербанк', 'пао «сбербанк россии»'],
   },
 ]
-const partyScenarioIdx = ref(0)
-const partyTyped = ref('')
-const partyData = computed(() => partyScenarios[partyScenarioIdx.value])
 
-const emailScenarios = [
-  {
-    email: 'manager@sberbank.ru',
-    company: 'ПАО «Сбербанк России»',
-    info1: 'ИНН 7707083893 · ОГРН 1027700132195',
-    info2: '117312, г Москва, ул Вавилова, 19',
-  },
-  {
-    email: 'hr@yandex-team.ru',
-    company: 'ООО «Яндекс»',
-    info1: 'ИНН 7736207543 · ОГРН 1027700229193',
-    info2: '119021, г Москва, ул Льва Толстого, 16',
-  },
+const demoExamples: DemoExample[] = [
+  { label: 'ИНН 7701234567', query: '7701234567' },
+  { label: 'ООО «Вектор»', query: 'Вектор' },
+  { label: 'ИНН 7707083893', query: '7707083893' },
 ]
-const emailScenarioIdx = ref(0)
-const emailTyped = ref('')
-const emailData = computed(() => emailScenarios[emailScenarioIdx.value])
 
-let suggestTimer: ReturnType<typeof setInterval> | null = null
-let partyTimer: ReturnType<typeof setInterval> | null = null
-let emailTimer: ReturnType<typeof setInterval> | null = null
+const demoQuery = ref('')
+const demoInput = ref<HTMLInputElement | null>(null)
+const demoLoading = ref(false)
+const demoCard = ref<DemoCompany | null>(null)
+const demoSuggestions = ref<DemoSuggestion[]>([])
+const demoFallback = ref(false)
+const demoNotFound = ref(false)
+const demoError = ref('')
+const demoActive = ref(0)
 
-function runTyping(
-  getText: () => string,
-  setTyped: (value: string) => void,
-  onCycleEnd: () => void,
-  stepMs = 90,
-  holdTicks = 12,
-) {
-  let pos = 0
-  let hold = 0
-  return setInterval(() => {
-    const text = getText()
-    if (pos < text.length) {
-      pos += 1
-      setTyped(text.slice(0, pos))
-      return
-    }
-    if (hold < holdTicks) {
-      hold += 1
-      return
-    }
-    pos = 0
-    hold = 0
-    setTyped('')
-    onCycleEnd()
-  }, stepMs)
-}
+let demoTimer: ReturnType<typeof setTimeout> | null = null
+let demoController: AbortController | null = null
 
-function startDemoAnimations() {
-  suggestTimer = runTyping(
-    () => suggestScenarios[suggestScenarioIdx.value].query,
-    (v) => { suggestTyped.value = v },
-    () => {
-      suggestScenarioIdx.value = (suggestScenarioIdx.value + 1) % suggestScenarios.length
-      suggestSelected.value = 0
-    },
-    85, 14,
-  )
-  partyTimer = runTyping(
-    () => partyScenarios[partyScenarioIdx.value].inn,
-    (v) => { partyTyped.value = v },
-    () => { partyScenarioIdx.value = (partyScenarioIdx.value + 1) % partyScenarios.length },
-    120, 10,
-  )
-  emailTimer = runTyping(
-    () => emailScenarios[emailScenarioIdx.value].email,
-    (v) => { emailTyped.value = v },
-    () => { emailScenarioIdx.value = (emailScenarioIdx.value + 1) % emailScenarios.length },
-    95, 12,
-  )
-}
-
-function stopDemoAnimations() {
-  if (suggestTimer) clearInterval(suggestTimer)
-  if (partyTimer) clearInterval(partyTimer)
-  if (emailTimer) clearInterval(emailTimer)
-}
-
-onMounted(() => {
-  startDemoAnimations()
+const demoState = computed<DemoState>(() => {
+  if (demoLoading.value) return 'loading'
+  if (demoCard.value) return 'card'
+  if (demoError.value) return 'error'
+  if (demoNotFound.value) return 'not-found'
+  if (demoSuggestions.value.length) return 'suggestions'
+  return 'empty'
 })
+
+const demoStateLabel = computed(() => {
+  switch (demoState.value) {
+    case 'loading':
+      return 'запрос…'
+    case 'suggestions':
+      return 'подсказки'
+    case 'card':
+      return 'ответ получен'
+    case 'not-found':
+      return 'не найдено'
+    case 'error':
+      return 'ошибка'
+    default:
+      return 'готов к запросу'
+  }
+})
+
+const demoStateTone = computed(() => {
+  if (demoState.value === 'card') return 'ok'
+  if (demoState.value === 'not-found' || demoState.value === 'error') return 'bad'
+  if (demoState.value === 'loading') return 'brand'
+  return 'muted'
+})
+
+const demoActiveId = computed(() =>
+  demoState.value === 'suggestions'
+    ? `home-demo-option-${demoActive.value}`
+    : undefined,
+)
+
+const demoStatusText = computed(() => {
+  if (demoState.value === 'loading') return 'Ищем компанию'
+  if (demoState.value === 'suggestions') return `Найдено вариантов: ${demoSuggestions.value.length}`
+  if (demoState.value === 'card') return `Карточка компании: ${demoCard.value?.name ?? ''}`
+  if (demoState.value === 'not-found') return 'Компания не найдена'
+  if (demoState.value === 'error') return 'Не удалось получить данные'
+  return ''
+})
+
+const demoHint = computed(() => {
+  const query = demoQuery.value.trim()
+  if (!query) {
+    return 'Введите ИНН, ОГРН или название компании — покажем карточку из ЕГРЮЛ.'
+  }
+  if (/^\d+$/.test(query) && query.length < 10) {
+    return 'ИНН — 10 цифр, ОГРН — 13. Продолжите ввод или укажите название компании.'
+  }
+  if (query.length < 2) {
+    return 'Введите минимум 2 символа названия компании.'
+  }
+  return 'Введите ИНН, ОГРН или название компании — покажем карточку из ЕГРЮЛ.'
+})
+
+function pickString(value: unknown): string {
+  return typeof value === 'string' ? value.trim() : ''
+}
+
+function statusText(status?: string): string {
+  const value = (status ?? '').toUpperCase()
+  if (value === 'ACTIVE' || value === 'ДЕЙСТВУЮЩАЯ' || value === 'ДЕЙСТВУЕТ') {
+    return 'Действующая'
+  }
+  if (
+    value === 'LIQUIDATED' ||
+    value === 'CLOSED' ||
+    value === 'BANKRUPT' ||
+    value === 'ЛИКВИДИРОВАНА'
+  ) {
+    return 'Ликвидирована'
+  }
+  return 'Статус не указан'
+}
+
+function statusTone(status?: string): 'ok' | 'bad' | 'muted' {
+  const text = statusText(status)
+  if (text === 'Действующая') return 'ok'
+  if (text === 'Ликвидирована') return 'bad'
+  return 'muted'
+}
+
+function demoHeaders(): Record<string, string> {
+  const headers: Record<string, string> = { Accept: 'application/json' }
+  if (accessToken.value) headers.Authorization = `Bearer ${accessToken.value}`
+  return headers
+}
+
+function normalizeCompany(payload: unknown): DemoCompany | null {
+  const source = payload as any
+  const root = source?.data?.data ?? source?.data ?? source
+  if (!root || typeof root !== 'object') return null
+
+  const nameNode = root.name
+  const name =
+    typeof nameNode === 'string'
+      ? nameNode.trim()
+      : pickString(nameNode?.short_with_opf) ||
+        pickString(nameNode?.full_with_opf) ||
+        pickString(nameNode?.full) ||
+        pickString(nameNode?.short)
+  if (!name) return null
+
+  const employeesNode = root.employees?.count ?? root.employee_count ?? root.employees
+  const employees =
+    typeof employeesNode === 'number'
+      ? employeesNode.toLocaleString('ru-RU')
+      : pickString(employeesNode)
+
+  const addressNode = root.address
+  const address =
+    typeof addressNode === 'string'
+      ? addressNode.trim()
+      : pickString(addressNode?.value) || pickString(addressNode?.unrestricted_value)
+
+  const managerNode = root.management ?? root.manager
+  const manager =
+    typeof managerNode === 'string'
+      ? managerNode.trim()
+      : pickString(managerNode?.name) ||
+        [
+          pickString(managerNode?.surname),
+          pickString(managerNode?.name),
+          pickString(managerNode?.patronymic),
+        ]
+          .filter(Boolean)
+          .join(' ')
+
+  return {
+    name,
+    status: pickString(root.state?.status) || pickString(root.status),
+    inn: pickString(root.inn),
+    kpp: pickString(root.kpp),
+    ogrn: pickString(root.ogrn),
+    manager,
+    address,
+    employees,
+  }
+}
+
+function normalizeSuggestions(payload: unknown): DemoSuggestion[] {
+  const source = payload as any
+  const root = source?.data?.suggestions ?? source?.suggestions ?? source?.data ?? source
+  if (!Array.isArray(root)) return []
+
+  return root
+    .map((item: any) => {
+      const data = item?.data ?? item ?? {}
+      const name =
+        pickString(item?.value) ||
+        pickString(data?.name?.short_with_opf) ||
+        pickString(data?.name?.full_with_opf) ||
+        pickString(data?.name?.full) ||
+        pickString(data?.name) ||
+        pickString(item?.name)
+      const inn = pickString(data?.inn) || pickString(item?.inn)
+      const address = pickString(data?.address?.value) || pickString(data?.address)
+      return {
+        name,
+        inn,
+        meta: [inn ? `ИНН ${inn}` : '', address].filter(Boolean).join(' · '),
+      }
+    })
+    .filter(item => Boolean(item.name))
+    .slice(0, 5)
+}
+
+function findFixture(value: string): DemoFixture | null {
+  const normalized = value.trim()
+  if (!normalized) return null
+  return FIXTURES.find(item => item.inn === normalized || item.ogrn === normalized) ?? null
+}
+
+function searchFixtures(query: string): DemoFixture[] {
+  const needle = query
+    .toLowerCase()
+    .replace(/[«»"'`]/g, '')
+    .trim()
+  if (!needle) return []
+  const digits = needle.replace(/\D/g, '')
+  return FIXTURES.filter(item => {
+    if (digits.length >= 3 && (item.inn.includes(digits) || item.ogrn.includes(digits))) {
+      return true
+    }
+    const haystack = [item.name, item.inn, item.ogrn, item.address, ...item.aliases]
+      .join(' ')
+      .toLowerCase()
+      .replace(/[«»"'`]/g, '')
+    return haystack.includes(needle)
+  })
+}
+
+function fixtureSuggestion(fixture: DemoFixture): DemoSuggestion {
+  return {
+    name: fixture.name,
+    inn: fixture.inn,
+    meta: `ИНН ${fixture.inn} · ${fixture.address}`,
+    fixture,
+  }
+}
+
+function resetDemoState() {
+  demoLoading.value = false
+  demoCard.value = null
+  demoSuggestions.value = []
+  demoFallback.value = false
+  demoNotFound.value = false
+  demoError.value = ''
+  demoActive.value = 0
+}
+
+function startDemoLoading() {
+  demoLoading.value = true
+  demoCard.value = null
+  demoSuggestions.value = []
+  demoFallback.value = false
+  demoNotFound.value = false
+  demoError.value = ''
+  demoActive.value = 0
+}
+
+function showFixture(fixture: DemoFixture) {
+  demoLoading.value = false
+  demoCard.value = { ...fixture }
+  demoFallback.value = true
+  demoNotFound.value = false
+  demoError.value = ''
+  demoSuggestions.value = []
+  demoActive.value = 0
+}
+
+function stopDemoRequest() {
+  if (demoTimer) {
+    clearTimeout(demoTimer)
+    demoTimer = null
+  }
+  if (demoController) {
+    demoController.abort()
+    demoController = null
+  }
+}
+
+async function requestJson(url: string, controller: AbortController): Promise<DemoRequestResult> {
+  let timedOut = false
+  const timeout = setTimeout(() => {
+    timedOut = true
+    controller.abort()
+  }, 6000)
+
+  try {
+    const response = await fetch(url, { headers: demoHeaders(), signal: controller.signal })
+    if (response.status === 404) return { ok: false, reason: 'not-found' }
+    if (!response.ok) return { ok: false, reason: 'error' }
+    return { ok: true, payload: await response.json() }
+  } catch {
+    return {
+      ok: false,
+      reason: controller.signal.aborted && !timedOut ? 'aborted' : 'error',
+    }
+  } finally {
+    clearTimeout(timeout)
+  }
+}
+
+async function lookupByInn(inn: string) {
+  const controller = new AbortController()
+  demoController = controller
+  startDemoLoading()
+
+  const result = await requestJson(
+    `/api/v1/find-party/${encodeURIComponent(inn)}`,
+    controller,
+  )
+
+  if (demoController !== controller) return
+  demoController = null
+  demoLoading.value = false
+
+  if (result.ok) {
+    const company = normalizeCompany(result.payload)
+    if (company) {
+      demoCard.value = company
+      demoFallback.value = false
+      return
+    }
+  } else if (result.reason === 'aborted') {
+    return
+  }
+
+  const fixture = findFixture(inn)
+  if (fixture) {
+    showFixture(fixture)
+    return
+  }
+
+  if (result.ok || result.reason === 'not-found') {
+    demoNotFound.value = true
+    return
+  }
+
+  demoError.value = 'Сервис проверки недоступен. Проверьте подключение и повторите запрос.'
+}
+
+async function lookupSuggestions(query: string) {
+  const controller = new AbortController()
+  demoController = controller
+  startDemoLoading()
+
+  const params = new URLSearchParams({ q: query, limit: '5' })
+  const result = await requestJson(
+    `/api/v1/suggest/party?${params.toString()}`,
+    controller,
+  )
+
+  if (demoController !== controller) return
+  demoController = null
+  demoLoading.value = false
+
+  if (result.ok) {
+    const items = normalizeSuggestions(result.payload)
+    if (items.length) {
+      demoSuggestions.value = items
+      demoActive.value = 0
+      return
+    }
+  } else if (result.reason === 'aborted') {
+    return
+  }
+
+  const local = searchFixtures(query)
+  if (local.length) {
+    demoSuggestions.value = local.slice(0, 5).map(fixtureSuggestion)
+    demoActive.value = 0
+    demoFallback.value = true
+    return
+  }
+
+  demoError.value = 'Подсказки сейчас недоступны. Введите ИНН — проверим компанию напрямую.'
+}
+
+function scheduleDemoLookup() {
+  stopDemoRequest()
+  resetDemoState()
+
+  const query = demoQuery.value.trim()
+  if (!query) return
+  if (/^\d+$/.test(query) ? query.length < 10 : query.length < 2) return
+
+  demoLoading.value = true
+  demoTimer = setTimeout(() => {
+    demoTimer = null
+    if (/^\d+$/.test(query)) {
+      if (query.length >= 10) void lookupByInn(query)
+      else resetDemoState()
+      return
+    }
+    void lookupSuggestions(query)
+  }, 200)
+}
+
+function runDemoNow() {
+  stopDemoRequest()
+
+  const query = demoQuery.value.trim()
+  if (!query) {
+    resetDemoState()
+    return
+  }
+  if (/^\d+$/.test(query)) {
+    if (query.length >= 10) void lookupByInn(query)
+    else resetDemoState()
+    return
+  }
+  if (query.length >= 2) void lookupSuggestions(query)
+}
+
+function onDemoInput(event: Event) {
+  const target = event.target as HTMLInputElement
+  demoQuery.value = target.value
+  scheduleDemoLookup()
+}
+
+function clearDemo() {
+  stopDemoRequest()
+  demoQuery.value = ''
+  resetDemoState()
+  demoInput.value?.focus()
+}
+
+function applyExample(example: DemoExample) {
+  stopDemoRequest()
+  demoQuery.value = example.query
+  demoInput.value?.focus()
+  runDemoNow()
+}
+
+function selectSuggestion(item: DemoSuggestion) {
+  stopDemoRequest()
+
+  if (item.fixture) {
+    demoQuery.value = item.fixture.inn
+    showFixture(item.fixture)
+    return
+  }
+
+  if (!item.inn) {
+    demoQuery.value = item.name
+    demoError.value = 'Не удалось определить ИНН. Введите ИНН компании вручную.'
+    demoSuggestions.value = []
+    demoLoading.value = false
+    return
+  }
+
+  demoQuery.value = item.inn
+  void lookupByInn(item.inn)
+}
+
+function onDemoKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    if (demoSuggestions.value.length) {
+      event.preventDefault()
+      demoSuggestions.value = []
+      demoActive.value = 0
+    }
+    return
+  }
+
+  if (demoState.value === 'suggestions') {
+    const total = demoSuggestions.value.length
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      demoActive.value = (demoActive.value + 1) % total
+      return
+    }
+    if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      demoActive.value = (demoActive.value - 1 + total) % total
+      return
+    }
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      const item = demoSuggestions.value[demoActive.value]
+      if (item) selectSuggestion(item)
+      return
+    }
+  }
+
+  if (event.key === 'Enter') {
+    event.preventDefault()
+    runDemoNow()
+  }
+}
 
 onUnmounted(() => {
-  stopDemoAnimations()
+  stopDemoRequest()
 })
 
-// Hero code demo tabs
-const heroTab = ref<'curl' | 'js' | 'python'>('curl')
-const heroCode = computed(() => {
-  if (heroTab.value === 'curl') return `curl -s "https://api.apihub.ru/v1/suggest/address" \\
-  -H "X-Api-Key: YOUR_KEY" \\
-  --data-urlencode "q=москва тверская"`
-  if (heroTab.value === 'js') return `const res = await fetch(
-  'https://api.apihub.ru/v1/suggest/address?q=москва+тверская',
-  { headers: { 'X-Api-Key': 'YOUR_KEY' } }
-)
-const data = await res.json()`
-  return `import requests
+// ===================== CONTENT =====================
+const landingProducts = [
+  {
+    name: 'Проверка контрагентов',
+    desc: 'Карточка компании из ЕГРЮЛ по ИНН или ОГРН: реквизиты, руководитель, статус и адрес.',
+    bullets: [
+      'Реквизиты и статус компании',
+      'Руководитель, ОКВЭД, численность',
+      'Ответ для договора и KYC',
+    ],
+    to: '/products/find-party',
+    icon: 'i-lucide-building-2',
+    tone: 'brand',
+    chip: 'Основной продукт',
+    main: true,
+  },
+  {
+    name: 'Подсказки',
+    desc: 'Автозаполнение адресов, ФИО, банков и компаний прямо в формах.',
+    bullets: ['Адреса по ФИАС и ГАР', 'Компании и банки по ИНН и БИК', 'ФИО, email и телефоны'],
+    to: '/products/suggestions',
+    icon: 'i-lucide-map-pin',
+    tone: 'soft',
+    chip: '',
+    main: false,
+  },
+  {
+    name: 'Компания по email',
+    desc: 'Юрлицо по корпоративному адресу почты для CRM и лидогенерации.',
+    bullets: ['ИНН, ОГРН и юридический адрес', 'Руководитель и численность', '5 ₽ за запрос, без минималки'],
+    to: '/products/email-company',
+    icon: 'i-lucide-mail',
+    tone: 'muted',
+    chip: '',
+    main: false,
+  },
+]
 
-r = requests.get(
-    'https://api.apihub.ru/v1/suggest/address',
-    params={'q': 'москва тверская'},
-    headers={'X-Api-Key': 'YOUR_KEY'}
-)`
-})
+const infraCards = [
+  {
+    icon: 'i-lucide-key-round',
+    title: 'Один ключ',
+    text: 'Все API и реестры — через один base URL и один токен.',
+  },
+  {
+    icon: 'i-lucide-receipt',
+    title: 'Прозрачные цены',
+    text: 'Лимит и стоимость запроса видны в кабинете, без скрытых списаний.',
+  },
+  {
+    icon: 'i-lucide-activity',
+    title: 'SLA и статус',
+    text: 'Публичная страница статуса и мониторинг доступности API.',
+  },
+  {
+    icon: 'i-lucide-life-buoy',
+    title: 'Поддержка инженеров',
+    text: 'Почта и Telegram, ответы в рабочие часы — Пн–Пт, 9:00–19:00 МСК.',
+  },
+]
+
+const pricingPlans = [
+  {
+    name: 'Бесплатный',
+    price: '0 ₽',
+    period: 'навсегда',
+    limit: '10 000 запросов в день',
+    features: [
+      'Подсказки всех типов',
+      'Компания по ИНН: все поля',
+      'До 10 запросов в секунду',
+    ],
+    free: true,
+  },
+  {
+    name: 'Лёгкий',
+    price: '9 900 ₽',
+    period: 'в год',
+    limit: '50 000 запросов в день',
+    features: ['Без ограничения скорости', 'Расширенные поля компании', 'Приоритет поддержки'],
+    free: false,
+  },
+  {
+    name: 'Расширенный',
+    price: '19 900 ₽',
+    period: 'в год',
+    limit: '100 000 запросов в день',
+    features: ['Все коды ОКВЭД', 'Бухотчётность за последние годы', 'Геокодирование адресов'],
+    free: false,
+  },
+]
+
+const codeRequest = `"https://api.apihub.ru/v1/find-party/7701234567" \\
+  -H "Authorization: Bearer $APIHUB_API_KEY"`
+
+const codeResponse = `{
+  "success": true,
+  "data": {
+    "name": "ООО «Ромашка»",
+    "inn": "7701234567",
+    "kpp": "770101001",
+    "ogrn": "1027700123456",
+    "status": "ACTIVE",
+    "address": "125009, г Москва, ул Тверская, д 7",
+    "management": { "name": "Иванов Иван Иванович" },
+    "employees": { "count": 42 }
+  }
+}`
 </script>
 
 <template>
-  <div>
+  <div class="home-page">
     <!-- ==================== HERO ==================== -->
-    <section class="hero-section">
+    <section class="home-hero">
       <div class="container">
-        <div class="hero-grid">
-          <!-- Left: Value Prop -->
-          <div class="hero-left">
-            <div class="hero-badge">
-              <span class="hero-badge__dot" aria-hidden="true"></span>
-              Data API Platform
+        <div class="home-hero__grid">
+          <div class="home-hero__left">
+            <div class="home-hero__copy">
+              <span class="eyebrow">Данные о контрагентах</span>
+              <h1 class="home-hero__title">Проверка контрагентов по ИНН</h1>
+              <p class="home-hero__lead">
+                Реквизиты, статус и руководитель компании из ЕГРЮЛ — одним запросом.
+                JSON-ответ, без SDK.
+              </p>
             </div>
 
-            <h1 class="hero-title">
-              Все нужные данные<br>через единый API
-            </h1>
-
-            <p class="hero-desc">
-              Автозаполнение адресов, проверка компаний по ИНН, геокодирование и десятки реестров —
-              один ключ, понятные тарифы, интеграция за день.
-            </p>
-
-            <div class="hero-cta">
-              <button class="btn btn--primary btn--lg" type="button" @click="openSignup">
-                Получить API-ключ бесплатно
-              </button>
-              <NuxtLink to="/pricing" class="btn btn--outline btn--lg">
-                Тарифы
-              </NuxtLink>
-            </div>
-
-            <div class="hero-stats">
-              <div class="hero-stat">
-                <span class="hero-stat__value">5+</span>
-                <span class="hero-stat__label">источников данных</span>
+            <div class="home-hero__actions">
+              <div class="home-hero__cta">
+                <button type="button" class="btn btn--warm btn--lg" @click="openSignup">
+                  Начать бесплатно
+                </button>
+                <NuxtLink to="/products/find-party" class="btn btn--outline btn--lg">
+                  Проверить компанию
+                </NuxtLink>
               </div>
-              <div class="hero-stat-divider" aria-hidden="true"></div>
-              <div class="hero-stat">
-                <span class="hero-stat__value">99.8%</span>
-                <span class="hero-stat__label">uptime SLA</span>
-              </div>
-              <div class="hero-stat-divider" aria-hidden="true"></div>
-              <div class="hero-stat">
-                <span class="hero-stat__value">от 0.2₽</span>
-                <span class="hero-stat__label">за запрос</span>
-              </div>
+              <p class="home-hero__trust">
+                <UIcon name="i-lucide-check" class="home-hero__trust-icon" aria-hidden="true" />
+                Без карты · Ключ за минуту · Документы для бухгалтерии
+              </p>
             </div>
           </div>
 
-          <!-- Right: Code Terminal -->
-          <div class="hero-right">
-            <div class="code-card">
-              <div class="code-card__header">
-                <div class="code-card__dots" aria-hidden="true">
-                  <span></span><span></span><span></span>
-                </div>
-                <div class="code-card__tabs">
-                  <button
-                    v-for="t in (['curl', 'js', 'python'] as const)"
-                    :key="t"
-                    class="code-card__tab"
-                    :class="{ 'code-card__tab--active': heroTab === t }"
-                    @click="heroTab = t"
-                    type="button"
-                  >{{ t }}</button>
-                </div>
-              </div>
-              <pre class="code-card__body"><code>{{ heroCode }}</code></pre>
-              <div class="code-card__response">
-                <div class="code-card__response-label">
-                  <span class="code-card__status-dot" aria-hidden="true"></span>
-                  200 OK · 142ms
-                </div>
-                <pre class="code-card__json"><code>{
-  "suggestions": [
-    {
-      "value": "г Москва, ул Тверская",
-      "data": {
-        "postal_code": "125009",
-        "city": "Москва",
-        "street": "Тверская",
-        "street_type": "ул"
-      }
-    },
-    {
-      "value": "г Москва, пер Тверской",
-      "data": { "postal_code": "125009" }
-    }
-  ]
-}</code></pre>
+          <aside class="home-demo" aria-label="Демонстрация проверки контрагента">
+            <div class="home-demo__head">
+              <span class="home-demo__title">Проверка контрагента</span>
+              <span class="home-demo__state" :class="'home-demo__state--' + demoStateTone">
+                <span class="visually-hidden">Статус запроса:</span>
+                {{ demoStateLabel }}
+              </span>
+            </div>
+
+            <div class="home-demo__search">
+              <div class="home-demo__field">
+                <label class="visually-hidden" for="home-demo-query">
+                  ИНН, ОГРН или название компании
+                </label>
+                <UIcon
+                  name="i-lucide-search"
+                  class="home-demo__field-icon"
+                  aria-hidden="true"
+                />
+                <input
+                  id="home-demo-query"
+                  ref="demoInput"
+                  class="home-demo__input"
+                  type="text"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-controls="home-demo-listbox"
+                  :aria-expanded="demoState === 'suggestions'"
+                  :aria-activedescendant="demoActiveId"
+                  placeholder="ИНН, ОГРН или название компании"
+                  autocomplete="off"
+                  spellcheck="false"
+                  :value="demoQuery"
+                  @input="onDemoInput"
+                  @keydown="onDemoKeydown"
+                />
+                <span v-if="demoLoading" class="home-demo__spinner" aria-hidden="true"></span>
+                <button
+                  v-else-if="demoQuery"
+                  type="button"
+                  class="home-demo__clear"
+                  aria-label="Очистить поле"
+                  @click="clearDemo"
+                >
+                  <UIcon name="i-lucide-x" class="home-demo__clear-icon" aria-hidden="true" />
+                </button>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- ==================== SECTION DIVIDER ==================== -->
-    <div class="section-label container">
-      <span>Продукты платформы</span>
-    </div>
+            <p class="visually-hidden" role="status" aria-live="polite">{{ demoStatusText }}</p>
 
-    <!-- ==================== PRODUCT 1: Подсказки ==================== -->
-    <section class="prod-section">
-      <div class="container">
-        <div class="prod-layout">
-          <div class="prod-text">
-            <div class="prod-tag prod-tag--teal">
-              <UIcon name="i-lucide-map-pin" class="prod-tag__icon" aria-hidden="true" />
-              Подсказки
-            </div>
-            <h2 class="prod-title">Автозаполнение в&nbsp;формах</h2>
-            <p class="prod-desc">
-              Подсказки адреса по ФИАС, ФИО с определением пола, email и телефона
-              с валидацией, компаний и банков. Снижают долю ошибок на&nbsp;80%,
-              поднимают конверсию на&nbsp;20%.
-            </p>
-            <ul class="prod-features">
-              <li>
-                <UIcon name="i-lucide-check" class="feat-icon" aria-hidden="true" />
-                Адрес, ФИО, email, телефон
-              </li>
-              <li>
-                <UIcon name="i-lucide-check" class="feat-icon" aria-hidden="true" />
-                Компании по ИНН, ОГРН и названию
-              </li>
-              <li>
-                <UIcon name="i-lucide-check" class="feat-icon" aria-hidden="true" />
-                Банки по БИК и SWIFT
-              </li>
-              <li>
-                <UIcon name="i-lucide-check" class="feat-icon" aria-hidden="true" />
-                20+ справочников: ОКВЭД, валюты, страны
-              </li>
-            </ul>
-            <div class="prod-cta">
-              <NuxtLink to="/products/suggestions" class="btn btn--primary btn--lg">Попробовать</NuxtLink>
-              <NuxtLink to="/docs/suggest-address" class="btn btn--ghost btn--lg">Документация</NuxtLink>
-            </div>
-          </div>
-
-          <div class="prod-demo">
-            <div class="demo-window">
-              <div class="demo-window__bar" aria-hidden="true">
-                <span class="demo-dot demo-dot--red"></span>
-                <span class="demo-dot demo-dot--yellow"></span>
-                <span class="demo-dot demo-dot--green"></span>
-                <span class="demo-window__label">Форма с подсказками</span>
-              </div>
-              <div class="demo-body">
-                <label class="demo-label">Адрес доставки</label>
-                <div class="demo-input">
-                  <UIcon name="i-lucide-map-pin" class="demo-input__icon" aria-hidden="true" />
-                  <span class="demo-input__text">{{ suggestTyped }}<span class="demo-cursor" aria-hidden="true">|</span></span>
+            <div
+              class="home-demo__body"
+              tabindex="0"
+              role="region"
+              aria-label="Результат проверки контрагента"
+              :aria-busy="demoLoading"
+            >
+              <div v-if="demoState === 'loading'" class="home-demo__loading">
+                <p class="home-demo__loading-label">Ищем компанию…</p>
+                <div class="home-demo__skeleton" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span>
                 </div>
-                <ul class="demo-suggest" role="listbox" aria-label="Пример подсказок адреса">
-                  <li
-                    v-for="(item, idx) in suggestItems"
-                    :key="item.title"
-                    class="demo-suggest__item"
-                    :class="{ 'demo-suggest__item--active': idx === suggestSelected }"
-                    role="option"
+              </div>
+
+              <ul
+                v-else-if="demoState === 'suggestions'"
+                id="home-demo-listbox"
+                class="home-demo__list"
+                role="listbox"
+                aria-label="Найденные компании"
+              >
+                <li
+                  v-for="(item, index) in demoSuggestions"
+                  :id="'home-demo-option-' + index"
+                  :key="item.inn + item.name"
+                  class="home-demo__item"
+                  :class="{ 'home-demo__item--active': demoActive === index }"
+                  role="option"
+                  :aria-selected="demoActive === index"
+                  @click="selectSuggestion(item)"
+                  @mouseenter="demoActive = index"
+                >
+                  <span class="home-demo__item-name">{{ item.name }}</span>
+                  <span v-if="item.meta" class="home-demo__item-meta">{{ item.meta }}</span>
+                </li>
+              </ul>
+
+              <article v-else-if="demoState === 'card' && demoCard" class="home-demo__card">
+                <p class="home-demo__card-name">{{ demoCard.name }}</p>
+                <span
+                  class="home-demo__card-status"
+                  :class="'home-demo__card-status--' + statusTone(demoCard.status)"
+                >
+                  <span class="home-demo__card-status-dot" aria-hidden="true"></span>
+                  {{ statusText(demoCard.status) }}
+                </span>
+
+                <dl class="home-demo__card-grid">
+                  <div v-if="demoCard.inn" class="home-demo__card-cell">
+                    <dt>ИНН</dt>
+                    <dd>{{ demoCard.inn }}</dd>
+                  </div>
+                  <div v-if="demoCard.kpp" class="home-demo__card-cell">
+                    <dt>КПП</dt>
+                    <dd>{{ demoCard.kpp }}</dd>
+                  </div>
+                  <div v-if="demoCard.ogrn" class="home-demo__card-cell">
+                    <dt>ОГРН</dt>
+                    <dd>{{ demoCard.ogrn }}</dd>
+                  </div>
+                  <div v-if="demoCard.employees" class="home-demo__card-cell">
+                    <dt>Численность</dt>
+                    <dd>{{ demoCard.employees }}</dd>
+                  </div>
+                  <div
+                    v-if="demoCard.manager"
+                    class="home-demo__card-cell home-demo__card-cell--wide"
                   >
-                    <UIcon name="i-lucide-map-pin" class="demo-suggest__icon" aria-hidden="true" />
-                    <span class="demo-suggest__text">
-                      <span class="demo-suggest__title">{{ item.title }}</span>
-                      <span class="demo-suggest__meta">{{ item.meta }}</span>
-                    </span>
-                  </li>
-                </ul>
+                    <dt>Руководитель</dt>
+                    <dd>{{ demoCard.manager }}</dd>
+                  </div>
+                  <div
+                    v-if="demoCard.address"
+                    class="home-demo__card-cell home-demo__card-cell--wide"
+                  >
+                    <dt>Адрес</dt>
+                    <dd>{{ demoCard.address }}</dd>
+                  </div>
+                </dl>
+
+                <p v-if="demoFallback" class="home-demo__card-note">
+                  API сейчас недоступен — показаны сохранённые данные.
+                </p>
+              </article>
+
+              <div v-else-if="demoState === 'not-found'" class="home-demo__state-block">
+                <UIcon
+                  name="i-lucide-search"
+                  class="home-demo__state-icon"
+                  aria-hidden="true"
+                />
+                <p class="home-demo__state-title">Компания не найдена</p>
+                <p class="home-demo__state-text">
+                  Проверьте ИНН или попробуйте другое название — подсказки помогут выбрать
+                  компанию.
+                </p>
+                <button
+                  type="button"
+                  class="home-demo__retry"
+                  @click="applyExample(demoExamples[0])"
+                >
+                  Попробовать пример
+                </button>
+              </div>
+
+              <div v-else-if="demoState === 'error'" class="home-demo__state-block">
+                <UIcon
+                  name="i-lucide-circle-alert"
+                  class="home-demo__state-icon home-demo__state-icon--bad"
+                  aria-hidden="true"
+                />
+                <p class="home-demo__state-title">Не удалось получить данные</p>
+                <p class="home-demo__state-text">{{ demoError }}</p>
+                <button type="button" class="home-demo__retry" @click="runDemoNow">
+                  Повторить
+                </button>
+              </div>
+
+              <div v-else class="home-demo__empty">
+                <UIcon
+                  name="i-lucide-building-2"
+                  class="home-demo__empty-icon"
+                  aria-hidden="true"
+                />
+                <p class="home-demo__empty-title">Карточка компании из ЕГРЮЛ</p>
+                <p class="home-demo__empty-text">{{ demoHint }}</p>
+                <div class="home-demo__examples">
+                  <button
+                    v-for="example in demoExamples"
+                    :key="example.query"
+                    type="button"
+                    class="home-demo__example"
+                    @click="applyExample(example)"
+                  >
+                    {{ example.label }}
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
+
+            <div class="home-demo__foot">
+              <span>Так выглядит ответ API</span>
+              <span v-if="demoFallback" class="home-demo__fallback-tag">демо-пример</span>
+              <span v-else class="home-demo__foot-note">JSON</span>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
 
-    <!-- ==================== PRODUCT 2: Компания по ИНН ==================== -->
-    <section class="prod-section prod-section--alt">
+    <!-- ==================== TRUST STRIP ==================== -->
+    <section class="home-trust" aria-label="Ключевые факты сервиса">
       <div class="container">
-        <div class="prod-layout prod-layout--reverse">
-          <div class="prod-text">
-            <div class="prod-tag prod-tag--blue">
-              <UIcon name="i-lucide-building-2" class="prod-tag__icon" aria-hidden="true" />
-              Компания по ИНН
+        <ul class="home-trust__grid">
+          <li class="home-trust__item">
+            <span class="home-trust__value">10 000</span>
+            <span class="home-trust__label">запросов в день бесплатно</span>
+          </li>
+          <li class="home-trust__item">
+            <span class="home-trust__value">99.8%</span>
+            <span class="home-trust__label">uptime SLA</span>
+          </li>
+          <li class="home-trust__item">
+            <span class="home-trust__value">от 5 ₽</span>
+            <span class="home-trust__label">за запрос</span>
+          </li>
+          <li class="home-trust__item">
+            <span class="home-trust__value">5+</span>
+            <span class="home-trust__label">источников данных</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== PRODUCTS ==================== -->
+    <section class="home-products">
+      <div class="container">
+        <header class="section-head">
+          <span class="eyebrow">Продукты</span>
+          <h2 class="section-title">Проверка контрагентов — главный продукт</h2>
+          <p class="section-lead">
+            Один ключ на три API: карточка компании по ИНН, подсказки в формах и юрлицо по
+            корпоративному email.
+          </p>
+        </header>
+
+        <div class="product-grid">
+          <NuxtLink
+            v-for="product in landingProducts"
+            :key="product.to"
+            :to="product.to"
+            class="product-card"
+            :class="{ 'product-card--main': product.main }"
+          >
+            <div class="product-card__intro">
+              <div class="product-card__top">
+                <span
+                  class="product-tile"
+                  :class="'product-tile--' + product.tone"
+                  aria-hidden="true"
+                >
+                  <UIcon :name="product.icon" class="product-tile__icon" />
+                </span>
+                <span v-if="product.chip" class="product-chip">{{ product.chip }}</span>
+              </div>
+              <h3 class="product-card__title">{{ product.name }}</h3>
+              <p class="product-card__desc">{{ product.desc }}</p>
             </div>
-            <h2 class="prod-title">Контрагенты одним запросом</h2>
-            <p class="prod-desc">
-              Реквизиты, руководитель, ОКВЭД, бухотчётность, лицензии и аффилированные лица —
-              всё по одному ИНН или ОГРН. Подходит для KYC и заполнения договоров.
-              Входит в&nbsp;подписку.
-            </p>
-            <ul class="prod-features">
-              <li><UIcon name="i-lucide-check" class="feat-icon" aria-hidden="true" />Реквизиты, адрес, статус, дата регистрации</li>
-              <li><UIcon name="i-lucide-check" class="feat-icon" aria-hidden="true" />Руководитель, учредители, доли</li>
-              <li><UIcon name="i-lucide-check" class="feat-icon" aria-hidden="true" />ОКВЭД, численность, налоговый режим</li>
-              <li><UIcon name="i-lucide-check" class="feat-icon" aria-hidden="true" />Бухотчётность, лицензии, аффилированные</li>
+
+            <ul class="product-card__list">
+              <li v-for="item in product.bullets" :key="item">
+                <UIcon
+                  name="i-lucide-check"
+                  class="product-card__check"
+                  aria-hidden="true"
+                />
+                {{ item }}
+              </li>
             </ul>
-            <div class="prod-cta">
-              <NuxtLink to="/products/find-party" class="btn btn--primary btn--lg">Попробовать</NuxtLink>
-            </div>
-          </div>
 
-          <div class="prod-demo">
-            <div class="demo-window">
-              <div class="demo-window__bar" aria-hidden="true">
-                <span class="demo-dot demo-dot--red"></span>
-                <span class="demo-dot demo-dot--yellow"></span>
-                <span class="demo-dot demo-dot--green"></span>
-                <span class="demo-window__label">Проверка контрагента</span>
-              </div>
-              <div class="demo-body">
-                <label class="demo-label">ИНН организации</label>
-                <div class="demo-input">
-                  <UIcon name="i-lucide-hash" class="demo-input__icon" aria-hidden="true" />
-                  <span class="demo-input__text">{{ partyTyped }}<span class="demo-cursor" aria-hidden="true">|</span></span>
-                </div>
-                <div class="demo-company">
-                  <div class="demo-company__name">{{ partyData.name }}</div>
-                  <div class="demo-company__status">
-                    <span class="demo-company__status-dot" aria-hidden="true"></span>
-                    {{ partyData.status }}
-                  </div>
-                  <div class="demo-company__grid">
-                    <div v-for="([label, value]) in partyData.grid" :key="label" class="demo-company__cell">
-                      <span class="demo-company__label">{{ label }}</span>
-                      <span class="demo-company__value">{{ value }}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+            <span class="product-card__more">
+              Подробнее
+              <UIcon
+                name="i-lucide-arrow-right"
+                class="product-card__more-icon"
+                aria-hidden="true"
+              />
+            </span>
+          </NuxtLink>
         </div>
       </div>
     </section>
 
-    <!-- ==================== PRODUCT 3: Email → Компания ==================== -->
-    <section class="prod-section">
+    <!-- ==================== INFRASTRUCTURE ==================== -->
+    <section class="home-infra">
       <div class="container">
-        <div class="prod-layout">
-          <div class="prod-text">
-            <div class="prod-tag prod-tag--violet">
-              <UIcon name="i-lucide-mail" class="prod-tag__icon" aria-hidden="true" />
-              Компания по email
-            </div>
-            <h2 class="prod-title">Юрлицо по адресу почты</h2>
-            <p class="prod-desc">
-              По одному корпоративному email находим связанную компанию в ЕГРЮЛ:
-              реквизиты, руководитель, размер бизнеса. Полезно для лидогенерации
-              и обогащения CRM. Оплата за каждый запрос.
+        <div class="infra-grid">
+          <div class="infra-intro">
+            <span class="eyebrow">Инфраструктура</span>
+            <h2 class="section-title">Инфраструктура, а не ещё один вендор</h2>
+            <p class="section-lead">
+              Один договор, один ключ и предсказуемые лимиты. Всё, что нужно, чтобы получать
+              данные и не думать о поддержке.
             </p>
-            <ul class="prod-features">
-              <li><UIcon name="i-lucide-check" class="feat-icon" aria-hidden="true" />ИНН, ОГРН, юридический адрес</li>
-              <li><UIcon name="i-lucide-check" class="feat-icon" aria-hidden="true" />Руководитель и его должность</li>
-              <li><UIcon name="i-lucide-check" class="feat-icon" aria-hidden="true" />Категория МСП, численность</li>
-              <li><UIcon name="i-lucide-check" class="feat-icon" aria-hidden="true" />5 ₽ за email, без минималки</li>
+            <NuxtLink to="/pricing" class="infra-link">Смотреть условия →</NuxtLink>
+          </div>
+
+          <ul class="infra-cards">
+            <li v-for="card in infraCards" :key="card.title" class="infra-card">
+              <span class="infra-card__icon" aria-hidden="true">
+                <UIcon :name="card.icon" class="infra-card__icon-svg" />
+              </span>
+              <h3 class="infra-card__title">{{ card.title }}</h3>
+              <p class="infra-card__text">{{ card.text }}</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CODE ==================== -->
+    <section class="home-code">
+      <div class="container">
+        <div class="code-grid">
+          <div class="code-copy">
+            <span class="eyebrow">Для разработчиков</span>
+            <h2 class="section-title">HTTP, JSON. Без SDK.</h2>
+            <p class="section-lead">
+              Один GET-запрос к API и JSON-ответ с полями компании. Ключ выдаётся сразу после
+              регистрации, лимиты и расход видны в кабинете.
+            </p>
+            <ul class="code-points">
+              <li>
+                <UIcon name="i-lucide-check" class="code-points__icon" aria-hidden="true" />
+                Один endpoint — один понятный контракт
+              </li>
+              <li>
+                <UIcon name="i-lucide-check" class="code-points__icon" aria-hidden="true" />
+                Коды ошибок и заголовки описаны в документации
+              </li>
+              <li>
+                <UIcon name="i-lucide-check" class="code-points__icon" aria-hidden="true" />
+                Примеры для cURL и JS на странице каждого API
+              </li>
             </ul>
-            <div class="prod-cta">
-              <NuxtLink to="/products/email-company" class="btn btn--primary btn--lg">Попробовать</NuxtLink>
+            <div class="code-actions">
+              <NuxtLink to="/docs/find-party" class="btn btn--primary">Документация</NuxtLink>
+              <NuxtLink to="/pricing" class="btn btn--ghost">Тарифы и лимиты</NuxtLink>
             </div>
           </div>
 
-          <div class="prod-demo">
-            <div class="demo-window">
-              <div class="demo-window__bar" aria-hidden="true">
-                <span class="demo-dot demo-dot--red"></span>
-                <span class="demo-dot demo-dot--yellow"></span>
-                <span class="demo-dot demo-dot--green"></span>
-                <span class="demo-window__label">Обогащение CRM</span>
-              </div>
-              <div class="demo-body">
-                <div class="demo-transform">
-                  <div class="demo-transform__block demo-transform__block--input">
-                    <span class="demo-transform__lbl">Email</span>
-                    <span class="demo-transform__val">{{ emailTyped }}<span class="demo-cursor" aria-hidden="true">|</span></span>
-                  </div>
-                  <div class="demo-transform__arrow" aria-hidden="true">
-                    <UIcon name="i-lucide-arrow-down" />
-                  </div>
-                  <div class="demo-transform__block demo-transform__block--result">
-                    <span class="demo-transform__lbl">Компания</span>
-                    <span class="demo-transform__company">{{ emailData.company }}</span>
-                    <span class="demo-transform__meta">{{ emailData.info1 }}</span>
-                    <span class="demo-transform__meta">{{ emailData.info2 }}</span>
-                  </div>
-                </div>
-              </div>
+          <div class="code-panel">
+            <div class="code-panel__bar">
+              <span class="code-panel__label">Запрос</span>
+              <span class="code-panel__lang">curl</span>
             </div>
+            <pre
+              tabindex="0"
+              role="region"
+              aria-label="Пример запроса cURL"
+              class="code-panel__pre"
+            ><code><span class="code-panel__cmd">curl</span> {{ codeRequest }}</code></pre>
+
+            <div class="code-panel__bar code-panel__bar--response">
+              <span class="code-panel__label">Ответ</span>
+              <span class="code-panel__status">
+                <span class="code-panel__status-dot" aria-hidden="true"></span>
+                200 OK
+              </span>
+            </div>
+            <pre
+              tabindex="0"
+              role="region"
+              aria-label="Пример ответа API в JSON"
+              class="code-panel__pre"
+            ><code>{{ codeResponse }}</code></pre>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== CTA BANNER ==================== -->
-    <section class="cta-banner-section">
+    <!-- ==================== PRICING TEASER ==================== -->
+    <section class="home-pricing">
       <div class="container">
-        <div class="cta-banner">
-          <div class="cta-banner__text">
-            <h2 class="cta-banner__title">Готовы начать?</h2>
-            <p class="cta-banner__desc">Регистрация за минуту. Тестовый баланс сразу на счёт.</p>
+        <header class="section-head section-head--row">
+          <div>
+            <span class="eyebrow">Тарифы</span>
+            <h2 class="section-title">Прозрачные лимиты</h2>
+            <p class="section-lead">
+              Бесплатный тариф — 10 000 запросов в день. Платные снимают ограничение скорости
+              и открывают расширенные поля.
+            </p>
           </div>
-          <div class="cta-banner__actions">
-            <button class="btn btn--primary btn--lg" type="button" @click="openSignup">Получить API-ключ</button>
-            <NuxtLink to="/docs/gibdd-dtp" class="btn btn--outline btn--lg" style="border-color: rgba(255,255,255,0.25); color: #fff;">Читать документацию</NuxtLink>
+          <NuxtLink to="/pricing" class="section-link">Все тарифы →</NuxtLink>
+        </header>
+
+        <div class="plan-grid">
+          <article
+            v-for="plan in pricingPlans"
+            :key="plan.name"
+            class="plan-card"
+            :class="{ 'plan-card--free': plan.free }"
+          >
+            <div class="plan-card__head">
+              <h3 class="plan-card__name">{{ plan.name }}</h3>
+              <span v-if="plan.free" class="plan-chip">10 000 в день</span>
+            </div>
+
+            <p class="plan-card__price">
+              <span class="plan-card__amount">{{ plan.price }}</span>
+              <span class="plan-card__period">{{ plan.period }}</span>
+            </p>
+            <p class="plan-card__limit">{{ plan.limit }}</p>
+
+            <ul class="plan-card__features">
+              <li v-for="feature in plan.features" :key="feature">
+                <span class="plan-card__check" aria-hidden="true">✓</span>
+                {{ feature }}
+              </li>
+            </ul>
+
+            <button
+              v-if="plan.free"
+              type="button"
+              class="plan-card__cta plan-card__cta--warm"
+              @click="openSignup"
+            >
+              Начать бесплатно
+            </button>
+            <NuxtLink v-else to="/pricing" class="plan-card__cta plan-card__cta--ghost">
+              Подробнее
+            </NuxtLink>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FINAL CTA ==================== -->
+    <section class="home-final">
+      <div class="container">
+        <div class="home-final__inner">
+          <div class="home-final__text">
+            <span class="eyebrow">Старт</span>
+            <h2 class="home-final__title">10 000 запросов бесплатно</h2>
+            <p class="home-final__lead">
+              Зарегистрируйтесь, получите ключ и проверьте первую компанию. Карта не нужна.
+            </p>
+          </div>
+
+          <div class="home-final__actions">
+            <NuxtLink to="/signup" class="btn btn--primary btn--lg">
+              Получить API-ключ
+            </NuxtLink>
+            <NuxtLink to="/faq" class="home-final__link">
+              Частые вопросы <span aria-hidden="true">→</span>
+            </NuxtLink>
           </div>
         </div>
+
+        <p class="home-final__note">
+          Без карты · 10 000 запросов в день · Документы для бухгалтерии
+        </p>
       </div>
     </section>
   </div>
 </template>
 
 <style scoped>
-/* ===== HERO ===== */
-.hero-section {
-  padding: 72px 0 80px;
-  background: #fff;
+/* ═══════════════ Base ═══════════════ */
+.home-page {
+  background: var(--bg);
 }
 
-.hero-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 56px;
-  align-items: center;
-}
-
-.hero-badge {
+.eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 28px;
-  padding: 0 12px;
-  border-radius: 999px;
+  gap: 6px;
+  padding: 5px 10px;
   border: 1px solid var(--brand-soft);
+  border-radius: 999px;
   background: var(--brand-bg);
-  font-size: 12px;
+  color: var(--brand-hover);
+  font-size: 11px;
   font-weight: 700;
-  color: var(--brand-dark);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin-bottom: 20px;
 }
 
-.hero-badge__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--brand);
-  flex-shrink: 0;
-  animation: pulseDot 2s ease-in-out infinite;
+.section-head {
+  margin-bottom: 32px;
 }
 
-@keyframes pulseDot {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
+.section-head .section-title {
+  margin-top: 12px;
 }
 
-.hero-title {
-  font-size: clamp(32px, 4vw, 52px);
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-  color: var(--text);
-  margin-bottom: 18px;
-}
-
-.hero-desc {
-  font-size: 17px;
-  line-height: 1.65;
-  color: var(--text-soft);
-  max-width: 46ch;
-  margin-bottom: 28px;
-}
-
-.hero-cta {
+.section-head--row {
   display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 36px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
 }
 
-.hero-stats {
+.section-title {
+  margin: 0 0 10px;
+  color: var(--text);
+  font-size: clamp(1.65rem, 2.6vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.section-lead {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.section-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin-bottom: 4px;
+  color: var(--brand);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.section-link:hover {
+  color: var(--brand-hover);
+}
+
+/* ═══════════════ Warm CTA ═══════════════ */
+.btn--warm {
+  border-color: var(--accent-warm);
+  background: var(--accent-warm);
+  color: var(--on-accent-warm);
+}
+
+.btn--warm:hover {
+  border-color: var(--accent-warm-hover);
+  background: var(--accent-warm-hover);
+  box-shadow: none;
+}
+
+/* ═══════════════ Hero ═══════════════ */
+.home-hero {
+  padding: 56px 0 48px;
+}
+
+.home-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: 48px;
+}
+
+.home-hero__left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.home-hero__title {
+  margin: 18px 0 16px;
+  color: var(--text);
+  font-size: clamp(2.5rem, 3.4vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.home-hero__lead {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.home-hero__actions {
+  margin-top: 30px;
+}
+
+.home-hero__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.home-hero__trust {
   display: flex;
   align-items: center;
-  gap: 20px;
-}
-
-.hero-stat__value {
-  display: block;
-  font-size: 20px;
-  font-weight: 800;
-  color: var(--text);
-  letter-spacing: -0.02em;
-}
-
-.hero-stat__label {
-  display: block;
-  font-size: 12px;
+  gap: 8px;
+  margin: 16px 0 0;
   color: var(--text-mute);
-  margin-top: 1px;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
-.hero-stat-divider {
-  width: 1px;
-  height: 32px;
-  background: var(--line);
+.home-hero__trust-icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--ok);
 }
 
-/* ===== CODE CARD ===== */
-.code-card {
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: #0f172a;
+/* ═══════════════ Hero demo panel ═══════════════ */
+.home-demo {
+  display: flex;
+  flex-direction: column;
+  height: 486px;
+  min-width: 0;
   overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--bg);
   box-shadow: var(--shadow-lg);
 }
 
-.code-card__header {
+.home-demo__head {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  padding: 12px 16px;
-  background: #1e293b;
-  border-bottom: 1px solid #334155;
-}
-
-.code-card__dots {
-  display: flex;
-  gap: 6px;
-}
-
-.code-card__dots span {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #475569;
-}
-
-.code-card__dots span:nth-child(1) { background: #ef4444; }
-.code-card__dots span:nth-child(2) { background: #f59e0b; }
-.code-card__dots span:nth-child(3) { background: #22c55e; }
-
-.code-card__tabs {
-  display: flex;
-  gap: 2px;
-  margin-left: 4px;
-}
-
-.code-card__tab {
-  padding: 3px 10px;
-  border-radius: 5px;
-  border: none;
-  background: transparent;
-  color: #94a3b8;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: var(--font-sans);
-  transition: background 150ms ease, color 150ms ease;
-}
-
-.code-card__tab--active {
-  background: #334155;
-  color: #e2e8f0;
-}
-
-.code-card__tab:hover:not(.code-card__tab--active) {
-  background: #1e293b;
-  color: #94a3b8;
-}
-
-.code-card__body {
-  padding: 20px;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 1.6;
-  color: #94a3b8;
-  white-space: pre-wrap;
-  word-break: break-all;
-}
-
-.code-card__body code {
-  color: #7dd3fc;
-}
-
-.code-card__response {
-  border-top: 1px solid #334155;
-  background: #0a1628;
-}
-
-.code-card__response-label {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 10px 20px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #22c55e;
-  border-bottom: 1px solid #1e293b;
-}
-
-.code-card__status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #22c55e;
   flex-shrink: 0;
+  padding: 16px 20px 0;
 }
 
-.code-card__json {
-  padding: 16px 20px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.65;
-  color: #94a3b8;
-  white-space: pre;
-  overflow-x: auto;
+.home-demo__title {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
-.code-card__json code {
-  color: #cbd5e1;
-}
-
-/* ===== SECTION LABEL ===== */
-.section-label {
-  padding: 0;
-  margin-bottom: 0;
-}
-
-.section-label span {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-mute);
-}
-
-.section-label span::before,
-.section-label span::after {
-  content: '';
-  display: block;
-  height: 1px;
-  background: var(--line);
-}
-
-.section-label span::before { width: 0; }
-.section-label span::after { flex: 1; }
-
-/* ===== PRODUCT SECTIONS ===== */
-.prod-section {
-  padding: 80px 0;
-  background: #fff;
-}
-
-.prod-section--alt {
-  background: var(--bg-subtle);
-}
-
-.prod-layout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 64px;
-  align-items: center;
-}
-
-.prod-layout--reverse {
-  direction: rtl;
-}
-
-.prod-layout--reverse > * {
-  direction: ltr;
-}
-
-.prod-tag {
+.home-demo__state {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 26px;
-  padding: 0 11px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  margin-bottom: 14px;
+  color: var(--text-mute);
+  font-size: 12px;
+  font-weight: 600;
 }
 
-.prod-tag__icon {
+.home-demo__state::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.home-demo__state--ok { color: var(--ok); }
+.home-demo__state--bad { color: var(--bad); }
+.home-demo__state--brand { color: var(--brand); }
+.home-demo__state--muted { color: var(--text-mute); }
+
+.home-demo__search {
+  flex-shrink: 0;
+  padding: 14px 20px 0;
+}
+
+.home-demo__field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.home-demo__field-icon {
+  position: absolute;
+  left: 14px;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  color: var(--text-mute);
+  pointer-events: none;
+}
+
+/*
+ * legacy.css задаёт инпутам глобальные правила с очень высокой
+ * специфичностью, поэтому размеры и цвет границы демо-поля
+ * задаём точечно.
+ */
+.home-demo__input {
+  height: 48px !important;
+  padding-left: 42px !important;
+  padding-right: 42px !important;
+  border-color: var(--line-strong) !important;
+  border-radius: 10px !important;
+  font-size: 15px !important;
+}
+
+.home-demo__input:focus {
+  border-color: var(--brand) !important;
+}
+
+.home-demo__spinner {
+  position: absolute;
+  right: 14px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--line);
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  animation: home-spin 0.7s linear infinite;
+}
+
+.home-demo__clear {
+  position: absolute;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bg-muted);
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+.home-demo__clear:hover {
+  background: var(--line);
+  color: var(--text);
+}
+
+.home-demo__clear-icon {
   width: 13px;
   height: 13px;
 }
 
-.prod-tag--teal  { color: var(--brand-dark); background: var(--brand-bg); border: 1px solid var(--brand-soft); }
-.prod-tag--blue  { color: #1d4ed8; background: #dbeafe; border: 1px solid #bfdbfe; }
-.prod-tag--violet{ color: #6d28d9; background: #ede9fe; border: 1px solid #ddd6fe; }
-
-.prod-title {
-  font-size: clamp(24px, 3vw, 36px);
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-  color: var(--text);
-  margin-bottom: 14px;
+.home-demo__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 16px 20px;
+  overflow-y: auto;
 }
 
-.prod-desc {
-  font-size: 16px;
-  line-height: 1.7;
+.home-demo__body:focus-visible {
+  outline-offset: -2px;
+}
+
+.home-demo__foot {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-subtle);
+  color: var(--text-mute);
+  font-size: 12px;
+}
+
+.home-demo__fallback-tag {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-muted);
   color: var(--text-soft);
-  margin-bottom: 20px;
+  font-size: 11px;
+  font-weight: 700;
 }
 
-.prod-features {
-  list-style: none;
+.home-demo__foot-note {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* States */
+.home-demo__loading {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.home-demo__loading-label {
+  margin: 0 0 4px;
+  color: var(--text-mute);
+  font-size: 13px;
+}
+
+.home-demo__skeleton {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-bottom: 24px;
 }
 
-.prod-features li {
+.home-demo__skeleton span {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--bg-muted);
+  animation: home-pulse 1.2s ease-in-out infinite;
+}
+
+.home-demo__skeleton span:nth-child(1) { width: 72%; height: 18px; }
+.home-demo__skeleton span:nth-child(2) { width: 46%; }
+.home-demo__skeleton span:nth-child(3) { width: 88%; }
+.home-demo__skeleton span:nth-child(4) { width: 64%; }
+
+.home-demo__list {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-soft);
-}
-
-.feat-icon {
-  width: 16px;
-  height: 16px;
-  color: var(--brand);
-  flex-shrink: 0;
-}
-
-.prod-cta {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-/* ===== DEMO WINDOW ===== */
-.demo-window {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #fff;
-  overflow: hidden;
-  box-shadow: var(--shadow-md);
-}
-
-.demo-window__bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-  background: var(--bg-subtle);
-  border-bottom: 1px solid var(--line);
-}
-
-.demo-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.demo-dot--red    { background: #ef4444; }
-.demo-dot--yellow { background: #f59e0b; }
-.demo-dot--green  { background: #22c55e; }
-
-.demo-window__label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-mute);
-  margin-left: 2px;
-}
-
-.demo-body {
-  padding: 20px;
-}
-
-/* Demo: input */
-.demo-label {
-  display: block;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text-soft);
-  margin-bottom: 6px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.demo-input {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  border: 1.5px solid var(--brand);
-  border-radius: 8px;
-  padding: 10px 12px;
-  background: #fff;
-  margin-bottom: 6px;
-  box-shadow: 0 0 0 3px var(--brand-glow);
-}
-
-.demo-input__icon {
-  width: 16px;
-  height: 16px;
-  color: var(--brand);
-  flex-shrink: 0;
-}
-
-.demo-input__text {
-  font-size: 14px;
-  color: var(--text);
-  font-weight: 500;
-  min-height: 20px;
-}
-
-.demo-cursor {
-  animation: blinkCaret 1.1s steps(2, end) infinite;
-  color: var(--brand);
-  font-weight: 300;
-}
-
-@keyframes blinkCaret {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
-}
-
-/* Demo: suggest list */
-.demo-suggest {
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
   list-style: none;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  overflow: hidden;
-  background: #fff;
-  box-shadow: var(--shadow-sm);
 }
 
-.demo-suggest__item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
+.home-demo__item {
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
   cursor: pointer;
-  transition: background 120ms ease;
-  border-bottom: 1px solid var(--line);
+  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease;
 }
 
-.demo-suggest__item:last-child {
-  border-bottom: none;
-}
-
-.demo-suggest__item--active {
+.home-demo__item:hover,
+.home-demo__item--active {
+  border-color: var(--brand-soft);
   background: var(--brand-bg);
 }
 
-.demo-suggest__item:hover {
-  background: var(--bg-subtle);
-}
-
-.demo-suggest__item--active:hover {
-  background: var(--brand-bg);
-}
-
-.demo-suggest__icon {
-  width: 14px;
-  height: 14px;
-  color: var(--text-mute);
-  flex-shrink: 0;
-}
-
-.demo-suggest__title {
+.home-demo__item-name {
   display: block;
-  font-size: 13px;
-  font-weight: 600;
   color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
-.demo-suggest__meta {
+.home-demo__item-meta {
   display: block;
-  font-size: 11px;
+  margin-top: 2px;
   color: var(--text-mute);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
-/* Demo: company */
-.demo-company {
-  margin-top: 14px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 14px;
-  background: var(--bg-subtle);
-}
-
-.demo-company__name {
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--text);
-  margin-bottom: 4px;
-}
-
-.demo-company__status {
+.home-demo__card {
   display: flex;
+  flex-direction: column;
+}
+
+.home-demo__card-name {
+  margin: 0;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.home-demo__card-status {
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
-  color: var(--ok);
-  font-weight: 600;
-  margin-bottom: 12px;
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
 }
 
-.demo-company__status-dot {
+.home-demo__card-status--ok { color: var(--ok); }
+.home-demo__card-status--bad { color: var(--bad); }
+.home-demo__card-status--muted { color: var(--text-mute); }
+
+.home-demo__card-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.home-demo__card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 14px;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.home-demo__card-cell {
+  min-width: 0;
+}
+
+.home-demo__card-cell--wide {
+  grid-column: 1 / -1;
+}
+
+.home-demo__card-cell dt {
+  margin: 0;
+  color: var(--text-mute);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.home-demo__card-cell dd {
+  margin: 3px 0 0;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.home-demo__card-note {
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--text-mute);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.home-demo__state-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: auto 0;
+}
+
+.home-demo__state-icon {
+  width: 28px;
+  height: 28px;
+  color: var(--text-mute);
+}
+
+.home-demo__state-icon--bad {
+  color: var(--bad);
+}
+
+.home-demo__state-title {
+  margin: 0;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.home-demo__state-text {
+  margin: 0;
+  color: var(--text-mute);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.home-demo__retry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  margin-top: 4px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease,
+    background var(--dur-fast) ease;
+}
+
+.home-demo__retry:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--bg-subtle);
+}
+
+.home-demo__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: auto 0;
+}
+
+.home-demo__empty-icon {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 2px;
+  color: var(--brand);
+}
+
+.home-demo__empty-title {
+  margin: 0;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.home-demo__empty-text {
+  max-width: 42ch;
+  margin: 0;
+  color: var(--text-mute);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.home-demo__examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.home-demo__example {
+  min-height: 30px;
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  color: var(--text-soft);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease,
+    background var(--dur-fast) ease;
+}
+
+.home-demo__example:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--bg);
+}
+
+/* ═══════════════ Trust strip ═══════════════ */
+.home-trust {
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.home-trust__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-trust__item {
+  padding: 0 24px;
+  border-left: 1px solid var(--line);
+}
+
+.home-trust__item:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.home-trust__item:last-child {
+  padding-right: 0;
+}
+
+.home-trust__value {
+  display: block;
+  color: var(--text);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-trust__label {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-mute);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* ═══════════════ Products ═══════════════ */
+.home-products {
+  padding: 80px 0 72px;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.product-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--bg);
+  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease,
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.product-card:hover {
+  border-color: var(--brand-soft);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.product-card--main {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  column-gap: 40px;
+  padding: 28px 32px;
+}
+
+.product-card__intro {
+  min-width: 0;
+}
+
+.product-card__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  margin-bottom: 18px;
+}
+
+.product-tile {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.product-tile--brand {
+  background: var(--brand-bg);
+  color: var(--brand);
+}
+
+.product-tile--soft {
+  background: var(--brand-soft);
+  color: var(--brand-hover);
+}
+
+.product-tile--muted {
+  background: var(--bg-muted);
+  color: var(--text-soft);
+}
+
+.product-tile__icon {
+  width: 20px;
+  height: 20px;
+}
+
+.product-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 3px 10px;
+  border: 1px solid var(--brand-soft);
+  border-radius: 999px;
+  background: var(--brand-bg);
+  color: var(--brand-hover);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.product-card__title {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.product-card__desc {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.product-card__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 18px 0 22px;
+  padding: 0;
+  list-style: none;
+}
+
+.product-card__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.product-card__check {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  color: var(--brand);
+}
+
+.product-card--main .product-card__list {
+  margin: 0;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg-subtle);
+}
+
+.product-card--main .product-card__more {
+  grid-column: 2;
+  margin-top: 16px;
+}
+
+.product-card__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  color: var(--brand);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.product-card__more-icon {
+  width: 15px;
+  height: 15px;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.product-card:hover .product-card__more-icon {
+  transform: translateX(3px);
+}
+
+/* Main card layout: intro слева, список и ссылка справа */
+.product-card--main .product-card__intro {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+
+.product-card--main .product-card__list {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+/* ═══════════════ Infrastructure ═══════════════ */
+.home-infra {
+  padding: 72px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-subtle);
+}
+
+.infra-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: 48px;
+}
+
+.infra-intro {
+  min-width: 0;
+}
+
+.infra-intro .section-title {
+  margin-top: 12px;
+}
+
+.infra-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin-top: 18px;
+  color: var(--brand);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.infra-link:hover {
+  color: var(--brand-hover);
+}
+
+.infra-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.infra-card {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+.infra-card__icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  background: var(--brand-bg);
+  color: var(--brand);
+}
+
+.infra-card__icon-svg {
+  width: 18px;
+  height: 18px;
+}
+
+.infra-card__title {
+  margin: 0 0 6px;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.infra-card__text {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* ═══════════════ Code ═══════════════ */
+.home-code {
+  padding: 80px 0;
+}
+
+.code-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 48px;
+}
+
+.code-copy {
+  min-width: 0;
+}
+
+.code-copy .section-title {
+  margin-top: 12px;
+}
+
+.code-points {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 20px 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.code-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.code-points__icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  color: var(--brand);
+}
+
+.code-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.code-panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg-subtle);
+}
+
+.code-panel__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-mute);
+  font-size: 12px;
+}
+
+.code-panel__label {
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.code-panel__lang {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.code-panel__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ok);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.code-panel__status-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: var(--ok);
-  flex-shrink: 0;
 }
 
-.demo-company__grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 6px;
+.code-panel__pre {
+  max-width: 100%;
+  margin: 0;
+  padding: 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre;
+  tab-size: 2;
 }
 
-.demo-company__cell {
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 8px;
+.code-panel__pre:focus-visible {
+  outline-offset: -2px;
 }
 
-.demo-company__label {
-  display: block;
-  font-size: 10px;
-  color: var(--text-mute);
+.code-panel__pre code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.code-panel__cmd {
+  color: var(--brand);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  margin-bottom: 2px;
 }
 
-.demo-company__value {
-  display: block;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text);
+.code-panel__bar--response {
+  border-top: 1px solid var(--line);
 }
 
-/* Demo: email → company transform */
-.demo-transform {
+/* ═══════════════ Pricing teaser ═══════════════ */
+.home-pricing {
+  padding: 80px 0;
+}
+
+.plan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.plan-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  min-width: 0;
+  padding: 26px 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--bg);
 }
 
-.demo-transform__block {
-  border-radius: 8px;
-  padding: 12px 14px;
+.plan-card--free {
+  border-color: var(--brand-soft);
+  box-shadow: var(--shadow-sm);
 }
 
-.demo-transform__block--input {
-  background: #fff7ed;
-  border: 1px solid #fed7aa;
-}
-
-.demo-transform__block--result {
-  background: var(--brand-bg);
-  border: 1px solid var(--brand-soft);
-}
-
-.demo-transform__lbl {
-  display: block;
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-mute);
-  margin-bottom: 4px;
-}
-
-.demo-transform__val {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text);
-  word-break: break-all;
-}
-
-.demo-transform__company {
-  display: block;
-  font-size: 14px;
-  font-weight: 800;
-  color: var(--text);
-  margin-bottom: 4px;
-}
-
-.demo-transform__meta {
-  display: block;
-  font-size: 11px;
-  color: var(--text-soft);
-  line-height: 1.5;
-}
-
-.demo-transform__arrow {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  color: var(--text-mute);
-  font-size: 18px;
-}
-
-/* ===== CTA BANNER ===== */
-.cta-banner-section {
-  padding: 72px 0;
-  background: #fff;
-}
-
-.cta-banner {
+.plan-card__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 32px;
-  background: var(--brand);
-  border-radius: 16px;
-  padding: 40px 48px;
-}
-
-.cta-banner__title {
-  font-size: 28px;
-  font-weight: 800;
-  color: #fff;
-  letter-spacing: -0.02em;
-  margin-bottom: 6px;
-}
-
-.cta-banner__desc {
-  font-size: 16px;
-  color: var(--brand-soft);
-}
-
-.cta-banner__actions {
-  display: flex;
   gap: 10px;
-  flex-shrink: 0;
+}
+
+.plan-card__name {
+  margin: 0;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.plan-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--bg-muted);
+  color: var(--text-soft);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.plan-card__price {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 14px 0 0;
+}
+
+.plan-card__amount {
+  color: var(--text);
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-card__period {
+  color: var(--text-mute);
+  font-size: 13px;
+}
+
+.plan-card__limit {
+  margin: 8px 0 0;
+  color: var(--text-soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.plan-card__features {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 18px 0 22px;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-card__features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--text-soft);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.plan-card__check {
+  color: var(--ok);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.plan-card__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: auto;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+
+.plan-card__cta--warm {
+  border-color: var(--accent-warm);
+  background: var(--accent-warm);
+  color: var(--on-accent-warm);
+}
+
+.plan-card__cta--warm:hover {
+  border-color: var(--accent-warm-hover);
+  background: var(--accent-warm-hover);
+}
+
+.plan-card__cta--ghost {
+  border-color: var(--line-strong);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.plan-card__cta--ghost:hover {
+  border-color: var(--brand);
+  background: var(--bg-subtle);
+  color: var(--brand);
+}
+
+/* ═══════════════ Final CTA ═══════════════ */
+.home-final {
+  padding: 56px 0;
+  border-top: 1px solid var(--line);
+  background: var(--bg-subtle);
+}
+
+.home-final__inner {
+  display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
 }
 
-.cta-banner .btn--primary {
-  background: #fff;
-  color: var(--brand-dark);
-  border-color: transparent;
+.home-final__text {
+  min-width: 0;
 }
 
-.cta-banner .btn--primary:hover {
-  background: var(--brand-bg);
-  box-shadow: none;
+.home-final__title {
+  margin: 12px 0 10px;
+  color: var(--text);
+  font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
-/* ===== RESPONSIVE ===== */
+.home-final__lead {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.home-final__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+
+.home-final__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--brand);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.home-final__link:hover {
+  color: var(--brand-hover);
+}
+
+.home-final__note {
+  margin: 22px 0 0;
+  color: var(--text-mute);
+  font-size: 13px;
+}
+
+/* ═══════════════ Motion ═══════════════ */
+@keyframes home-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes home-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-demo__spinner {
+    animation: none;
+  }
+
+  .home-demo__skeleton span {
+    animation: none;
+  }
+
+  .product-card,
+  .product-card__more-icon {
+    transition: none;
+  }
+
+  .product-card:hover {
+    transform: none;
+  }
+
+  .product-card:hover .product-card__more-icon {
+    transform: none;
+  }
+}
+
+/* ═══════════════ Responsive ═══════════════ */
 @media (max-width: 1024px) {
-  .hero-grid,
-  .prod-layout,
-  .prod-layout--reverse {
-    grid-template-columns: 1fr;
-    direction: ltr;
-    gap: 40px;
+  .home-hero {
+    padding: 44px 0 40px;
   }
 
-  .hero-right {
-    order: -1;
+  .home-hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
   }
 
-  .prod-layout--reverse > * {
-    direction: ltr;
+  /* На узком экране порядок: H1 → демо → CTA. */
+  .home-hero__left {
+    display: contents;
   }
 
-  .cta-banner {
-    flex-direction: column;
-    text-align: center;
-    padding: 32px 24px;
+  .home-hero__copy {
+    order: 1;
   }
 
-  .cta-banner__actions {
-    justify-content: center;
+  .home-demo {
+    order: 2;
+    width: 100%;
+    max-width: 720px;
+  }
+
+  .home-hero__actions {
+    order: 3;
+    margin-top: 4px;
+  }
+
+  .product-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .product-card--main {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+  }
+
+  .product-card--main .product-card__intro,
+  .product-card--main .product-card__list,
+  .product-card--main .product-card__more {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .product-card--main .product-card__list {
+    margin-top: 18px;
+  }
+
+  .infra-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .code-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .section-head--row {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 900px) {
+  .plan-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plan-card {
+    padding: 24px;
+  }
+
+  .infra-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 640px) {
-  .hero-section {
-    padding: 48px 0 56px;
+  .home-hero {
+    padding: 36px 0 32px;
   }
 
-  .hero-stats {
-    gap: 12px;
-    flex-wrap: wrap;
+  .home-hero__title {
+    font-size: clamp(2rem, 8.4vw, 2.6rem);
   }
 
-  .demo-company__grid {
-    grid-template-columns: 1fr 1fr;
+  .home-hero__lead {
+    font-size: 16.5px;
   }
 
-  .code-card__json {
-    font-size: 11px;
+  .home-hero__cta {
+    flex-direction: column;
+    align-items: stretch;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .hero-badge__dot,
-  .demo-cursor {
-    animation: none;
+  .home-hero__cta .btn {
+    width: 100%;
+  }
+
+  .home-demo {
+    height: 464px;
+  }
+
+  .home-demo__head,
+  .home-demo__search,
+  .home-demo__body,
+  .home-demo__foot {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .home-trust {
+    padding: 20px 0;
+  }
+
+  .home-trust__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 16px;
+  }
+
+  .home-trust__item {
+    padding: 0;
+    border-left: 0;
+  }
+
+  .home-trust__value {
+    font-size: 24px;
+  }
+
+  .home-trust__label {
+    font-size: 12.5px;
+  }
+
+  .home-products {
+    padding: 56px 0 48px;
+  }
+
+  .section-head {
+    margin-bottom: 24px;
+  }
+
+  .section-head--row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .section-title {
+    font-size: clamp(1.5rem, 6.4vw, 1.9rem);
+  }
+
+  .section-lead {
+    font-size: 15px;
+  }
+
+  .product-card,
+  .product-card--main {
+    padding: 20px;
+  }
+
+  .product-card__title {
+    font-size: 19px;
+  }
+
+  .home-infra {
+    padding: 56px 0;
+  }
+
+  .infra-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-code {
+    padding: 56px 0;
+  }
+
+  .code-panel__pre {
+    padding: 14px;
+  }
+
+  .home-pricing {
+    padding: 56px 0;
+  }
+
+  .home-demo__card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-final {
+    padding: 44px 0;
+  }
+
+  .home-final__inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .home-final__actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .home-final__actions .btn {
+    width: 100%;
+  }
+
+  .home-final__link {
+    justify-content: center;
   }
 }
 </style>

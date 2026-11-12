@@ -1,269 +1,213 @@
 <script setup lang="ts">
-import { onClickOutside } from '@vueuse/core'
 
 useHead({
-  title: 'Подсказки — APIHub',
+  title: 'Подсказки в реальном времени — APIHub',
   meta: [
-    { name: 'description', content: 'JSON API автозаполнения: адреса, компании, банки, ФИО, метро, ОКВЭД. Ответ за миллисекунды, 10 000 запросов в день бесплатно.' },
+    { name: 'description', content: '13 типов подсказок в одном API: адреса, компании, банки, ФИО, метро, авто, ОКВЭД, ФМС. Ответ за 40 мс, интеграция за вечер.' },
   ],
 })
 
 const { openSignup } = useAuthModal()
 const { accessToken } = useAuth()
 
-// ===================== TABS =====================
-type TabKey =
-  | 'address' | 'address/by-fields'
-  | 'party' | 'bank'
-  | 'fio' | 'fio/surname' | 'fio/name' | 'fio/patronymic'
-  | 'metro' | 'car' | 'okved' | 'oktmo' | 'fms'
+// ===================== TYPES =====================
+type TabKey = 'address' | 'party' | 'bank' | 'fio' | 'metro' | 'car' | 'okved' | 'fms'
 
-interface Tab { key: TabKey; label: string }
+interface Tab { key: TabKey; label: string; placeholder: string }
 
 const tabs: Tab[] = [
-  { key: 'address',           label: 'Адрес'          },
-  { key: 'address/by-fields', label: 'Адрес по полям' },
-  { key: 'party',             label: 'Компания'       },
-  { key: 'bank',              label: 'Банк'           },
-  { key: 'fio',               label: 'ФИО'            },
-  { key: 'metro',             label: 'Метро'          },
-  { key: 'car',               label: 'Авто'           },
-  { key: 'okved',             label: 'ОКВЭД'          },
-  { key: 'oktmo',             label: 'ОКТМО'          },
-  { key: 'fms',               label: 'ФМС'            },
+  { key: 'address', label: 'Адреса',   placeholder: 'Москва, Тверская 7' },
+  { key: 'party',   label: 'Компании', placeholder: 'ИНН, ОГРН или название' },
+  { key: 'bank',    label: 'Банки',    placeholder: 'БИК, SWIFT или название' },
+  { key: 'fio',     label: 'ФИО',      placeholder: 'Иванов Иван Иванович' },
+  { key: 'metro',   label: 'Метро',    placeholder: 'Арбатская, Тверская…' },
+  { key: 'car',     label: 'Авто',     placeholder: 'Toyota Camry, BMW…' },
+  { key: 'okved',   label: 'ОКВЭД',    placeholder: '62.01 или IT-разработка…' },
+  { key: 'fms',     label: 'ФМС',      placeholder: '770-001 или подразделение' },
 ]
 
 const activeTab = ref<TabKey>('address')
-const activeTabLabel = computed(() => tabs.find(t => t.key === activeTab.value)?.label ?? '')
-const activeTabIndex = computed(() => tabs.findIndex(t => t.key === activeTab.value))
-const isByFields = computed(() => activeTab.value === 'address/by-fields')
 
-const placeholders: Record<TabKey, string> = {
-  'address':          'Москва, Тверская 7',
-  'address/by-fields':'Введите поля ниже',
-  'party':            'ИНН, ОГРН или название компании…',
-  'bank':             'БИК, SWIFT или название банка…',
-  'fio':              'Иванов Иван Иванович',
-  'fio/surname':      'Иванов, Петров…',
-  'fio/name':         'Иван, Александр…',
-  'fio/patronymic':   'Иванович, Сергеевич…',
-  'metro':            'Арбатская, Тверская…',
-  'car':              'Toyota Camry, BMW…',
-  'okved':            '62.01 или IT-разработка…',
-  'oktmo':            'Москва, Новосибирск…',
-  'fms':              '770-001 или название подразделения',
-}
+/**
+ * Цепочка выбора адреса: город → улица → дом → квартира.
+ * Каждый шаг хранит fias выбранного объекта и текстовый префикс, который
+ * остаётся в поле ввода. Пока цепочка не пуста, поиск идёт только внутри
+ * выбранного объекта: POST с locations[].fias_id и from_bound/to_bound.
+ */
+interface ChainStep { label: string; short: string; prefix: string; value: string; fias: string; level: number; flats?: number }
+const chain = ref<ChainStep[]>([])
+const chainTail = computed(() => chain.value.length ? chain.value[chain.value.length - 1] : null)
+
+const activePlaceholder = computed(() => {
+  const step = chainTail.value
+  if (step && activeTab.value === 'address') {
+    if (step.level >= 8) {
+      return step.flats ? `Квартира — в доме ${step.flats} квартир…` : 'Квартира или помещение…'
+    }
+    if (step.level === 7) return `Дом на ${step.short} — начните с номера…`
+    return `Улица в ${step.short}…`
+  }
+  return tabs.find(t => t.key === activeTab.value)?.placeholder ?? ''
+})
 
 // ===================== STATE =====================
-const demoRef      = ref<HTMLElement | null>(null)
-const query        = ref('')
-const results      = ref<any[]>([])
-const loading      = ref(false)
-const selectedItem = ref<any>(null)
-const activeIdx    = ref(0)
-const listOpen     = ref(false)
-const searched     = ref(false)
-const demoFallback = ref(false)
-const copied       = ref(false)
-const skipNextFetch = ref(false)
+const queryRef   = ref<HTMLInputElement | null>(null)
+const query      = ref('')
+const results    = ref<any[]>([])
+const selected   = ref<any>(null)
+const loading    = ref(false)
+const searched   = ref(false)
+const activeIdx  = ref(0)
+const fallback   = ref(false)
+const responseMs = ref<number | null>(null)
+const jsonCopied = ref(false)
+const curlCopied = ref(false)
+const skipWatch  = ref(false)
 
-// Поля для address/by-fields — 5 полей (Город и нас. пункт объединены)
-const byFields = reactive({ region: '', city: '', street: '', house: '', flat: '' })
-
-// Отслеживает, в каком поле сейчас находится пользователь — для умного автозаполнения
-const activeField = ref<'region' | 'city' | 'street' | 'house' | 'flat' | null>(null)
-// Флаг: пропустить следующий тик watch(byFields) — устанавливается в selectItem,
-// чтобы программная запись полей не вызвала повторный fetch
-const skipByFieldsFetch = ref(false)
-
-watch(activeTab, () => {
-  currentAbortController?.abort()
-  currentAbortController = null
-  query.value = ''
-  results.value = []
-  selectedItem.value = null
-  activeIdx.value = 0
-  listOpen.value = false
-  searched.value = false
-  demoFallback.value = false
-  activeField.value = null
-  byFields.region = ''; byFields.city = ''
-  byFields.street = ''; byFields.house = ''; byFields.flat = ''
-})
+const fact13 = ref(0)
+const fact10k = ref(0)
 
 let debounceTimer: ReturnType<typeof setTimeout>
-let currentAbortController: AbortController | null = null
+let controller: AbortController | null = null
 
-onMounted(() => {
-  // Watch single query input
-  watch(query, (val) => {
-    if (skipNextFetch.value) { skipNextFetch.value = false; return }
-    if (isByFields.value) return
-    currentAbortController?.abort()
-    currentAbortController = null
-    clearTimeout(debounceTimer)
-    selectedItem.value = null
-    copied.value = false
-    activeIdx.value = 0
-    if (val.trim().length < 2) { results.value = []; listOpen.value = false; searched.value = false; return }
-    debounceTimer = setTimeout(fetchSuggestions, 180)
-  }, { flush: 'sync' })
-
-  // Watch by-fields form — реагируем только на поле, в котором сейчас курсор
-  watch(byFields, () => {
-    if (!isByFields.value) return
-    if (!activeField.value) return
-    // Программная запись из selectItem — пропускаем один тик
-    if (skipByFieldsFetch.value) { skipByFieldsFetch.value = false; return }
-    currentAbortController?.abort()
-    currentAbortController = null
-    clearTimeout(debounceTimer)
-    selectedItem.value = null
-    activeIdx.value = 0
-    const val = byFields[activeField.value]?.trim() ?? ''
-    if (val.length < 1) { results.value = []; listOpen.value = false; return }
-    debounceTimer = setTimeout(fetchByFields, 250)
-  }, { deep: true })
-
-  onClickOutside(demoRef, () => { listOpen.value = false })
-
-  // Первый экран показывает работающее демо: подставляем пример и сразу ищем.
-  skipNextFetch.value = true
-  query.value = placeholders.address
-  fetchSuggestions()
-})
-
-// ===================== FETCH =====================
-async function fetchSuggestions() {
-  const tab = activeTab.value
-  const q   = query.value.trim()
-  if (!q || q.length < 2) return
-
-  currentAbortController?.abort()
-  currentAbortController = new AbortController()
-  const signal = currentAbortController.signal
-
-  loading.value = true
-  try {
-    const params = new URLSearchParams({ q, limit: '7' })
-    const url = `/api/v1/suggest/${tab}?${params}`
-    const headers: Record<string, string> = {}
-    if (accessToken.value) headers['Authorization'] = `Bearer ${accessToken.value}`
-
-    const res = await fetch(url, { signal, headers })
-    if (!res.ok) throw new Error(`${res.status}`)
-    const data = await res.json()
-
-    if (signal.aborted) return
-    results.value = extractResults(data, tab)
-    demoFallback.value = false
-    searched.value = true
-    activeIdx.value = 0
-    listOpen.value = results.value.length > 0
-  } catch {
-    if (signal.aborted) return
-    // API недоступен — показываем сохранённый пример ответа с явной подписью.
-    results.value = FIXTURES[fixtureKey(tab)] ?? []
-    demoFallback.value = results.value.length > 0
-    searched.value = true
-    activeIdx.value = 0
-    listOpen.value = results.value.length > 0
-  } finally {
-    if (!signal.aborted) loading.value = false
+watch(query, (val) => {
+  if (skipWatch.value) { skipWatch.value = false; return }
+  // Пользователь стёр выбранный город/улицу в строке — цепочка больше не валидна.
+  if (chain.value.length) {
+    const prefix = chain.value[chain.value.length - 1].prefix
+    if (!val.startsWith(prefix)) chain.value = []
   }
+  controller?.abort()
+  controller = null
+  clearTimeout(debounceTimer)
+  selected.value = null
+  jsonCopied.value = false
+  activeIdx.value = 0
+  const tail = chainTail.value ? val.slice(chainTail.value.prefix.length).trim() : val.trim()
+  const minLength = chainTail.value ? 1 : 2
+  if (tail.length < minLength) { results.value = []; searched.value = false; return }
+  debounceTimer = setTimeout(search, 180)
+}, { flush: 'sync' })
+
+interface TabSnapshot {
+  query: string
+  results: any[]
+  selected: any
+  activeIdx: number
+  responseMs: number | null
+  fallback: boolean
+  searched: boolean
+  chain: ChainStep[]
 }
 
-async function fetchByFields() {
-  const field = activeField.value
-  if (!field) return
-  const typedVal = byFields[field]?.trim()
-  if (!typedVal) return
+const tabCache = new Map<TabKey, TabSnapshot>()
 
-  currentAbortController?.abort()
-  currentAbortController = new AbortController()
-  const signal = currentAbortController.signal
+watch(activeTab, (next, prev) => {
+  controller?.abort()
+  controller = null
+  clearTimeout(debounceTimer)
+
+  if (prev) {
+    tabCache.set(prev, {
+      query: query.value,
+      results: results.value,
+      selected: selected.value,
+      activeIdx: activeIdx.value,
+      responseMs: responseMs.value,
+      fallback: fallback.value,
+      searched: searched.value,
+      chain: chain.value,
+    })
+  }
+
+  const snap = tabCache.get(next)
+  if (snap) {
+    // возвращаем то, что уже подтянули для этого типа
+    skipWatch.value = true
+    query.value = snap.query
+    results.value = snap.results
+    selected.value = snap.selected
+    activeIdx.value = snap.activeIdx
+    responseMs.value = snap.responseMs
+    fallback.value = snap.fallback
+    searched.value = snap.searched
+    chain.value = snap.chain ?? []
+  } else {
+    skipWatch.value = true
+    query.value = ''
+    results.value = []
+    selected.value = null
+    activeIdx.value = 0
+    responseMs.value = null
+    fallback.value = false
+    searched.value = false
+    chain.value = []
+  }
+})
+
+onMounted(() => {
+  // Демо стартует пустым: пользователь сам вводит первый запрос,
+  // предзаполненная форма вводит в заблуждение.
+  skipWatch.value = false
+  query.value = ''
+  animateFacts()
+})
+
+// ===================== SEARCH =====================
+/** Уровни DaData: 1 регион/город-ФЗ, 4 город, 6 НП, 7 улица, 8 дом, 11 квартира. */
+function boundPair(level: number) {
+  if (level >= 8) return { from_bound: { value: 'flat' }, to_bound: { value: 'flat' } }
+  if (level === 7) return { from_bound: { value: 'house' }, to_bound: { value: 'house' } }
+  return { from_bound: { value: 'street' }, to_bound: { value: 'house' } }
+}
+
+async function search() {
+  const step = chainTail.value
+  const full = query.value
+  const q = step && full.startsWith(step.prefix)
+    ? full.slice(step.prefix.length).trim()
+    : full.trim()
+  if (q.length < (step ? 1 : 2)) return
+
+  controller?.abort()
+  controller = new AbortController()
+  const signal = controller.signal
+  const started = performance.now()
   loading.value = true
 
   try {
-    let url: string
     const headers: Record<string, string> = {}
     if (accessToken.value) headers['Authorization'] = `Bearer ${accessToken.value}`
 
-    if (field === 'region') {
-      // Для поля «Регион» — ищем строго уровень 1 ФИАС (субъекты РФ + города федерального значения)
-      url = `/api/v1/suggest/address?${new URLSearchParams({ q: typedVal, limit: '20', from_level: '1', to_level: '1' })}`
-    } else {
-      // Для остальных полей — by-fields с зафиксированными верхними уровнями
-      const params = new URLSearchParams({ limit: '10' })
-      // Зафиксированные поля выше текущего
-      if (byFields.region.trim()) params.set('region', byFields.region.trim())
-
-      // Для федеральных городов (СПб, Москва, Севастополь) регион == город.
-      // Улицы в таких городах хранятся с city=null, поэтому city/settlement НЕ передаём —
-      // фильтрация идёт только по region.
-      const isFederalCitySelected = byFields.city.trim() &&
-        byFields.city.trim().toLowerCase() === byFields.region.trim().toLowerCase()
-
-      if (field !== 'city' && byFields.city.trim() && !isFederalCitySelected) {
-        params.set('city', byFields.city.trim())
-        params.set('settlement', byFields.city.trim())
-      }
-      // Street — фильтр для house и flat (не только для city)
-      if (field !== 'street' && byFields.street.trim())
-        params.set('street', byFields.street.trim())
-      // House — фильтр для flat
-      if (field === 'flat' && byFields.house.trim())
-        params.set('house', byFields.house.trim())
-      // Текущее поле
-      if (field === 'city')   { params.set('city', typedVal); params.set('settlement', typedVal) }
-      if (field === 'street') params.set('street', typedVal)
-      if (field === 'house')  params.set('house',  typedVal)
-      if (field === 'flat')   params.set('flat',   typedVal)
-      url = `/api/v1/suggest/address/by-fields?${params}`
-    }
-
-    const res = await fetch(url, { signal, headers })
-    if (!res.ok) throw new Error(`${res.status}`)
+    // Внутри выбранного объекта ищем только его поддерево: POST-контракт DaData
+    // с locations[].fias_id и ограничением уровней.
+    const useChain = activeTab.value === 'address' && step !== null
+    const res = useChain
+      ? await fetch('/api/v1/suggest/address', {
+          method: 'POST',
+          signal,
+          headers: { ...headers, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: q, count: 7, locations: [{ fias_id: step!.fias }], ...boundPair(step!.level) }),
+        })
+      : await fetch(`/api/v1/suggest/${activeTab.value}?${new URLSearchParams({ q, limit: '7' })}`, { signal, headers })
+    if (!res.ok) throw new Error(String(res.status))
     const data = await res.json()
 
     if (signal.aborted) return
-    let raw = extractResults(data, 'address')
-
-    // Дедупликация + выбор нужных данных по полю
-    if (field === 'region') {
-      const seen = new Set<string>()
-      raw = raw.filter((item: any) => {
-        const key = item?.data?.region
-        if (!key || seen.has(key)) return false
-        seen.add(key); return true
-      })
-    } else if (field === 'city') {
-      const seen = new Set<string>()
-      raw = raw.filter((item: any) => {
-        const key = item?.data?.city || item?.data?.settlement
-        if (!key || seen.has(key)) return false
-        seen.add(key); return true
-      })
-    } else if (field === 'street') {
-      // Дедупликация по street + settlement: "ул Школьная" в SPb и "ул Школьная" в п.Металлострой — разные улицы
-      const seen = new Set<string>()
-      raw = raw.filter((item: any) => {
-        const d = item?.data
-        const key = [d?.street, d?.settlement].filter(Boolean).join('|')
-        if (!key || seen.has(key)) return false
-        seen.add(key); return true
-      })
-    }
-
-    results.value = raw
-    searched.value = true
+    results.value = extractResults(data, activeTab.value)
+    selected.value = results.value[0] ?? null
     activeIdx.value = 0
-    listOpen.value = raw.length > 0
+    fallback.value = false
+    responseMs.value = results.value.length ? Math.max(1, Math.round(performance.now() - started)) : null
+    searched.value = true
   } catch {
     if (signal.aborted) return
-    results.value = []
+    results.value = pickFixtures(activeTab.value, q)
+    selected.value = results.value[0] ?? null
+    activeIdx.value = 0
+    fallback.value = results.value.length > 0
+    responseMs.value = null
     searched.value = true
-    listOpen.value = false
   } finally {
     if (!signal.aborted) loading.value = false
   }
@@ -276,56 +220,81 @@ function extractResults(data: any, tab: TabKey): any[] {
   return Array.isArray(raw) ? raw : []
 }
 
-function fixtureKey(tab: TabKey): string {
-  return tab === 'address/by-fields' ? 'address' : tab
+const CITY_SYNONYMS: Record<string, string> = {
+  'спб': 'санкт-петербург',
+  'питер': 'санкт-петербург',
+  'мск': 'москва',
 }
 
-// ===================== SAVED EXAMPLES (fallback) =====================
+function pickFixtures(tab: TabKey, q: string): any[] {
+  const list = FIXTURES[tab] ?? []
+  const words = q.toLowerCase().split(/[^0-9a-zа-яё]+/i).filter(word => word.length > 1)
+  if (!words.length) return list
+  return list.filter(item => {
+    const haystack = JSON.stringify(item).toLowerCase()
+    return words.every(word => haystack.includes(word) || haystack.includes(CITY_SYNONYMS[word] ?? word))
+  })
+}
+
+// ===================== SAVED EXAMPLES =====================
 const FIXTURES: Record<string, any[]> = {
   address: [
     {
       value: 'г Москва, ул Тверская, д 7',
       unrestricted_value: '125009, Россия, г Москва, ул Тверская, д 7',
       data: {
-        country: 'Россия', country_iso_code: 'RU', postal_code: '125009',
-        federal_district: 'Центральный', region_with_type: 'г Москва',
-        city_with_type: 'г Москва', city_district: 'Тверской', capital_marker: '2',
+        country: 'Россия', postal_code: '125009', federal_district: 'Центральный',
+        region_with_type: 'г Москва', city_with_type: 'г Москва', city_district: 'Тверской',
         street_with_type: 'ул Тверская', house_type: 'д', house: '7',
         fias_id: '0c5b2444-70a0-4932-980c-b4dc0d3f02b5', fias_level: '8',
-        kladr_id: '770000000000123', okato: '45286565000', oktmo: '45382000',
-        tax_office: '7700', region_iso_code: 'RU-MOW', timezone: 'UTC+3',
+        kladr_id: '770000000000123', oktmo: '45382000',
         geo_lat: '55.761667', geo_lon: '37.609167',
-        metro: [{ name: 'Тверская', line: 'Замоскворецкая', distance: 0.3, line_color: '2b7d2b' }],
+        metro: [
+          { name: 'Охотный Ряд', distance: 0.15, line_color: 'e42313' },
+          { name: 'Театральная', distance: 0.3, line_color: '2b7d2b' },
+        ],
       },
     },
     {
-      value: 'г Москва, ул Тверская, д 7, стр 1',
-      unrestricted_value: '125009, Россия, г Москва, ул Тверская, д 7, стр 1',
+      value: 'г Москва, ул Тверская-Ямская 1-я, д 7',
+      unrestricted_value: '125047, Россия, г Москва, ул Тверская-Ямская 1-я, д 7',
       data: {
-        country: 'Россия', country_iso_code: 'RU', postal_code: '125009',
-        federal_district: 'Центральный', region_with_type: 'г Москва',
-        city_with_type: 'г Москва', city_district: 'Тверской', capital_marker: '2',
-        street_with_type: 'ул Тверская', house_type: 'д', house: '7', block: '1',
+        country: 'Россия', postal_code: '125047', federal_district: 'Центральный',
+        region_with_type: 'г Москва', city_with_type: 'г Москва', city_district: 'Тверской',
+        street_with_type: 'ул Тверская-Ямская 1-я', house_type: 'д', house: '7',
         fias_id: '9b1f2d3a-4c5e-4f60-8a71-2b3c4d5e6f70', fias_level: '8',
-        kladr_id: '770000000000124', okato: '45286565000', oktmo: '45382000',
-        region_iso_code: 'RU-MOW', timezone: 'UTC+3',
-        geo_lat: '55.761690', geo_lon: '37.609201',
-        metro: [{ name: 'Тверская', line: 'Замоскворецкая', distance: 0.32, line_color: '2b7d2b' }],
+        kladr_id: '770000000000124', oktmo: '45382000',
+        geo_lat: '55.7701', geo_lon: '37.5921',
+        metro: [{ name: 'Маяковская', distance: 0.4, line_color: '2b7d2b' }],
       },
     },
     {
-      value: 'г Москва, ул Тверская, д 9',
-      unrestricted_value: '125009, Россия, г Москва, ул Тверская, д 9',
+      value: 'г Санкт-Петербург, Невский пр-т, д 28',
+      unrestricted_value: '191025, Россия, г Санкт-Петербург, Невский пр-т, д 28',
       data: {
-        country: 'Россия', country_iso_code: 'RU', postal_code: '125009',
-        federal_district: 'Центральный', region_with_type: 'г Москва',
-        city_with_type: 'г Москва', city_district: 'Тверской', capital_marker: '2',
-        street_with_type: 'ул Тверская', house_type: 'д', house: '9',
+        country: 'Россия', postal_code: '191025', federal_district: 'Северо-Западный',
+        region_with_type: 'г Санкт-Петербург', city_with_type: 'г Санкт-Петербург', city_district: 'Центральный',
+        street_with_type: 'Невский пр-т', house_type: 'д', house: '28',
+        fias_id: 'c2deb16a-0330-4f05-821f-1d09c93331e6', fias_level: '8',
+        kladr_id: '780000000000128', oktmo: '40908000',
+        geo_lat: '59.9343', geo_lon: '30.3351',
+        metro: [
+          { name: 'Невский проспект', distance: 0.2, line_color: '2b7d2b' },
+          { name: 'Гостиный двор', distance: 0.35, line_color: '2b7d2b' },
+        ],
+      },
+    },
+    {
+      value: 'г Москва, ул Тверская-Ямская 2-я, д 7',
+      unrestricted_value: '125047, Россия, г Москва, ул Тверская-Ямская 2-я, д 7',
+      data: {
+        country: 'Россия', postal_code: '125047', federal_district: 'Центральный',
+        region_with_type: 'г Москва', city_with_type: 'г Москва', city_district: 'Тверской',
+        street_with_type: 'ул Тверская-Ямская 2-я', house_type: 'д', house: '7',
         fias_id: '1a2b3c4d-5e6f-4071-8293-a4b5c6d7e8f9', fias_level: '8',
-        kladr_id: '770000000000125', okato: '45286565000', oktmo: '45382000',
-        region_iso_code: 'RU-MOW', timezone: 'UTC+3',
-        geo_lat: '55.762011', geo_lon: '37.609874',
-        metro: [{ name: 'Тверская', line: 'Замоскворецкая', distance: 0.35, line_color: '2b7d2b' }],
+        kladr_id: '770000000000125', oktmo: '45382000',
+        geo_lat: '55.7712', geo_lon: '37.5903',
+        metro: [{ name: 'Белорусская', distance: 0.5, line_color: '2b7d2b' }],
       },
     },
   ],
@@ -333,14 +302,12 @@ const FIXTURES: Record<string, any[]> = {
     {
       value: 'ООО «Ромашка»',
       data: {
-        name: { full_with_opf: 'Общество с ограниченной ответственностью «Ромашка»', short_with_opf: 'ООО «Ромашка»' },
+        name: { full_with_opf: 'Общество с ограниченной ответственностью «Ромашка»' },
         inn: '7701234567', ogrn: '1027700123456', kpp: '770101001',
-        type: 'LEGAL', category: 'SMALL',
-        state: { status: 'ACTIVE', registration_date: '2002-11-04' },
-        address: '125009, г Москва, ул Тверская, д 7',
-        management: { post: 'Генеральный директор', name: 'Иванов Иван Иванович' },
-        okveds: [{ code: '62.01', name: 'Разработка компьютерного программного обеспечения', main: true }],
-        employees: { year: 2025, count: 42 },
+        state: { status: 'ACTIVE' }, address: '125009, г Москва, ул Тверская, д 7',
+        management: { name: 'Иванов Иван Иванович' },
+        okveds: [{ code: '62.01', name: 'Разработка компьютерного ПО', main: true }],
+        employees: { count: 42 },
       },
     },
   ],
@@ -352,13 +319,12 @@ const FIXTURES: Record<string, any[]> = {
         bic: '044525225', swift: 'SABRRUMM', inn: '7707083893',
         corrAccount: '30101810400000000225', opf: 'ПАО',
         address: { value: '117997, г Москва, ул Вавилова, д 19' },
-        state: { status: 'ACTIVE' },
       },
     },
   ],
   fio: [
-    { value: 'Иванов Иван Иванович', gender: 'MALE' },
-    { value: 'Иванова Мария Петровна', gender: 'FEMALE' },
+    { value: 'Иванов Иван Иванович', gender: 'MALE', data: { surname: 'Иванов', name: 'Иван', patronymic: 'Иванович' } },
+    { value: 'Иванова Мария Петровна', gender: 'FEMALE', data: { surname: 'Иванова', name: 'Мария', patronymic: 'Петровна' } },
   ],
   metro: [
     { name: 'Тверская', line_name: 'Замоскворецкая', city: 'Москва' },
@@ -371,11 +337,7 @@ const FIXTURES: Record<string, any[]> = {
   ],
   okved: [
     { value: 'Разработка компьютерного программного обеспечения', code: '62.01', section: 'J' },
-    { value: 'Деятельность консультативная в области компьютерных технологий', code: '62.02', section: 'J' },
-  ],
-  oktmo: [
-    { value: 'Москва', code: '45000000' },
-    { value: 'Новосибирск', code: '50701000' },
+    { value: 'Деятельность консультативная в области ИТ', code: '62.02', section: 'J' },
   ],
   fms: [
     { value: 'ОУФМС России по г. Москве', code: '770-001' },
@@ -384,343 +346,7 @@ const FIXTURES: Record<string, any[]> = {
 }
 
 // ===================== LABELS =====================
-function primaryLabel(item: any, tab: TabKey = activeTab.value): string {
-  if (tab === 'metro') return cleanDisplay(item?.name) ?? ''
-  // Адрес показываем ровно тем значением, которое вернул API, без пересборки
-  // из отдельных полей: иначе UI расходится с JSON (contract REQ-1).
-  if (tab === 'address' || tab === 'address/by-fields') {
-    return cleanDisplay(item?.value) ?? cleanDisplay(item?.unrestricted_value) ?? ''
-  }
-  return cleanDisplay(item?.value) ?? ''
-}
-
-function secondaryLabel(item: any, tab: TabKey = activeTab.value): string | null {
-  const d = item?.data
-  // В режиме by-fields — контекст для понимания, где находится результат
-  if (tab === 'address/by-fields') {
-    switch (activeField.value) {
-      case 'region': {
-        // Показываем тип региона (обл / г / край)
-        const parts = [d?.country].filter(Boolean)
-        return parts.join(' · ') || null
-      }
-      case 'city': {
-        // Регион как контекст
-        return d?.region || null
-      }
-      case 'street': {
-        // Показываем город и посёлок если есть: "г Санкт-Петербург, п Металлострой"
-        const parts: string[] = []
-        if (d?.city) parts.push(d.city)
-        if (d?.settlement && d.settlement !== d.city) parts.push(d.settlement)
-        return parts.join(', ') || null
-      }
-      case 'house': {
-        return [d?.city || d?.settlement].filter(Boolean).join(', ') || null
-      }
-      default: return null
-    }
-  }
-  switch (tab) {
-    case 'address': {
-      const parts: string[] = []
-      const postal = cleanDisplay(d?.postal_code)
-      const metroName = cleanDisplay(d?.metro?.[0]?.name)
-      if (postal) parts.push(postal)
-      if (metroName) {
-        const distance = d?.metro?.[0]?.distance
-        parts.push(`${distance != null ? Number(distance).toFixed(1) : '?'} км до м. ${metroName}`)
-      } else {
-        const place = cleanDisplay(d?.city) ?? cleanDisplay(d?.settlement) ?? cleanDisplay(d?.region)
-        if (place) parts.push(place)
-      }
-      return parts.join(' · ') || null
-    }
-    case 'party': {
-      const parts: string[] = []
-      if (d?.inn) parts.push(`ИНН ${d.inn}`)
-      if (d?.state?.status === 'ACTIVE') parts.push('действующая')
-      else if (d?.state?.status) parts.push('недействующая')
-      return parts.join(' · ') || null
-    }
-    case 'bank': {
-      const parts: string[] = []
-      if (d?.bic) parts.push(`БИК ${d.bic}`)
-      if (d?.address?.value) parts.push(d.address.value.split(',')[0].trim())
-      return parts.join(' · ') || null
-    }
-    case 'fio':
-      return item?.gender === 'MALE' ? 'муж.' : item?.gender === 'FEMALE' ? 'жен.' : null
-    case 'fio/surname': case 'fio/name': case 'fio/patronymic':
-      return item?.partOfSpeech ? String(item.partOfSpeech).toLowerCase() : null
-    case 'metro':
-      return [item?.line_name, item?.city].filter(Boolean).join(' · ') || null
-    case 'car':
-      return item?.country || null
-    case 'okved':
-      return [item?.code, item?.section].filter(Boolean).join(' · ') || null
-    case 'oktmo': case 'fms':
-      return item?.code || null
-    default:
-      return null
-  }
-}
-
-// ===================== SELECTION =====================
-const displayItem = computed(() => {
-  if (selectedItem.value) return selectedItem.value
-  if (listOpen.value && results.value.length) return results.value[activeIdx.value] ?? null
-  return null
-})
-
-const resultFields = computed(() => displayItem.value ? detailFields(displayItem.value, activeTab.value) : [])
-
-function selectItem(item: any, idx: number) {
-  selectedItem.value = item
-  activeIdx.value    = idx
-  results.value      = []
-  listOpen.value     = false
-  copied.value       = false
-  currentAbortController?.abort()
-  currentAbortController = null
-  clearTimeout(debounceTimer)
-
-  if (activeTab.value === 'address/by-fields') {
-    const d = item?.data
-    if (d) {
-      const isFederalCity = d.region_type === 'г'
-      // Запрещаем watch запускать fetch — мы сами программно меняем поля
-      skipByFieldsFetch.value = true
-
-      switch (activeField.value) {
-        case 'region':
-          byFields.region = d.region ?? ''
-          // Города федерального значения (СПб, Москва): регион == город
-          if (isFederalCity) byFields.city = d.region ?? ''
-          byFields.street = ''
-          byFields.house  = ''
-          byFields.flat   = ''
-          break
-
-        case 'city':
-          // Авто-заполняем регион из выбранного города
-          if (d.region) byFields.region = d.region
-          byFields.city   = d.city || d.city_with_type?.replace(/^(г|пгт|с|д|п)\s+/, '') || d.settlement || ''
-          byFields.street = ''
-          byFields.house  = ''
-          byFields.flat   = ''
-          break
-
-        case 'street':
-          // Авто-заполняем регион и город при выборе улицы.
-          // Предпочитаем settlement (п Металлострой > г Санкт-Петербург) — иначе при поиске домов
-          // нельзя отличить "ул Школьная в п Металлострой" от "ул Школьная в главном городе".
-          if (d.region) byFields.region = d.region
-          byFields.city   = d.settlement || d.city || ''
-          byFields.street = d.street ?? ''
-          byFields.house  = ''
-          byFields.flat   = ''
-          break
-
-        case 'house':
-          // Авто-заполняем регион, город и улицу при выборе дома.
-          // Аналогично: settlement важнее city для точной фильтрации квартир.
-          if (d.region) byFields.region = d.region
-          byFields.city   = d.settlement || d.city || ''
-          if (d.street) byFields.street = d.street
-          byFields.house = d.house ?? ''
-          byFields.flat  = ''
-          break
-
-        case 'flat':
-          byFields.flat = d.flat ?? ''
-          break
-
-        default:
-          byFields.region = d.region ?? ''
-          byFields.city   = d.city || (isFederalCity ? d.region : '') || d.settlement || ''
-          byFields.street = d.street ?? ''
-          byFields.house  = d.house  ?? ''
-          byFields.flat   = d.flat   ?? ''
-      }
-    }
-    // В by-fields режиме query не используется
-    return
-  }
-
-  // Обычный режим
-  skipNextFetch.value = true
-  query.value = primaryLabel(item, activeTab.value)
-}
-
-function clearSelection() {
-  selectedItem.value = null
-  copied.value = false
-}
-
-async function copyJson() {
-  if (!displayItem.value) return
-  try {
-    await navigator.clipboard.writeText(JSON.stringify(displayItem.value, null, 2))
-    copied.value = true
-    setTimeout(() => { copied.value = false }, 2000)
-  } catch { /* clipboard недоступен — кнопка просто не подтверждает */ }
-}
-
-// ===================== KEYBOARD =====================
-const activeOptionId = computed(() =>
-  listOpen.value && results.value.length ? `sg-opt-${activeIdx.value}` : undefined
-)
-
-function onInputKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape') {
-    if (listOpen.value) {
-      listOpen.value = false
-      e.preventDefault()
-    }
-    return
-  }
-  if (!results.value.length) return
-  if (e.key === 'ArrowDown') {
-    e.preventDefault()
-    listOpen.value = true
-    activeIdx.value = (activeIdx.value + 1) % results.value.length
-  } else if (e.key === 'ArrowUp') {
-    e.preventDefault()
-    listOpen.value = true
-    activeIdx.value = (activeIdx.value - 1 + results.value.length) % results.value.length
-  } else if (e.key === 'Home') {
-    if (!listOpen.value) return
-    e.preventDefault()
-    activeIdx.value = 0
-  } else if (e.key === 'End') {
-    if (!listOpen.value) return
-    e.preventDefault()
-    activeIdx.value = results.value.length - 1
-  } else if (e.key === 'Enter') {
-    if (!listOpen.value) return
-    const item = results.value[activeIdx.value]
-    if (item) {
-      e.preventDefault()
-      selectItem(item, activeIdx.value)
-    }
-  }
-}
-
-const tabEls = ref<Array<HTMLButtonElement | null>>([])
-function setTabEl(el: any, i: number) { tabEls.value[i] = el as HTMLButtonElement | null }
-
-function selectTab(key: TabKey) {
-  activeTab.value = key
-}
-
-function onTabKeydown(e: KeyboardEvent, i: number) {
-  const arrows: Record<string, number> = {
-    ArrowRight: (i + 1) % tabs.length,
-    ArrowLeft: (i - 1 + tabs.length) % tabs.length,
-    Home: 0,
-    End: tabs.length - 1,
-  }
-  const next = arrows[e.key]
-  if (next === undefined) return
-  e.preventDefault()
-  selectTab(tabs[next].key)
-  nextTick(() => tabEls.value[next]?.focus())
-}
-
-function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
-function pickType(tab: TabKey) {
-  selectTab(tab)
-  nextTick(() => {
-    demoRef.value?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
-  })
-}
-
-// ===================== STATUS =====================
-const statusText = computed(() => {
-  if (loading.value) return 'Ищем варианты…'
-  if (isByFields.value) {
-    if (!activeField.value) return 'Заполните поля — подсказки появятся по мере ввода'
-    if (listOpen.value) return `Найдено: ${results.value.length}`
-    if (searched.value) return 'Ничего не найдено — уточните запрос'
-    return 'Начните вводить значение'
-  }
-  if (listOpen.value) return `Найдено: ${results.value.length}`
-  if (searched.value) return 'Ничего не найдено — измените запрос'
-  if (query.value.trim().length < 2) return 'Введите минимум 2 символа'
-  return 'Готово к поиску — нажмите Enter'
-})
-
-const demoEndpoint = computed(() => {
-  switch (activeTab.value) {
-    case 'address/by-fields': return 'GET /v1/suggest/address/by-fields'
-    case 'address': return 'GET /v1/suggest/address'
-    case 'party':   return 'GET /v1/suggest/party'
-    case 'bank':    return 'GET /v1/suggest/bank'
-    case 'fio':     return 'GET /v1/suggest/fio'
-    case 'metro':   return 'GET /v1/suggest/metro'
-    case 'car':     return 'GET /v1/suggest/car'
-    case 'okved':   return 'GET /v1/suggest/okved'
-    case 'oktmo':   return 'GET /v1/suggest/oktmo'
-    case 'fms':     return 'GET /v1/suggest/fms'
-    default:        return `GET /v1/suggest/${activeTab.value}`
-  }
-})
-
-// ===================== TYPES / CONTENT =====================
-interface TypeCard { key: string; tab?: TabKey; name: string; endpoint: string; desc: string; short: string; doc?: string }
-
-const types: TypeCard[] = [
-  { key: 'address',      tab: 'address',           name: 'Адрес строкой',   endpoint: '/v1/suggest/address',           desc: 'Город, улица, дом, квартира — свободный ввод',              short: 'АД', doc: '/docs/suggest-address' },
-  { key: 'by-fields',    tab: 'address/by-fields', name: 'Адрес по полям',  endpoint: '/v1/suggest/address/by-fields', desc: 'Каскадный поиск: регион → город → улица → дом',              short: 'ПО', doc: '/docs/suggest-address' },
-  { key: 'party',        tab: 'party',             name: 'Компании',        endpoint: '/v1/suggest/party',             desc: 'По ИНН, ОГРН и названию из ЕГРЮЛ',                            short: 'КО', doc: '/docs/suggest-party' },
-  { key: 'bank',         tab: 'bank',              name: 'Банки',           endpoint: '/v1/suggest/bank',              desc: 'БИК, SWIFT и название из справочника ЦБ',                     short: 'БА', doc: '/docs/suggest-bank' },
-  { key: 'fio',          tab: 'fio',               name: 'ФИО',             endpoint: '/v1/suggest/fio',               desc: 'Полное имя с определением пола',                              short: 'ФИ', doc: '/docs/suggest-fio' },
-  { key: 'metro',        tab: 'metro',             name: 'Метро',           endpoint: '/v1/suggest/metro',             desc: 'Станции с линией и координатами',                             short: 'МЕ', doc: '/docs/suggest-metro' },
-  { key: 'car',          tab: 'car',               name: 'Авто',            endpoint: '/v1/suggest/car',               desc: 'Марки и модели автомобилей',                                  short: 'АВ' },
-  { key: 'okved',        tab: 'okved',             name: 'ОКВЭД',           endpoint: '/v1/suggest/okved',             desc: 'Коды видов экономической деятельности',                       short: 'ОК', doc: '/docs/suggest-okved' },
-  { key: 'oktmo',        tab: 'oktmo',             name: 'ОКТМО',           endpoint: '/v1/suggest/oktmo',             desc: 'Коды территорий муниципальных образований',                   short: 'МО', doc: '/docs/suggest-oktmo' },
-  { key: 'fms',          tab: 'fms',               name: 'ФМС',             endpoint: '/v1/suggest/fms',               desc: 'Подразделения МВД для паспортных данных',                     short: 'ФМ', doc: '/docs/suggest-fms' },
-]
-
-const useCases = [
-  { title: 'Регистрация и оформление заказа', desc: 'Меньше ошибок в формах — выше конверсия: адрес и ФИО подставляются из подсказок.' },
-  { title: 'Заполнение договоров и счетов',   desc: 'Реквизиты компании по одному ИНН — без ручной перепечатки из ЕГРЮЛ.' },
-  { title: 'KYC и проверка контрагентов',     desc: 'Подсказка по компании сразу отдаёт статус, адрес и руководителя.' },
-  { title: 'Доставка и логистика',            desc: 'Адреса с координатами и индексом — для расчёта зон доставки.' },
-]
-
-const codeRequest = `curl "https://api.apihub.ru/v1/suggest/address?q=\\
-Москва%2C%20Тверская%207&limit=3" \\
-  -H "Authorization: Bearer $APIHUB_API_KEY"`
-
-const codeResponse = `{
-  "success": true,
-  "data": [
-    {
-      "value": "г Москва, ул Тверская, д 7",
-      "unrestricted_value": "125009, Россия, г Москва, ул Тверская, д 7",
-      "data": {
-        "postal_code": "125009",
-        "region_with_type": "г Москва",
-        "city_with_type": "г Москва",
-        "street_with_type": "ул Тверская",
-        "house_type": "д",
-        "house": "7",
-        "fias_id": "0c5b2444-…",
-        "geo_lat": "55.761667",
-        "geo_lon": "37.609167"
-      }
-    }
-  ],
-  "requestId": "3f9c1a7e"
-}`
-
-// ===================== DETAIL FIELDS =====================
-function cleanDisplay(value: any): string | null {
+function clean(value: any): string | null {
   if (value === null || value === undefined) return null
   if (typeof value === 'string') {
     const s = value.trim()
@@ -731,696 +357,777 @@ function cleanDisplay(value: any): string | null {
   return null
 }
 
-function displayValue(value: any): string | null {
-  const scalar = cleanDisplay(value)
-  if (scalar !== null) return scalar
-  if (Array.isArray(value)) {
-    const parts = value
-      .map(displayValue)
-      .filter((part): part is string => part !== null)
-    return parts.length ? parts.join(', ') : null
-  }
-  if (value && typeof value === 'object') {
-    const json = JSON.stringify(value)
-    return json && json !== '{}' ? json : null
-  }
-  return null
-}
-
-const FIAS_LEVEL_LABELS: Record<string, string> = {
-  '0': 'страна', '1': 'регион', '3': 'район', '4': 'город',
-  '5': 'район города', '6': 'населенный пункт', '7': 'улица',
-  '8': 'дом', '9': 'квартира', '65': 'планировочная структура',
-  '75': 'земельный участок',
-}
-
-const TIMEZONE_LABELS: Record<string, string> = {
-  'UTC+2': 'Калининградское время (UTC+2)',
-  'UTC+3': 'Московское время (UTC+3)',
-  'UTC+4': 'Самарское время (UTC+4)',
-  'UTC+5': 'Екатеринбургское время (UTC+5)',
-  'UTC+6': 'Омское время (UTC+6)',
-  'UTC+7': 'Красноярское время (UTC+7)',
-  'UTC+8': 'Иркутское время (UTC+8)',
-  'UTC+9': 'Якутское время (UTC+9)',
-  'UTC+10': 'Владивостокское время (UTC+10)',
-  'UTC+11': 'Магаданское время (UTC+11)',
-  'UTC+12': 'Камчатское время (UTC+12)',
-}
-
 function withType(type: any, value: any): string | null {
-  const v = cleanDisplay(value)
+  const v = clean(value)
   if (!v) return null
-  const t = cleanDisplay(type)
+  const t = clean(type)
   return t ? `${t} ${v}` : v
 }
 
-function flatWithType(type: any, value: any): string | null {
-  const v = cleanDisplay(value)
-  if (!v) return null
-  const t = cleanDisplay(type)
-  if (!t || t === 'кв' || t === 'квартира') return v
-  return `${t} ${v}`
+function primaryLabel(item: any, tab: TabKey = activeTab.value): string {
+  if (tab === 'metro') return clean(item?.name) ?? ''
+  if (tab === 'address') return clean(item?.value) ?? clean(item?.unrestricted_value) ?? ''
+  return clean(item?.value) ?? clean(item?.data?.name?.full_with_opf) ?? ''
 }
 
-function fiasLevelLabel(level: any): string | null {
-  if (level == null) return null
-  return FIAS_LEVEL_LABELS[String(level)] ?? null
-}
-
-function timezoneLabel(value: any): string | null {
-  const tz = cleanDisplay(value)
-  if (!tz) return null
-  return TIMEZONE_LABELS[tz] ?? tz
-}
-
-function coordinateKind(level: any): string {
-  const key = level == null ? '' : String(level)
-  if (key === '1') return 'регион'
-  if (key === '4') return 'город'
-  if (key === '6') return 'населенный пункт'
-  if (key === '7') return 'улица'
-  if (key === '8' || key === '9') return 'точные'
-  if (key === '65') return 'планировочная структура'
-  return ''
-}
-
-function addressFields(item: any) {
+function secondaryLabel(item: any, tab: TabKey = activeTab.value): string | null {
   const d = item?.data
-  if (!d) return []
-  const fields: any[] = []
-  const core = (label: string, value: any, opts: any = {}) => {
-    fields.push({ label, value: displayValue(value) ?? '—', ...opts })
+  if (tab === 'address') {
+    return [clean(d?.postal_code), clean(d?.city_district)].filter(Boolean).join(', ') || null
   }
-  const optional = (label: string, value: any, opts: any = {}) => {
-    const v = displayValue(value)
-    if (v !== null) fields.push({ label, value: v, ...opts })
-  }
+  if (tab === 'party') return [d?.inn ? `ИНН ${d.inn}` : null, clean(d?.address)].filter(Boolean).join(' · ') || null
+  if (tab === 'bank') return [d?.bic ? `БИК ${d.bic}` : null, clean(d?.address?.value)].filter(Boolean).join(' · ') || null
+  if (tab === 'fio') return item?.gender === 'MALE' ? 'муж.' : item?.gender === 'FEMALE' ? 'жен.' : null
+  if (tab === 'metro') return [clean(item?.line_name), clean(item?.city)].filter(Boolean).join(' · ') || null
+  if (tab === 'car') return clean(item?.country)
+  if (tab === 'okved') return [clean(item?.code), clean(item?.section)].filter(Boolean).join(' · ') || null
+  if (tab === 'fms') return clean(item?.code)
+  return null
+}
 
-  fields.push({ label: 'Адрес по частям', type: 'section' })
-  core('Страна', d.country ?? 'Россия')
-  core('Индекс', d.postal_code)
-  core('Фед. округ', d.federal_district)
-  core('Регион', d.region_with_type ?? d.region)
-  core('Район', d.city_district ?? d.area)
+// ===================== RESULT VIEW =====================
+interface CardRow { label: string; value: string; href?: string }
+interface CardSection { title: string; rows: CardRow[] }
 
-  let place = cleanDisplay(d.city_with_type) ?? cleanDisplay(d.settlement_with_type)
-  const placeNotes: string[] = []
-  if (String(d.capital_marker) === '2') placeNotes.push('центр региона')
-  else if (String(d.capital_marker) === '1') placeNotes.push('центр района')
-  if (Array.isArray(d.history_values) && d.history_values.length) {
-    const history = d.history_values.map(cleanDisplay).filter(Boolean)
-    if (history.length) placeNotes.push(`бывш. ${history.join(', ')}`)
-  }
-  if (placeNotes.length) place = [place, ...placeNotes].filter(Boolean).join(' · ')
-  core('Город / н.п.', place)
-  core('Улица', d.street_with_type ?? d.street)
-  core('Дом', withType(d.house_type, d.house))
-  core('Корпус', withType(d.block_type, d.block))
+interface ResultView {
+  title: string
+  chips: string[]
+  meta: string | null
+  sections: CardSection[]
+  mapHref: string | null
+}
 
-  const flat = flatWithType(d.flat_type, d.flat)
-  const flatArea = d.flat_area != null ? `${Number(d.flat_area).toFixed(1)} м²` : null
-  core('Квартира', flat ? [flat, flatArea].filter(Boolean).join(' · ') : flatArea)
+function cardRow(label: string, value: any, href?: string): CardRow | null {
+  const v = clean(value)
+  return v ? { label, value: v, href } : null
+}
 
-  fields.push({ label: 'Дополнительная информация', type: 'section' })
-  const actuality = String(d.fias_actuality_state)
-  const actualitySuffix = actuality === '0' ? ' (актуальный)'
-    : actuality === '99' ? ' (удалён)' : ''
-  optional('Код ФИАС (ГАР)', d.fias_id ? `${d.fias_id}${actualitySuffix}` : null)
-  optional('Часовой пояс', timezoneLabel(d.timezone))
+function cardSection(title: string, rows: Array<CardRow | null>): CardSection | null {
+  const filled = rows.filter((row): row is CardRow => row !== null)
+  return filled.length ? { title, rows: filled } : null
+}
 
-  const metro = Array.isArray(d.metro) ? d.metro[0] : null
-  if (metro) {
-    const name = cleanDisplay(metro.name)
-    if (name) {
-      const distance = metro.distance != null ? `${Number(metro.distance).toFixed(1)} км` : null
-      optional('Ближайшее метро', distance ? `${name} (${distance})` : name, {
-        color: metro.line_color ? `#${metro.line_color}` : undefined,
-      })
+const FIAS_LEVELS: Record<string, string> = {
+  '1': 'регион', '3': 'район', '4': 'город', '5': 'район города',
+  '6': 'населённый пункт', '7': 'улица', '8': 'дом', '9': 'помещение',
+}
+
+function fiasLevel(level: any): string | null {
+  if (level === null || level === undefined) return null
+  const label = FIAS_LEVELS[String(level)]
+  return label ? `${level} (${label})` : String(level)
+}
+
+function historyText(values: any): string | null {
+  if (!Array.isArray(values) || !values.length) return null
+  return values.map((v: any) => clean(v)).filter(Boolean).join(', ')
+}
+
+function metroText(metro: any): string | null {
+  if (!Array.isArray(metro) || !metro.length) return null
+  return metro.slice(0, 3).map((m: any) => {
+    const name = clean(m?.name)
+    if (!name) return null
+    const dist = m?.distance != null ? `${Math.round(Number(m.distance) * 1000)} м` : null
+    return `м. ${name}${dist ? ` — ${dist}` : ''}`
+  }).filter(Boolean).join(', ')
+}
+
+const view = computed<ResultView | null>(() => {
+  const item = selected.value
+  if (!item) return null
+  const tab = activeTab.value
+  const d = item.data ?? {}
+
+  if (tab === 'address') {
+    const metro = metroText(d.metro)
+    const coords = d.geo_lat != null && d.geo_lon != null ? `${d.geo_lat}, ${d.geo_lon}` : null
+    const mapHref = coords
+      ? `https://yandex.ru/maps/?pt=${d.geo_lon},${d.geo_lat}&z=17&l=map`
+      : null
+
+    const sections = [
+      cardSection('Адрес', [
+        cardRow('Регион', d.region_with_type ?? d.region),
+        cardRow('Район', d.city_district ?? d.area),
+        cardRow('Город', d.city_with_type ?? d.settlement_with_type),
+        cardRow('Улица', d.street_with_type ?? d.street),
+        cardRow('Дом', withType(d.house_type, d.house)),
+        cardRow('Корпус', withType(d.block_type, d.block)),
+        cardRow('Квартира', d.flat),
+      ]),
+      cardSection('Дополнительно', [
+        cardRow('Страна', d.country),
+        cardRow('Индекс', d.postal_code),
+        cardRow('Фед. округ', d.federal_district),
+        cardRow('Метро', metro),
+        cardRow('Часовой пояс', d.timezone),
+        cardRow('Координаты', coords, mapHref ?? undefined),
+        cardRow('Кадастровый номер', d.flat_cadnum ?? d.house_cadnum),
+        cardRow('Квартир в доме', d.house_flat_count),
+        cardRow('Уровень ФИАС', fiasLevel(d.fias_level)),
+        cardRow('Прежние названия', historyText(d.history_values)),
+        cardRow('ОКАТО', d.okato),
+        cardRow('ИФНС', d.tax_office),
+      ]),
+      cardSection('Идентификаторы', [
+        cardRow('ФИАС ID', d.fias_id),
+        cardRow('КЛАДР', d.kladr_id),
+        cardRow('ОКТМО', d.oktmo),
+      ]),
+    ].filter((s): s is CardSection => s !== null)
+
+    return {
+      title: primaryLabel(item),
+      chips: [String(d.fias_actuality_state ?? '0') === '0' ? 'Актуальный' : null, clean(d.postal_code)].filter(Boolean) as string[],
+      meta: metro,
+      sections,
+      mapHref,
     }
   }
 
-  optional('Кадастровый номер', d.flat_cadnum ?? d.house_cadnum)
-  const level = d.fias_level
-  const levelLabel = fiasLevelLabel(level)
-  optional('Уровень по ФИАС', level != null
-    ? `${level}${levelLabel ? ` (${levelLabel})` : ''}`
-    : null)
-  if (d.geo_lat != null && d.geo_lon != null) {
-    const kind = coordinateKind(level)
-    optional('Геокоординаты', `${d.geo_lat}, ${d.geo_lon}${kind ? ` (${kind})` : ''}`, {
-      href: `https://maps.yandex.ru/?text=${d.geo_lat},${d.geo_lon}`,
-    })
-  }
-  optional('ISO-код', d.region_iso_code
-    ? `${d.country_iso_code} / ${d.region_iso_code}`
-    : d.country_iso_code)
-  optional('Geoname ID', d.geoname_id)
-  optional('Код КЛАДР', d.kladr_id)
-  optional('Код ОКАТО', d.okato)
-  optional('Код ОКТМО', d.oktmo)
-  optional('Код ИФНС', d.tax_office)
-
-  return fields
-}
-
-function partyFields(item: any) {
-  const d = item?.data
-  if (!d) return []
-  const mgmt = [d.management?.post, d.management?.name].filter(Boolean).join(': ')
-  const fmtMoney = (v: any) => v != null ? Number(v).toLocaleString('ru-RU') + ' ₽' : null
-  const fmtNum   = (v: any) => v != null ? Number(v).toLocaleString('ru-RU') : null
-  const mainOkved = d.okveds?.find((o: any) => o.main)
-  const otherOkveds = (d.okveds ?? []).filter((o: any) => !o.main)
-
-  const rows: any[] = [
-    { label: 'Общие сведения', type: 'section' },
-    { label: 'Название',         value: d.name?.full_with_opf ?? item.value, wide: true },
-    { label: 'Краткое',          value: d.name?.short_with_opf },
-    { label: 'ИНН',              value: d.inn },
-    { label: 'ОГРН',             value: d.ogrn },
-    { label: 'КПП',              value: d.kpp },
-    { label: 'Тип',              value: d.type === 'INDIVIDUAL' ? 'ИП (Индивидуальный предприниматель)' : d.type === 'LEGAL' ? 'ЮЛ (Юридическое лицо)' : d.type },
-    { label: 'Категория МСП',    value: d.category === 'MICRO' ? 'Микро' : d.category === 'SMALL' ? 'Малое' : d.category === 'MEDIUM' ? 'Среднее' : d.category },
-    { label: 'Статус',           value: d.state?.status === 'ACTIVE' ? '✓ Действующая' : d.state?.status },
-    { label: 'Дата регистрации', value: d.state?.registration_date },
-    { label: 'Адрес',            value: d.address, wide: true },
-    { label: 'Руководитель',     value: mgmt || null },
-  ]
-
-  // ОКВЭД
-  if (mainOkved || d.okved) {
-    rows.push({ label: 'ОКВЭД', type: 'section' })
-    rows.push({ label: 'Основной код',   value: mainOkved?.code ?? d.okved })
-    if (mainOkved?.name) rows.push({ label: 'Вид деятельности', value: mainOkved.name, wide: true })
-    if (otherOkveds.length) {
-      rows.push({
-        label: `Дополнительные (${otherOkveds.length})`,
-        value: otherOkveds.map((o: any) => o.name ? `${o.code} — ${o.name}` : o.code).join('\n'),
-        wide: true,
-        pre: true,
-      })
+  if (tab === 'party') {
+    const mainOkved = d.okveds?.[0]
+    return {
+      title: clean(d.name?.full_with_opf) ?? primaryLabel(item),
+      chips: [d.state?.status === 'ACTIVE' ? 'Действующая' : null, clean(d.inn)].filter(Boolean) as string[],
+      meta: clean(d.address),
+      sections: [
+        cardSection('Реквизиты', [
+          cardRow('ИНН', d.inn),
+          cardRow('ОГРН', d.ogrn),
+          cardRow('КПП', d.kpp),
+          cardRow('Руководитель', d.management?.name),
+          cardRow('Численность', d.employees?.count != null ? `${d.employees.count} чел.` : null),
+          cardRow('ОКВЭД', mainOkved ? `${mainOkved.code} — ${mainOkved.name}` : null),
+        ]),
+      ].filter((s): s is CardSection => s !== null),
+      mapHref: null,
     }
   }
 
-  // Финансы (BFO)
-  if (d.finance) {
-    const f = d.finance
-    rows.push({ label: `Финансы (${f.year ?? ''})`, type: 'section' })
-    if (f.income  != null) rows.push({ label: 'Выручка',        value: fmtMoney(f.income) })
-    if (f.expense != null) rows.push({ label: 'Расходы',        value: fmtMoney(f.expense) })
-    if (f.profit  != null) rows.push({ label: 'Прибыль/убыток', value: fmtMoney(f.profit) })
-  }
-
-  // Налоги (paytax)
-  if (d.taxes) {
-    const t = d.taxes
-    rows.push({ label: `Налоги (${t.year ?? ''})`, type: 'section' })
-    if (t.total != null) rows.push({ label: 'Всего уплачено', value: fmtMoney(t.total) })
-    const bt = t.by_type
-    if (bt) {
-      if (bt.vat        != null) rows.push({ label: 'НДС',             value: fmtMoney(bt.vat) })
-      if (bt.profit_tax != null) rows.push({ label: 'Налог на прибыль',value: fmtMoney(bt.profit_tax) })
-      if (bt.ndfl       != null) rows.push({ label: 'НДФЛ',            value: fmtMoney(bt.ndfl) })
-      if (bt.property   != null) rows.push({ label: 'Имущество',       value: fmtMoney(bt.property) })
-      if (bt.transport  != null) rows.push({ label: 'Транспортный',    value: fmtMoney(bt.transport) })
-      if (bt.social     != null) rows.push({ label: 'Соц. взносы',     value: fmtMoney(bt.social) })
+  if (tab === 'bank') {
+    return {
+      title: clean(d.name?.full) ?? primaryLabel(item),
+      chips: [d.bic ? `БИК ${d.bic}` : null].filter(Boolean) as string[],
+      meta: clean(d.address?.value),
+      sections: [
+        cardSection('Реквизиты', [
+          cardRow('БИК', d.bic),
+          cardRow('SWIFT', d.swift),
+          cardRow('ИНН', d.inn),
+          cardRow('Корсчёт', d.corrAccount),
+          cardRow('ОПФ', d.opf),
+          cardRow('Адрес', d.address?.value),
+        ]),
+      ].filter((s): s is CardSection => s !== null),
+      mapHref: null,
     }
   }
 
-  // Сотрудники (СНР)
-  if (d.employees) {
-    const e = d.employees
-    rows.push({ label: `Сотрудники (${e.year ?? ''})`, type: 'section' })
-    if (e.count    != null) rows.push({ label: 'Численность',   value: fmtNum(e.count) + ' чел.' })
-    if (e.tax_modes?.length) rows.push({ label: 'Налоговые режимы', value: e.tax_modes.join(', ') })
+  if (tab === 'fio') {
+    return {
+      title: primaryLabel(item),
+      chips: [item.gender === 'MALE' ? 'Мужской' : item.gender === 'FEMALE' ? 'Женский' : null].filter(Boolean) as string[],
+      meta: null,
+      sections: [
+        cardSection('ФИО', [
+          cardRow('Фамилия', d.surname),
+          cardRow('Имя', d.name),
+          cardRow('Отчество', d.patronymic),
+          cardRow('Пол', item.gender === 'MALE' ? 'мужской' : item.gender === 'FEMALE' ? 'женский' : null),
+        ]),
+      ].filter((s): s is CardSection => s !== null),
+      mapHref: null,
+    }
   }
 
-  // Задолженности (Деталь АМ)
-  if (d.debt) {
-    const db = d.debt
-    rows.push({ label: `Долги (на ${db.as_of ?? '—'})`, type: 'section' })
-    if (db.tax     != null) rows.push({ label: 'Недоимка по налогам', value: fmtMoney(db.tax) })
-    if (db.penalty != null) rows.push({ label: 'Пени',                value: fmtMoney(db.penalty) })
-    if (db.fine    != null) rows.push({ label: 'Штрафы',              value: fmtMoney(db.fine) })
-    if (db.total   != null) rows.push({ label: 'Итого долг',          value: fmtMoney(db.total) })
+  if (tab === 'metro') {
+    return {
+      title: clean(item?.name) ?? '—',
+      chips: [],
+      meta: clean(item?.city),
+      sections: [
+        cardSection('Станция', [
+          cardRow('Линия', item?.line_name),
+          cardRow('Город', item?.city),
+        ]),
+      ].filter((s): s is CardSection => s !== null),
+      mapHref: null,
+    }
   }
 
-  return rows.filter(f => f.type === 'section' || f.value)
+  if (tab === 'car') {
+    return {
+      title: primaryLabel(item),
+      chips: [],
+      meta: clean(item?.country),
+      sections: [
+        cardSection('Автомобиль', [
+          cardRow('Марка / модель', primaryLabel(item)),
+          cardRow('Страна', item?.country),
+        ]),
+      ].filter((s): s is CardSection => s !== null),
+      mapHref: null,
+    }
+  }
+
+  if (tab === 'okved') {
+    return {
+      title: clean(item?.code) ?? primaryLabel(item),
+      chips: [],
+      meta: null,
+      sections: [
+        cardSection('Код', [
+          cardRow('Код', item?.code),
+          cardRow('Раздел', item?.section),
+          cardRow('Вид деятельности', primaryLabel(item)),
+        ]),
+      ].filter((s): s is CardSection => s !== null),
+      mapHref: null,
+    }
+  }
+
+  return {
+    title: primaryLabel(item),
+    chips: [clean(item?.code)].filter(Boolean) as string[],
+    meta: null,
+    sections: [
+      cardSection('Подразделение', [
+        cardRow('Код', item?.code),
+        cardRow('Название', primaryLabel(item)),
+      ]),
+    ].filter((s): s is CardSection => s !== null),
+    mapHref: null,
+  }
+})
+
+const viewKey = computed(() => `${activeTab.value}-${primaryLabel(selected.value ?? {})}`)
+
+// ===================== ACTIONS =====================
+interface Example { label: string; type: TabKey }
+
+const examples: Example[] = [
+  { label: 'Сбербанк', type: 'bank' },
+  { label: 'СПб Невский 28', type: 'address' },
+  { label: 'Иванов Иван', type: 'fio' },
+]
+
+function switchTab(key: TabKey) {
+  if (key === activeTab.value) return
+  activeTab.value = key
+  nextTick(() => queryRef.value?.focus())
 }
 
-function bankFields(item: any) {
-  const d = item?.data
-  if (!d) return []
-  return [
-    { label: 'Название',   value: d.name?.full ?? item.value },
-    { label: 'БИК',        value: d.bic },
-    { label: 'SWIFT',      value: d.swift },
-    { label: 'ИНН',        value: d.inn },
-    { label: 'Корсчёт',    value: d.corrAccount },
-    { label: 'ОПФ',        value: d.opf },
-    { label: 'Адрес',      value: d.address?.value, wide: true },
-    { label: 'Статус',     value: d.state?.status },
-  ].filter(f => f.value)
+async function applyExample(ex: Example) {
+  if (activeTab.value !== ex.type) {
+    activeTab.value = ex.type
+    await nextTick()
+  }
+  chain.value = []
+  skipWatch.value = true
+  query.value = ex.label
+  clearTimeout(debounceTimer)
+  await search()
+  queryRef.value?.focus()
 }
 
-function detailFields(item: any, tab: TabKey) {
-  if (tab === 'address' || tab === 'address/by-fields') return addressFields(item)
-  if (tab === 'party')   return partyFields(item)
-  if (tab === 'bank')    return bankFields(item)
-  return []
+function selectItem(item: any, idx: number) {
+  selected.value = item
+  activeIdx.value = idx
+  jsonCopied.value = false
+
+  // Выбранная подсказка подставляется в поле ввода, список закрывается,
+  // фокус остаётся в поле — можно продолжать печатать.
+  const filled = clean(item?.value) ?? primaryLabel(item)
+  if (!filled) return
+
+  // Адрес: выбор фиксирует уровень и превращается в фильтр для следующего шага
+  // (город → улица → дом → квартира). Остальные типы просто подставляются.
+  let nextQuery = filled
+  if (activeTab.value === 'address') {
+    const d = item?.data ?? {}
+    const level = Number(d.fias_level ?? 0)
+    const fias = (level >= 8 ? d.house_fias_id : level === 7 ? d.street_fias_id : d.city_fias_id)
+      ?? d.fias_id ?? null
+    if (fias) {
+      // В поле дописывается только новый сегмент через пробел: запятые-разделители
+      // не вставляем (так же ведёт себя поле в демо DaData). Каноничная запись
+      // с запятыми остаётся в ответе API и в карточке результата.
+      const prevPrefix = chainTail.value?.prefix ?? ''
+      const prevValue = chainTail.value?.value ?? ''
+      const label = filled.startsWith(prevValue)
+        ? filled.slice(prevValue.length).replace(/^[,\s]+/, '')
+        : filled
+      const flats = Number(d.house_flat_count) > 0 ? Number(d.house_flat_count) : undefined
+
+      if (level >= 8 && d.house) {
+        // Дом и корпус/литера — отдельные шаги: «д 1/4» и «литера А».
+        // Квартиры ищутся по fias дома, блок только уточняет отображение пути.
+        const houseLabel = `${d.house_type ?? 'д'} ${d.house}`
+        const housePrefix = `${prevPrefix}${houseLabel} `
+        const steps: ChainStep[] = [{
+          label: houseLabel, short: houseLabel, prefix: housePrefix,
+          value: filled, fias, level, flats,
+        }]
+        if (clean(d.block)) {
+          const blockLabel = `${clean(d.block_type) ?? 'корпус'} ${clean(d.block)}`
+          steps.push({
+            label: blockLabel, short: blockLabel,
+            prefix: `${housePrefix}${blockLabel} `, value: filled, fias, level, flats,
+          })
+        }
+        chain.value = [...chain.value, ...steps]
+        nextQuery = steps[steps.length - 1].prefix
+      } else {
+        const short = level === 7
+          ? clean(d.street) ?? label
+          : clean(d.city) ?? clean(d.settlement) ?? clean(d.region) ?? label
+        const prefix = `${prevPrefix}${label || filled} `
+        chain.value = [...chain.value, { label: label || filled, short, prefix, value: filled, fias, level }]
+        nextQuery = prefix
+      }
+    }
+  }
+
+  skipWatch.value = true          // программное заполнение не перезапускает поиск
+  query.value = nextQuery
+  results.value = []
+  searched.value = false          // иначе под списком появится «Ничего не найдено»
+  nextTick(() => {
+    const el = queryRef.value
+    if (!el) return
+    el.focus()
+    const end = nextQuery.length
+    try { el.setSelectionRange(end, end) } catch { /* не все типы input поддерживают */ }
+  })
+}
+
+/** Убрать шаг цепочки (и все младшие) — вернуться на уровень выше. */
+function removeStep(idx: number) {
+  chain.value = chain.value.slice(0, idx)
+  const prefix = chain.value.length ? chain.value[chain.value.length - 1].prefix : ''
+  skipWatch.value = true
+  query.value = prefix
+  results.value = []
+  searched.value = false
+  nextTick(() => {
+    const el = queryRef.value
+    if (!el) return
+    el.focus()
+    try { el.setSelectionRange(prefix.length, prefix.length) } catch { /* ignore */ }
+  })
+}
+
+/** Сбросить весь выбранный путь адреса. */
+function clearChain() {
+  chain.value = []
+  clearQuery()
+}
+
+function clearQuery() {
+  query.value = ''
+  results.value = []
+  selected.value = null
+  searched.value = false
+  chain.value = []
+  queryRef.value?.focus()
+}
+
+async function copyJson() {
+  if (!selected.value) return
+  try {
+    await navigator.clipboard.writeText(JSON.stringify(selected.value, null, 2))
+    jsonCopied.value = true
+    setTimeout(() => { jsonCopied.value = false }, 2000)
+  } catch { /* noop */ }
+}
+
+const curl = 'curl "https://api.apihub.ru/v1/suggest/address?q=Тверская%207&limit=5" \\\n  -H "Authorization: Bearer $APIHUB_API_KEY"'
+
+async function copyCurl() {
+  try {
+    await navigator.clipboard.writeText(curl)
+    curlCopied.value = true
+    setTimeout(() => { curlCopied.value = false }, 2000)
+  } catch { /* noop */ }
+}
+
+// ===================== KEYBOARD =====================
+const activeOptionId = computed(() =>
+  results.value.length ? `sp-opt-${activeIdx.value}` : undefined
+)
+
+function onInputKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape') {
+    if (results.value.length) { results.value = []; e.preventDefault() }
+    return
+  }
+  if (!results.value.length) return
+  if (e.key === 'ArrowDown') {
+    e.preventDefault()
+    activeIdx.value = (activeIdx.value + 1) % results.value.length
+    selected.value = results.value[activeIdx.value]
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault()
+    activeIdx.value = (activeIdx.value - 1 + results.value.length) % results.value.length
+    selected.value = results.value[activeIdx.value]
+  } else if (e.key === 'Enter') {
+    e.preventDefault()
+    const item = results.value[activeIdx.value]
+    if (item) selectItem(item, activeIdx.value)
+  }
+}
+
+// ===================== MOTION =====================
+function prefersReduced(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+function animateFacts() {
+  if (prefersReduced()) { fact13.value = 13; fact10k.value = 10000; return }
+  const start = performance.now()
+  const duration = 700
+  const tick = (now: number) => {
+    const p = Math.min(1, (now - start) / duration)
+    const eased = 1 - Math.pow(1 - p, 3)
+    fact13.value = Math.round(13 * eased)
+    fact10k.value = Math.round(10000 * eased)
+    if (p < 1) requestAnimationFrame(tick)
+  }
+  requestAnimationFrame(tick)
+}
+
+function formatNumber(n: number): string {
+  return n.toLocaleString('ru-RU')
 }
 </script>
 
 <template>
-  <section class="sg">
+  <section class="sp">
     <div class="container">
 
-      <!-- HERO -->
-      <div class="sg-hero">
-        <span class="sg-eyebrow">Подсказки · 13 типов</span>
-        <h1 class="sg-h1">Автозаполнение адресов, компаний, банков и ФИО</h1>
-        <p class="sg-lead">
-          Один запрос — готовые варианты в выпадающем списке. Адреса из ГАР/ФИАС,
-          компании из ЕГРЮЛ, банки из справочника ЦБ. JSON без SDK.
-        </p>
+      <header class="sp-hero">
+        <h1 class="sp-hero__title">Подсказки в реальном времени</h1>
+        <p class="sp-hero__lead">13 типов подсказок в одном API. Ответ за 40 мс, интеграция за вечер.</p>
+      </header>
+
+      <div class="sp-chips" role="group" aria-label="Тип подсказки">
+        <button
+          v-for="t in tabs"
+          :key="t.key"
+          type="button"
+          class="sp-chip"
+          :class="{ 'sp-chip--active': activeTab === t.key }"
+          :aria-pressed="activeTab === t.key"
+          @click="switchTab(t.key)"
+        >{{ t.label }}</button>
       </div>
 
-      <!-- DEMO -->
-      <div ref="demoRef" id="demo" class="sg-demo">
-        <div class="sg-demo__bar">
-          <div class="sg-tabs" role="tablist" aria-label="Тип подсказок">
-            <button
-              v-for="(t, i) in tabs"
-              :id="`sg-tab-${i}`"
-              :key="t.key"
-              :ref="el => setTabEl(el, i)"
-              type="button"
-              role="tab"
-              class="sg-tab"
-              :class="{ 'sg-tab--active': activeTab === t.key }"
-              :aria-selected="activeTab === t.key"
-              :tabindex="activeTab === t.key ? 0 : -1"
-              aria-controls="sg-tabpanel"
-              @click="selectTab(t.key)"
-              @keydown="onTabKeydown($event, i)"
-            >
-              {{ t.label }}
-            </button>
-          </div>
-        </div>
-
-        <div
-          id="sg-tabpanel"
-          class="sg-demo__body"
-          role="tabpanel"
-          :aria-labelledby="`sg-tab-${activeTabIndex}`"
-          tabindex="0"
-        >
-          <!-- By-fields form -->
-          <template v-if="isByFields">
-            <div class="sg-fields">
-              <div class="sg-fields__col">
-                <label class="sg-label" for="sg-region">Регион</label>
-                <input
-                  id="sg-region"
-                  v-model="byFields.region"
-                  class="sg-input sg-input--field"
-                  placeholder="Санкт-Петербург"
-                  autocomplete="off"
-                  @focus="activeField = 'region'"
-                />
-              </div>
-              <div class="sg-fields__col">
-                <label class="sg-label" for="sg-city">Город / нас. пункт</label>
-                <input
-                  id="sg-city"
-                  v-model="byFields.city"
-                  class="sg-input sg-input--field"
-                  placeholder="Москва"
-                  autocomplete="off"
-                  @focus="activeField = 'city'"
-                />
-              </div>
-              <div class="sg-fields__col sg-fields__col--street">
-                <label class="sg-label" for="sg-street">Улица</label>
-                <input
-                  id="sg-street"
-                  v-model="byFields.street"
-                  class="sg-input sg-input--field"
-                  placeholder="Ленина"
-                  autocomplete="off"
-                  @focus="activeField = 'street'"
-                />
-              </div>
-              <div class="sg-fields__col sg-fields__col--narrow">
-                <label class="sg-label" for="sg-house">Дом</label>
-                <input
-                  id="sg-house"
-                  v-model="byFields.house"
-                  class="sg-input sg-input--field"
-                  placeholder="5"
-                  autocomplete="off"
-                  @focus="activeField = 'house'"
-                />
-              </div>
-              <div class="sg-fields__col sg-fields__col--narrow">
-                <label class="sg-label" for="sg-flat">Кв.</label>
-                <input
-                  id="sg-flat"
-                  v-model="byFields.flat"
-                  class="sg-input sg-input--field"
-                  placeholder="12"
-                  autocomplete="off"
-                  @focus="activeField = 'flat'"
-                />
-              </div>
-            </div>
-          </template>
-
-          <!-- Single query input -->
-          <template v-else>
-            <div class="sg-field">
-              <label class="sg-sr-only" for="sg-query">Поисковый запрос</label>
-              <svg class="sg-field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <div class="sp-grid">
+        <!-- LEFT: search -->
+        <div class="sp-left">
+          <div class="sp-search">
+            <div class="sp-field">
+              <svg class="sp-field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
               </svg>
+              <label class="sp-sr-only" for="sp-query">Поисковый запрос</label>
               <input
-                id="sg-query"
+                id="sp-query"
+                ref="queryRef"
                 v-model="query"
-                class="sg-input sg-input--main"
+                class="sp-field__input"
                 type="text"
                 role="combobox"
                 aria-autocomplete="list"
-                aria-controls="sg-listbox"
-                :aria-expanded="listOpen && results.length > 0"
+                aria-controls="sp-listbox"
+                :aria-expanded="results.length > 0"
                 :aria-activedescendant="activeOptionId"
-                aria-describedby="sg-status"
-                :placeholder="placeholders[activeTab]"
+                :placeholder="activePlaceholder"
                 autocomplete="off"
                 spellcheck="false"
                 @keydown="onInputKeydown"
-                @focus="listOpen = results.length > 0"
               />
-              <span v-if="loading" class="sg-spinner" aria-hidden="true" />
-            </div>
-          </template>
-
-          <!-- Results list -->
-          <ul
-            v-if="listOpen && results.length"
-            id="sg-listbox"
-            class="sg-list"
-            role="listbox"
-            :aria-label="`Подсказки: ${activeTabLabel}`"
-          >
-            <li
-              v-for="(s, i) in results"
-              :id="`sg-opt-${i}`"
-              :key="i"
-              class="sg-item"
-              :class="{ 'sg-item--active': i === activeIdx }"
-              role="option"
-              :aria-selected="i === activeIdx"
-              @mousedown.prevent="selectItem(s, i)"
-              @mouseenter="activeIdx = i"
-            >
-              <span class="sg-item__num" aria-hidden="true">{{ i + 1 }}</span>
-              <span class="sg-item__body">
-                <span class="sg-item__primary">{{ primaryLabel(s) }}</span>
-                <span v-if="secondaryLabel(s)" class="sg-item__secondary">{{ secondaryLabel(s) }}</span>
-              </span>
-              <svg class="sg-item__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="m9 18 6-6-6-6"/>
-              </svg>
-            </li>
-          </ul>
-
-          <!-- Live status -->
-          <p id="sg-status" class="sg-status" role="status" aria-live="polite">{{ statusText }}</p>
-
-          <p v-if="demoFallback" class="sg-note">
-            API сейчас недоступен — показан сохранённый пример ответа.
-          </p>
-
-          <!-- Response details -->
-          <div v-if="displayItem && resultFields.length" class="sg-result">
-            <div class="sg-result__head">
-              <span class="sg-result__title">Ответ API</span>
-              <span v-if="demoFallback" class="sg-badge">демо-пример</span>
-              <button type="button" class="sg-mini" @click="copyJson">
-                {{ copied ? 'Скопировано' : 'Скопировать JSON' }}
+              <span v-if="loading" class="sp-spinner" aria-hidden="true" />
+              <button v-else-if="query" type="button" class="sp-clear" aria-label="Очистить запрос" @click="clearQuery">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18"/>
+                </svg>
               </button>
+            </div>
+
+            <div v-if="chain.length" class="sp-chain">
+              <span class="sp-chain__label">Выбрано:</span>
               <button
-                v-if="selectedItem"
+                v-for="(step, i) in chain"
+                :key="step.prefix"
                 type="button"
-                class="sg-mini sg-mini--close"
-                aria-label="Закрыть разбор ответа"
-                @click="clearSelection"
+                class="sp-chain__step"
+                :aria-label="`Убрать «${step.label}» и вернуться на уровень выше`"
+                @click="removeStep(i)"
               >
-                ✕
+                {{ step.label }}
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18"/>
+                </svg>
               </button>
+              <button type="button" class="sp-chain__reset" @click="clearChain">Сбросить</button>
             </div>
-            <div class="sg-result__grid">
-              <template v-for="f in resultFields" :key="f.label">
-                <div v-if="f.type === 'section'" class="sg-result__section">{{ f.label }}</div>
-                <div v-else class="sg-result__row" :class="{ 'sg-result__row--wide': f.wide }">
-                  <span class="sg-result__label">
-                    <span v-if="f.color" class="sg-metro-dot" :style="{ background: f.color }" />
-                    {{ f.label }}
-                  </span>
-                  <span v-if="f.pre" class="sg-result__value sg-result__value--pre">{{ f.value }}</span>
-                  <a v-else-if="f.href" class="sg-result__value sg-result__value--link" :href="f.href" target="_blank" rel="noopener">{{ f.value }}</a>
-                  <span v-else class="sg-result__value">{{ f.value }}</span>
-                </div>
-              </template>
-            </div>
+
+            <p v-if="!chain.length" class="sp-examples">
+              <span>Попробуйте:</span>
+              <button
+                v-for="ex in examples"
+                :key="ex.label"
+                type="button"
+                class="sp-example"
+                @click="applyExample(ex)"
+              >{{ ex.label }}</button>
+            </p>
+
+            <TransitionGroup v-if="results.length" name="list" tag="ul" id="sp-listbox" class="sp-list" role="listbox" aria-label="Подсказки">
+              <li
+                v-for="(item, i) in results"
+                :id="`sp-opt-${i}`"
+                :key="`${item.value ?? item.name}-${i}`"
+                class="sp-item"
+                :class="{ 'sp-item--active': activeIdx === i }"
+                role="option"
+                :aria-selected="activeIdx === i"
+                @click="selectItem(item, i)"
+              >
+                <span class="sp-item__main">
+                  <span class="sp-item__title">{{ primaryLabel(item) }}</span>
+                  <span v-if="secondaryLabel(item)" class="sp-item__sub">{{ secondaryLabel(item) }}</span>
+                </span>
+                <svg class="sp-item__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6"/>
+                </svg>
+              </li>
+            </TransitionGroup>
+            <p v-else-if="searched && !loading" class="sp-empty">Ничего не найдено — измените запрос</p>
           </div>
+
+          <p v-if="fallback" class="sp-note">API сейчас недоступен — показан сохранённый пример ответа.</p>
         </div>
 
-        <div class="sg-demo__foot">
-          <span>Эндпоинт: <code>{{ demoEndpoint }}</code></span>
-          <span v-if="demoFallback">пример ответа, не живой запрос</span>
-          <span v-else>живой запрос через API</span>
+        <!-- PREVIEW: человекочитаемая карточка, только когда есть что показать -->
+        <div v-if="view" class="sp-right">
+          <Transition name="card" mode="out-in">
+            <article :key="viewKey" class="sp-card" aria-live="polite">
+              <div class="sp-card__head">
+                <div class="sp-card__chips">
+                  <span v-for="chip in view.chips" :key="chip" class="sp-badge">{{ chip }}</span>
+                </div>
+                <button type="button" class="sp-copy" @click="copyJson">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>
+                  </svg>
+                  {{ jsonCopied ? 'Скопировано' : 'Скопировать JSON' }}
+                </button>
+              </div>
+
+              <h2 class="sp-card__title">{{ view.title }}</h2>
+              <p v-if="view.meta" class="sp-card__meta">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/>
+                </svg>
+                {{ view.meta }}
+              </p>
+
+              <div class="sp-card__body">
+                <section v-for="section in view.sections" :key="section.title" class="sp-card__block">
+                  <h3 class="sp-card__section">{{ section.title }}</h3>
+                  <dl class="sp-card__grid">
+                    <div v-for="row in section.rows" :key="row.label" class="sp-card__row">
+                      <dt>{{ row.label }}</dt>
+                      <dd>
+                        <a v-if="row.href" :href="row.href" target="_blank" rel="noopener" class="sp-card__link">{{ row.value }}</a>
+                        <template v-else>{{ row.value }}</template>
+                      </dd>
+                    </div>
+                  </dl>
+                </section>
+              </div>
+
+              <div class="sp-card__foot">
+                <a v-if="view.mapHref" :href="view.mapHref" target="_blank" rel="noopener" class="sp-map">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3Z"/><path d="M9 3v15M15 6v15"/>
+                  </svg>
+                  Посмотреть на карте
+                </a>
+                <span v-else />
+                <span class="sp-card__ms">Response: <b>{{ responseMs ?? '—' }}</b><template v-if="responseMs"> мс</template></span>
+              </div>
+            </article>
+          </Transition>
         </div>
       </div>
 
-      <!-- CTA + FACTS -->
-      <div class="sg-actions">
-        <button type="button" class="sg-btn sg-btn--warm" @click="openSignup">Начать бесплатно</button>
-        <NuxtLink to="/docs/suggest-address" class="sg-btn sg-btn--ghost">Документация</NuxtLink>
-      </div>
-      <p class="sg-micro">10 000 запросов в день бесплатно · без карты · ключ за минуту</p>
-
-      <ul class="sg-facts">
-        <li class="sg-fact"><b>13</b><span>типов подсказок в одной подписке</span></li>
-        <li class="sg-fact"><b>10 000</b><span>запросов в день на бесплатном тарифе</span></li>
-        <li class="sg-fact"><b>JSON</b><span>HTTP-ответ, без SDK и зависимостей</span></li>
-        <li class="sg-fact"><b>99.8%</b><span>uptime по SLA</span></li>
+      <!-- FACTS -->
+      <ul class="sp-facts">
+        <li class="sp-fact">
+          <span class="sp-fact__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
+          </span>
+          <span class="sp-fact__num">{{ fact13 }}</span>
+          <span class="sp-fact__label">Типов данных в одном API</span>
+        </li>
+        <li class="sp-fact">
+          <span class="sp-fact__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
+          </span>
+          <span class="sp-fact__num">{{ formatNumber(fact10k) }}</span>
+          <span class="sp-fact__label">Запросов в день бесплатно</span>
+        </li>
+        <li class="sp-fact">
+          <span class="sp-fact__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1"/><path d="M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/></svg>
+          </span>
+          <span class="sp-fact__num">JSON</span>
+          <span class="sp-fact__label">Стандартный формат ответа</span>
+        </li>
       </ul>
 
-      <!-- TYPES -->
-      <section class="sg-section" aria-labelledby="sg-types-title">
-        <h2 id="sg-types-title" class="sg-h2">13 типов подсказок</h2>
-        <p class="sg-section__lead">
-          Выберите тип — демо выше переключится на него. Полные описания полей —
-          <NuxtLink to="/docs/suggest-address" class="sg-link">в документации</NuxtLink>.
-        </p>
-        <div class="sg-types">
-          <button
-            v-for="t in types"
-            :key="t.key"
-            type="button"
-            class="sg-type"
-            :class="{ 'sg-type--active': t.tab && activeTab === t.tab }"
-            @click="t.tab ? pickType(t.tab) : undefined"
-          >
-            <span class="sg-type__top">
-              <span class="sg-type__ico" aria-hidden="true">{{ t.short }}</span>
-              <code class="sg-type__endpoint">{{ t.endpoint }}</code>
-            </span>
-            <span class="sg-type__name">{{ t.name }}</span>
-            <span class="sg-type__desc">{{ t.desc }}</span>
-            <span class="sg-type__cta">{{ t.tab ? 'Попробовать в демо →' : 'Документация →' }}</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- CODE -->
-      <section class="sg-section" aria-labelledby="sg-code-title">
-        <h2 id="sg-code-title" class="sg-h2">HTTP, JSON. Без SDK</h2>
-        <p class="sg-section__lead">
-          Подсказки — обычный GET-запрос. Ответ приходит в том же JSON, который вы видите в демо.
-        </p>
-        <div class="sg-code">
-          <div class="sg-code__panel">
-            <div class="sg-code__label">Запрос</div>
-            <pre tabindex="0" role="region" aria-label="Пример запроса"><code>{{ codeRequest }}</code></pre>
+      <!-- INTEGRATION CTA -->
+      <section class="sp-cta" aria-labelledby="sp-cta-title">
+        <div class="sp-cta__text">
+          <h2 id="sp-cta-title" class="sp-cta__title">Готовы к интеграции?</h2>
+          <p class="sp-cta__lead">Получите ключ и начните бесплатно — 10 000 запросов в день доступны сразу после подтверждения почты.</p>
+          <div class="sp-cta__actions">
+            <button type="button" class="sp-btn sp-btn--warm" @click="openSignup">Начать бесплатно</button>
+            <NuxtLink to="/pricing" class="sp-btn sp-btn--ghost">Тарифы</NuxtLink>
           </div>
-          <div class="sg-code__panel">
-            <div class="sg-code__label">Ответ</div>
-            <pre tabindex="0" role="region" aria-label="Пример ответа"><code>{{ codeResponse }}</code></pre>
+          <p class="sp-cta__trust">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>
+            без карты · ключ за минуту · поддержка в Telegram
+          </p>
+        </div>
+
+        <div class="sp-term">
+          <div class="sp-term__bar">
+            <span class="sp-term__dots" aria-hidden="true"><i/><i/><i/></span>
+            <span class="sp-term__lang">bash</span>
+          </div>
+          <div class="sp-term__body">
+            <div class="sp-term__code">
+              <button type="button" class="sp-term__copy" :aria-label="curlCopied ? 'Скопировано' : 'Скопировать curl'" @click="copyCurl">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>
+                </svg>
+              </button>
+              <pre tabindex="0" role="region" aria-label="Пример запроса curl"><code><span class="sp-c">curl</span> <span class="sp-s">"https://api.apihub.ru/v1/suggest/address?q=Тверская%207&amp;limit=5"</span> \
+  -H <span class="sp-s">"Authorization: Bearer $APIHUB_API_KEY"</span><span class="sp-cursor" aria-hidden="true" /></code></pre>
+            </div>
+            <div class="sp-term__response">
+              <span class="sp-term__label">Response preview</span>
+              <pre tabindex="0" role="region" aria-label="Пример ответа API"><code>{ "data": [ { "value": "г Москва, ул Тверская, д 7", ... } ] }</code></pre>
+            </div>
           </div>
         </div>
       </section>
-
-      <!-- USE CASES -->
-      <section class="sg-section" aria-labelledby="sg-usecases-title">
-        <h2 id="sg-usecases-title" class="sg-h2">Кому пригодится</h2>
-        <div class="sg-usecases">
-          <div v-for="u in useCases" :key="u.title" class="sg-usecase">
-            <h3>{{ u.title }}</h3>
-            <p>{{ u.desc }}</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- FINAL CTA -->
-      <div class="sg-final">
-        <h2 class="sg-h2">10 000 запросов в день бесплатно</h2>
-        <p class="sg-final__lead">
-          Подключите подсказки к формам за один вечер: ключ, эндпоинт и JSON-ответ.
-          Понадобится больше — тарифы от 9 900 ₽ в год.
-        </p>
-        <div class="sg-actions sg-actions--tight">
-          <button type="button" class="sg-btn sg-btn--warm" @click="openSignup">Начать бесплатно</button>
-          <NuxtLink to="/pricing" class="sg-btn sg-btn--ghost">Тарифы</NuxtLink>
-        </div>
-      </div>
 
     </div>
   </section>
 </template>
 
 <style scoped>
-/* ═══════════════════════════════════════════════
-   SUGGESTIONS PAGE — demo-first
-   ═══════════════════════════════════════════════ */
+/* ═══════════════ Page ═══════════════ */
+.sp { padding: 48px 0 72px; }
 
-.sg {
-  padding: 40px 0 72px;
-}
-
-/* ── Hero ── */
-.sg-hero {
-  max-width: 820px;
-  margin: 0 auto 28px;
+.sp-hero {
+  max-width: 760px;
+  margin: 0 auto 36px;
   text-align: center;
+  animation: sp-up 0.55s var(--ease-out) both;
 }
 
-.sg-eyebrow {
-  display: inline-block;
-  margin-bottom: 14px;
-  padding: 5px 12px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--brand);
-  background: var(--brand-bg);
-  border: 1px solid var(--brand-200);
-  border-radius: 999px;
-}
-
-.sg-h1 {
-  margin-bottom: 14px;
-  font-size: clamp(2rem, 4.2vw, 3.4rem);
-  line-height: 1.06;
+.sp-hero__title {
+  margin-bottom: 12px;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  line-height: 1.08;
   letter-spacing: -0.03em;
   font-weight: 800;
   color: var(--text);
   text-wrap: balance;
 }
 
-.sg-lead {
-  margin: 0 auto;
-  max-width: 62ch;
-  font-size: 17px;
-  line-height: 1.6;
+.sp-hero__lead {
+  font-size: 18px;
+  line-height: 1.55;
   color: var(--text-soft);
 }
 
-/* ── Demo card ── */
-.sg-demo {
-  max-width: 940px;
-  margin: 0 auto;
-  scroll-margin-top: 88px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-  overflow: hidden;
+/* ═══════════════ Two panes ═══════════════ */
+.sp-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
 }
 
-.sg-demo__bar {
-  padding: 8px 10px;
-  background: var(--bg-subtle);
-  border-bottom: 1px solid var(--line);
-}
-
-.sg-tabs {
+.sp-left {
   display: flex;
-  gap: 4px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex-direction: column;
+  min-width: 0;
+  gap: 18px;
+  animation: sp-up 0.55s var(--ease-out) 0.06s both;
 }
-.sg-tabs::-webkit-scrollbar { display: none; }
 
-.sg-tab {
-  padding: 9px 12px;
+.sp-right {
+  min-width: 0;
+  animation: sp-up 0.55s var(--ease-out) 0.12s both;
+}
+
+/* ═══════════════ Chips ═══════════════ */
+.sp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 22px;
+  animation: sp-up 0.5s var(--ease-out) 0.04s both;
+}
+
+.sp-chip {
+  flex: none;
+  padding: 8px 13px;
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
   color: var(--text-soft);
-  background: transparent;
-  border: 1px solid transparent;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
   border-radius: 999px;
   cursor: pointer;
-  white-space: nowrap;
-  transition: color var(--dur-fast) ease, background var(--dur-fast) ease;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) ease;
 }
-.sg-tab:hover { color: var(--brand); background: var(--brand-bg); }
-.sg-tab--active {
-  color: var(--brand);
+.sp-chip:hover { color: var(--text); background: var(--bg-muted); transform: translateY(-1px); }
+.sp-chip:active { transform: scale(0.97); }
+.sp-chip--active {
+  color: #fff;
+  background: var(--brand);
+  border-color: var(--brand);
+}
+
+/* ═══════════════ Search card ═══════════════ */
+.sp-search {
+  padding: 24px;
   background: var(--surface);
-  border-color: var(--line);
-  box-shadow: var(--shadow-xs);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow-sm);
 }
 
-.sg-demo__body {
-  padding: 18px 20px 16px;
-}
-
-.sg-demo__body:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: -2px;
-}
-
-.sg-demo__foot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  justify-content: space-between;
-  padding: 10px 20px;
-  font-size: 12.5px;
-  color: var(--text-mute);
-  background: var(--bg-subtle);
-  border-top: 1px solid var(--line);
-}
-.sg-demo__foot code {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-soft);
-}
-
-/* ── Input ── */
-.sg-field {
+.sp-field {
   position: relative;
   display: flex;
   align-items: center;
 }
 
-.sg-field__icon {
+.sp-field__icon {
   position: absolute;
   left: 16px;
   width: 20px;
@@ -1429,110 +1136,147 @@ function detailFields(item: any, tab: TabKey) {
   pointer-events: none;
 }
 
-.sg-input {
+.sp-field__input {
   width: 100%;
+  height: 54px;
   box-sizing: border-box;
-  padding: 15px 52px 15px 48px;
+  padding: 0 48px 0 48px;
   font-family: inherit;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 500;
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   outline: none;
   transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
-.sg-input::placeholder { color: var(--text-mute); }
-.sg-input:focus {
+.sp-field__input::placeholder { color: var(--text-mute); }
+.sp-field__input:focus {
   border-color: var(--brand);
   box-shadow: 0 0 0 3px var(--brand-glow);
 }
 
-.sg-input--field {
-  padding: 10px 12px;
-  font-size: 15px;
-  font-weight: 500;
-}
-
-/* ── By-fields ── */
-.sg-fields {
-  display: grid;
-  grid-template-columns: 1fr 1fr 2fr 0.8fr 0.8fr;
-  gap: 12px;
-  align-items: end;
-}
-.sg-fields__col {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.sg-label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-soft);
-  white-space: nowrap;
-}
-
-/* ── Spinner ── */
-.sg-spinner {
+.sp-clear {
   position: absolute;
-  right: 18px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: var(--text-soft);
+  background: var(--bg-muted);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background var(--dur-fast) ease;
+}
+.sp-clear:hover { background: var(--line); }
+
+.sp-spinner {
+  position: absolute;
+  right: 16px;
   width: 18px;
   height: 18px;
   border: 2.5px solid var(--line);
   border-top-color: var(--brand);
   border-radius: 50%;
-  animation: sg-spin 0.65s linear infinite;
+  animation: sp-spin 0.65s linear infinite;
 }
-@keyframes sg-spin { to { transform: rotate(360deg); } }
 
-/* ── Results list ── */
-.sg-list {
+.sp-chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+}
+.sp-chain__label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+}
+.sp-chain__step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-2, #f1f5f9);
+  border: 1px solid var(--line, #e2e8f0);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+.sp-chain__step:hover { border-color: var(--line-strong); }
+.sp-chain__step svg { flex: none; color: var(--text-mute); }
+.sp-chain__reset {
+  padding: 4px 6px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  cursor: pointer;
+}
+.sp-chain__reset:hover { border-bottom-color: var(--brand); }
+
+.sp-examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 4px;
+  font-size: 13px;
+  color: var(--text-mute);
+}
+.sp-example {
+  padding: 4px 0;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease;
+}
+.sp-example:hover { border-bottom-color: var(--brand); }
+
+/* ═══════════════ Results list ═══════════════ */
+.sp-list {
   list-style: none;
-  margin: 10px 0 0;
+  margin: 14px 0 0;
   padding: 0;
-  max-height: 320px;
-  overflow-y: auto;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
 }
 
-.sg-item {
+.sp-item {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 11px 14px;
-  border-bottom: 1px solid var(--line);
+  padding: 12px 14px;
+  border-radius: 12px;
   cursor: pointer;
+  transition: background var(--dur-fast) ease, transform var(--dur-fast) ease;
 }
-.sg-item:last-child { border-bottom: none; }
-.sg-item--active {
+.sp-item + .sp-item { margin-top: 2px; }
+.sp-item:hover { background: var(--bg-subtle); transform: translateX(2px); }
+.sp-item--active {
   background: var(--brand-bg);
   box-shadow: inset 3px 0 0 var(--brand);
 }
 
-.sg-item__num {
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--text-soft);
-  background: var(--bg-muted);
-  border-radius: 6px;
-}
-.sg-item--active .sg-item__num {
-  color: var(--brand);
-  background: var(--brand-soft);
-}
-
-.sg-item__body {
+.sp-item__main {
   flex: 1;
   min-width: 0;
   display: flex;
@@ -1540,16 +1284,17 @@ function detailFields(item: any, tab: TabKey) {
   gap: 2px;
 }
 
-.sg-item__primary {
+.sp-item__title {
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.35;
   color: var(--text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.sg-item__secondary {
+
+.sp-item__sub {
   font-size: 12.5px;
   color: var(--text-mute);
   overflow: hidden;
@@ -1557,418 +1302,416 @@ function detailFields(item: any, tab: TabKey) {
   white-space: nowrap;
 }
 
-.sg-item__arrow {
-  flex-shrink: 0;
+.sp-item__arrow {
+  flex: none;
   width: 16px;
   height: 16px;
   color: var(--text-mute);
+  transition: transform var(--dur-fast) ease, color var(--dur-fast) ease;
 }
-.sg-item--active .sg-item__arrow { color: var(--brand); }
+.sp-item:hover .sp-item__arrow,
+.sp-item--active .sp-item__arrow { color: var(--brand); transform: translateX(2px); }
 
-/* ── Status / note ── */
-.sg-status {
-  margin-top: 10px;
-  font-size: 13px;
+.sp-empty {
+  margin-top: 16px;
+  font-size: 14px;
   color: var(--text-mute);
 }
-.sg-note {
-  margin-top: 4px;
+
+.sp-note {
   font-size: 13px;
   color: var(--warn);
 }
 
-/* ── Response card ── */
-.sg-result {
-  margin-top: 14px;
-  background: var(--bg-subtle);
+/* list transitions */
+.list-enter-active,
+.list-leave-active { transition: opacity 0.2s ease, transform 0.2s ease; }
+.list-enter-from,
+.list-leave-to { opacity: 0; transform: translateY(-4px); }
+.list-move { transition: transform 0.2s ease; }
+
+/* ═══════════════ Result card ═══════════════ */
+.sp-card {
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: 20px;
+  box-shadow: var(--shadow-md);
   overflow: hidden;
 }
 
-.sg-result__head {
+.sp-card__head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 24px 0;
 }
 
-.sg-result__title {
-  margin-right: auto;
+.sp-card__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.sp-badge {
+  padding: 3px 9px;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: var(--text-soft);
-}
-
-.sg-badge {
-  padding: 2px 8px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--warn);
-  background: var(--warn-bg);
+  color: var(--brand);
+  background: var(--brand-bg);
+  border: 1px solid var(--brand-200);
   border-radius: 999px;
 }
 
-.sg-mini {
-  padding: 5px 10px;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--brand);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease;
-}
-.sg-mini:hover { background: var(--brand-bg); border-color: var(--brand-200); }
-.sg-mini--close {
-  padding: 5px 9px;
-  color: var(--text-soft);
-}
-
-.sg-result__grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0 20px;
-  padding: 4px 14px 12px;
-}
-
-.sg-result__section {
-  grid-column: 1 / -1;
-  padding: 12px 0 4px;
-  margin-bottom: 2px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--brand);
-  border-bottom: 1px solid var(--line);
-}
-
-.sg-result__row {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 6px 0;
-  border-bottom: 1px dashed var(--line);
-}
-.sg-result__row--wide { grid-column: 1 / -1; }
-
-.sg-result__label {
-  display: flex;
+.sp-copy {
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  padding: 0;
+  font-family: inherit;
+  font-size: 12.5px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--text-mute);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color var(--dur-fast) ease;
 }
+.sp-copy:hover { color: var(--brand); }
 
-.sg-metro-dot {
-  flex-shrink: 0;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-}
-
-.sg-result__value {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.45;
+.sp-card__title {
+  padding: 10px 24px 0;
+  font-size: 27px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   color: var(--text);
   overflow-wrap: anywhere;
 }
-.sg-result__value--link {
+
+.sp-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 24px 0;
+  font-size: 13.5px;
+  color: var(--text-mute);
+}
+
+.sp-card__body {
+  margin-top: 18px;
+  padding: 18px 24px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.sp-card__block { padding: 0; }
+
+.sp-card__block + .sp-card__block {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.sp-card__grid {
+  display: grid;
+  /* карточка во всю ширину: поля раскладываются по нескольким колонкам */
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 14px 24px;
+  margin: 0;
+  padding: 0;
+}
+
+.sp-card__row { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sp-card__row dt {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+}
+.sp-card__row dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.sp-card__link {
   color: var(--brand);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.sg-result__value--pre {
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  white-space: pre-line;
-  color: var(--text-soft);
-}
 
-/* ── Actions ── */
-.sg-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: center;
-  align-items: center;
-  margin: 26px 0 10px;
-}
-.sg-actions--tight { margin: 20px 0 0; }
-
-.sg-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 13px 22px;
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 800;
-  line-height: 1;
-  border-radius: var(--radius-md);
-  text-decoration: none;
-  cursor: pointer;
-  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease;
-}
-
-.sg-btn--warm {
-  color: var(--on-accent-warm);
-  background: var(--accent-warm);
-  border: 1px solid var(--accent-warm);
-}
-.sg-btn--warm:hover {
-  background: var(--accent-warm-hover);
-  border-color: var(--accent-warm-hover);
-}
-
-.sg-btn--ghost {
-  color: var(--brand);
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-}
-.sg-btn--ghost:hover { background: var(--brand-bg); border-color: var(--brand); }
-
-.sg-micro {
-  margin: 0;
-  text-align: center;
-  font-size: 13px;
+.sp-card__section {
+  margin: 0 0 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: var(--text-mute);
 }
 
-/* ── Facts ── */
-.sg-facts {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+.sp-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  max-width: 940px;
-  margin: 30px auto 56px;
+  padding: 14px 24px;
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--line);
+}
+
+.sp-map {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--brand);
+  text-decoration: none;
+  transition: transform var(--dur-fast) ease;
+}
+.sp-map:hover { transform: translateX(2px); }
+
+.sp-card__ms { font-size: 11.5px; color: var(--text-mute); }
+.sp-card__ms b { font-weight: 700; color: var(--text-soft); font-variant-numeric: tabular-nums; }
+
+/* card transition */
+.card-enter-active,
+.card-leave-active { transition: opacity 0.25s ease, transform 0.25s ease; }
+.card-enter-from { opacity: 0; transform: translateY(8px); }
+.card-leave-to { opacity: 0; transform: translateY(-6px); }
+
+/* ═══════════════ Facts ═══════════════ */
+.sp-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin: 44px 0 40px;
   padding: 0;
   list-style: none;
 }
 
-.sg-fact {
-  padding: 14px 16px;
-  background: var(--surface);
+.sp-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px;
+  background: var(--bg-subtle);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: 18px;
+  animation: sp-up 0.5s var(--ease-out) both;
+  transition: transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
-.sg-fact b {
-  display: block;
-  margin-bottom: 2px;
-  font-size: 22px;
+.sp-fact:nth-child(1) { animation-delay: 0.18s; }
+.sp-fact:nth-child(2) { animation-delay: 0.24s; }
+.sp-fact:nth-child(3) { animation-delay: 0.3s; }
+.sp-fact:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+
+.sp-fact__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--brand);
+  background: var(--brand-bg);
+  border-radius: 12px;
+}
+
+.sp-fact__num {
+  font-size: 44px;
   font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
-.sg-fact span {
+
+.sp-fact__label {
   font-size: 13px;
-  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: var(--text-mute);
 }
 
-/* ── Sections ── */
-.sg-section {
-  max-width: 1040px;
-  margin: 0 auto 56px;
-}
-
-.sg-h2 {
-  margin-bottom: 8px;
-  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  text-wrap: balance;
-}
-
-.sg-section__lead {
-  margin-bottom: 20px;
-  max-width: 72ch;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--text-soft);
-}
-
-.sg-link {
-  color: var(--brand);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-/* ── Types grid ── */
-.sg-types {
+/* ═══════════════ Integration CTA ═══════════════ */
+.sp-cta {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+  padding: 56px;
+  border-radius: 24px;
+  background: #0f172a;
+  animation: sp-up 0.55s var(--ease-out) 0.2s both;
 }
 
-.sg-type {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 14px;
+.sp-cta__title {
+  margin-bottom: 14px;
+  font-size: clamp(1.9rem, 3vw, 2.625rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  color: #fff;
+}
+
+.sp-cta__lead {
+  max-width: 44ch;
+  margin-bottom: 26px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: #cbd5e1;
+}
+
+.sp-cta__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+
+.sp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 54px;
+  padding: 0 30px;
   font-family: inherit;
-  text-align: left;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  font-size: 16px;
+  font-weight: 800;
+  border-radius: 12px;
+  text-decoration: none;
   cursor: pointer;
-  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease, transform var(--dur-fast) ease;
 }
-.sg-type:hover {
-  border-color: var(--brand);
-  box-shadow: var(--shadow-sm);
-}
-.sg-type--active {
-  border-color: var(--brand);
-  background: var(--brand-bg);
-}
+.sp-btn:active { transform: scale(0.98); }
 
-.sg-type__top {
+.sp-btn--warm {
+  color: var(--on-accent-warm);
+  background: var(--accent-warm);
+  border: 1px solid var(--accent-warm);
+}
+.sp-btn--warm:hover { background: var(--accent-warm-hover); border-color: var(--accent-warm-hover); }
+
+.sp-btn--ghost {
+  color: #fff;
+  background: transparent;
+  border: 1px solid #334155;
+}
+.sp-btn--ghost:hover { background: #1e293b; border-color: #475569; }
+
+.sp-cta__trust {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-width: 0;
+  font-size: 13px;
+  color: #94a3b8;
 }
 
-.sg-type__ico {
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
+/* Terminal */
+.sp-term {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+}
+
+.sp-term__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: rgba(15, 23, 42, 0.5);
+  border-bottom: 1px solid #334155;
+}
+
+.sp-term__dots { display: inline-flex; gap: 6px; }
+.sp-term__dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #475569;
+}
+
+.sp-term__lang {
   font-size: 10px;
-  font-weight: 800;
-  color: var(--brand);
-  background: var(--brand-bg);
-  border-radius: 7px;
-}
-.sg-type--active .sg-type__ico { background: var(--surface); }
-
-.sg-type__endpoint {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: var(--text-mute);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.sg-type__name {
-  font-size: 14.5px;
   font-weight: 700;
-  color: var(--text);
-}
-
-.sg-type__desc {
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--text-soft);
-}
-
-.sg-type__cta {
-  margin-top: 2px;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--brand);
-}
-
-/* ── Code ── */
-.sg-code {
-  display: grid;
-  grid-template-columns: 1fr 1.3fr;
-  gap: 14px;
-}
-
-.sg-code__panel {
-  min-width: 0;
-  background: var(--bg-subtle);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
-
-.sg-code__label {
-  padding: 8px 14px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--text-mute);
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
+  color: #94a3b8;
 }
 
-.sg-code pre {
+.sp-term__body { padding: 20px; }
+
+.sp-term__code { position: relative; }
+
+.sp-term__copy {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 4px;
+  color: #64748b;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color var(--dur-fast) ease;
+}
+.sp-term__copy:hover { color: #e2e8f0; }
+
+.sp-term pre {
   margin: 0;
-  padding: 14px;
-  overflow-x: auto;
-}
-
-.sg-code code {
-  font-family: var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-size: 12.5px;
-  line-height: 1.7;
-  color: var(--text-soft);
+  line-height: 1.75;
+  color: #cbd5e1;
+}
+.sp-term code { font-family: var(--font-mono); }
+
+.sp-c { color: #34d399; }
+.sp-s { color: #fbbf24; }
+
+.sp-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 15px;
+  margin-left: 4px;
+  vertical-align: -2px;
+  background: var(--brand-300);
+  animation: sp-blink 1.1s steps(2, start) infinite;
 }
 
-/* ── Use cases ── */
-.sg-usecases {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+.sp-term__response {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #334155;
 }
 
-.sg-usecase {
-  padding: 16px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-}
-.sg-usecase h3 {
-  margin-bottom: 4px;
-  font-size: 15px;
+.sp-term__label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 10px;
   font-weight: 700;
-  color: var(--text);
-}
-.sg-usecase p {
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--text-soft);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #94a3b8;
 }
 
-/* ── Final CTA ── */
-.sg-final {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 40px 24px;
-  text-align: center;
-  background: var(--bg-subtle);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-xl);
-}
+.sp-term__response pre { color: #6ee7b7; }
 
-.sg-final__lead {
-  margin: 0 auto;
-  max-width: 56ch;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--text-soft);
+/* ═══════════════ Motion ═══════════════ */
+@keyframes sp-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
 }
+@keyframes sp-spin { to { transform: rotate(360deg); } }
+@keyframes sp-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
-/* ── A11y helpers ── */
-.sg-sr-only {
+.sp-sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -1980,36 +1723,37 @@ function detailFields(item: any, tab: TabKey) {
   border: 0;
 }
 
-/* ── Responsive ── */
-@media (max-width: 900px) {
-  .sg-types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sg-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sg-code { grid-template-columns: 1fr; }
-  .sg-fields { grid-template-columns: 1fr 1fr; }
-  .sg-fields__col--street { grid-column: 1 / -1; }
+/* ═══════════════ Responsive ═══════════════ */
+@media (max-width: 1024px) {
+  .sp-grid { gap: 20px; }
+  .sp-cta { grid-template-columns: 1fr; padding: 44px; }
+  .sp-facts { gap: 16px; }
 }
 
-@media (max-width: 640px) {
-  .sg { padding: 28px 0 56px; }
-  .sg-lead { font-size: 16px; }
-  .sg-demo__body { padding: 14px; }
-  .sg-demo__foot { padding: 10px 14px; }
-  .sg-input { font-size: 16px; padding: 13px 44px 13px 42px; }
-  .sg-field__icon { left: 13px; width: 18px; height: 18px; }
-  .sg-types { grid-template-columns: 1fr; }
-  .sg-facts { grid-template-columns: 1fr 1fr; }
-  .sg-usecases { grid-template-columns: 1fr; }
-  .sg-result__grid { grid-template-columns: 1fr; }
-  .sg-result__row--wide { grid-column: 1; }
-  .sg-fields { grid-template-columns: 1fr; }
-  .sg-fields__col--street { grid-column: 1; }
-  .sg-actions { flex-direction: column; align-items: stretch; }
-  .sg-btn { width: 100%; }
-  .sg-final { padding: 28px 16px; }
+@media (max-width: 700px) {
+  .sp { padding: 28px 0 56px; }
+  .sp-hero { margin-bottom: 24px; }
+  .sp-hero__lead { font-size: 16px; }
+  .sp-search { padding: 16px; }
+  .sp-field__input { height: 50px; font-size: 16px; }
+  .sp-card__title { font-size: 22px; }
+  .sp-card__grid { grid-template-columns: 1fr; gap: 14px; }
+  .sp-card__head { flex-wrap: wrap; }
+  .sp-facts { grid-template-columns: 1fr; margin: 28px 0; }
+  .sp-fact { padding: 20px; }
+  .sp-fact__num { font-size: 36px; }
+  .sp-cta { padding: 28px 20px; border-radius: 20px; }
+  .sp-cta__actions { flex-direction: column; align-items: stretch; }
+  .sp-btn { width: 100%; }
+  .sp-term__body { padding: 14px; }
+  .sp-term pre { white-space: pre; overflow-x: auto; overflow-wrap: normal; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sg-spinner { animation: none; }
-  .sg-tab, .sg-type, .sg-mini, .sg-btn, .sg-input { transition: none; }
+  .sp-hero, .sp-left, .sp-right, .sp-fact, .sp-cta { animation: none; }
+  .sp-spinner, .sp-cursor { animation: none; }
+  .sp-chip, .sp-item, .sp-item__arrow, .sp-fact, .sp-btn, .sp-map, .sp-copy, .sp-example { transition: none; }
+  .card-enter-active, .card-leave-active,
+  .list-enter-active, .list-leave-active, .list-move { transition: none; }
 }
 </style>
