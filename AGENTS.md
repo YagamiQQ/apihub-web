@@ -3,6 +3,16 @@
 Web/UI Apihub на Nuxt 3: лендинг, каталог API, документация, кабинет,
 подписки и интеграция с gateway.
 
+## Железное правило: изменение кода = OpenSpec change
+
+Любое изменение кода в этом репозитории начинается с change в
+`openspec/changes/<change-id>/` (`proposal.md` + `tasks.md` + дельта спеки, если
+меняется поведение). Коммит/PR ссылается на `<change-id>`, пункты `tasks.md`
+отмечаются по ходу, перед завершением — `openspec validate --specs` и
+`openspec archive <change-id>`. Исключения: чистая документация без правок кода
+и аварийный hotfix (change задним числом в тот же день). Полное правило —
+[`../apihub-platform/AGENTS.md`](../apihub-platform/AGENTS.md).
+
 ## Карта истины
 
 | Что | Где |
