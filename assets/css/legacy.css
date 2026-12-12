@@ -335,6 +335,7 @@ code, pre {
 .catalog-menu__logo.logo-nomer { background: #9333ea; }
 .catalog-menu__logo.logo-suggest { background: var(--brand); }
 .catalog-menu__logo.logo-company { background: #2563eb; }
+.catalog-menu__logo.logo-check   { background: var(--ok); }
 .catalog-menu__logo.logo-email   { background: #7c3aed; }
 .catalog-menu__logo.logo-auto    { background: #ea580c; }
 

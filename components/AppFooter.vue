@@ -18,6 +18,7 @@
           <h2 class="footer__col-title">Продукты</h2>
           <NuxtLink to="/products/suggestions">Подсказки</NuxtLink>
           <NuxtLink to="/products/find-party">Компания по ИНН</NuxtLink>
+          <NuxtLink to="/products/party-check">Проверка контрагента</NuxtLink>
           <NuxtLink to="/products/email-company">Компания по email</NuxtLink>
           <NuxtLink to="/pricing">Тарифы</NuxtLink>
         </div>

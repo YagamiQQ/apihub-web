@@ -152,6 +152,12 @@ function formatEmployees(value: number | null): string {
   return value === null ? '—' : value.toLocaleString('ru-RU')
 }
 
+/** Ссылка на проверку контрагента; для демо-карточки открывает демо-профиль. */
+function checkUrl(company: CompanyCard): string {
+  const base = `/products/party-check?inn=${encodeURIComponent(company.inn)}`
+  return isDemo.value ? `${base}&demo=clean` : base
+}
+
 function isRegistryId(value: string): boolean {
   return /^\d{10}$|^\d{12}$|^\d{13}$|^\d{15}$/.test(value)
 }
@@ -714,6 +720,11 @@ onBeforeUnmount(() => {
               </dl>
             </div>
 
+            <NuxtLink v-if="card.inn" :to="checkUrl(card)" class="fp-card__check">
+              Проверить контрагента по ИНН
+              <span aria-hidden="true">→</span>
+            </NuxtLink>
+
             <div v-if="fallbackNote" class="fp-card__foot">{{ fallbackNote }}</div>
           </template>
         </article>
@@ -1214,6 +1225,29 @@ onBeforeUnmount(() => {
   font-size: 12px;
   line-height: 1.45;
   color: var(--text-soft);
+}
+
+.fp-card__check {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 12px 20px 14px;
+  padding: 9px 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--brand);
+  background: var(--brand-bg);
+  border: 1px solid var(--brand-soft);
+  border-radius: 9px;
+  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+
+.fp-card__check:hover {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand-hover);
 }
 
 .fp-card__state {

@@ -14,6 +14,7 @@ const catalogGroups = computed(() => catalog.value?.groups ?? [])
 const products = [
   { slug: 'suggestions',   name: 'Подсказки',         desc: 'Адреса, ФИО, email, телефоны, компании, банки', logo: 'ПД', logoClass: 'suggest' },
   { slug: 'find-party',    name: 'Компания по ИНН',   desc: 'Реквизиты, руководитель, бухотчётность',         logo: 'ИН', logoClass: 'company' },
+  { slug: 'party-check',   name: 'Проверка контрагента', desc: 'Риски, финансы, налоги и долг по ИНН',        logo: 'ПК', logoClass: 'check'   },
   { slug: 'email-company', name: 'Компания по email', desc: 'Найти юрлицо по адресу почты сотрудника',         logo: 'EM', logoClass: 'email'   },
 ]
 
