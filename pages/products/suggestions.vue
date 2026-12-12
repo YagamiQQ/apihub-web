@@ -395,6 +395,7 @@ interface ResultView {
   meta: string | null
   sections: CardSection[]
   mapHref: string | null
+  checkHref?: string | null
 }
 
 function cardRow(label: string, value: any, href?: string): CardRow | null {
@@ -503,6 +504,7 @@ const view = computed<ResultView | null>(() => {
         ]),
       ].filter((s): s is CardSection => s !== null),
       mapHref: null,
+      checkHref: d.inn ? `/products/party-check?inn=${encodeURIComponent(d.inn)}` : null,
     }
   }
 
@@ -950,6 +952,11 @@ function formatNumber(n: number): string {
                   </dl>
                 </section>
               </div>
+
+              <NuxtLink v-if="view.checkHref" :to="view.checkHref" class="sp-card__check">
+                Проверить контрагента по ИНН
+                <span aria-hidden="true">→</span>
+              </NuxtLink>
 
               <div class="sp-card__foot">
                 <a v-if="view.mapHref" :href="view.mapHref" target="_blank" rel="noopener" class="sp-map">
@@ -1459,6 +1466,27 @@ function formatNumber(n: number): string {
   padding: 14px 24px;
   background: var(--bg-subtle);
   border-top: 1px solid var(--line);
+}
+
+.sp-card__check {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 24px 18px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--brand);
+  background: var(--brand-bg);
+  border: 1px solid var(--brand-soft);
+  border-radius: 10px;
+  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+.sp-card__check:hover {
+  color: var(--brand-hover);
+  background: var(--brand-soft);
+  border-color: var(--brand);
 }
 
 .sp-map {
