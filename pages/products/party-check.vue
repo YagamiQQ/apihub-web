@@ -245,7 +245,7 @@ const DEMO_CLEAN: PartyCheck = {
     region: 'Москва',
     category: 'SMALL',
   },
-  status: { in_msp: true, active: true, category: 'SMALL', source: 'msp' },
+  status: { in_msp: true, active: null, category: 'SMALL', source: 'msp' },
   msp: { available: true, category: 'SMALL', included_date: '2021-08-01', renew: true, source: 'msp' },
   finance: {
     available: true,
@@ -284,6 +284,10 @@ const DEMO_CLEAN: PartyCheck = {
     { name: 'sshr', matched: true },
     { name: 'debtam', matched: true, updated_at: '2026-12-01T00:00:00Z' },
     { name: 'egrul', matched: false },
+    { name: 'courts', matched: false },
+    { name: 'fssp', matched: false },
+    { name: 'bankruptcy', matched: false },
+    { name: 'sanctions', matched: false },
   ],
   completeness: {
     score: 0.82,
@@ -309,7 +313,7 @@ const DEMO_MEDIUM: PartyCheck = {
     region: 'Москва',
     category: 'MEDIUM',
   },
-  status: { in_msp: true, active: true, category: 'MEDIUM', source: 'msp' },
+  status: { in_msp: true, active: null, category: 'MEDIUM', source: 'msp' },
   msp: { available: true, category: 'MEDIUM', included_date: '2016-08-01', renew: true, source: 'msp' },
   finance: {
     available: true,
@@ -363,6 +367,10 @@ const DEMO_MEDIUM: PartyCheck = {
     { name: 'sshr', matched: true },
     { name: 'debtam', matched: true, updated_at: '2026-12-01T00:00:00Z' },
     { name: 'egrul', matched: false },
+    { name: 'courts', matched: false },
+    { name: 'fssp', matched: false },
+    { name: 'bankruptcy', matched: false },
+    { name: 'sanctions', matched: false },
   ],
   completeness: {
     score: 0.78,
@@ -425,13 +433,6 @@ const DEMO_HIGH: PartyCheck = {
       source: 'bfo',
       evidence: { last_year: null },
     },
-    {
-      code: 'NO_HEADCOUNT',
-      severity: 'LOW',
-      message: 'Нет данных о среднесписочной численности',
-      source: 'sshr',
-      evidence: { year: 2026, employeeCount: null },
-    },
   ],
   risk_level: 'HIGH',
   sources: [
@@ -442,6 +443,10 @@ const DEMO_HIGH: PartyCheck = {
     { name: 'sshr', matched: false, error: 'no_data' },
     { name: 'debtam', matched: true, updated_at: '2026-12-01T00:00:00Z' },
     { name: 'egrul', matched: false },
+    { name: 'courts', matched: false },
+    { name: 'fssp', matched: false },
+    { name: 'bankruptcy', matched: false },
+    { name: 'sanctions', matched: false },
   ],
   completeness: {
     score: 0.46,

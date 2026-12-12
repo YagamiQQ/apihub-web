@@ -18,8 +18,13 @@
 
 - `party-check-clean-1440.png` — низкий риск, все секции заполнены;
 - `party-check-medium-1440.png` — средний риск, `REVENUE_DROP` и `LOSS` с evidence;
-- `party-check-high-1440.png` — высокий риск, `TAX_DEBT`, пустые финансы и
-  численность показаны как «нет данных».
+- `party-check-high-1440.png` — высокий риск, `TAX_DEBT` и
+  `NO_FINANCIAL_REPORTING`; пустые финансы и численность показаны как
+  «нет данных». `NO_HEADCOUNT` в high-демо отсутствует: при
+  `headcount.available=false` и `sources.sshr.matched=false` риск не создаётся.
+- В clean/medium `status.active=null`: MVP не заявляет статус ЕГРЮЛ.
+- `sources[]` во всех демо содержит 11 источников backend
+  (`msp,bfo,paytax,snr,sshr,debtam,egrul,courts,fssp,bankruptcy,sanctions`).
 
 `find-party-1440.png` — существующая карточка компании со ссылкой
 «Проверить контрагента по ИНН».

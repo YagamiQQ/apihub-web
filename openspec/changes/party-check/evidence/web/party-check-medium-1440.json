@@ -2,5 +2,5 @@
   "title": "Проверка контрагента по ИНН — APIHub",
   "url": "http://localhost:3101/products/party-check?demo=medium",
   "width": 1440,
-  "height": 2924
+  "height": 2946
 }

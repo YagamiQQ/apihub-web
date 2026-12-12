@@ -13,7 +13,7 @@
     "orientationAngle": 0,
     "orientationType": "landscape-primary"
   },
-  "timestamp": "2026-12-12T23:18:04.854Z",
+  "timestamp": "2026-12-12T23:37:36.216Z",
   "url": "http://localhost:3101/products/party-check?demo=high",
   "toolOptions": {
     "runOnly": {
@@ -880,7 +880,7 @@
             }
           ],
           "impact": null,
-          "html": "<input id=\"pc-query\" value=\"7709876543\" class=\"pc-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"15\" placeholder=\"Например, 7707083893\" aria-describedby=\"pc-hint\" data-v-141285ce=\"\">",
+          "html": "<input id=\"pc-query\" value=\"7709876543\" class=\"pc-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"15\" placeholder=\"Например, 7707083893\" aria-describedby=\"pc-hint\" data-v-3381a3ec=\"\">",
           "target": [
             "#pc-query"
           ]
@@ -920,7 +920,7 @@
             }
           ],
           "impact": null,
-          "html": "<div class=\"pc-output\" aria-live=\"polite\" aria-busy=\"false\" data-v-141285ce=\"\">",
+          "html": "<div class=\"pc-output\" aria-live=\"polite\" aria-busy=\"false\" data-v-3381a3ec=\"\">",
           "target": [
             ".pc-output"
           ]
@@ -960,7 +960,7 @@
             }
           ],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-risk pc-risk--bad\" aria-labelledby=\"pc-risk-title\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-risk pc-risk--bad\" aria-labelledby=\"pc-risk-title\">",
           "target": [
             ".pc-risk"
           ]
@@ -1000,7 +1000,7 @@
             }
           ],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-status\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-status\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-status\"]"
           ]
@@ -1040,7 +1040,7 @@
             }
           ],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-msp\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-msp\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-msp\"]"
           ]
@@ -1080,7 +1080,7 @@
             }
           ],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-finance\"><h3 data-v-141285ce=\"\" id=\"pc-sec-finance\" class=\"pc-section__title\">Финансы</h3><p data-v-141285ce=\"\" class=\"pc-empty\">нет данных</p></section>",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-finance\"><h3 data-v-3381a3ec=\"\" id=\"pc-sec-finance\" class=\"pc-section__title\">Финансы</h3><p data-v-3381a3ec=\"\" class=\"pc-empty\">нет данных</p></section>",
           "target": [
             "section[aria-labelledby=\"pc-sec-finance\"]"
           ]
@@ -1120,7 +1120,7 @@
             }
           ],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-taxes\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-taxes\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-taxes\"]"
           ]
@@ -1160,7 +1160,7 @@
             }
           ],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-headcount\"><h3 data-v-141285ce=\"\" id=\"pc-sec-headcount\" class=\"pc-section__title\">Численность</h3><p data-v-141285ce=\"\" class=\"pc-empty\">нет данных</p></section>",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-headcount\"><h3 data-v-3381a3ec=\"\" id=\"pc-sec-headcount\" class=\"pc-section__title\">Численность</h3><p data-v-3381a3ec=\"\" class=\"pc-empty\">нет данных</p></section>",
           "target": [
             "section[aria-labelledby=\"pc-sec-headcount\"]"
           ]
@@ -1200,7 +1200,7 @@
             }
           ],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-debt\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-debt\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-debt\"]"
           ]
@@ -1240,7 +1240,7 @@
             }
           ],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-identity\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-identity\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-identity\"]"
           ]
@@ -1280,7 +1280,7 @@
             }
           ],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-completeness\" aria-labelledby=\"pc-completeness-title\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-completeness\" aria-labelledby=\"pc-completeness-title\">",
           "target": [
             ".pc-completeness"
           ]
@@ -1320,7 +1320,7 @@
             }
           ],
           "impact": null,
-          "html": "<div data-v-141285ce=\"\" class=\"pc-progress\" role=\"progressbar\" aria-valuenow=\"46\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Полнота данных 46%\"><span data-v-141285ce=\"\" class=\"pc-progress__fill\" style=\"width: 46%;\"></span></div>",
+          "html": "<div data-v-3381a3ec=\"\" class=\"pc-progress\" role=\"progressbar\" aria-valuenow=\"46\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Полнота данных 46%\"><span data-v-3381a3ec=\"\" class=\"pc-progress__fill\" style=\"width: 46%;\"></span></div>",
           "target": [
             ".pc-progress"
           ]
@@ -1360,7 +1360,7 @@
             }
           ],
           "impact": null,
-          "html": "<section class=\"pc-about\" aria-labelledby=\"pc-about-title\" data-v-141285ce=\"\">",
+          "html": "<section class=\"pc-about\" aria-labelledby=\"pc-about-title\" data-v-3381a3ec=\"\">",
           "target": [
             ".pc-about"
           ]
@@ -1400,7 +1400,7 @@
             }
           ],
           "impact": null,
-          "html": "<section class=\"pc-cta\" aria-labelledby=\"pc-cta-title\" data-v-141285ce=\"\">",
+          "html": "<section class=\"pc-cta\" aria-labelledby=\"pc-cta-title\" data-v-3381a3ec=\"\">",
           "target": [
             ".pc-cta"
           ]
@@ -1668,7 +1668,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<input id=\"pc-query\" value=\"7709876543\" class=\"pc-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"15\" placeholder=\"Например, 7707083893\" aria-describedby=\"pc-hint\" data-v-141285ce=\"\">",
+          "html": "<input id=\"pc-query\" value=\"7709876543\" class=\"pc-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"15\" placeholder=\"Например, 7707083893\" aria-describedby=\"pc-hint\" data-v-3381a3ec=\"\">",
           "target": [
             "#pc-query"
           ]
@@ -1686,7 +1686,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<div class=\"pc-output\" aria-live=\"polite\" aria-busy=\"false\" data-v-141285ce=\"\">",
+          "html": "<div class=\"pc-output\" aria-live=\"polite\" aria-busy=\"false\" data-v-3381a3ec=\"\">",
           "target": [
             ".pc-output"
           ]
@@ -1704,7 +1704,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-risk pc-risk--bad\" aria-labelledby=\"pc-risk-title\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-risk pc-risk--bad\" aria-labelledby=\"pc-risk-title\">",
           "target": [
             ".pc-risk"
           ]
@@ -1722,7 +1722,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-status\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-status\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-status\"]"
           ]
@@ -1740,7 +1740,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-msp\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-msp\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-msp\"]"
           ]
@@ -1758,7 +1758,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-finance\"><h3 data-v-141285ce=\"\" id=\"pc-sec-finance\" class=\"pc-section__title\">Финансы</h3><p data-v-141285ce=\"\" class=\"pc-empty\">нет данных</p></section>",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-finance\"><h3 data-v-3381a3ec=\"\" id=\"pc-sec-finance\" class=\"pc-section__title\">Финансы</h3><p data-v-3381a3ec=\"\" class=\"pc-empty\">нет данных</p></section>",
           "target": [
             "section[aria-labelledby=\"pc-sec-finance\"]"
           ]
@@ -1776,7 +1776,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-taxes\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-taxes\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-taxes\"]"
           ]
@@ -1794,7 +1794,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-headcount\"><h3 data-v-141285ce=\"\" id=\"pc-sec-headcount\" class=\"pc-section__title\">Численность</h3><p data-v-141285ce=\"\" class=\"pc-empty\">нет данных</p></section>",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-headcount\"><h3 data-v-3381a3ec=\"\" id=\"pc-sec-headcount\" class=\"pc-section__title\">Численность</h3><p data-v-3381a3ec=\"\" class=\"pc-empty\">нет данных</p></section>",
           "target": [
             "section[aria-labelledby=\"pc-sec-headcount\"]"
           ]
@@ -1812,7 +1812,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-debt\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-debt\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-debt\"]"
           ]
@@ -1830,7 +1830,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-identity\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-identity\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-identity\"]"
           ]
@@ -1848,7 +1848,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-completeness\" aria-labelledby=\"pc-completeness-title\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-completeness\" aria-labelledby=\"pc-completeness-title\">",
           "target": [
             ".pc-completeness"
           ]
@@ -1866,7 +1866,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<div data-v-141285ce=\"\" class=\"pc-progress\" role=\"progressbar\" aria-valuenow=\"46\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Полнота данных 46%\"><span data-v-141285ce=\"\" class=\"pc-progress__fill\" style=\"width: 46%;\"></span></div>",
+          "html": "<div data-v-3381a3ec=\"\" class=\"pc-progress\" role=\"progressbar\" aria-valuenow=\"46\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Полнота данных 46%\"><span data-v-3381a3ec=\"\" class=\"pc-progress__fill\" style=\"width: 46%;\"></span></div>",
           "target": [
             ".pc-progress"
           ]
@@ -1884,7 +1884,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section class=\"pc-about\" aria-labelledby=\"pc-about-title\" data-v-141285ce=\"\">",
+          "html": "<section class=\"pc-about\" aria-labelledby=\"pc-about-title\" data-v-3381a3ec=\"\">",
           "target": [
             ".pc-about"
           ]
@@ -1902,7 +1902,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section class=\"pc-cta\" aria-labelledby=\"pc-cta-title\" data-v-141285ce=\"\">",
+          "html": "<section class=\"pc-cta\" aria-labelledby=\"pc-cta-title\" data-v-3381a3ec=\"\">",
           "target": [
             ".pc-cta"
           ]
@@ -2010,7 +2010,7 @@
             }
           ],
           "impact": null,
-          "html": "<form class=\"pc-form\" role=\"search\" data-v-141285ce=\"\">",
+          "html": "<form class=\"pc-form\" role=\"search\" data-v-3381a3ec=\"\">",
           "target": [
             "form"
           ]
@@ -2028,7 +2028,7 @@
             }
           ],
           "impact": null,
-          "html": "<div data-v-141285ce=\"\" class=\"pc-progress\" role=\"progressbar\" aria-valuenow=\"46\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Полнота данных 46%\"><span data-v-141285ce=\"\" class=\"pc-progress__fill\" style=\"width: 46%;\"></span></div>",
+          "html": "<div data-v-3381a3ec=\"\" class=\"pc-progress\" role=\"progressbar\" aria-valuenow=\"46\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Полнота данных 46%\"><span data-v-3381a3ec=\"\" class=\"pc-progress__fill\" style=\"width: 46%;\"></span></div>",
           "target": [
             ".pc-progress"
           ]
@@ -2364,7 +2364,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<div data-v-141285ce=\"\" class=\"pc-progress\" role=\"progressbar\" aria-valuenow=\"46\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Полнота данных 46%\"><span data-v-141285ce=\"\" class=\"pc-progress__fill\" style=\"width: 46%;\"></span></div>",
+          "html": "<div data-v-3381a3ec=\"\" class=\"pc-progress\" role=\"progressbar\" aria-valuenow=\"46\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Полнота данных 46%\"><span data-v-3381a3ec=\"\" class=\"pc-progress__fill\" style=\"width: 46%;\"></span></div>",
           "target": [
             ".pc-progress"
           ]
@@ -2472,7 +2472,7 @@
             }
           ],
           "impact": null,
-          "html": "<input id=\"pc-query\" value=\"7709876543\" class=\"pc-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"15\" placeholder=\"Например, 7707083893\" aria-describedby=\"pc-hint\" data-v-141285ce=\"\">",
+          "html": "<input id=\"pc-query\" value=\"7709876543\" class=\"pc-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"15\" placeholder=\"Например, 7707083893\" aria-describedby=\"pc-hint\" data-v-3381a3ec=\"\">",
           "target": [
             "#pc-query"
           ]
@@ -2490,7 +2490,7 @@
             }
           ],
           "impact": null,
-          "html": "<div class=\"pc-output\" aria-live=\"polite\" aria-busy=\"false\" data-v-141285ce=\"\">",
+          "html": "<div class=\"pc-output\" aria-live=\"polite\" aria-busy=\"false\" data-v-3381a3ec=\"\">",
           "target": [
             ".pc-output"
           ]
@@ -2508,7 +2508,7 @@
             }
           ],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-risk pc-risk--bad\" aria-labelledby=\"pc-risk-title\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-risk pc-risk--bad\" aria-labelledby=\"pc-risk-title\">",
           "target": [
             ".pc-risk"
           ]
@@ -2526,7 +2526,7 @@
             }
           ],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-status\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-status\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-status\"]"
           ]
@@ -2544,7 +2544,7 @@
             }
           ],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-msp\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-msp\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-msp\"]"
           ]
@@ -2562,7 +2562,7 @@
             }
           ],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-finance\"><h3 data-v-141285ce=\"\" id=\"pc-sec-finance\" class=\"pc-section__title\">Финансы</h3><p data-v-141285ce=\"\" class=\"pc-empty\">нет данных</p></section>",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-finance\"><h3 data-v-3381a3ec=\"\" id=\"pc-sec-finance\" class=\"pc-section__title\">Финансы</h3><p data-v-3381a3ec=\"\" class=\"pc-empty\">нет данных</p></section>",
           "target": [
             "section[aria-labelledby=\"pc-sec-finance\"]"
           ]
@@ -2580,7 +2580,7 @@
             }
           ],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-taxes\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-taxes\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-taxes\"]"
           ]
@@ -2598,7 +2598,7 @@
             }
           ],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-headcount\"><h3 data-v-141285ce=\"\" id=\"pc-sec-headcount\" class=\"pc-section__title\">Численность</h3><p data-v-141285ce=\"\" class=\"pc-empty\">нет данных</p></section>",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-headcount\"><h3 data-v-3381a3ec=\"\" id=\"pc-sec-headcount\" class=\"pc-section__title\">Численность</h3><p data-v-3381a3ec=\"\" class=\"pc-empty\">нет данных</p></section>",
           "target": [
             "section[aria-labelledby=\"pc-sec-headcount\"]"
           ]
@@ -2616,7 +2616,7 @@
             }
           ],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-debt\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-debt\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-debt\"]"
           ]
@@ -2634,7 +2634,7 @@
             }
           ],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-identity\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-identity\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-identity\"]"
           ]
@@ -2652,7 +2652,7 @@
             }
           ],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-completeness\" aria-labelledby=\"pc-completeness-title\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-completeness\" aria-labelledby=\"pc-completeness-title\">",
           "target": [
             ".pc-completeness"
           ]
@@ -2670,7 +2670,7 @@
             }
           ],
           "impact": null,
-          "html": "<div data-v-141285ce=\"\" class=\"pc-progress\" role=\"progressbar\" aria-valuenow=\"46\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Полнота данных 46%\"><span data-v-141285ce=\"\" class=\"pc-progress__fill\" style=\"width: 46%;\"></span></div>",
+          "html": "<div data-v-3381a3ec=\"\" class=\"pc-progress\" role=\"progressbar\" aria-valuenow=\"46\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Полнота данных 46%\"><span data-v-3381a3ec=\"\" class=\"pc-progress__fill\" style=\"width: 46%;\"></span></div>",
           "target": [
             ".pc-progress"
           ]
@@ -2688,7 +2688,7 @@
             }
           ],
           "impact": null,
-          "html": "<section class=\"pc-about\" aria-labelledby=\"pc-about-title\" data-v-141285ce=\"\">",
+          "html": "<section class=\"pc-about\" aria-labelledby=\"pc-about-title\" data-v-3381a3ec=\"\">",
           "target": [
             ".pc-about"
           ]
@@ -2706,7 +2706,7 @@
             }
           ],
           "impact": null,
-          "html": "<section class=\"pc-cta\" aria-labelledby=\"pc-cta-title\" data-v-141285ce=\"\">",
+          "html": "<section class=\"pc-cta\" aria-labelledby=\"pc-cta-title\" data-v-3381a3ec=\"\">",
           "target": [
             ".pc-cta"
           ]
@@ -2814,7 +2814,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<form class=\"pc-form\" role=\"search\" data-v-141285ce=\"\">",
+          "html": "<form class=\"pc-form\" role=\"search\" data-v-3381a3ec=\"\">",
           "target": [
             "form"
           ]
@@ -2832,7 +2832,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<div data-v-141285ce=\"\" class=\"pc-progress\" role=\"progressbar\" aria-valuenow=\"46\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Полнота данных 46%\"><span data-v-141285ce=\"\" class=\"pc-progress__fill\" style=\"width: 46%;\"></span></div>",
+          "html": "<div data-v-3381a3ec=\"\" class=\"pc-progress\" role=\"progressbar\" aria-valuenow=\"46\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Полнота данных 46%\"><span data-v-3381a3ec=\"\" class=\"pc-progress__fill\" style=\"width: 46%;\"></span></div>",
           "target": [
             ".pc-progress"
           ]
@@ -2900,7 +2900,7 @@
             }
           ],
           "impact": null,
-          "html": "<form class=\"pc-form\" role=\"search\" data-v-141285ce=\"\">",
+          "html": "<form class=\"pc-form\" role=\"search\" data-v-3381a3ec=\"\">",
           "target": [
             "form"
           ]
@@ -2932,7 +2932,7 @@
             }
           ],
           "impact": null,
-          "html": "<div data-v-141285ce=\"\" class=\"pc-progress\" role=\"progressbar\" aria-valuenow=\"46\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Полнота данных 46%\"><span data-v-141285ce=\"\" class=\"pc-progress__fill\" style=\"width: 46%;\"></span></div>",
+          "html": "<div data-v-3381a3ec=\"\" class=\"pc-progress\" role=\"progressbar\" aria-valuenow=\"46\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Полнота данных 46%\"><span data-v-3381a3ec=\"\" class=\"pc-progress__fill\" style=\"width: 46%;\"></span></div>",
           "target": [
             ".pc-progress"
           ]
@@ -3142,7 +3142,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<input id=\"pc-query\" value=\"7709876543\" class=\"pc-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"15\" placeholder=\"Например, 7707083893\" aria-describedby=\"pc-hint\" data-v-141285ce=\"\">",
+          "html": "<input id=\"pc-query\" value=\"7709876543\" class=\"pc-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"15\" placeholder=\"Например, 7707083893\" aria-describedby=\"pc-hint\" data-v-3381a3ec=\"\">",
           "target": [
             "#pc-query"
           ]
@@ -3174,7 +3174,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<div class=\"pc-output\" aria-live=\"polite\" aria-busy=\"false\" data-v-141285ce=\"\">",
+          "html": "<div class=\"pc-output\" aria-live=\"polite\" aria-busy=\"false\" data-v-3381a3ec=\"\">",
           "target": [
             ".pc-output"
           ]
@@ -3206,7 +3206,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-risk pc-risk--bad\" aria-labelledby=\"pc-risk-title\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-risk pc-risk--bad\" aria-labelledby=\"pc-risk-title\">",
           "target": [
             ".pc-risk"
           ]
@@ -3238,7 +3238,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-status\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-status\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-status\"]"
           ]
@@ -3270,7 +3270,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-msp\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-msp\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-msp\"]"
           ]
@@ -3302,7 +3302,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-finance\"><h3 data-v-141285ce=\"\" id=\"pc-sec-finance\" class=\"pc-section__title\">Финансы</h3><p data-v-141285ce=\"\" class=\"pc-empty\">нет данных</p></section>",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-finance\"><h3 data-v-3381a3ec=\"\" id=\"pc-sec-finance\" class=\"pc-section__title\">Финансы</h3><p data-v-3381a3ec=\"\" class=\"pc-empty\">нет данных</p></section>",
           "target": [
             "section[aria-labelledby=\"pc-sec-finance\"]"
           ]
@@ -3334,7 +3334,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-taxes\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-taxes\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-taxes\"]"
           ]
@@ -3366,7 +3366,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-headcount\"><h3 data-v-141285ce=\"\" id=\"pc-sec-headcount\" class=\"pc-section__title\">Численность</h3><p data-v-141285ce=\"\" class=\"pc-empty\">нет данных</p></section>",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-headcount\"><h3 data-v-3381a3ec=\"\" id=\"pc-sec-headcount\" class=\"pc-section__title\">Численность</h3><p data-v-3381a3ec=\"\" class=\"pc-empty\">нет данных</p></section>",
           "target": [
             "section[aria-labelledby=\"pc-sec-headcount\"]"
           ]
@@ -3398,7 +3398,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-debt\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-debt\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-debt\"]"
           ]
@@ -3430,7 +3430,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-identity\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-identity\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-identity\"]"
           ]
@@ -3462,7 +3462,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-completeness\" aria-labelledby=\"pc-completeness-title\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-completeness\" aria-labelledby=\"pc-completeness-title\">",
           "target": [
             ".pc-completeness"
           ]
@@ -3494,7 +3494,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<div data-v-141285ce=\"\" class=\"pc-progress\" role=\"progressbar\" aria-valuenow=\"46\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Полнота данных 46%\"><span data-v-141285ce=\"\" class=\"pc-progress__fill\" style=\"width: 46%;\"></span></div>",
+          "html": "<div data-v-3381a3ec=\"\" class=\"pc-progress\" role=\"progressbar\" aria-valuenow=\"46\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Полнота данных 46%\"><span data-v-3381a3ec=\"\" class=\"pc-progress__fill\" style=\"width: 46%;\"></span></div>",
           "target": [
             ".pc-progress"
           ]
@@ -3526,7 +3526,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section class=\"pc-about\" aria-labelledby=\"pc-about-title\" data-v-141285ce=\"\">",
+          "html": "<section class=\"pc-about\" aria-labelledby=\"pc-about-title\" data-v-3381a3ec=\"\">",
           "target": [
             ".pc-about"
           ]
@@ -3558,7 +3558,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section class=\"pc-cta\" aria-labelledby=\"pc-cta-title\" data-v-141285ce=\"\">",
+          "html": "<section class=\"pc-cta\" aria-labelledby=\"pc-cta-title\" data-v-3381a3ec=\"\">",
           "target": [
             ".pc-cta"
           ]
@@ -3794,7 +3794,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<input id=\"pc-query\" value=\"7709876543\" class=\"pc-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"15\" placeholder=\"Например, 7707083893\" aria-describedby=\"pc-hint\" data-v-141285ce=\"\">",
+          "html": "<input id=\"pc-query\" value=\"7709876543\" class=\"pc-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"15\" placeholder=\"Например, 7707083893\" aria-describedby=\"pc-hint\" data-v-3381a3ec=\"\">",
           "target": [
             "#pc-query"
           ]
@@ -3812,7 +3812,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<div class=\"pc-output\" aria-live=\"polite\" aria-busy=\"false\" data-v-141285ce=\"\">",
+          "html": "<div class=\"pc-output\" aria-live=\"polite\" aria-busy=\"false\" data-v-3381a3ec=\"\">",
           "target": [
             ".pc-output"
           ]
@@ -3830,7 +3830,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-risk pc-risk--bad\" aria-labelledby=\"pc-risk-title\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-risk pc-risk--bad\" aria-labelledby=\"pc-risk-title\">",
           "target": [
             ".pc-risk"
           ]
@@ -3848,7 +3848,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-status\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-status\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-status\"]"
           ]
@@ -3866,7 +3866,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-msp\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-msp\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-msp\"]"
           ]
@@ -3884,7 +3884,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-finance\"><h3 data-v-141285ce=\"\" id=\"pc-sec-finance\" class=\"pc-section__title\">Финансы</h3><p data-v-141285ce=\"\" class=\"pc-empty\">нет данных</p></section>",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-finance\"><h3 data-v-3381a3ec=\"\" id=\"pc-sec-finance\" class=\"pc-section__title\">Финансы</h3><p data-v-3381a3ec=\"\" class=\"pc-empty\">нет данных</p></section>",
           "target": [
             "section[aria-labelledby=\"pc-sec-finance\"]"
           ]
@@ -3902,7 +3902,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-taxes\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-taxes\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-taxes\"]"
           ]
@@ -3920,7 +3920,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-headcount\"><h3 data-v-141285ce=\"\" id=\"pc-sec-headcount\" class=\"pc-section__title\">Численность</h3><p data-v-141285ce=\"\" class=\"pc-empty\">нет данных</p></section>",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-headcount\"><h3 data-v-3381a3ec=\"\" id=\"pc-sec-headcount\" class=\"pc-section__title\">Численность</h3><p data-v-3381a3ec=\"\" class=\"pc-empty\">нет данных</p></section>",
           "target": [
             "section[aria-labelledby=\"pc-sec-headcount\"]"
           ]
@@ -3938,7 +3938,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-debt\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-debt\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-debt\"]"
           ]
@@ -3956,7 +3956,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-identity\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-section\" aria-labelledby=\"pc-sec-identity\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-identity\"]"
           ]
@@ -3974,7 +3974,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<section data-v-141285ce=\"\" class=\"pc-completeness\" aria-labelledby=\"pc-completeness-title\">",
+          "html": "<section data-v-3381a3ec=\"\" class=\"pc-completeness\" aria-labelledby=\"pc-completeness-title\">",
           "target": [
             ".pc-completeness"
           ]
@@ -3992,7 +3992,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<div data-v-141285ce=\"\" class=\"pc-progress\" role=\"progressbar\" aria-valuenow=\"46\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Полнота данных 46%\"><span data-v-141285ce=\"\" class=\"pc-progress__fill\" style=\"width: 46%;\"></span></div>",
+          "html": "<div data-v-3381a3ec=\"\" class=\"pc-progress\" role=\"progressbar\" aria-valuenow=\"46\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Полнота данных 46%\"><span data-v-3381a3ec=\"\" class=\"pc-progress__fill\" style=\"width: 46%;\"></span></div>",
           "target": [
             ".pc-progress"
           ]
@@ -4010,7 +4010,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<section class=\"pc-about\" aria-labelledby=\"pc-about-title\" data-v-141285ce=\"\">",
+          "html": "<section class=\"pc-about\" aria-labelledby=\"pc-about-title\" data-v-3381a3ec=\"\">",
           "target": [
             ".pc-about"
           ]
@@ -4028,7 +4028,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<section class=\"pc-cta\" aria-labelledby=\"pc-cta-title\" data-v-141285ce=\"\">",
+          "html": "<section class=\"pc-cta\" aria-labelledby=\"pc-cta-title\" data-v-3381a3ec=\"\">",
           "target": [
             ".pc-cta"
           ]
@@ -4137,7 +4137,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<input id=\"pc-query\" value=\"7709876543\" class=\"pc-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"15\" placeholder=\"Например, 7707083893\" aria-describedby=\"pc-hint\" data-v-141285ce=\"\">",
+          "html": "<input id=\"pc-query\" value=\"7709876543\" class=\"pc-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"15\" placeholder=\"Например, 7707083893\" aria-describedby=\"pc-hint\" data-v-3381a3ec=\"\">",
           "target": [
             "#pc-query"
           ]
@@ -4299,7 +4299,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"submit\" class=\"pc-btn pc-btn--primary\" data-v-141285ce=\"\">Проверить</button>",
+          "html": "<button type=\"submit\" class=\"pc-btn pc-btn--primary\" data-v-3381a3ec=\"\">Проверить</button>",
           "target": [
             "button[type=\"submit\"]"
           ]
@@ -4317,7 +4317,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"pc-example\" data-v-141285ce=\"\">Чистый профиль</button>",
+          "html": "<button type=\"button\" class=\"pc-example\" data-v-3381a3ec=\"\">Чистый профиль</button>",
           "target": [
             ".pc-example[type=\"button\"]:nth-child(2)"
           ]
@@ -4335,7 +4335,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"pc-example\" data-v-141285ce=\"\">Средний риск</button>",
+          "html": "<button type=\"button\" class=\"pc-example\" data-v-3381a3ec=\"\">Средний риск</button>",
           "target": [
             ".pc-example[type=\"button\"]:nth-child(3)"
           ]
@@ -4353,7 +4353,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"pc-example\" data-v-141285ce=\"\">Высокий риск</button>",
+          "html": "<button type=\"button\" class=\"pc-example\" data-v-3381a3ec=\"\">Высокий риск</button>",
           "target": [
             ".pc-example[type=\"button\"]:nth-child(4)"
           ]
@@ -4394,109 +4394,109 @@
               "data": null,
               "relatedNodes": [
                 {
-                  "html": "<h1 class=\"pc-hero__title\" data-v-141285ce=\"\">Проверка контрагента по ИНН</h1>",
+                  "html": "<h1 class=\"pc-hero__title\" data-v-3381a3ec=\"\">Проверка контрагента по ИНН</h1>",
                   "target": [
                     "h1"
                   ]
                 },
                 {
-                  "html": "<h2 data-v-141285ce=\"\" class=\"pc-identity__name\">Общество с ограниченной ответственностью «Вектор-Трейд»</h2>",
+                  "html": "<h2 data-v-3381a3ec=\"\" class=\"pc-identity__name\">Общество с ограниченной ответственностью «Вектор-Трейд»</h2>",
                   "target": [
                     ".pc-identity__name"
                   ]
                 },
                 {
-                  "html": "<h3 data-v-141285ce=\"\" id=\"pc-risk-title\" class=\"pc-risk__title\">Риск-профиль</h3>",
+                  "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-risk-title\" class=\"pc-risk__title\">Риск-профиль</h3>",
                   "target": [
                     "#pc-risk-title"
                   ]
                 },
                 {
-                  "html": "<h3 data-v-141285ce=\"\" id=\"pc-sec-status\" class=\"pc-section__title\">Статус</h3>",
+                  "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-sec-status\" class=\"pc-section__title\">Статус</h3>",
                   "target": [
                     "#pc-sec-status"
                   ]
                 },
                 {
-                  "html": "<h3 data-v-141285ce=\"\" id=\"pc-sec-msp\" class=\"pc-section__title\">МСП</h3>",
+                  "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-sec-msp\" class=\"pc-section__title\">МСП</h3>",
                   "target": [
                     "#pc-sec-msp"
                   ]
                 },
                 {
-                  "html": "<h3 data-v-141285ce=\"\" id=\"pc-sec-finance\" class=\"pc-section__title\">Финансы</h3>",
+                  "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-sec-finance\" class=\"pc-section__title\">Финансы</h3>",
                   "target": [
                     "#pc-sec-finance"
                   ]
                 },
                 {
-                  "html": "<h3 data-v-141285ce=\"\" id=\"pc-sec-taxes\" class=\"pc-section__title\">Налоги и спецрежимы</h3>",
+                  "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-sec-taxes\" class=\"pc-section__title\">Налоги и спецрежимы</h3>",
                   "target": [
                     "#pc-sec-taxes"
                   ]
                 },
                 {
-                  "html": "<h3 data-v-141285ce=\"\" id=\"pc-sec-headcount\" class=\"pc-section__title\">Численность</h3>",
+                  "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-sec-headcount\" class=\"pc-section__title\">Численность</h3>",
                   "target": [
                     "#pc-sec-headcount"
                   ]
                 },
                 {
-                  "html": "<h3 data-v-141285ce=\"\" id=\"pc-sec-debt\" class=\"pc-section__title\">Налоговый долг</h3>",
+                  "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-sec-debt\" class=\"pc-section__title\">Налоговый долг</h3>",
                   "target": [
                     "#pc-sec-debt"
                   ]
                 },
                 {
-                  "html": "<h3 data-v-141285ce=\"\" id=\"pc-sec-identity\" class=\"pc-section__title\">Идентификация</h3>",
+                  "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-sec-identity\" class=\"pc-section__title\">Идентификация</h3>",
                   "target": [
                     "#pc-sec-identity"
                   ]
                 },
                 {
-                  "html": "<h3 data-v-141285ce=\"\" id=\"pc-completeness-title\" class=\"pc-section__title\">Полнота данных</h3>",
+                  "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-completeness-title\" class=\"pc-section__title\">Полнота данных</h3>",
                   "target": [
                     "#pc-completeness-title"
                   ]
                 },
                 {
-                  "html": "<h4 data-v-141285ce=\"\" class=\"pc-completeness__label\">Доступно</h4>",
+                  "html": "<h4 data-v-3381a3ec=\"\" class=\"pc-completeness__label\">Доступно</h4>",
                   "target": [
                     "div:nth-child(1) > h4"
                   ]
                 },
                 {
-                  "html": "<h4 data-v-141285ce=\"\" class=\"pc-completeness__label\">Нет в MVP</h4>",
+                  "html": "<h4 data-v-3381a3ec=\"\" class=\"pc-completeness__label\">Нет в MVP</h4>",
                   "target": [
                     "div:nth-child(2) > h4"
                   ]
                 },
                 {
-                  "html": "<h2 id=\"pc-about-title\" class=\"pc-about__title\" data-v-141285ce=\"\">Что показывает проверка</h2>",
+                  "html": "<h2 id=\"pc-about-title\" class=\"pc-about__title\" data-v-3381a3ec=\"\">Что показывает проверка</h2>",
                   "target": [
                     "#pc-about-title"
                   ]
                 },
                 {
-                  "html": "<h3 data-v-141285ce=\"\">Бесплатные источники</h3>",
+                  "html": "<h3 data-v-3381a3ec=\"\">Бесплатные источники</h3>",
                   "target": [
                     ".pc-about__item:nth-child(1) > h3"
                   ]
                 },
                 {
-                  "html": "<h3 data-v-141285ce=\"\">Честный риск-профиль</h3>",
+                  "html": "<h3 data-v-3381a3ec=\"\">Честный риск-профиль</h3>",
                   "target": [
                     ".pc-about__item:nth-child(2) > h3"
                   ]
                 },
                 {
-                  "html": "<h3 data-v-141285ce=\"\">Что ещё будет</h3>",
+                  "html": "<h3 data-v-3381a3ec=\"\">Что ещё будет</h3>",
                   "target": [
                     ".pc-about__item:nth-child(3) > h3"
                   ]
                 },
                 {
-                  "html": "<h2 id=\"pc-cta-title\" data-v-141285ce=\"\">Проверяйте контрагентов до сделки</h2>",
+                  "html": "<h2 id=\"pc-cta-title\" data-v-3381a3ec=\"\">Проверяйте контрагентов до сделки</h2>",
                   "target": [
                     "#pc-cta-title"
                   ]
@@ -4787,7 +4787,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p class=\"pc-hero__eyebrow\" data-v-141285ce=\"\">Проверка контрагента</p>",
+          "html": "<p class=\"pc-hero__eyebrow\" data-v-3381a3ec=\"\">Проверка контрагента</p>",
           "target": [
             ".pc-hero__eyebrow"
           ]
@@ -4812,7 +4812,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h1 class=\"pc-hero__title\" data-v-141285ce=\"\">Проверка контрагента по ИНН</h1>",
+          "html": "<h1 class=\"pc-hero__title\" data-v-3381a3ec=\"\">Проверка контрагента по ИНН</h1>",
           "target": [
             "h1"
           ]
@@ -4837,7 +4837,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p class=\"pc-hero__lead\" data-v-141285ce=\"\"> Статус, реестр МСП, финансы, налоги, численность и налоговый долг — в одной карточке. Каждый риск с источником и датой. </p>",
+          "html": "<p class=\"pc-hero__lead\" data-v-3381a3ec=\"\"> Статус, реестр МСП, финансы, налоги, численность и налоговый долг — в одной карточке. Каждый риск с источником и датой. </p>",
           "target": [
             ".pc-hero__lead"
           ]
@@ -4862,7 +4862,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<label class=\"pc-label\" for=\"pc-query\" data-v-141285ce=\"\">ИНН или ОГРН</label>",
+          "html": "<label class=\"pc-label\" for=\"pc-query\" data-v-3381a3ec=\"\">ИНН или ОГРН</label>",
           "target": [
             "label"
           ]
@@ -4887,7 +4887,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<input id=\"pc-query\" value=\"7709876543\" class=\"pc-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"15\" placeholder=\"Например, 7707083893\" aria-describedby=\"pc-hint\" data-v-141285ce=\"\">",
+          "html": "<input id=\"pc-query\" value=\"7709876543\" class=\"pc-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"15\" placeholder=\"Например, 7707083893\" aria-describedby=\"pc-hint\" data-v-3381a3ec=\"\">",
           "target": [
             "#pc-query"
           ]
@@ -4912,7 +4912,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"submit\" class=\"pc-btn pc-btn--primary\" data-v-141285ce=\"\">Проверить</button>",
+          "html": "<button type=\"submit\" class=\"pc-btn pc-btn--primary\" data-v-3381a3ec=\"\">Проверить</button>",
           "target": [
             "button[type=\"submit\"]"
           ]
@@ -4937,7 +4937,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p id=\"pc-hint\" class=\"pc-hint\" data-v-141285ce=\"\">10–12 цифр ИНН или 13–15 цифр ОГРН. Публичные данные организаций.</p>",
+          "html": "<p id=\"pc-hint\" class=\"pc-hint\" data-v-3381a3ec=\"\">10–12 цифр ИНН или 13–15 цифр ОГРН. Публичные данные организаций.</p>",
           "target": [
             "#pc-hint"
           ]
@@ -4962,7 +4962,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-141285ce=\"\">Демо-примеры:</span>",
+          "html": "<span data-v-3381a3ec=\"\">Демо-примеры:</span>",
           "target": [
             ".pc-examples > span"
           ]
@@ -4987,7 +4987,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"pc-example\" data-v-141285ce=\"\">Чистый профиль</button>",
+          "html": "<button type=\"button\" class=\"pc-example\" data-v-3381a3ec=\"\">Чистый профиль</button>",
           "target": [
             ".pc-example[type=\"button\"]:nth-child(2)"
           ]
@@ -5012,7 +5012,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"pc-example\" data-v-141285ce=\"\">Средний риск</button>",
+          "html": "<button type=\"button\" class=\"pc-example\" data-v-3381a3ec=\"\">Средний риск</button>",
           "target": [
             ".pc-example[type=\"button\"]:nth-child(3)"
           ]
@@ -5037,7 +5037,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"pc-example\" data-v-141285ce=\"\">Высокий риск</button>",
+          "html": "<button type=\"button\" class=\"pc-example\" data-v-3381a3ec=\"\">Высокий риск</button>",
           "target": [
             ".pc-example[type=\"button\"]:nth-child(4)"
           ]
@@ -5062,7 +5062,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-141285ce=\"\" class=\"pc-badge pc-badge--risk pc-badge--bad\">Высокий риск</span>",
+          "html": "<span data-v-3381a3ec=\"\" class=\"pc-badge pc-badge--risk pc-badge--bad\">Высокий риск</span>",
           "target": [
             ".pc-card__badges > .pc-badge--risk.pc-badge--bad.pc-badge"
           ]
@@ -5087,7 +5087,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-141285ce=\"\" class=\"pc-badge pc-badge--demo\">демо-пример</span>",
+          "html": "<span data-v-3381a3ec=\"\" class=\"pc-badge pc-badge--demo\">демо-пример</span>",
           "target": [
             ".pc-badge--demo"
           ]
@@ -5112,7 +5112,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-141285ce=\"\" class=\"pc-badge pc-badge--muted\"> правила 2026-12-13.1</span>",
+          "html": "<span data-v-3381a3ec=\"\" class=\"pc-badge pc-badge--muted\"> правила 2026-12-13.1</span>",
           "target": [
             ".pc-badge--muted"
           ]
@@ -5137,7 +5137,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-141285ce=\"\" class=\"pc-card__checked\"> Проверено 13 декабря 2026 г. в 15:00 <!----></span>",
+          "html": "<span data-v-3381a3ec=\"\" class=\"pc-card__checked\"> Проверено 13 декабря 2026 г. в 15:00 <!----></span>",
           "target": [
             ".pc-card__checked"
           ]
@@ -5162,7 +5162,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h2 data-v-141285ce=\"\" class=\"pc-identity__name\">Общество с ограниченной ответственностью «Вектор-Трейд»</h2>",
+          "html": "<h2 data-v-3381a3ec=\"\" class=\"pc-identity__name\">Общество с ограниченной ответственностью «Вектор-Трейд»</h2>",
           "target": [
             ".pc-identity__name"
           ]
@@ -5187,7 +5187,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-141285ce=\"\">Юридическое лицо</span>",
+          "html": "<span data-v-3381a3ec=\"\">Юридическое лицо</span>",
           "target": [
             ".pc-identity__meta > span:nth-child(1)"
           ]
@@ -5212,7 +5212,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-141285ce=\"\">· ООО</span>",
+          "html": "<span data-v-3381a3ec=\"\">· ООО</span>",
           "target": [
             ".pc-identity__meta > span:nth-child(2)"
           ]
@@ -5237,7 +5237,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-141285ce=\"\">· Московская область</span>",
+          "html": "<span data-v-3381a3ec=\"\">· Московская область</span>",
           "target": [
             ".pc-identity__meta > span:nth-child(3)"
           ]
@@ -5262,7 +5262,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-141285ce=\"\" class=\"pc-chip\">ИНН 7709876543</span>",
+          "html": "<span data-v-3381a3ec=\"\" class=\"pc-chip\">ИНН 7709876543</span>",
           "target": [
             ".pc-chip:nth-child(1)"
           ]
@@ -5287,7 +5287,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-141285ce=\"\" class=\"pc-chip\">ОГРН 1157746987654</span>",
+          "html": "<span data-v-3381a3ec=\"\" class=\"pc-chip\">ОГРН 1157746987654</span>",
           "target": [
             ".pc-chip:nth-child(2)"
           ]
@@ -5312,7 +5312,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-141285ce=\"\" class=\"pc-chip\">Микропредприятие</span>",
+          "html": "<span data-v-3381a3ec=\"\" class=\"pc-chip\">Микропредприятие</span>",
           "target": [
             ".pc-chip:nth-child(3)"
           ]
@@ -5337,7 +5337,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 data-v-141285ce=\"\" id=\"pc-risk-title\" class=\"pc-risk__title\">Риск-профиль</h3>",
+          "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-risk-title\" class=\"pc-risk__title\">Риск-профиль</h3>",
           "target": [
             "#pc-risk-title"
           ]
@@ -5362,7 +5362,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-141285ce=\"\" class=\"pc-badge pc-badge--risk pc-badge--bad\">Высокий риск</span>",
+          "html": "<span data-v-3381a3ec=\"\" class=\"pc-badge pc-badge--risk pc-badge--bad\">Высокий риск</span>",
           "target": [
             ".pc-risk__head > .pc-badge--risk.pc-badge--bad.pc-badge"
           ]
@@ -5387,7 +5387,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p data-v-141285ce=\"\" class=\"pc-risk__desc\">Обнаружены существенные риски. Проверьте детали и источники перед сделкой.</p>",
+          "html": "<p data-v-3381a3ec=\"\" class=\"pc-risk__desc\">Обнаружены существенные риски. Проверьте детали и источники перед сделкой.</p>",
           "target": [
             ".pc-risk__desc"
           ]
@@ -5412,7 +5412,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-141285ce=\"\" class=\"pc-badge pc-badge--bad\">Высокий</span>",
+          "html": "<span data-v-3381a3ec=\"\" class=\"pc-badge pc-badge--bad\">Высокий</span>",
           "target": [
             ".pc-risk-item__head > .pc-badge--bad.pc-badge"
           ]
@@ -5437,7 +5437,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<code data-v-141285ce=\"\" class=\"pc-risk-item__code\">TAX_DEBT</code>",
+          "html": "<code data-v-3381a3ec=\"\" class=\"pc-risk-item__code\">TAX_DEBT</code>",
           "target": [
             ".pc-risk-item:nth-child(1) > .pc-risk-item__head > code"
           ]
@@ -5462,7 +5462,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-141285ce=\"\" class=\"pc-risk-item__source\">источник: Налоговая задолженность</span>",
+          "html": "<span data-v-3381a3ec=\"\" class=\"pc-risk-item__source\">источник: Налоговая задолженность</span>",
           "target": [
             ".pc-risk-item:nth-child(1) > .pc-risk-item__head > .pc-risk-item__source"
           ]
@@ -5487,7 +5487,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p data-v-141285ce=\"\" class=\"pc-risk-item__message\">Налоговая задолженность 480 000 ₽ — больше 100 000 ₽</p>",
+          "html": "<p data-v-3381a3ec=\"\" class=\"pc-risk-item__message\">Налоговая задолженность 480 000 ₽ — больше 100 000 ₽</p>",
           "target": [
             ".pc-risk-item:nth-child(1) > .pc-risk-item__message"
           ]
@@ -5512,7 +5512,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Сумма</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Сумма</dt>",
           "target": [
             ".pc-risk-item:nth-child(1) > .pc-evidence > .pc-evidence__row:nth-child(1) > dt"
           ]
@@ -5537,7 +5537,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">480&nbsp;000</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">480&nbsp;000</dd>",
           "target": [
             ".pc-risk-item:nth-child(1) > .pc-evidence > .pc-evidence__row:nth-child(1) > dd"
           ]
@@ -5562,9 +5562,9 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Порог</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Порог</dt>",
           "target": [
-            ".pc-risk-item:nth-child(1) > .pc-evidence > .pc-evidence__row:nth-child(2) > dt"
+            ".pc-evidence__row:nth-child(2) > dt"
           ]
         },
         {
@@ -5587,9 +5587,9 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">100&nbsp;000</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">100&nbsp;000</dd>",
           "target": [
-            ".pc-risk-item:nth-child(1) > .pc-evidence > .pc-evidence__row:nth-child(2) > dd"
+            ".pc-evidence__row:nth-child(2) > dd"
           ]
         },
         {
@@ -5612,7 +5612,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Дата</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Дата</dt>",
           "target": [
             ".pc-evidence__row:nth-child(3) > dt"
           ]
@@ -5637,7 +5637,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">2026-12-01</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">2026-12-01</dd>",
           "target": [
             ".pc-evidence__row:nth-child(3) > dd"
           ]
@@ -5662,7 +5662,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-141285ce=\"\" class=\"pc-badge pc-badge--warn\">Средний</span>",
+          "html": "<span data-v-3381a3ec=\"\" class=\"pc-badge pc-badge--warn\">Средний</span>",
           "target": [
             ".pc-badge--warn"
           ]
@@ -5687,7 +5687,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<code data-v-141285ce=\"\" class=\"pc-risk-item__code\">NO_FINANCIAL_REPORTING</code>",
+          "html": "<code data-v-3381a3ec=\"\" class=\"pc-risk-item__code\">NO_FINANCIAL_REPORTING</code>",
           "target": [
             ".pc-risk-item:nth-child(2) > .pc-risk-item__head > code"
           ]
@@ -5712,7 +5712,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-141285ce=\"\" class=\"pc-risk-item__source\">источник: Бухгалтерская отчётность</span>",
+          "html": "<span data-v-3381a3ec=\"\" class=\"pc-risk-item__source\">источник: Бухгалтерская отчётность</span>",
           "target": [
             ".pc-risk-item:nth-child(2) > .pc-risk-item__head > .pc-risk-item__source"
           ]
@@ -5737,7 +5737,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p data-v-141285ce=\"\" class=\"pc-risk-item__message\">Нет бухгалтерской отчётности за последний доступный год</p>",
+          "html": "<p data-v-3381a3ec=\"\" class=\"pc-risk-item__message\">Нет бухгалтерской отчётности за последний доступный год</p>",
           "target": [
             ".pc-risk-item:nth-child(2) > .pc-risk-item__message"
           ]
@@ -5762,7 +5762,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Последний год</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Последний год</dt>",
           "target": [
             ".pc-risk-item:nth-child(2) > .pc-evidence > .pc-evidence__row > dt"
           ]
@@ -5787,209 +5787,9 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">нет данных</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">нет данных</dd>",
           "target": [
             ".pc-risk-item:nth-child(2) > .pc-evidence > .pc-evidence__row > dd"
-          ]
-        },
-        {
-          "any": [
-            {
-              "id": "color-contrast",
-              "data": {
-                "fgColor": "#047857",
-                "bgColor": "#ecfdf5",
-                "contrastRatio": 5.2,
-                "fontSize": "8.3pt (11px)",
-                "fontWeight": "bold",
-                "expectedContrastRatio": "4.5:1"
-              },
-              "relatedNodes": [],
-              "impact": "serious",
-              "message": "Element has sufficient color contrast of 5.2"
-            }
-          ],
-          "all": [],
-          "none": [],
-          "impact": null,
-          "html": "<span data-v-141285ce=\"\" class=\"pc-badge pc-badge--ok\">Низкий</span>",
-          "target": [
-            ".pc-badge--ok"
-          ]
-        },
-        {
-          "any": [
-            {
-              "id": "color-contrast",
-              "data": {
-                "fgColor": "#5b6675",
-                "bgColor": "#ffffff",
-                "contrastRatio": 5.82,
-                "fontSize": "8.6pt (11.5px)",
-                "fontWeight": "normal",
-                "expectedContrastRatio": "4.5:1"
-              },
-              "relatedNodes": [],
-              "impact": "serious",
-              "message": "Element has sufficient color contrast of 5.82"
-            }
-          ],
-          "all": [],
-          "none": [],
-          "impact": null,
-          "html": "<code data-v-141285ce=\"\" class=\"pc-risk-item__code\">NO_HEADCOUNT</code>",
-          "target": [
-            ".pc-risk-item:nth-child(3) > .pc-risk-item__head > code"
-          ]
-        },
-        {
-          "any": [
-            {
-              "id": "color-contrast",
-              "data": {
-                "fgColor": "#5b6675",
-                "bgColor": "#ffffff",
-                "contrastRatio": 5.82,
-                "fontSize": "8.6pt (11.5px)",
-                "fontWeight": "normal",
-                "expectedContrastRatio": "4.5:1"
-              },
-              "relatedNodes": [],
-              "impact": "serious",
-              "message": "Element has sufficient color contrast of 5.82"
-            }
-          ],
-          "all": [],
-          "none": [],
-          "impact": null,
-          "html": "<span data-v-141285ce=\"\" class=\"pc-risk-item__source\">источник: Среднесписочная численность</span>",
-          "target": [
-            ".pc-risk-item:nth-child(3) > .pc-risk-item__head > .pc-risk-item__source"
-          ]
-        },
-        {
-          "any": [
-            {
-              "id": "color-contrast",
-              "data": {
-                "fgColor": "#0f172a",
-                "bgColor": "#ffffff",
-                "contrastRatio": 17.85,
-                "fontSize": "10.5pt (14px)",
-                "fontWeight": "normal",
-                "expectedContrastRatio": "4.5:1"
-              },
-              "relatedNodes": [],
-              "impact": "serious",
-              "message": "Element has sufficient color contrast of 17.85"
-            }
-          ],
-          "all": [],
-          "none": [],
-          "impact": null,
-          "html": "<p data-v-141285ce=\"\" class=\"pc-risk-item__message\">Нет данных о среднесписочной численности</p>",
-          "target": [
-            ".pc-risk-item:nth-child(3) > .pc-risk-item__message"
-          ]
-        },
-        {
-          "any": [
-            {
-              "id": "color-contrast",
-              "data": {
-                "fgColor": "#5b6675",
-                "bgColor": "#ffffff",
-                "contrastRatio": 5.82,
-                "fontSize": "9.0pt (12px)",
-                "fontWeight": "normal",
-                "expectedContrastRatio": "4.5:1"
-              },
-              "relatedNodes": [],
-              "impact": "serious",
-              "message": "Element has sufficient color contrast of 5.82"
-            }
-          ],
-          "all": [],
-          "none": [],
-          "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Год</dt>",
-          "target": [
-            ".pc-risk-item:nth-child(3) > .pc-evidence > .pc-evidence__row:nth-child(1) > dt"
-          ]
-        },
-        {
-          "any": [
-            {
-              "id": "color-contrast",
-              "data": {
-                "fgColor": "#5b6675",
-                "bgColor": "#ffffff",
-                "contrastRatio": 5.82,
-                "fontSize": "9.0pt (12px)",
-                "fontWeight": "normal",
-                "expectedContrastRatio": "4.5:1"
-              },
-              "relatedNodes": [],
-              "impact": "serious",
-              "message": "Element has sufficient color contrast of 5.82"
-            }
-          ],
-          "all": [],
-          "none": [],
-          "impact": null,
-          "html": "<dd data-v-141285ce=\"\">2&nbsp;026</dd>",
-          "target": [
-            ".pc-risk-item:nth-child(3) > .pc-evidence > .pc-evidence__row:nth-child(1) > dd"
-          ]
-        },
-        {
-          "any": [
-            {
-              "id": "color-contrast",
-              "data": {
-                "fgColor": "#5b6675",
-                "bgColor": "#ffffff",
-                "contrastRatio": 5.82,
-                "fontSize": "9.0pt (12px)",
-                "fontWeight": "normal",
-                "expectedContrastRatio": "4.5:1"
-              },
-              "relatedNodes": [],
-              "impact": "serious",
-              "message": "Element has sufficient color contrast of 5.82"
-            }
-          ],
-          "all": [],
-          "none": [],
-          "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Численность</dt>",
-          "target": [
-            ".pc-risk-item:nth-child(3) > .pc-evidence > .pc-evidence__row:nth-child(2) > dt"
-          ]
-        },
-        {
-          "any": [
-            {
-              "id": "color-contrast",
-              "data": {
-                "fgColor": "#5b6675",
-                "bgColor": "#ffffff",
-                "contrastRatio": 5.82,
-                "fontSize": "9.0pt (12px)",
-                "fontWeight": "normal",
-                "expectedContrastRatio": "4.5:1"
-              },
-              "relatedNodes": [],
-              "impact": "serious",
-              "message": "Element has sufficient color contrast of 5.82"
-            }
-          ],
-          "all": [],
-          "none": [],
-          "impact": null,
-          "html": "<dd data-v-141285ce=\"\">нет данных</dd>",
-          "target": [
-            ".pc-risk-item:nth-child(3) > .pc-evidence > .pc-evidence__row:nth-child(2) > dd"
           ]
         },
         {
@@ -6012,7 +5812,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 data-v-141285ce=\"\" id=\"pc-sec-status\" class=\"pc-section__title\">Статус</h3>",
+          "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-sec-status\" class=\"pc-section__title\">Статус</h3>",
           "target": [
             "#pc-sec-status"
           ]
@@ -6037,7 +5837,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">В реестре МСП</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">В реестре МСП</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-status\"] > .pc-dl > .pc-dl__row:nth-child(1) > dt"
           ]
@@ -6062,7 +5862,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">да</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">да</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-status\"] > .pc-dl > .pc-dl__row:nth-child(1) > dd"
           ]
@@ -6087,7 +5887,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Активность</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Активность</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-status\"] > .pc-dl > .pc-dl__row:nth-child(2) > dt"
           ]
@@ -6112,7 +5912,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">Статус ЕГРЮЛ недоступен</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">Статус ЕГРЮЛ недоступен</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-status\"] > .pc-dl > .pc-dl__row:nth-child(2) > dd"
           ]
@@ -6137,7 +5937,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Категория</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Категория</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-status\"] > .pc-dl > .pc-dl__row:nth-child(3) > dt"
           ]
@@ -6162,7 +5962,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">Микропредприятие</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">Микропредприятие</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-status\"] > .pc-dl > .pc-dl__row:nth-child(3) > dd"
           ]
@@ -6187,7 +5987,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Источник</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Источник</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-status\"] > .pc-dl > .pc-dl__row:nth-child(4) > dt"
           ]
@@ -6212,7 +6012,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">Реестр МСП</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">Реестр МСП</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-status\"] > .pc-dl > .pc-dl__row:nth-child(4) > dd"
           ]
@@ -6237,7 +6037,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p data-v-141285ce=\"\" class=\"pc-section__note\"> Статус ЕГРЮЛ в MVP не заявляется: наличие в МСП не означает, что организация действующая. </p>",
+          "html": "<p data-v-3381a3ec=\"\" class=\"pc-section__note\"> Статус ЕГРЮЛ в MVP не заявляется: наличие в МСП не означает, что организация действующая. </p>",
           "target": [
             "section[aria-labelledby=\"pc-sec-status\"] > .pc-section__note"
           ]
@@ -6262,7 +6062,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 data-v-141285ce=\"\" id=\"pc-sec-msp\" class=\"pc-section__title\">МСП</h3>",
+          "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-sec-msp\" class=\"pc-section__title\">МСП</h3>",
           "target": [
             "#pc-sec-msp"
           ]
@@ -6287,7 +6087,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Категория</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Категория</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-msp\"] > .pc-dl > .pc-dl__row:nth-child(1) > dt"
           ]
@@ -6312,7 +6112,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">Микропредприятие</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">Микропредприятие</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-msp\"] > .pc-dl > .pc-dl__row:nth-child(1) > dd"
           ]
@@ -6337,7 +6137,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Включено</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Включено</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-msp\"] > .pc-dl > .pc-dl__row:nth-child(2) > dt"
           ]
@@ -6362,7 +6162,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">20 ноября 2025 г.</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">20 ноября 2025 г.</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-msp\"] > .pc-dl > .pc-dl__row:nth-child(2) > dd"
           ]
@@ -6387,7 +6187,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Обновление</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Обновление</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-msp\"] > .pc-dl > .pc-dl__row:nth-child(3) > dt"
           ]
@@ -6412,7 +6212,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">нет</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">нет</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-msp\"] > .pc-dl > .pc-dl__row:nth-child(3) > dd"
           ]
@@ -6437,7 +6237,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 data-v-141285ce=\"\" id=\"pc-sec-finance\" class=\"pc-section__title\">Финансы</h3>",
+          "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-sec-finance\" class=\"pc-section__title\">Финансы</h3>",
           "target": [
             "#pc-sec-finance"
           ]
@@ -6462,7 +6262,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p data-v-141285ce=\"\" class=\"pc-empty\">нет данных</p>",
+          "html": "<p data-v-3381a3ec=\"\" class=\"pc-empty\">нет данных</p>",
           "target": [
             "section[aria-labelledby=\"pc-sec-finance\"] > .pc-empty"
           ]
@@ -6487,7 +6287,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 data-v-141285ce=\"\" id=\"pc-sec-taxes\" class=\"pc-section__title\">Налоги и спецрежимы</h3>",
+          "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-sec-taxes\" class=\"pc-section__title\">Налоги и спецрежимы</h3>",
           "target": [
             "#pc-sec-taxes"
           ]
@@ -6512,7 +6312,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Год</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Год</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-taxes\"] > .pc-dl > .pc-dl__row:nth-child(1) > dt"
           ]
@@ -6537,7 +6337,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">2024</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">2024</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-taxes\"] > .pc-dl > .pc-dl__row:nth-child(1) > dd"
           ]
@@ -6562,7 +6362,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Уплачено</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Уплачено</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-taxes\"] > .pc-dl > .pc-dl__row:nth-child(2) > dt"
           ]
@@ -6587,7 +6387,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">120&nbsp;000 ₽</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">120&nbsp;000 ₽</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-taxes\"] > .pc-dl > .pc-dl__row:nth-child(2) > dd"
           ]
@@ -6612,7 +6412,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">НДС</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">НДС</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-taxes\"] > .pc-dl > .pc-dl__row:nth-child(3) > dt"
           ]
@@ -6637,7 +6437,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">70&nbsp;000 ₽</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">70&nbsp;000 ₽</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-taxes\"] > .pc-dl > .pc-dl__row:nth-child(3) > dd"
           ]
@@ -6662,7 +6462,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Налог на прибыль</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Налог на прибыль</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-taxes\"] > .pc-dl > .pc-dl__row:nth-child(4) > dt"
           ]
@@ -6687,7 +6487,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">50&nbsp;000 ₽</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">50&nbsp;000 ₽</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-taxes\"] > .pc-dl > .pc-dl__row:nth-child(4) > dd"
           ]
@@ -6712,7 +6512,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Спецрежимы</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Спецрежимы</dt>",
           "target": [
             ".pc-dl__row:nth-child(5) > dt"
           ]
@@ -6737,7 +6537,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">УСН</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">УСН</dd>",
           "target": [
             ".pc-dl__row:nth-child(5) > dd"
           ]
@@ -6762,7 +6562,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 data-v-141285ce=\"\" id=\"pc-sec-headcount\" class=\"pc-section__title\">Численность</h3>",
+          "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-sec-headcount\" class=\"pc-section__title\">Численность</h3>",
           "target": [
             "#pc-sec-headcount"
           ]
@@ -6787,7 +6587,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p data-v-141285ce=\"\" class=\"pc-empty\">нет данных</p>",
+          "html": "<p data-v-3381a3ec=\"\" class=\"pc-empty\">нет данных</p>",
           "target": [
             "section[aria-labelledby=\"pc-sec-headcount\"] > .pc-empty"
           ]
@@ -6812,7 +6612,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 data-v-141285ce=\"\" id=\"pc-sec-debt\" class=\"pc-section__title\">Налоговый долг</h3>",
+          "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-sec-debt\" class=\"pc-section__title\">Налоговый долг</h3>",
           "target": [
             "#pc-sec-debt"
           ]
@@ -6837,7 +6637,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p data-v-141285ce=\"\" class=\"pc-big-number pc-negative\">480&nbsp;000 ₽</p>",
+          "html": "<p data-v-3381a3ec=\"\" class=\"pc-big-number pc-negative\">480&nbsp;000 ₽</p>",
           "target": [
             ".pc-big-number"
           ]
@@ -6862,7 +6662,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Налог</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Налог</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-debt\"] > .pc-dl > .pc-dl__row:nth-child(1) > dt"
           ]
@@ -6887,7 +6687,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">410&nbsp;000 ₽</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">410&nbsp;000 ₽</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-debt\"] > .pc-dl > .pc-dl__row:nth-child(1) > dd"
           ]
@@ -6912,7 +6712,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Пени</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Пени</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-debt\"] > .pc-dl > .pc-dl__row:nth-child(2) > dt"
           ]
@@ -6937,7 +6737,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">45&nbsp;000 ₽</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">45&nbsp;000 ₽</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-debt\"] > .pc-dl > .pc-dl__row:nth-child(2) > dd"
           ]
@@ -6962,7 +6762,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Штрафы</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Штрафы</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-debt\"] > .pc-dl > .pc-dl__row:nth-child(3) > dt"
           ]
@@ -6987,7 +6787,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">25&nbsp;000 ₽</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">25&nbsp;000 ₽</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-debt\"] > .pc-dl > .pc-dl__row:nth-child(3) > dd"
           ]
@@ -7012,7 +6812,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">На дату</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">На дату</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-debt\"] > .pc-dl > .pc-dl__row:nth-child(4) > dt"
           ]
@@ -7037,7 +6837,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">01 декабря 2026 г.</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">01 декабря 2026 г.</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-debt\"] > .pc-dl > .pc-dl__row:nth-child(4) > dd"
           ]
@@ -7062,7 +6862,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p data-v-141285ce=\"\" class=\"pc-section__note\">Отсутствие записи в реестре должников не означает отсутствие долга.</p>",
+          "html": "<p data-v-3381a3ec=\"\" class=\"pc-section__note\">Отсутствие записи в реестре должников не означает отсутствие долга.</p>",
           "target": [
             "section[aria-labelledby=\"pc-sec-debt\"] > .pc-section__note"
           ]
@@ -7087,7 +6887,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 data-v-141285ce=\"\" id=\"pc-sec-identity\" class=\"pc-section__title\">Идентификация</h3>",
+          "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-sec-identity\" class=\"pc-section__title\">Идентификация</h3>",
           "target": [
             "#pc-sec-identity"
           ]
@@ -7112,7 +6912,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Тип</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Тип</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-identity\"] > .pc-dl > .pc-dl__row:nth-child(1) > dt"
           ]
@@ -7137,7 +6937,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">Юрлицо</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">Юрлицо</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-identity\"] > .pc-dl > .pc-dl__row:nth-child(1) > dd"
           ]
@@ -7162,7 +6962,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">ОПФ</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">ОПФ</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-identity\"] > .pc-dl > .pc-dl__row:nth-child(2) > dt"
           ]
@@ -7187,7 +6987,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">ООО</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">ООО</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-identity\"] > .pc-dl > .pc-dl__row:nth-child(2) > dd"
           ]
@@ -7212,7 +7012,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Регион</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Регион</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-identity\"] > .pc-dl > .pc-dl__row:nth-child(3) > dt"
           ]
@@ -7237,7 +7037,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">Московская область</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">Московская область</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-identity\"] > .pc-dl > .pc-dl__row:nth-child(3) > dd"
           ]
@@ -7262,7 +7062,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">ОКВЭД</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">ОКВЭД</dt>",
           "target": [
             ".pc-dl__row--wide > dt"
           ]
@@ -7287,7 +7087,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">46.90 — Неспециализированная оптовая торговля</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">46.90 — Неспециализированная оптовая торговля</dd>",
           "target": [
             ".pc-dl__row--wide > dd"
           ]
@@ -7312,7 +7112,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 data-v-141285ce=\"\" id=\"pc-completeness-title\" class=\"pc-section__title\">Полнота данных</h3>",
+          "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-completeness-title\" class=\"pc-section__title\">Полнота данных</h3>",
           "target": [
             "#pc-completeness-title"
           ]
@@ -7337,7 +7137,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-141285ce=\"\" class=\"pc-completeness__score\">46%</span>",
+          "html": "<span data-v-3381a3ec=\"\" class=\"pc-completeness__score\">46%</span>",
           "target": [
             ".pc-completeness__score"
           ]
@@ -7362,7 +7162,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h4 data-v-141285ce=\"\" class=\"pc-completeness__label\">Доступно</h4>",
+          "html": "<h4 data-v-3381a3ec=\"\" class=\"pc-completeness__label\">Доступно</h4>",
           "target": [
             "div:nth-child(1) > h4"
           ]
@@ -7387,7 +7187,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-141285ce=\"\" class=\"pc-tag pc-tag--on\">Реестр МСП</li>",
+          "html": "<li data-v-3381a3ec=\"\" class=\"pc-tag pc-tag--on\">Реестр МСП</li>",
           "target": [
             ".pc-tag--on.pc-tag:nth-child(1)"
           ]
@@ -7412,7 +7212,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-141285ce=\"\" class=\"pc-tag pc-tag--on\">Уплаченные налоги</li>",
+          "html": "<li data-v-3381a3ec=\"\" class=\"pc-tag pc-tag--on\">Уплаченные налоги</li>",
           "target": [
             ".pc-tag--on.pc-tag:nth-child(2)"
           ]
@@ -7437,7 +7237,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-141285ce=\"\" class=\"pc-tag pc-tag--on\">Спецрежимы</li>",
+          "html": "<li data-v-3381a3ec=\"\" class=\"pc-tag pc-tag--on\">Спецрежимы</li>",
           "target": [
             ".pc-tag--on.pc-tag:nth-child(3)"
           ]
@@ -7462,7 +7262,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-141285ce=\"\" class=\"pc-tag pc-tag--on\">Налоговая задолженность</li>",
+          "html": "<li data-v-3381a3ec=\"\" class=\"pc-tag pc-tag--on\">Налоговая задолженность</li>",
           "target": [
             ".pc-tag--on.pc-tag:nth-child(4)"
           ]
@@ -7487,7 +7287,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h4 data-v-141285ce=\"\" class=\"pc-completeness__label\">Нет в MVP</h4>",
+          "html": "<h4 data-v-3381a3ec=\"\" class=\"pc-completeness__label\">Нет в MVP</h4>",
           "target": [
             "div:nth-child(2) > h4"
           ]
@@ -7512,7 +7312,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-141285ce=\"\" class=\"pc-tag\">Бухгалтерская отчётность</li>",
+          "html": "<li data-v-3381a3ec=\"\" class=\"pc-tag\">Бухгалтерская отчётность</li>",
           "target": [
             "div:nth-child(2) > .pc-tags > .pc-tag:nth-child(1)"
           ]
@@ -7537,7 +7337,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-141285ce=\"\" class=\"pc-tag\">Среднесписочная численность</li>",
+          "html": "<li data-v-3381a3ec=\"\" class=\"pc-tag\">Среднесписочная численность</li>",
           "target": [
             "div:nth-child(2) > .pc-tags > .pc-tag:nth-child(2)"
           ]
@@ -7562,7 +7362,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-141285ce=\"\" class=\"pc-tag\">ЕГРЮЛ</li>",
+          "html": "<li data-v-3381a3ec=\"\" class=\"pc-tag\">ЕГРЮЛ</li>",
           "target": [
             "div:nth-child(2) > .pc-tags > .pc-tag:nth-child(3)"
           ]
@@ -7587,7 +7387,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-141285ce=\"\" class=\"pc-tag\">Суды</li>",
+          "html": "<li data-v-3381a3ec=\"\" class=\"pc-tag\">Суды</li>",
           "target": [
             "div:nth-child(2) > .pc-tags > .pc-tag:nth-child(4)"
           ]
@@ -7612,7 +7412,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-141285ce=\"\" class=\"pc-tag\">ФССП</li>",
+          "html": "<li data-v-3381a3ec=\"\" class=\"pc-tag\">ФССП</li>",
           "target": [
             ".pc-tag:nth-child(5)"
           ]
@@ -7637,7 +7437,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-141285ce=\"\" class=\"pc-tag\">Банкротство</li>",
+          "html": "<li data-v-3381a3ec=\"\" class=\"pc-tag\">Банкротство</li>",
           "target": [
             ".pc-tag:nth-child(6)"
           ]
@@ -7662,7 +7462,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-141285ce=\"\" class=\"pc-tag\">Санкции</li>",
+          "html": "<li data-v-3381a3ec=\"\" class=\"pc-tag\">Санкции</li>",
           "target": [
             ".pc-tag:nth-child(7)"
           ]
@@ -7687,7 +7487,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<summary data-v-141285ce=\"\">Источники (7)</summary>",
+          "html": "<summary data-v-3381a3ec=\"\">Источники (11)</summary>",
           "target": [
             "summary"
           ]
@@ -7712,7 +7512,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<div data-v-141285ce=\"\" class=\"pc-disclaimer\"><strong data-v-141285ce=\"\">Важно.</strong> Не является юридическим заключением; данные носят справочный характер.</div>",
+          "html": "<div data-v-3381a3ec=\"\" class=\"pc-disclaimer\"><strong data-v-3381a3ec=\"\">Важно.</strong> Не является юридическим заключением; данные носят справочный характер.</div>",
           "target": [
             ".pc-disclaimer"
           ]
@@ -7737,7 +7537,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<strong data-v-141285ce=\"\">Важно.</strong>",
+          "html": "<strong data-v-3381a3ec=\"\">Важно.</strong>",
           "target": [
             "strong"
           ]
@@ -7762,7 +7562,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h2 id=\"pc-about-title\" class=\"pc-about__title\" data-v-141285ce=\"\">Что показывает проверка</h2>",
+          "html": "<h2 id=\"pc-about-title\" class=\"pc-about__title\" data-v-3381a3ec=\"\">Что показывает проверка</h2>",
           "target": [
             "#pc-about-title"
           ]
@@ -7787,7 +7587,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 data-v-141285ce=\"\">Бесплатные источники</h3>",
+          "html": "<h3 data-v-3381a3ec=\"\">Бесплатные источники</h3>",
           "target": [
             ".pc-about__item:nth-child(1) > h3"
           ]
@@ -7812,7 +7612,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p data-v-141285ce=\"\">Реестр МСП, бухгалтерская отчётность, уплаченные налоги, спецрежимы, численность и налоговая задолженность.</p>",
+          "html": "<p data-v-3381a3ec=\"\">Реестр МСП, бухгалтерская отчётность, уплаченные налоги, спецрежимы, численность и налоговая задолженность.</p>",
           "target": [
             ".pc-about__item:nth-child(1) > p"
           ]
@@ -7837,7 +7637,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 data-v-141285ce=\"\">Честный риск-профиль</h3>",
+          "html": "<h3 data-v-3381a3ec=\"\">Честный риск-профиль</h3>",
           "target": [
             ".pc-about__item:nth-child(2) > h3"
           ]
@@ -7862,7 +7662,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p data-v-141285ce=\"\">Правила версионируются, каждый риск содержит источник и evidence. Нет данных — значит «нет данных», а не ноль.</p>",
+          "html": "<p data-v-3381a3ec=\"\">Правила версионируются, каждый риск содержит источник и evidence. Нет данных — значит «нет данных», а не ноль.</p>",
           "target": [
             ".pc-about__item:nth-child(2) > p"
           ]
@@ -7887,7 +7687,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 data-v-141285ce=\"\">Что ещё будет</h3>",
+          "html": "<h3 data-v-3381a3ec=\"\">Что ещё будет</h3>",
           "target": [
             ".pc-about__item:nth-child(3) > h3"
           ]
@@ -7912,7 +7712,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p data-v-141285ce=\"\">ЕГРЮЛ, суды, ФССП, банкротство и санкции — отдельные фазы. Контракт уже готов к их добавлению.</p>",
+          "html": "<p data-v-3381a3ec=\"\">ЕГРЮЛ, суды, ФССП, банкротство и санкции — отдельные фазы. Контракт уже готов к их добавлению.</p>",
           "target": [
             ".pc-about__item:nth-child(3) > p"
           ]
@@ -7937,7 +7737,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h2 id=\"pc-cta-title\" data-v-141285ce=\"\">Проверяйте контрагентов до сделки</h2>",
+          "html": "<h2 id=\"pc-cta-title\" data-v-3381a3ec=\"\">Проверяйте контрагентов до сделки</h2>",
           "target": [
             "#pc-cta-title"
           ]
@@ -7962,7 +7762,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p data-v-141285ce=\"\">10 000 запросов в день бесплатно. Ключ выдаётся после подтверждения почты.</p>",
+          "html": "<p data-v-3381a3ec=\"\">10 000 запросов в день бесплатно. Ключ выдаётся после подтверждения почты.</p>",
           "target": [
             ".pc-cta > div:nth-child(1) > p"
           ]
@@ -7987,7 +7787,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/signup\" class=\"pc-btn pc-btn--primary\" data-v-141285ce=\"\">Получить ключ</a>",
+          "html": "<a href=\"/signup\" class=\"pc-btn pc-btn--primary\" data-v-3381a3ec=\"\">Получить ключ</a>",
           "target": [
             "a[href$=\"signup\"]"
           ]
@@ -8012,7 +7812,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/products/find-party\" class=\"pc-btn pc-btn--secondary\" data-v-141285ce=\"\">Карточка компании</a>",
+          "html": "<a href=\"/products/find-party\" class=\"pc-btn pc-btn--secondary\" data-v-3381a3ec=\"\">Карточка компании</a>",
           "target": [
             ".pc-btn--secondary"
           ]
@@ -8580,7 +8380,7 @@
             }
           ],
           "impact": null,
-          "html": "<dl data-v-141285ce=\"\" class=\"pc-evidence\">",
+          "html": "<dl data-v-3381a3ec=\"\" class=\"pc-evidence\">",
           "target": [
             ".pc-risk-item:nth-child(1) > .pc-evidence"
           ]
@@ -8605,7 +8405,7 @@
             }
           ],
           "impact": null,
-          "html": "<dl data-v-141285ce=\"\" class=\"pc-evidence\"><div data-v-141285ce=\"\" class=\"pc-evidence__row\"><dt data-v-141285ce=\"\">Последний год</dt><dd data-v-141285ce=\"\">нет данных</dd></div></dl>",
+          "html": "<dl data-v-3381a3ec=\"\" class=\"pc-evidence\"><div data-v-3381a3ec=\"\" class=\"pc-evidence__row\"><dt data-v-3381a3ec=\"\">Последний год</dt><dd data-v-3381a3ec=\"\">нет данных</dd></div></dl>",
           "target": [
             ".pc-risk-item:nth-child(2) > .pc-evidence"
           ]
@@ -8630,32 +8430,7 @@
             }
           ],
           "impact": null,
-          "html": "<dl data-v-141285ce=\"\" class=\"pc-evidence\">",
-          "target": [
-            ".pc-risk-item:nth-child(3) > .pc-evidence"
-          ]
-        },
-        {
-          "any": [],
-          "all": [],
-          "none": [
-            {
-              "id": "structured-dlitems",
-              "data": null,
-              "relatedNodes": [],
-              "impact": "serious",
-              "message": "When not empty, element has both <dt> and <dd> elements"
-            },
-            {
-              "id": "only-dlitems",
-              "data": null,
-              "relatedNodes": [],
-              "impact": "serious",
-              "message": "dl element only has direct children that are allowed inside; <dt>, <dd>, or <div> elements"
-            }
-          ],
-          "impact": null,
-          "html": "<dl data-v-141285ce=\"\" class=\"pc-dl\">",
+          "html": "<dl data-v-3381a3ec=\"\" class=\"pc-dl\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-status\"] > .pc-dl"
           ]
@@ -8680,7 +8455,7 @@
             }
           ],
           "impact": null,
-          "html": "<dl data-v-141285ce=\"\" class=\"pc-dl\">",
+          "html": "<dl data-v-3381a3ec=\"\" class=\"pc-dl\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-msp\"] > .pc-dl"
           ]
@@ -8705,7 +8480,7 @@
             }
           ],
           "impact": null,
-          "html": "<dl data-v-141285ce=\"\" class=\"pc-dl\">",
+          "html": "<dl data-v-3381a3ec=\"\" class=\"pc-dl\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-taxes\"] > .pc-dl"
           ]
@@ -8730,7 +8505,7 @@
             }
           ],
           "impact": null,
-          "html": "<dl data-v-141285ce=\"\" class=\"pc-dl\">",
+          "html": "<dl data-v-3381a3ec=\"\" class=\"pc-dl\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-debt\"] > .pc-dl"
           ]
@@ -8755,7 +8530,7 @@
             }
           ],
           "impact": null,
-          "html": "<dl data-v-141285ce=\"\" class=\"pc-dl\">",
+          "html": "<dl data-v-3381a3ec=\"\" class=\"pc-dl\">",
           "target": [
             "section[aria-labelledby=\"pc-sec-identity\"] > .pc-dl"
           ]
@@ -8791,7 +8566,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Сумма</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Сумма</dt>",
           "target": [
             ".pc-risk-item:nth-child(1) > .pc-evidence > .pc-evidence__row:nth-child(1) > dt"
           ]
@@ -8809,7 +8584,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">480&nbsp;000</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">480&nbsp;000</dd>",
           "target": [
             ".pc-risk-item:nth-child(1) > .pc-evidence > .pc-evidence__row:nth-child(1) > dd"
           ]
@@ -8827,9 +8602,9 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Порог</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Порог</dt>",
           "target": [
-            ".pc-risk-item:nth-child(1) > .pc-evidence > .pc-evidence__row:nth-child(2) > dt"
+            ".pc-evidence__row:nth-child(2) > dt"
           ]
         },
         {
@@ -8845,9 +8620,9 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">100&nbsp;000</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">100&nbsp;000</dd>",
           "target": [
-            ".pc-risk-item:nth-child(1) > .pc-evidence > .pc-evidence__row:nth-child(2) > dd"
+            ".pc-evidence__row:nth-child(2) > dd"
           ]
         },
         {
@@ -8863,7 +8638,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Дата</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Дата</dt>",
           "target": [
             ".pc-evidence__row:nth-child(3) > dt"
           ]
@@ -8881,7 +8656,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">2026-12-01</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">2026-12-01</dd>",
           "target": [
             ".pc-evidence__row:nth-child(3) > dd"
           ]
@@ -8899,7 +8674,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Последний год</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Последний год</dt>",
           "target": [
             ".pc-risk-item:nth-child(2) > .pc-evidence > .pc-evidence__row > dt"
           ]
@@ -8917,7 +8692,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">нет данных</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">нет данных</dd>",
           "target": [
             ".pc-risk-item:nth-child(2) > .pc-evidence > .pc-evidence__row > dd"
           ]
@@ -8935,79 +8710,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Год</dt>",
-          "target": [
-            ".pc-risk-item:nth-child(3) > .pc-evidence > .pc-evidence__row:nth-child(1) > dt"
-          ]
-        },
-        {
-          "any": [
-            {
-              "id": "dlitem",
-              "data": null,
-              "relatedNodes": [],
-              "impact": "serious",
-              "message": "Description list item has a <dl> parent element"
-            }
-          ],
-          "all": [],
-          "none": [],
-          "impact": null,
-          "html": "<dd data-v-141285ce=\"\">2&nbsp;026</dd>",
-          "target": [
-            ".pc-risk-item:nth-child(3) > .pc-evidence > .pc-evidence__row:nth-child(1) > dd"
-          ]
-        },
-        {
-          "any": [
-            {
-              "id": "dlitem",
-              "data": null,
-              "relatedNodes": [],
-              "impact": "serious",
-              "message": "Description list item has a <dl> parent element"
-            }
-          ],
-          "all": [],
-          "none": [],
-          "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Численность</dt>",
-          "target": [
-            ".pc-risk-item:nth-child(3) > .pc-evidence > .pc-evidence__row:nth-child(2) > dt"
-          ]
-        },
-        {
-          "any": [
-            {
-              "id": "dlitem",
-              "data": null,
-              "relatedNodes": [],
-              "impact": "serious",
-              "message": "Description list item has a <dl> parent element"
-            }
-          ],
-          "all": [],
-          "none": [],
-          "impact": null,
-          "html": "<dd data-v-141285ce=\"\">нет данных</dd>",
-          "target": [
-            ".pc-risk-item:nth-child(3) > .pc-evidence > .pc-evidence__row:nth-child(2) > dd"
-          ]
-        },
-        {
-          "any": [
-            {
-              "id": "dlitem",
-              "data": null,
-              "relatedNodes": [],
-              "impact": "serious",
-              "message": "Description list item has a <dl> parent element"
-            }
-          ],
-          "all": [],
-          "none": [],
-          "impact": null,
-          "html": "<dt data-v-141285ce=\"\">В реестре МСП</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">В реестре МСП</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-status\"] > .pc-dl > .pc-dl__row:nth-child(1) > dt"
           ]
@@ -9025,7 +8728,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">да</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">да</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-status\"] > .pc-dl > .pc-dl__row:nth-child(1) > dd"
           ]
@@ -9043,7 +8746,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Активность</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Активность</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-status\"] > .pc-dl > .pc-dl__row:nth-child(2) > dt"
           ]
@@ -9061,7 +8764,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">Статус ЕГРЮЛ недоступен</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">Статус ЕГРЮЛ недоступен</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-status\"] > .pc-dl > .pc-dl__row:nth-child(2) > dd"
           ]
@@ -9079,7 +8782,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Категория</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Категория</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-status\"] > .pc-dl > .pc-dl__row:nth-child(3) > dt"
           ]
@@ -9097,7 +8800,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">Микропредприятие</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">Микропредприятие</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-status\"] > .pc-dl > .pc-dl__row:nth-child(3) > dd"
           ]
@@ -9115,7 +8818,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Источник</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Источник</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-status\"] > .pc-dl > .pc-dl__row:nth-child(4) > dt"
           ]
@@ -9133,7 +8836,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">Реестр МСП</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">Реестр МСП</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-status\"] > .pc-dl > .pc-dl__row:nth-child(4) > dd"
           ]
@@ -9151,7 +8854,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Категория</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Категория</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-msp\"] > .pc-dl > .pc-dl__row:nth-child(1) > dt"
           ]
@@ -9169,7 +8872,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">Микропредприятие</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">Микропредприятие</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-msp\"] > .pc-dl > .pc-dl__row:nth-child(1) > dd"
           ]
@@ -9187,7 +8890,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Включено</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Включено</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-msp\"] > .pc-dl > .pc-dl__row:nth-child(2) > dt"
           ]
@@ -9205,7 +8908,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">20 ноября 2025 г.</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">20 ноября 2025 г.</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-msp\"] > .pc-dl > .pc-dl__row:nth-child(2) > dd"
           ]
@@ -9223,7 +8926,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Обновление</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Обновление</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-msp\"] > .pc-dl > .pc-dl__row:nth-child(3) > dt"
           ]
@@ -9241,7 +8944,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">нет</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">нет</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-msp\"] > .pc-dl > .pc-dl__row:nth-child(3) > dd"
           ]
@@ -9259,7 +8962,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Год</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Год</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-taxes\"] > .pc-dl > .pc-dl__row:nth-child(1) > dt"
           ]
@@ -9277,7 +8980,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">2024</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">2024</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-taxes\"] > .pc-dl > .pc-dl__row:nth-child(1) > dd"
           ]
@@ -9295,7 +8998,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Уплачено</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Уплачено</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-taxes\"] > .pc-dl > .pc-dl__row:nth-child(2) > dt"
           ]
@@ -9313,7 +9016,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">120&nbsp;000 ₽</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">120&nbsp;000 ₽</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-taxes\"] > .pc-dl > .pc-dl__row:nth-child(2) > dd"
           ]
@@ -9331,7 +9034,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">НДС</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">НДС</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-taxes\"] > .pc-dl > .pc-dl__row:nth-child(3) > dt"
           ]
@@ -9349,7 +9052,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">70&nbsp;000 ₽</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">70&nbsp;000 ₽</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-taxes\"] > .pc-dl > .pc-dl__row:nth-child(3) > dd"
           ]
@@ -9367,7 +9070,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Налог на прибыль</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Налог на прибыль</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-taxes\"] > .pc-dl > .pc-dl__row:nth-child(4) > dt"
           ]
@@ -9385,7 +9088,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">50&nbsp;000 ₽</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">50&nbsp;000 ₽</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-taxes\"] > .pc-dl > .pc-dl__row:nth-child(4) > dd"
           ]
@@ -9403,7 +9106,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Спецрежимы</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Спецрежимы</dt>",
           "target": [
             ".pc-dl__row:nth-child(5) > dt"
           ]
@@ -9421,7 +9124,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">УСН</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">УСН</dd>",
           "target": [
             ".pc-dl__row:nth-child(5) > dd"
           ]
@@ -9439,7 +9142,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Налог</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Налог</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-debt\"] > .pc-dl > .pc-dl__row:nth-child(1) > dt"
           ]
@@ -9457,7 +9160,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">410&nbsp;000 ₽</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">410&nbsp;000 ₽</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-debt\"] > .pc-dl > .pc-dl__row:nth-child(1) > dd"
           ]
@@ -9475,7 +9178,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Пени</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Пени</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-debt\"] > .pc-dl > .pc-dl__row:nth-child(2) > dt"
           ]
@@ -9493,7 +9196,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">45&nbsp;000 ₽</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">45&nbsp;000 ₽</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-debt\"] > .pc-dl > .pc-dl__row:nth-child(2) > dd"
           ]
@@ -9511,7 +9214,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Штрафы</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Штрафы</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-debt\"] > .pc-dl > .pc-dl__row:nth-child(3) > dt"
           ]
@@ -9529,7 +9232,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">25&nbsp;000 ₽</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">25&nbsp;000 ₽</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-debt\"] > .pc-dl > .pc-dl__row:nth-child(3) > dd"
           ]
@@ -9547,7 +9250,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">На дату</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">На дату</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-debt\"] > .pc-dl > .pc-dl__row:nth-child(4) > dt"
           ]
@@ -9565,7 +9268,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">01 декабря 2026 г.</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">01 декабря 2026 г.</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-debt\"] > .pc-dl > .pc-dl__row:nth-child(4) > dd"
           ]
@@ -9583,7 +9286,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Тип</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Тип</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-identity\"] > .pc-dl > .pc-dl__row:nth-child(1) > dt"
           ]
@@ -9601,7 +9304,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">Юрлицо</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">Юрлицо</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-identity\"] > .pc-dl > .pc-dl__row:nth-child(1) > dd"
           ]
@@ -9619,7 +9322,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">ОПФ</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">ОПФ</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-identity\"] > .pc-dl > .pc-dl__row:nth-child(2) > dt"
           ]
@@ -9637,7 +9340,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">ООО</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">ООО</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-identity\"] > .pc-dl > .pc-dl__row:nth-child(2) > dd"
           ]
@@ -9655,7 +9358,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">Регион</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">Регион</dt>",
           "target": [
             "section[aria-labelledby=\"pc-sec-identity\"] > .pc-dl > .pc-dl__row:nth-child(3) > dt"
           ]
@@ -9673,7 +9376,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">Московская область</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">Московская область</dd>",
           "target": [
             "section[aria-labelledby=\"pc-sec-identity\"] > .pc-dl > .pc-dl__row:nth-child(3) > dd"
           ]
@@ -9691,7 +9394,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dt data-v-141285ce=\"\">ОКВЭД</dt>",
+          "html": "<dt data-v-3381a3ec=\"\">ОКВЭД</dt>",
           "target": [
             ".pc-dl__row--wide > dt"
           ]
@@ -9709,7 +9412,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<dd data-v-141285ce=\"\">46.90 — Неспециализированная оптовая торговля</dd>",
+          "html": "<dd data-v-3381a3ec=\"\">46.90 — Неспециализированная оптовая торговля</dd>",
           "target": [
             ".pc-dl__row--wide > dd"
           ]
@@ -9784,7 +9487,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<input id=\"pc-query\" value=\"7709876543\" class=\"pc-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"15\" placeholder=\"Например, 7707083893\" aria-describedby=\"pc-hint\" data-v-141285ce=\"\">",
+          "html": "<input id=\"pc-query\" value=\"7709876543\" class=\"pc-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"15\" placeholder=\"Например, 7707083893\" aria-describedby=\"pc-hint\" data-v-3381a3ec=\"\">",
           "target": [
             "#pc-query"
           ]
@@ -9802,7 +9505,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p id=\"pc-hint\" class=\"pc-hint\" data-v-141285ce=\"\">10–12 цифр ИНН или 13–15 цифр ОГРН. Публичные данные организаций.</p>",
+          "html": "<p id=\"pc-hint\" class=\"pc-hint\" data-v-3381a3ec=\"\">10–12 цифр ИНН или 13–15 цифр ОГРН. Публичные данные организаций.</p>",
           "target": [
             "#pc-hint"
           ]
@@ -9820,7 +9523,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 data-v-141285ce=\"\" id=\"pc-risk-title\" class=\"pc-risk__title\">Риск-профиль</h3>",
+          "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-risk-title\" class=\"pc-risk__title\">Риск-профиль</h3>",
           "target": [
             "#pc-risk-title"
           ]
@@ -9838,7 +9541,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 data-v-141285ce=\"\" id=\"pc-sec-status\" class=\"pc-section__title\">Статус</h3>",
+          "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-sec-status\" class=\"pc-section__title\">Статус</h3>",
           "target": [
             "#pc-sec-status"
           ]
@@ -9856,7 +9559,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 data-v-141285ce=\"\" id=\"pc-sec-msp\" class=\"pc-section__title\">МСП</h3>",
+          "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-sec-msp\" class=\"pc-section__title\">МСП</h3>",
           "target": [
             "#pc-sec-msp"
           ]
@@ -9874,7 +9577,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 data-v-141285ce=\"\" id=\"pc-sec-finance\" class=\"pc-section__title\">Финансы</h3>",
+          "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-sec-finance\" class=\"pc-section__title\">Финансы</h3>",
           "target": [
             "#pc-sec-finance"
           ]
@@ -9892,7 +9595,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 data-v-141285ce=\"\" id=\"pc-sec-taxes\" class=\"pc-section__title\">Налоги и спецрежимы</h3>",
+          "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-sec-taxes\" class=\"pc-section__title\">Налоги и спецрежимы</h3>",
           "target": [
             "#pc-sec-taxes"
           ]
@@ -9910,7 +9613,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 data-v-141285ce=\"\" id=\"pc-sec-headcount\" class=\"pc-section__title\">Численность</h3>",
+          "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-sec-headcount\" class=\"pc-section__title\">Численность</h3>",
           "target": [
             "#pc-sec-headcount"
           ]
@@ -9928,7 +9631,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 data-v-141285ce=\"\" id=\"pc-sec-debt\" class=\"pc-section__title\">Налоговый долг</h3>",
+          "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-sec-debt\" class=\"pc-section__title\">Налоговый долг</h3>",
           "target": [
             "#pc-sec-debt"
           ]
@@ -9946,7 +9649,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 data-v-141285ce=\"\" id=\"pc-sec-identity\" class=\"pc-section__title\">Идентификация</h3>",
+          "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-sec-identity\" class=\"pc-section__title\">Идентификация</h3>",
           "target": [
             "#pc-sec-identity"
           ]
@@ -9964,7 +9667,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 data-v-141285ce=\"\" id=\"pc-completeness-title\" class=\"pc-section__title\">Полнота данных</h3>",
+          "html": "<h3 data-v-3381a3ec=\"\" id=\"pc-completeness-title\" class=\"pc-section__title\">Полнота данных</h3>",
           "target": [
             "#pc-completeness-title"
           ]
@@ -9982,7 +9685,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h2 id=\"pc-about-title\" class=\"pc-about__title\" data-v-141285ce=\"\">Что показывает проверка</h2>",
+          "html": "<h2 id=\"pc-about-title\" class=\"pc-about__title\" data-v-3381a3ec=\"\">Что показывает проверка</h2>",
           "target": [
             "#pc-about-title"
           ]
@@ -10000,7 +9703,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h2 id=\"pc-cta-title\" data-v-141285ce=\"\">Проверяйте контрагентов до сделки</h2>",
+          "html": "<h2 id=\"pc-cta-title\" data-v-3381a3ec=\"\">Проверяйте контрагентов до сделки</h2>",
           "target": [
             "#pc-cta-title"
           ]
@@ -10034,7 +9737,7 @@
               "data": null,
               "relatedNodes": [
                 {
-                  "html": "<label class=\"pc-label\" for=\"pc-query\" data-v-141285ce=\"\">ИНН или ОГРН</label>",
+                  "html": "<label class=\"pc-label\" for=\"pc-query\" data-v-3381a3ec=\"\">ИНН или ОГРН</label>",
                   "target": [
                     "label"
                   ]
@@ -10045,7 +9748,7 @@
             }
           ],
           "impact": null,
-          "html": "<input id=\"pc-query\" value=\"7709876543\" class=\"pc-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"15\" placeholder=\"Например, 7707083893\" aria-describedby=\"pc-hint\" data-v-141285ce=\"\">",
+          "html": "<input id=\"pc-query\" value=\"7709876543\" class=\"pc-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"15\" placeholder=\"Например, 7707083893\" aria-describedby=\"pc-hint\" data-v-3381a3ec=\"\">",
           "target": [
             "#pc-query"
           ]
@@ -10214,7 +9917,7 @@
               },
               "relatedNodes": [
                 {
-                  "html": "<label class=\"pc-label\" for=\"pc-query\" data-v-141285ce=\"\">ИНН или ОГРН</label>",
+                  "html": "<label class=\"pc-label\" for=\"pc-query\" data-v-3381a3ec=\"\">ИНН или ОГРН</label>",
                   "target": [
                     "label"
                   ]
@@ -10242,7 +9945,7 @@
             }
           ],
           "impact": null,
-          "html": "<input id=\"pc-query\" value=\"7709876543\" class=\"pc-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"15\" placeholder=\"Например, 7707083893\" aria-describedby=\"pc-hint\" data-v-141285ce=\"\">",
+          "html": "<input id=\"pc-query\" value=\"7709876543\" class=\"pc-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"15\" placeholder=\"Например, 7707083893\" aria-describedby=\"pc-hint\" data-v-3381a3ec=\"\">",
           "target": [
             "#pc-query"
           ]
@@ -10404,7 +10107,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/signup\" class=\"pc-btn pc-btn--primary\" data-v-141285ce=\"\">Получить ключ</a>",
+          "html": "<a href=\"/signup\" class=\"pc-btn pc-btn--primary\" data-v-3381a3ec=\"\">Получить ключ</a>",
           "target": [
             "a[href$=\"signup\"]"
           ]
@@ -10430,7 +10133,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/products/find-party\" class=\"pc-btn pc-btn--secondary\" data-v-141285ce=\"\">Карточка компании</a>",
+          "html": "<a href=\"/products/find-party\" class=\"pc-btn pc-btn--secondary\" data-v-3381a3ec=\"\">Карточка компании</a>",
           "target": [
             ".pc-btn--secondary"
           ]
@@ -10837,7 +10540,7 @@
             }
           ],
           "impact": null,
-          "html": "<ul data-v-141285ce=\"\" class=\"pc-risks\">",
+          "html": "<ul data-v-3381a3ec=\"\" class=\"pc-risks\">",
           "target": [
             ".pc-risks"
           ]
@@ -10855,7 +10558,7 @@
             }
           ],
           "impact": null,
-          "html": "<ul data-v-141285ce=\"\" class=\"pc-tags\">",
+          "html": "<ul data-v-3381a3ec=\"\" class=\"pc-tags\">",
           "target": [
             "div:nth-child(1) > .pc-tags"
           ]
@@ -10873,7 +10576,7 @@
             }
           ],
           "impact": null,
-          "html": "<ul data-v-141285ce=\"\" class=\"pc-tags\">",
+          "html": "<ul data-v-3381a3ec=\"\" class=\"pc-tags\">",
           "target": [
             "div:nth-child(2) > .pc-tags"
           ]
@@ -10927,7 +10630,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-141285ce=\"\" class=\"pc-risk-item\">",
+          "html": "<li data-v-3381a3ec=\"\" class=\"pc-risk-item\">",
           "target": [
             ".pc-risk-item:nth-child(1)"
           ]
@@ -10945,7 +10648,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-141285ce=\"\" class=\"pc-risk-item\">",
+          "html": "<li data-v-3381a3ec=\"\" class=\"pc-risk-item\">",
           "target": [
             ".pc-risk-item:nth-child(2)"
           ]
@@ -10963,25 +10666,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-141285ce=\"\" class=\"pc-risk-item\">",
-          "target": [
-            ".pc-risk-item:nth-child(3)"
-          ]
-        },
-        {
-          "any": [
-            {
-              "id": "listitem",
-              "data": null,
-              "relatedNodes": [],
-              "impact": "serious",
-              "message": "List item has a <ul>, <ol> or role=\"list\" parent element"
-            }
-          ],
-          "all": [],
-          "none": [],
-          "impact": null,
-          "html": "<li data-v-141285ce=\"\" class=\"pc-tag pc-tag--on\">Реестр МСП</li>",
+          "html": "<li data-v-3381a3ec=\"\" class=\"pc-tag pc-tag--on\">Реестр МСП</li>",
           "target": [
             ".pc-tag--on.pc-tag:nth-child(1)"
           ]
@@ -10999,7 +10684,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-141285ce=\"\" class=\"pc-tag pc-tag--on\">Уплаченные налоги</li>",
+          "html": "<li data-v-3381a3ec=\"\" class=\"pc-tag pc-tag--on\">Уплаченные налоги</li>",
           "target": [
             ".pc-tag--on.pc-tag:nth-child(2)"
           ]
@@ -11017,7 +10702,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-141285ce=\"\" class=\"pc-tag pc-tag--on\">Спецрежимы</li>",
+          "html": "<li data-v-3381a3ec=\"\" class=\"pc-tag pc-tag--on\">Спецрежимы</li>",
           "target": [
             ".pc-tag--on.pc-tag:nth-child(3)"
           ]
@@ -11035,7 +10720,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-141285ce=\"\" class=\"pc-tag pc-tag--on\">Налоговая задолженность</li>",
+          "html": "<li data-v-3381a3ec=\"\" class=\"pc-tag pc-tag--on\">Налоговая задолженность</li>",
           "target": [
             ".pc-tag--on.pc-tag:nth-child(4)"
           ]
@@ -11053,7 +10738,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-141285ce=\"\" class=\"pc-tag\">Бухгалтерская отчётность</li>",
+          "html": "<li data-v-3381a3ec=\"\" class=\"pc-tag\">Бухгалтерская отчётность</li>",
           "target": [
             "div:nth-child(2) > .pc-tags > .pc-tag:nth-child(1)"
           ]
@@ -11071,7 +10756,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-141285ce=\"\" class=\"pc-tag\">Среднесписочная численность</li>",
+          "html": "<li data-v-3381a3ec=\"\" class=\"pc-tag\">Среднесписочная численность</li>",
           "target": [
             "div:nth-child(2) > .pc-tags > .pc-tag:nth-child(2)"
           ]
@@ -11089,7 +10774,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-141285ce=\"\" class=\"pc-tag\">ЕГРЮЛ</li>",
+          "html": "<li data-v-3381a3ec=\"\" class=\"pc-tag\">ЕГРЮЛ</li>",
           "target": [
             "div:nth-child(2) > .pc-tags > .pc-tag:nth-child(3)"
           ]
@@ -11107,7 +10792,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-141285ce=\"\" class=\"pc-tag\">Суды</li>",
+          "html": "<li data-v-3381a3ec=\"\" class=\"pc-tag\">Суды</li>",
           "target": [
             "div:nth-child(2) > .pc-tags > .pc-tag:nth-child(4)"
           ]
@@ -11125,7 +10810,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-141285ce=\"\" class=\"pc-tag\">ФССП</li>",
+          "html": "<li data-v-3381a3ec=\"\" class=\"pc-tag\">ФССП</li>",
           "target": [
             ".pc-tag:nth-child(5)"
           ]
@@ -11143,7 +10828,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-141285ce=\"\" class=\"pc-tag\">Банкротство</li>",
+          "html": "<li data-v-3381a3ec=\"\" class=\"pc-tag\">Банкротство</li>",
           "target": [
             ".pc-tag:nth-child(6)"
           ]
@@ -11161,7 +10846,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-141285ce=\"\" class=\"pc-tag\">Санкции</li>",
+          "html": "<li data-v-3381a3ec=\"\" class=\"pc-tag\">Санкции</li>",
           "target": [
             ".pc-tag:nth-child(7)"
           ]
@@ -11308,7 +10993,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"submit\" class=\"pc-btn pc-btn--primary\" data-v-141285ce=\"\">Проверить</button>",
+          "html": "<button type=\"submit\" class=\"pc-btn pc-btn--primary\" data-v-3381a3ec=\"\">Проверить</button>",
           "target": [
             "button[type=\"submit\"]"
           ]
@@ -11326,7 +11011,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"pc-example\" data-v-141285ce=\"\">Чистый профиль</button>",
+          "html": "<button type=\"button\" class=\"pc-example\" data-v-3381a3ec=\"\">Чистый профиль</button>",
           "target": [
             ".pc-example[type=\"button\"]:nth-child(2)"
           ]
@@ -11344,7 +11029,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"pc-example\" data-v-141285ce=\"\">Средний риск</button>",
+          "html": "<button type=\"button\" class=\"pc-example\" data-v-3381a3ec=\"\">Средний риск</button>",
           "target": [
             ".pc-example[type=\"button\"]:nth-child(3)"
           ]
@@ -11362,7 +11047,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"pc-example\" data-v-141285ce=\"\">Высокий риск</button>",
+          "html": "<button type=\"button\" class=\"pc-example\" data-v-3381a3ec=\"\">Высокий риск</button>",
           "target": [
             ".pc-example[type=\"button\"]:nth-child(4)"
           ]
@@ -11380,7 +11065,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<div data-v-141285ce=\"\" class=\"pc-progress\" role=\"progressbar\" aria-valuenow=\"46\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Полнота данных 46%\"><span data-v-141285ce=\"\" class=\"pc-progress__fill\" style=\"width: 46%;\"></span></div>",
+          "html": "<div data-v-3381a3ec=\"\" class=\"pc-progress\" role=\"progressbar\" aria-valuenow=\"46\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Полнота данных 46%\"><span data-v-3381a3ec=\"\" class=\"pc-progress__fill\" style=\"width: 46%;\"></span></div>",
           "target": [
             ".pc-progress"
           ]
@@ -11398,7 +11083,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<summary data-v-141285ce=\"\">Источники (7)</summary>",
+          "html": "<summary data-v-3381a3ec=\"\">Источники (11)</summary>",
           "target": [
             "summary"
           ]
@@ -11436,7 +11121,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<summary data-v-141285ce=\"\">Источники (7)</summary>",
+          "html": "<summary data-v-3381a3ec=\"\">Источники (11)</summary>",
           "target": [
             "summary"
           ]
