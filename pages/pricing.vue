@@ -80,6 +80,7 @@ const maxTier: SelectTier = {
   name: 'Максимальный',
   features: [
     'Всё из «Расширенного»',
+    '100 проверок PRO в месяц включено',
     'Учредители и доли',
     'Лицензии и реестр МСП',
     'Аффилированные компании',
@@ -101,6 +102,100 @@ const maxTier: SelectTier = {
 
 const selectedMaxIdx = ref(0)
 const selectedMax    = computed(() => maxTier.options[selectedMaxIdx.value])
+
+// ─── Проверка контрагента: free / PRO / PAYG ────────────────
+type ProTier = {
+  kind: 'free' | 'paid' | 'payg'
+  name: string
+  tagline: string
+  price: string
+  priceNote: string
+  priceYearNum?: number
+  priceMonth?: string
+  priceMonthNum?: number
+  quota: string
+  features: string[]
+  highlight?: boolean
+}
+
+const proTiers: ProTier[] = [
+  {
+    kind: 'free',
+    name: 'Бесплатно',
+    tagline: 'Для знакомства и базовой проверки',
+    price: '0 ₽',
+    priceNote: 'навсегда',
+    quota: 'Без PRO-блоков',
+    features: [
+      'Идентификация, ОГРН, ОКВЭД, регион',
+      'Реестр МСП и категория',
+      'Финансы 2024–2025 и налоги',
+      'Численность и налоговый долг',
+      'Базовые риски с источниками',
+    ],
+  },
+  {
+    kind: 'paid',
+    name: 'PRO Start',
+    tagline: 'Для регулярных проверок контрагентов',
+    price: '9 900 ₽',
+    priceNote: '/ год',
+    priceYearNum: 9900,
+    priceMonth: '990 ₽ / мес',
+    priceMonthNum: 990,
+    quota: '100 PRO-проверок в месяц, далее 15 ₽',
+    features: [
+      'Всё из бесплатной проверки',
+      'ЕГРЮЛ-карточка и граф связей',
+      'Суды, ФССП, банкротство',
+      'Лицензии и контакты',
+      'Мониторинг изменений',
+    ],
+  },
+  {
+    kind: 'paid',
+    name: 'PRO Business',
+    tagline: 'Для команд и больших объёмов',
+    price: '29 900 ₽',
+    priceNote: '/ год',
+    priceYearNum: 29900,
+    priceMonth: '2 990 ₽ / мес',
+    priceMonthNum: 2990,
+    quota: '500 PRO-проверок в месяц, далее 10 ₽',
+    highlight: true,
+    features: [
+      'Всё из PRO Start',
+      '500 PRO-проверок в месяц',
+      'Overage 10 ₽ за проверку',
+      'Приоритет в очереди',
+      'Выгрузки и мониторинг',
+    ],
+  },
+  {
+    kind: 'payg',
+    name: 'Pay-as-you-go',
+    tagline: 'Разовая проверка без подписки',
+    price: '15 ₽',
+    priceNote: '/ проверка',
+    quota: 'Без минимального платежа',
+    features: [
+      'Все PRO-блоки в одной проверке',
+      'Оплата только за успешные запросы',
+      'Без подписки и обязательств',
+      'Чек и закрывающие документы',
+    ],
+  },
+]
+
+const proCompare: Array<{ label: string; free: string; pro: string }> = [
+  { label: 'Идентификация, МСП, финансы, налоги, численность, долг', free: 'Да', pro: 'Да' },
+  { label: 'Базовые риски с источником и evidence', free: 'Да', pro: 'Да' },
+  { label: 'ЕГРЮЛ-карточка', free: '—', pro: 'Да' },
+  { label: 'Граф связей и аффилированность', free: '—', pro: 'Да' },
+  { label: 'Суды, ФССП, банкротство', free: '—', pro: 'Да' },
+  { label: 'Лицензии и контакты', free: '—', pro: 'Да' },
+  { label: 'Мониторинг изменений и выгрузки', free: '—', pro: 'Да' },
+]
 
 // ─── Email-to-payment modal (не авторизован) ─────────────────
 const emailModal     = ref(false)
@@ -183,14 +278,9 @@ async function submitInvoice() {
 }
 
 // ─── CTA handler ─────────────────────────────────────────────
-function onPriceCta(tier: FixedTier | null, period: 'year' | 'month', amount: number) {
-  const tierName = tier?.name ?? 'Максимальный'
-  const label    = period === 'year'
-    ? (tier?.priceYear ?? selectedMax.value.priceYear) + ' / год'
-    : (tier?.priceMonth ?? '') + ' / мес'
-
+function buyPlan(name: string, period: 'year' | 'month', amount: number, label: string) {
   if (!isAuth.value) {
-    openEmailModal({ name: tierName, label, amount, period })
+    openEmailModal({ name, label, amount, period })
   } else {
     // Авторизован — в будущем настоящая оплата, пока уведомление
     toast.add({
@@ -200,6 +290,22 @@ function onPriceCta(tier: FixedTier | null, period: 'year' | 'month', amount: nu
       icon: 'i-lucide-credit-card',
     })
   }
+}
+
+function onPriceCta(tier: FixedTier | null, period: 'year' | 'month', amount: number) {
+  const tierName = tier?.name ?? 'Максимальный'
+  const label    = period === 'year'
+    ? (tier?.priceYear ?? selectedMax.value.priceYear) + ' / год'
+    : (tier?.priceMonth ?? '') + ' / мес'
+
+  buyPlan(tierName, period, amount, label)
+}
+
+function onProCta(tier: ProTier, period: 'year' | 'month') {
+  const amount = period === 'year' ? tier.priceYearNum : tier.priceMonthNum
+  if (!amount) return
+  const label = period === 'year' ? `${tier.price} / год` : (tier.priceMonth ?? '')
+  buyPlan(tier.name, period, amount, label)
 }
 </script>
 
@@ -295,7 +401,9 @@ function onPriceCta(tier: FixedTier | null, period: 'year' | 'month', amount: nu
 
           <!-- Максимальный с селектором лимита -->
           <article class="tier">
-            <div class="tier__badges"></div>
+            <div class="tier__badges">
+              <span class="tier__badge tier__badge--pro">100 проверок PRO включено</span>
+            </div>
             <div class="tier__head">
               <h3 class="tier__name">{{ maxTier.name }}</h3>
               <p class="tier__price">
@@ -334,6 +442,102 @@ function onPriceCta(tier: FixedTier | null, period: 'year' | 'month', amount: nu
               >По счёту</button>
             </div>
           </article>
+        </div>
+      </section>
+
+      <!-- ══════ ПРОВЕРКА КОНТРАГЕНТА ══════ -->
+      <section id="pro" class="pricing-block pricing-pro">
+        <h2 class="block-label">Проверка контрагента</h2>
+        <p class="block-lead">
+          Базовые данные входят в любую подписку «Подсказки».
+          PRO-блоки — ЕГРЮЛ, связи, суды, ФССП, банкротство, лицензии и контакты —
+          подключаются отдельно или пакетом в «Максимальном».
+        </p>
+
+        <div class="tiers tiers--pro">
+          <article
+            v-for="t in proTiers" :key="t.name"
+            class="tier"
+            :class="{ 'tier--highlight': t.highlight }"
+          >
+            <div class="tier__badges">
+              <span v-if="t.highlight" class="tier__badge tier__badge--rec">Рекомендуем</span>
+              <span v-else-if="t.kind === 'free'" class="tier__badge">Free</span>
+              <span v-else class="tier__badge tier__badge--pro">PRO</span>
+            </div>
+
+            <div class="tier__head">
+              <h3 class="tier__name">{{ t.name }}</h3>
+              <p class="tier__tagline">{{ t.tagline }}</p>
+              <p class="tier__price">
+                <span class="tier__price-num">{{ t.price }}</span>
+                <span class="tier__price-period">{{ t.priceNote }}</span>
+              </p>
+              <p class="tier__limit">
+                <strong>{{ t.quota }}</strong>
+              </p>
+            </div>
+
+            <ul class="tier__features">
+              <li v-for="f in t.features" :key="f">
+                <span class="tier__check" aria-hidden="true">✓</span>
+                <span>{{ f }}</span>
+              </li>
+            </ul>
+
+            <div class="tier__cta">
+              <NuxtLink
+                v-if="t.kind === 'free'"
+                to="/products/party-check"
+                class="tier__btn tier__btn--secondary"
+              >Проверить бесплатно</NuxtLink>
+
+              <NuxtLink
+                v-else-if="t.kind === 'payg'"
+                to="/products/party-check"
+                class="tier__btn tier__btn--primary"
+              >Проверить за 15 ₽</NuxtLink>
+
+              <template v-else>
+                <button
+                  type="button"
+                  class="tier__btn tier__btn--primary"
+                  :aria-label="'Оформить за год — тариф «' + t.name + '», ' + t.price"
+                  @click="onProCta(t, 'year')"
+                >Оформить за год</button>
+                <button
+                  v-if="t.priceMonth"
+                  type="button"
+                  class="tier__btn tier__btn--secondary"
+                  :aria-label="t.priceMonth + ' — тариф «' + t.name + '», помесячная оплата'"
+                  @click="onProCta(t, 'month')"
+                >{{ t.priceMonth }}</button>
+              </template>
+            </div>
+          </article>
+        </div>
+
+        <div class="pro-compare">
+          <h3 class="pro-compare__title">Бесплатно или PRO</h3>
+          <div class="pro-compare__scroll">
+            <table class="pro-compare__table">
+              <caption class="visually-hidden">Сравнение бесплатной проверки и PRO</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Что входит</th>
+                  <th scope="col">Бесплатно</th>
+                  <th scope="col">PRO</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in proCompare" :key="row.label">
+                  <th scope="row">{{ row.label }}</th>
+                  <td>{{ row.free }}</td>
+                  <td>{{ row.pro }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -569,6 +773,23 @@ function onPriceCta(tier: FixedTier | null, period: 'year' | 'month', amount: nu
   color: var(--text-soft);
   border-color: var(--line-strong);
 }
+.tier__badge--pro {
+  background: var(--brand-bg);
+  color: var(--brand-hover);
+  border-color: var(--brand-soft);
+}
+
+.tier__tagline {
+  margin: -2px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-mute);
+}
+
+.tiers--pro .tier__limit {
+  align-self: stretch;
+  flex-wrap: wrap;
+}
 
 .tier__head { display: flex; flex-direction: column; gap: 8px; }
 
@@ -662,6 +883,73 @@ function onPriceCta(tier: FixedTier | null, period: 'year' | 'month', amount: nu
 
 .tier__btn--ghost { min-height: 40px; font-size: 14px; color: var(--text-soft); background: transparent; border-color: var(--line); }
 .tier__btn--ghost:hover { background: var(--bg-subtle); border-color: var(--line-strong); color: var(--text); }
+
+/* ── Проверка контрагента: PRO ── */
+.pricing-pro { scroll-margin-top: 88px; }
+
+.pro-compare { margin-top: 26px; }
+
+.pro-compare__title {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.pro-compare__scroll {
+  overflow-x: auto;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.pro-compare__table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pro-compare__table th,
+.pro-compare__table td {
+  padding: 11px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.pro-compare__table thead th {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+  background: var(--bg-subtle);
+}
+
+.pro-compare__table thead th:not(:first-child),
+.pro-compare__table td {
+  width: 120px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.pro-compare__table tbody th {
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.pro-compare__table tbody td {
+  font-weight: 700;
+  color: var(--text-soft);
+}
+
+.pro-compare__table tbody tr:last-child th,
+.pro-compare__table tbody tr:last-child td {
+  border-bottom: none;
+}
 
 /* ── Pay-as-you-go ── */
 .payg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }

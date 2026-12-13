@@ -110,6 +110,20 @@ interface Completeness {
   missing: string[]
 }
 
+// PRO-секция ответа: free получает locked+preview без значений, PRO — данные.
+// Поля values намеренно не описаны: web не выдумывает платные данные и
+// показывает только то, что сервер положил в preview/available.
+interface PaidSection {
+  locked?: boolean
+  available?: boolean
+  preview?: string
+}
+
+interface UpgradeInfo {
+  plan?: string
+  url?: string
+}
+
 interface PartyCheck {
   inn: string
   ogrn?: string | null
@@ -127,9 +141,11 @@ interface PartyCheck {
   sources: SourceRef[]
   completeness: Completeness
   disclaimer: string
+  sections?: Record<string, PaidSection | undefined> | null
+  upgrade?: UpgradeInfo | null
 }
 
-type DemoKey = 'clean' | 'medium' | 'high'
+type DemoKey = 'clean' | 'medium' | 'high' | 'pro'
 
 const route = useRoute()
 
@@ -159,6 +175,7 @@ const DEMO_EXAMPLES: Array<{ key: DemoKey; label: string }> = [
   { key: 'clean', label: 'Чистый профиль' },
   { key: 'medium', label: 'Средний риск' },
   { key: 'high', label: 'Высокий риск' },
+  { key: 'pro', label: 'С PRO-блоками' },
 ]
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -179,6 +196,43 @@ const SOURCE_LABELS: Record<string, string> = {
   fssp: 'ФССП',
   bankruptcy: 'Банкротство',
   sanctions: 'Санкции',
+}
+
+// Порядок и подписи PRO-блоков. Ключи совпадают с entitlements из
+// party-check-monetization: check.egrul, check.graph, ...
+const PRO_SECTION_META: Array<{ key: string; title: string; fallback: string }> = [
+  { key: 'egrul', title: 'ЕГРЮЛ-карточка', fallback: 'Адрес, руководитель, учредители и филиалы доступны в PRO' },
+  { key: 'graph', title: 'Граф связей', fallback: 'Учредители, общие адреса и аффилированность доступны в PRO' },
+  { key: 'courts', title: 'Суды', fallback: 'Арбитражные дела доступны в PRO' },
+  { key: 'enforcement', title: 'ФССП', fallback: 'Исполнительные производства доступны в PRO' },
+  { key: 'bankruptcy', title: 'Банкротство', fallback: 'Проверка банкротства и Федресурса доступна в PRO' },
+  { key: 'licenses', title: 'Лицензии', fallback: 'Действующие лицензии доступны в PRO' },
+  { key: 'contacts', title: 'Контакты', fallback: 'Телефоны, email и сайты доступны в PRO' },
+  { key: 'monitoring', title: 'Мониторинг', fallback: 'Мониторинг изменений и выгрузки доступны в PRO' },
+]
+
+// Free-ответ: все PRO-блоки закрыты, preview не содержит значений полей.
+const FREE_SECTIONS: Record<string, PaidSection> = {
+  egrul: { locked: true, preview: 'Адрес, руководитель и учредители доступны в PRO' },
+  graph: { locked: true, preview: 'Найдено 4 связи — доступны в PRO' },
+  courts: { locked: true, preview: 'Есть арбитражные дела — подробности в PRO' },
+  enforcement: { locked: true, preview: 'Сведения ФССП доступны в PRO' },
+  bankruptcy: { locked: true, preview: 'Проверка банкротства доступна в PRO' },
+  licenses: { locked: true, preview: 'Лицензии доступны в PRO' },
+  contacts: { locked: true, preview: 'Телефоны, email и сайты доступны в PRO' },
+  monitoring: { locked: true, preview: 'Мониторинг изменений доступен в PRO' },
+}
+
+// PRO-ответ: блоки открыты; preview — общее описание состава, без выдуманных сумм.
+const PRO_SECTIONS: Record<string, PaidSection> = {
+  egrul: { locked: false, available: true, preview: 'Адрес, КПП, руководитель, учредители и филиалы' },
+  graph: { locked: false, available: true, preview: 'Учредители, общие адреса, аффилированность' },
+  courts: { locked: false, available: false, preview: 'Источник судов не ответил' },
+  enforcement: { locked: false, available: true, preview: 'Исполнительные производства' },
+  bankruptcy: { locked: false, available: true, preview: 'Федресурс и РНП ФАС' },
+  licenses: { locked: false, available: true, preview: 'Действующие лицензии' },
+  contacts: { locked: false, available: true, preview: 'Телефоны, email и сайты' },
+  monitoring: { locked: false, available: true, preview: 'Изменения и выгрузки' },
 }
 
 const TAX_MODE_LABELS: Record<string, string> = {
@@ -294,6 +348,8 @@ const DEMO_CLEAN: PartyCheck = {
     available: ['msp', 'bfo', 'paytax', 'snr', 'sshr', 'debtam'],
     missing: ['egrul', 'courts', 'fssp', 'bankruptcy', 'sanctions'],
   },
+  sections: FREE_SECTIONS,
+  upgrade: { plan: 'PRO', url: '/pricing#pro' },
   disclaimer: 'Не является юридическим заключением; данные носят справочный характер.',
 }
 
@@ -377,6 +433,8 @@ const DEMO_MEDIUM: PartyCheck = {
     available: ['msp', 'bfo', 'paytax', 'snr', 'sshr', 'debtam'],
     missing: ['egrul', 'courts', 'fssp', 'bankruptcy', 'sanctions'],
   },
+  sections: FREE_SECTIONS,
+  upgrade: { plan: 'PRO', url: '/pricing#pro' },
   disclaimer: 'Не является юридическим заключением; данные носят справочный характер.',
 }
 
@@ -453,13 +511,23 @@ const DEMO_HIGH: PartyCheck = {
     available: ['msp', 'paytax', 'snr', 'debtam'],
     missing: ['bfo', 'sshr', 'egrul', 'courts', 'fssp', 'bankruptcy', 'sanctions'],
   },
+  sections: FREE_SECTIONS,
+  upgrade: { plan: 'PRO', url: '/pricing#pro' },
   disclaimer: 'Не является юридическим заключением; данные носят справочный характер.',
+}
+
+const DEMO_PRO: PartyCheck = {
+  ...DEMO_CLEAN,
+  checked_at: '2026-12-13T12:05:00Z',
+  sections: PRO_SECTIONS,
+  upgrade: null,
 }
 
 const DEMO_FIXTURES: Record<DemoKey, PartyCheck> = {
   clean: DEMO_CLEAN,
   medium: DEMO_MEDIUM,
   high: DEMO_HIGH,
+  pro: DEMO_PRO,
 }
 
 // ─────────────────────────────── Состояние и запрос ───────────────────────────────
@@ -600,7 +668,7 @@ function applyDemo(key: DemoKey) {
 
 onMounted(() => {
   const demoParam = String(route.query.demo ?? '')
-  if (demoParam === 'clean' || demoParam === 'medium' || demoParam === 'high') {
+  if (demoParam === 'clean' || demoParam === 'medium' || demoParam === 'high' || demoParam === 'pro') {
     applyDemo(demoParam)
     return
   }
@@ -731,6 +799,29 @@ const completenessPercent = computed(() => {
 })
 
 const sourcesMatched = computed(() => result.value?.sources ?? [])
+
+// PRO-блоки рендерим только если сервер прислал sections. Legacy-ответ без
+// sections не получает выдуманных замков и выглядит как раньше.
+const paidSectionRows = computed(() => {
+  const map = result.value?.sections
+  if (!map) return []
+  return PRO_SECTION_META
+    .filter(meta => map[meta.key])
+    .map((meta) => {
+      const section = map[meta.key] as PaidSection
+      return {
+        key: meta.key,
+        title: meta.title,
+        locked: section.locked === true,
+        available: section.available !== false,
+        preview: section.preview?.trim() || meta.fallback,
+      }
+    })
+})
+
+const hasPaidSections = computed(() => paidSectionRows.value.length > 0)
+const paidSectionsLocked = computed(() => paidSectionRows.value.some(section => section.locked))
+const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
 </script>
 
 <template>
@@ -1037,6 +1128,84 @@ const sourcesMatched = computed(() => result.value?.sources ?? [])
               </dl>
             </section>
           </div>
+
+          <section v-if="hasPaidSections" class="pc-pro" aria-labelledby="pc-pro-title">
+            <div class="pc-pro__head">
+              <div>
+                <h2 id="pc-pro-title" class="pc-pro__title">Данные PRO</h2>
+                <p class="pc-pro__lead">
+                  ЕГРЮЛ, связи, суды, ФССП, банкротство, лицензии и контакты —
+                  блоки, которые требуют платного источника.
+                </p>
+              </div>
+              <span class="pc-badge" :class="paidSectionsLocked ? 'pc-badge--pro-locked' : 'pc-badge--pro'">
+                {{ paidSectionsLocked ? 'Закрыто в бесплатном' : 'PRO активен' }}
+              </span>
+            </div>
+
+            <div class="pc-pro__grid">
+              <article
+                v-for="section in paidSectionRows"
+                :key="section.key"
+                class="pc-pro-card"
+                :class="{ 'pc-pro-card--locked': section.locked }"
+              >
+                <div class="pc-pro-card__head">
+                  <h3 class="pc-pro-card__title">{{ section.title }}</h3>
+                  <span v-if="section.locked" class="pc-pro-card__lock" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="4" y="9" width="12" height="8" rx="2" />
+                      <path d="M7 9V6.5a3 3 0 0 1 6 0V9" />
+                    </svg>
+                  </span>
+                  <span v-else class="pc-badge pc-badge--pro">PRO</span>
+                </div>
+
+                <p class="pc-pro-card__preview">{{ section.preview }}</p>
+
+                <NuxtLink v-if="section.locked" :to="upgradeUrl" class="pc-pro-card__cta">
+                  Открыть в PRO
+                  <span class="visually-hidden"> — {{ section.title }}</span>
+                  <span aria-hidden="true">→</span>
+                </NuxtLink>
+                <p v-else class="pc-pro-card__state" :class="{ 'pc-pro-card__state--ok': section.available }">
+                  {{ section.available ? 'Доступно по вашему тарифу' : 'Источник не ответил — данные появятся позже' }}
+                </p>
+              </article>
+            </div>
+
+            <div v-if="paidSectionsLocked" class="pc-upsell">
+              <div class="pc-upsell__text">
+                <h3 class="pc-upsell__title">Чем PRO отличается от бесплатной проверки</h3>
+                <div class="pc-upsell__compare">
+                  <div>
+                    <p class="pc-upsell__label">Бесплатно</p>
+                    <ul class="pc-upsell__list">
+                      <li>Идентификация и реестр МСП</li>
+                      <li>Финансы, налоги, численность</li>
+                      <li>Налоговый долг и базовые риски</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <p class="pc-upsell__label pc-upsell__label--pro">PRO</p>
+                    <ul class="pc-upsell__list">
+                      <li>Всё из бесплатной проверки</li>
+                      <li>ЕГРЮЛ, связи, суды, ФССП</li>
+                      <li>Банкротство, лицензии, контакты</li>
+                    </ul>
+                  </div>
+                </div>
+                <p class="pc-upsell__note">
+                  PRO Start — 100 проверок в месяц, PRO Business — 500.
+                  Разовая проверка — 15 ₽.
+                </p>
+              </div>
+              <div class="pc-upsell__actions">
+                <NuxtLink :to="upgradeUrl" class="pc-btn pc-btn--primary">Открыть в PRO</NuxtLink>
+                <NuxtLink to="/pricing" class="pc-btn pc-btn--secondary">Сравнить тарифы</NuxtLink>
+              </div>
+            </div>
+          </section>
 
           <section class="pc-completeness" aria-labelledby="pc-completeness-title">
             <div class="pc-completeness__head">
@@ -1732,6 +1901,203 @@ const sourcesMatched = computed(() => result.value?.sources ?? [])
   color: var(--text-soft);
 }
 
+/* ═══════════ PRO-блоки ═══════════ */
+.pc-badge--pro {
+  color: var(--brand-hover);
+  background: var(--brand-bg);
+  border-color: var(--brand-soft);
+}
+
+.pc-badge--pro-locked {
+  color: var(--text-soft);
+  background: var(--bg-muted);
+  border-color: var(--line-strong);
+}
+
+.pc-pro {
+  margin: 18px 22px 0;
+  padding: 16px 18px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.pc-pro__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.pc-pro__title {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.pc-pro__lead {
+  max-width: 70ch;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.pc-pro__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.pc-pro-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.pc-pro-card--locked {
+  border-style: dashed;
+}
+
+.pc-pro-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pc-pro-card__title {
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.pc-pro-card__lock {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--text-mute);
+  background: var(--bg-muted);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.pc-pro-card__preview {
+  flex: 1;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+.pc-pro-card__cta {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 5px;
+  min-height: 34px;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brand);
+  text-decoration: none;
+}
+
+.pc-pro-card__cta:hover {
+  color: var(--brand-hover);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.pc-pro-card__state {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-mute);
+}
+
+.pc-pro-card__state--ok {
+  color: var(--ok);
+}
+
+.pc-upsell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  background: var(--brand-bg);
+  border: 1px solid var(--brand-soft);
+  border-radius: 10px;
+}
+
+.pc-upsell__text {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+.pc-upsell__title {
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.pc-upsell__compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 24px;
+  margin-top: 10px;
+}
+
+.pc-upsell__label {
+  margin-bottom: 3px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+}
+
+.pc-upsell__label--pro {
+  color: var(--brand-hover);
+}
+
+.pc-upsell__list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding-left: 16px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+.pc-upsell__note {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-mute);
+}
+
+.pc-upsell__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 /* ═══════════ Полнота и источники ═══════════ */
 .pc-completeness {
   margin: 18px 22px 0;
@@ -1943,6 +2309,10 @@ const sourcesMatched = computed(() => result.value?.sources ?? [])
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .pc-pro__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .pc-about__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1970,6 +2340,7 @@ const sourcesMatched = computed(() => result.value?.sources ?? [])
   }
 
   .pc-sections,
+  .pc-pro__grid,
   .pc-about__grid,
   .pc-completeness__grid {
     grid-template-columns: minmax(0, 1fr);
@@ -1982,6 +2353,7 @@ const sourcesMatched = computed(() => result.value?.sources ?? [])
 
   .pc-identity,
   .pc-risk,
+  .pc-pro,
   .pc-completeness,
   .pc-disclaimer {
     margin-right: 16px;
@@ -2003,6 +2375,10 @@ const sourcesMatched = computed(() => result.value?.sources ?? [])
   }
 
   .pc-idle-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pc-upsell__compare {
     grid-template-columns: minmax(0, 1fr);
   }
 
