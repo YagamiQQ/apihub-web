@@ -117,6 +117,7 @@ interface PaidSection {
   locked?: boolean
   available?: boolean
   preview?: string
+  error?: string | null
   data?: Record<string, unknown> | null
 }
 
@@ -200,10 +201,24 @@ const SOURCE_LABELS: Record<string, string> = {
   sshr: 'Среднесписочная численность',
   debtam: 'Налоговая задолженность',
   egrul: 'ЕГРЮЛ',
+  graph: 'Граф связей',
+  check_flags: 'Риск-флаги ФНС',
+  history: 'История изменений ЕГРЮЛ',
+  finance_history: 'Историческая отчётность',
   courts: 'Суды',
   fssp: 'ФССП',
+  enforcement: 'Исполнительные производства',
   bankruptcy: 'Банкротство',
-  sanctions: 'Санкции',
+  licenses: 'Лицензии',
+  contacts: 'Контакты',
+  monitoring: 'Мониторинг',
+  sanctions: 'Санкционные списки OFAC/EU/UK',
+  'ofac/eu/uk': 'Санкционные списки OFAC/EU/UK',
+  cbr: 'Предупреждающий список ЦБ РФ',
+  inspections: 'Проверки контрольно-надзорных органов',
+  'proverki.gov.ru': 'Единый реестр проверок (ЕРП)',
+  apifns: 'API-ФНС',
+  'api-fns': 'API-ФНС',
 }
 
 // Порядок и подписи PRO-блоков. Ключи совпадают с entitlements из
@@ -211,6 +226,12 @@ const SOURCE_LABELS: Record<string, string> = {
 const PRO_SECTION_META: Array<{ key: string; title: string; fallback: string }> = [
   { key: 'egrul', title: 'ЕГРЮЛ-карточка', fallback: 'Адрес, руководитель, учредители и филиалы доступны в PRO' },
   { key: 'graph', title: 'Граф связей', fallback: 'Учредители, общие адреса и аффилированность доступны в PRO' },
+  { key: 'check_flags', title: 'Риск-флаги ФНС', fallback: 'Позитив и негатив ФНС, флаги рисков доступны в PRO' },
+  { key: 'history', title: 'История изменений', fallback: 'История изменений ЕГРЮЛ доступна в PRO' },
+  { key: 'finance_history', title: 'Историческая отчётность', fallback: 'Историческая финансовая отчётность доступна в PRO' },
+  { key: 'sanctions', title: 'Санкции', fallback: 'Санкционные списки OFAC/EU/UK доступны в PRO' },
+  { key: 'cbr', title: 'Список ЦБ РФ', fallback: 'Предупреждающий список ЦБ РФ доступен в PRO' },
+  { key: 'inspections', title: 'Проверки', fallback: 'Проверки контрольно-надзорных органов доступны в PRO' },
   { key: 'courts', title: 'Суды', fallback: 'Арбитражные дела доступны в PRO' },
   { key: 'enforcement', title: 'ФССП', fallback: 'Исполнительные производства доступны в PRO' },
   { key: 'bankruptcy', title: 'Банкротство', fallback: 'Проверка банкротства и Федресурса доступна в PRO' },
@@ -223,6 +244,12 @@ const PRO_SECTION_META: Array<{ key: string; title: string; fallback: string }> 
 const FREE_SECTIONS: Record<string, PaidSection> = {
   egrul: { locked: true, preview: 'Адрес, руководитель и учредители доступны в PRO' },
   graph: { locked: true, preview: 'Найдено 4 связи — доступны в PRO' },
+  check_flags: { locked: true, preview: 'Риск-флаги ФНС доступны в PRO' },
+  history: { locked: true, preview: 'История изменений ЕГРЮЛ доступна в PRO' },
+  finance_history: { locked: true, preview: 'Историческая финансовая отчётность доступна в PRO' },
+  sanctions: { locked: true, preview: 'Санкционные списки OFAC/EU/UK доступны в PRO' },
+  cbr: { locked: true, preview: 'Предупреждающий список ЦБ РФ доступен в PRO' },
+  inspections: { locked: true, preview: 'Проверки контрольно-надзорных органов доступны в PRO' },
   courts: { locked: true, preview: 'Есть арбитражные дела — подробности в PRO' },
   enforcement: { locked: true, preview: 'Сведения ФССП доступны в PRO' },
   bankruptcy: { locked: true, preview: 'Проверка банкротства доступна в PRO' },
@@ -237,14 +264,47 @@ const PRO_SECTIONS: Record<string, PaidSection> = {
     locked: false,
     available: true,
     data: {
+      inn: '7701234567',
+      ogrn: '1157746123456',
       kpp: '770101001',
+      shortName: 'ООО «Ромашка»',
       status: 'Действующее',
+      dateReg: '2021-08-01',
+      dateOgrn: '2021-08-01',
+      okopf: 'Общество с ограниченной ответственностью',
+      okopfCode: '12300',
+      okfs: 'Частная собственность',
+      okogu: '12345',
+      okpo: '12345678',
+      oktmo: '45382000',
       address: 'г. Москва, ул. Примерная, д. 1',
-      manager: { name: 'Иванов Иван Иванович', role: 'Генеральный директор' },
-      founders: [
-        { name: 'Иванов Иван Иванович', innfl: '770101001001', share: '10000' },
+      addressDetails: 'этаж 2, офис 201',
+      okved: '62.01',
+      okvedText: 'Разработка компьютерного программного обеспечения',
+      okvedDate: '2021-08-01',
+      additionalOkved: [
+        { code: '62.02', text: 'Деятельность консультативная в области компьютерных технологий' },
       ],
-      history: [{ type: 'Руководитель' }, { type: 'Адрес' }],
+      charterCapital: { amount: 10_000, type: 'Уставный капитал', date: '2021-08-01' },
+      manager: { name: 'Иванов Иван Иванович', role: 'Генеральный директор', innfl: '770101001001' },
+      founders: [
+        { name: 'Иванов Иван Иванович', innfl: '770101001001', sharePercent: '100', shareAmount: '10000', type: 'ФЛ' },
+      ],
+      contacts: {
+        phones: ['+7 495 000-00-00'],
+        emails: ['info@example.ru'],
+        sites: ['example.ru'],
+      },
+      licenses: [
+        { number: 'ЛО-77-01-000000', authority: 'Роскомнадзор', from: '2022-01-15' },
+      ],
+      branches: [
+        { name: 'Филиал в Санкт-Петербурге', address: 'г. Санкт-Петербург, Невский пр., д. 10' },
+      ],
+      history: [
+        { date: '2025-03-15', type: 'Руководитель', description: 'Смена руководителя' },
+        { date: '2024-11-20', type: 'Адрес', description: 'Изменение адреса' },
+      ],
       source: 'apifns',
       updated_at: '2026-12-13T12:00:00Z',
     },
@@ -260,17 +320,151 @@ const PRO_SECTIONS: Record<string, PaidSection> = {
       source: 'apifns',
     },
   },
+  check_flags: {
+    locked: false,
+    available: true,
+    data: {
+      flags: [
+        { code: 'RECENTLY_REGISTERED', kind: 'POSITIVE', title: 'Организация зарегистрирована в 2021 году', value: 'действующая' },
+        { code: 'TAX_RISK', kind: 'NEGATIVE', title: 'Налоговый риск', value: 'не выявлен' },
+      ],
+      positive: {
+        text: 'Компания включена в реестр МСП, отчётность сдаётся, среднесписочная численность стабильна',
+        inMsp: true,
+        sshr: 42,
+        mspCategory: 'SMALL',
+        mspIncludedDate: '2021-08-01',
+        mspSupport: ['Нацпроект «Цифровая экономика»'],
+      },
+      negative: {
+        text: 'Существенных негативных флагов не выявлено',
+        employeeCount: 42,
+        taxRisk: 'низкий',
+      },
+      source: 'apifns',
+      updated_at: '2026-12-13T12:00:00Z',
+    },
+  },
+  history: {
+    locked: false,
+    available: true,
+    data: {
+      count: 2,
+      events: [
+        { date: '2025-03-15', type: 'Руководитель', description: 'Смена руководителя' },
+        { date: '2024-11-20', type: 'Адрес', description: 'Изменение адреса' },
+      ],
+      source: 'apifns',
+      updated_at: '2026-12-13T12:00:00Z',
+    },
+  },
+  finance_history: {
+    locked: false,
+    available: true,
+    data: {
+      available: true,
+      count: 2,
+      years: [
+        {
+          year: 2025,
+          revenue: '14800000',
+          expense: '11500000',
+          profit: '3300000',
+          available: true,
+          rawLines: { 2110: '14800000', 2120: '11500000', 2400: '3300000' },
+        },
+        {
+          year: 2024,
+          revenue: '12500000',
+          expense: '10100000',
+          profit: '2400000',
+          available: true,
+          rawLines: { 2110: '12500000', 2120: '10100000', 2400: '2400000' },
+        },
+      ],
+      source: 'apifns',
+      updated_at: '2026-12-13T12:00:00Z',
+    },
+  },
+  sanctions: {
+    locked: false,
+    available: true,
+    data: {
+      count: 0,
+      matches: [],
+      source: 'sanctions',
+      updated_at: '2026-12-13T12:00:00Z',
+    },
+  },
+  cbr: {
+    locked: false,
+    available: true,
+    data: {
+      count: 0,
+      matches: [],
+      source: 'cbr',
+      updated_at: '2026-12-13T12:00:00Z',
+    },
+  },
+  inspections: {
+    locked: false,
+    available: true,
+    data: {
+      count: 1,
+      records: [
+        {
+          number: '294000000000',
+          inn: '7701234567',
+          orgName: 'ООО «Ромашка»',
+          authority: 'Роспотребнадзор',
+          kind: 'Внеплановая',
+          form: 'Проверка',
+          status: 'Завершена',
+          startDate: '2025-05-12',
+          endDate: '2025-05-16',
+          result: 'Нарушений не выявлено',
+          sourceUrl: 'https://proverki.gov.ru/',
+          fetchedAt: '2026-12-13T12:00:00Z',
+        },
+      ],
+      source: 'proverki.gov.ru',
+      updated_at: '2026-12-13T12:00:00Z',
+      available: true,
+    },
+  },
   courts: { locked: false, available: false },
   enforcement: { locked: false, available: false },
   bankruptcy: { locked: false, available: false },
-  licenses: { locked: false, available: false },
+  licenses: {
+    locked: false,
+    available: true,
+    data: {
+      count: 1,
+      records: [
+        {
+          number: 'ЛО-77-01-000000',
+          activity: 'Радиовещание',
+          authority: 'Роскомнадзор',
+          from: '2022-01-15',
+          to: '2027-01-14',
+          status: 'Действующая',
+        },
+      ],
+      source: 'apifns',
+      updated_at: '2026-12-13T12:00:00Z',
+    },
+  },
   contacts: {
     locked: false,
     available: true,
     data: {
       count: 1,
+      phones: ['+7 495 000-00-00'],
+      emails: ['info@example.ru'],
+      sites: ['example.ru'],
       records: [{ 'Телефон': ['+7 495 000-00-00'], 'e-mail': ['info@example.ru'], 'Сайт': ['example.ru'] }],
       source: 'apifns',
+      updated_at: '2026-12-13T12:00:00Z',
     },
   },
   monitoring: {
@@ -278,8 +472,12 @@ const PRO_SECTIONS: Record<string, PaidSection> = {
     available: true,
     data: {
       count: 2,
-      events: [{ type: '2026-12-01' }, { type: '2026-11-01' }],
+      events: [
+        { date: '2026-12-01', type: 'Изменение руководителя' },
+        { date: '2026-11-01', type: 'Изменение адреса' },
+      ],
       source: 'apifns',
+      updated_at: '2026-12-13T12:00:00Z',
     },
   },
 }
@@ -879,6 +1077,83 @@ function formatShare(value: unknown): string {
   return `${Number.isInteger(n) ? n / 100 : n}%`
 }
 
+function formatPercent(value: unknown): string {
+  if (value === null || value === undefined || value === '') return ''
+  const text = String(value).trim()
+  if (!text) return ''
+  if (text.includes('%')) return text
+  const n = Number(text)
+  if (!Number.isFinite(n)) return text
+  return `${n}%`
+}
+
+function formatMoneyLoose(value: unknown): string {
+  if (value === null || value === undefined || value === '') return ''
+  if (typeof value === 'number') return Number.isFinite(value) ? formatMoney(value) : ''
+  if (typeof value === 'string') {
+    const text = value.trim()
+    if (!text) return ''
+    const normalized = text.replace(/\s/g, '').replace(',', '.')
+    if (/^[-+]?\d+(\.\d+)?$/.test(normalized)) {
+      const n = Number(normalized)
+      if (Number.isFinite(n)) return formatMoney(n)
+    }
+    return text
+  }
+  return String(value)
+}
+
+function formatText(value: unknown): string {
+  if (value === null || value === undefined) return ''
+  if (typeof value === 'boolean') return value ? 'да' : 'нет'
+  if (typeof value === 'number') return formatNumber(value)
+  if (Array.isArray(value)) return value.map(item => formatText(item)).filter(Boolean).join(', ')
+  if (typeof value === 'object') return objectSummary(value)
+  return String(value).trim()
+}
+
+const OBJECT_KEY_LABELS: Record<string, string> = {
+  number: 'номер',
+  authority: 'орган',
+  from: 'с',
+  to: 'по',
+  status: 'статус',
+  activity: 'вид деятельности',
+  name: 'наименование',
+  address: 'адрес',
+  date: 'дата',
+  type: 'тип',
+  code: 'код',
+  text: 'описание',
+  country: 'страна',
+  program: 'программа',
+  inn: 'ИНН',
+  ogrn: 'ОГРН',
+  issuedAt: 'дата выдачи',
+  region: 'регион',
+}
+
+function objectSummary(value: unknown): string {
+  const rec = asRecord(value)
+  if (!rec) return value === null || value === undefined ? '' : formatText(value)
+  const parts: string[] = []
+  for (const [key, raw] of Object.entries(rec)) {
+    if (raw === null || raw === undefined || raw === '') continue
+    const text = Array.isArray(raw)
+      ? raw.map(item => (typeof item === 'object' && item !== null ? objectSummary(item) : formatText(item))).filter(Boolean).join(', ')
+      : (typeof raw === 'object' ? objectSummary(raw) : formatText(raw))
+    if (text) parts.push(`${OBJECT_KEY_LABELS[key] ?? key}: ${text}`)
+  }
+  return parts.join(', ')
+}
+
+function joinLimited(items: string[], limit = 6): string {
+  const clean = items.map(item => item.trim()).filter(Boolean)
+  if (!clean.length) return ''
+  if (clean.length <= limit) return clean.join('; ')
+  return `${clean.slice(0, limit).join('; ')}; и ещё ${clean.length - limit}`
+}
+
 function personLabel(value: unknown): string {
   const rec = asRecord(value)
   if (!rec) return value == null ? '' : String(value)
@@ -886,8 +1161,49 @@ function personLabel(value: unknown): string {
   if (typeof rec.name === 'string' && rec.name) parts.push(rec.name)
   if (typeof rec.role === 'string' && rec.role) parts.push(`(${rec.role})`)
   if (typeof rec.innfl === 'string' && rec.innfl) parts.push(`ИНН ${rec.innfl}`)
-  if (rec.share !== null && rec.share !== undefined) parts.push(`доля ${formatShare(rec.share)}`)
+  const shareValue = rec.share ?? rec.sharePercent
+  if (shareValue !== null && shareValue !== undefined && shareValue !== '') {
+    const label = rec.share !== null && rec.share !== undefined
+      ? formatShare(rec.share)
+      : formatPercent(rec.sharePercent)
+    if (label) parts.push(`доля ${label}`)
+  }
+  if (rec.shareAmount !== null && rec.shareAmount !== undefined && rec.shareAmount !== '') {
+    const amount = formatMoneyLoose(rec.shareAmount)
+    if (amount) parts.push(`сумма ${amount}`)
+  }
+  if (typeof rec.type === 'string' && rec.type) parts.push(`тип ${rec.type}`)
+  if (rec.date !== null && rec.date !== undefined && rec.date !== '') parts.push(`от ${formatDate(String(rec.date))}`)
   return parts.join(' ')
+}
+
+function eventLine(value: unknown): string {
+  const rec = asRecord(value)
+  if (!rec) return formatText(value)
+  const date = rec.date ? formatDate(String(rec.date)) : ''
+  const type = typeof rec.type === 'string' ? rec.type.trim() : ''
+  const description = typeof rec.description === 'string' ? rec.description.trim() : ''
+  const what = [type, description].filter(Boolean).join(': ')
+  if (date && what) return `${date} — ${what}`
+  return date || what || objectSummary(rec)
+}
+
+function confidenceLabel(value: unknown): string {
+  if (value === null || value === undefined || value === '') return ''
+  const n = typeof value === 'number' ? value : Number(String(value))
+  if (!Number.isFinite(n)) return ''
+  return `${Math.round(n <= 1 ? n * 100 : n)}%`
+}
+
+function contactsSummary(data: Record<string, unknown>): { phones: string; emails: string; sites: string } {
+  const list = (value: unknown): string => Array.isArray(value)
+    ? value.map(item => formatText(item)).filter(Boolean).join(', ')
+    : formatText(value)
+  return {
+    phones: list(data.phones),
+    emails: list(data.emails),
+    sites: list(data.sites),
+  }
 }
 
 function recordsSummary(records: unknown): string {
@@ -897,7 +1213,7 @@ function recordsSummary(records: unknown): string {
     const rec = asRecord(item)
     if (!rec) continue
     for (const [key, raw] of Object.entries(rec)) {
-      const value = Array.isArray(raw) ? raw.map(v => String(v)).join(', ') : String(raw ?? '')
+      const value = Array.isArray(raw) ? raw.map(v => formatText(v)).join(', ') : formatText(raw)
       if (value) parts.push(`${key}: ${value}`)
     }
   }
@@ -905,39 +1221,215 @@ function recordsSummary(records: unknown): string {
 }
 
 function paidSectionView(key: string, data: Record<string, unknown> | null) {
-  if (!data) return { rows: [] as PaidRow[], updatedAt: '' }
   const rows: PaidRow[] = []
+  if (!data) return { rows, updatedAt: '' }
+
   const push = (label: string, value: unknown) => {
     if (value === null || value === undefined || value === '') return
     const text = Array.isArray(value)
-      ? value.map(item => (typeof item === 'object' && item !== null ? personLabel(item) : String(item))).filter(Boolean).join('; ')
-      : (typeof value === 'object' ? personLabel(value) : String(value))
+      ? value.map(item => (typeof item === 'object' && item !== null ? personLabel(item) : formatText(item))).filter(Boolean).join('; ')
+      : (typeof value === 'object' ? personLabel(value) : formatText(value))
+    if (text) rows.push({ label, value: text })
+  }
+  const pushList = (label: string, items: unknown, mapper: (item: unknown) => string, limit = 6) => {
+    if (!Array.isArray(items)) return
+    const text = joinLimited(items.map(mapper), limit)
     if (text) rows.push({ label, value: text })
   }
 
   if (key === 'egrul') {
+    push('ИНН', data.inn)
+    push('ОГРН', data.ogrn)
     push('КПП', data.kpp)
+    push('Наименование', data.shortName ?? data.fullName)
     push('Статус', data.status)
-    push('Адрес', data.address)
-    push('ОКВЭД', data.okved)
+    push('Дата регистрации', data.dateReg ? formatDate(String(data.dateReg)) : '')
+    push('Дата присвоения ОГРН', data.dateOgrn ? formatDate(String(data.dateOgrn)) : '')
+    if (data.dateTermination) push('Дата прекращения', formatDate(String(data.dateTermination)))
+    push('ОПФ', [data.okopf, data.okopfCode ? `код ${data.okopfCode}` : ''].filter(Boolean).join(', '))
+    const rosstatCodes = [
+      data.okfs ? `ОКФС ${data.okfs}` : '',
+      data.okogu ? `ОКОГУ ${data.okogu}` : '',
+      data.okpo ? `ОКПО ${data.okpo}` : '',
+      data.oktmo ? `ОКТМО ${data.oktmo}` : '',
+    ].filter(Boolean)
+    if (rosstatCodes.length) push('Коды Росстата', rosstatCodes.join(' · '))
+    const address = [data.address, data.addressDetails].filter(v => typeof v === 'string' && v.trim()).join(', ')
+    push('Адрес', address || data.address)
+    const okvedMain = [data.okved, data.okvedText].filter((v, i, arr) => typeof v === 'string' && v.trim() && arr.indexOf(v) === i).join(' — ')
+    push('ОКВЭД основной', [okvedMain, data.okvedDate ? `от ${formatDate(String(data.okvedDate))}` : ''].filter(Boolean).join(' '))
+    pushList('ОКВЭД дополнительные', data.additionalOkved, (item) => {
+      const rec = asRecord(item)
+      if (!rec) return formatText(item)
+      return [rec.code, rec.text].filter(Boolean).join(' — ')
+    }, 8)
+    const capital = asRecord(data.charterCapital)
+    if (capital) {
+      const parts = [
+        formatMoneyLoose(capital.amount),
+        typeof capital.type === 'string' ? capital.type : '',
+        capital.date ? `от ${formatDate(String(capital.date))}` : '',
+      ].filter(Boolean)
+      if (parts.length) push('Уставный капитал', parts.join(' · '))
+    } else {
+      push('Уставный капитал', formatMoneyLoose(data.charterCapital))
+    }
     push('Руководитель', data.manager)
-    const founders = Array.isArray(data.founders) ? data.founders : []
-    if (founders.length) rows.push({ label: 'Учредители', value: founders.map(personLabel).filter(Boolean).join('; ') })
+    pushList('Учредители', data.founders, personLabel, 8)
+    pushList('Предшественники', data.predecessors, personLabel, 6)
+    pushList('Правопреемники', data.successors, personLabel, 6)
+    pushList('Филиалы', data.branches, item => objectSummary(item), 6)
+    pushList('Представительства', data.representatives, item => objectSummary(item), 6)
+    pushList('Лицензии', data.licenses, item => objectSummary(item), 6)
+    const egrulContacts = asRecord(data.contacts)
+    if (egrulContacts) {
+      const summary = contactsSummary(egrulContacts)
+      const contactText = [
+        summary.phones ? `тел.: ${summary.phones}` : '',
+        summary.emails ? `email: ${summary.emails}` : '',
+        summary.sites ? `сайт: ${summary.sites}` : '',
+      ].filter(Boolean).join('; ')
+      if (contactText) push('Контакты', contactText)
+    }
     const history = Array.isArray(data.history) ? data.history : []
-    if (history.length) rows.push({ label: 'История изменений', value: `${history.length} записей` })
+    if (history.length) {
+      push('История изменений', `${history.length} записей: ${joinLimited(history.map(eventLine), 4)}`)
+    }
   } else if (key === 'graph') {
     push('Руководитель', data.manager)
-    const founders = Array.isArray(data.founders) ? data.founders : []
-    if (founders.length) rows.push({ label: 'Учредители', value: founders.map(personLabel).filter(Boolean).join('; ') })
+    pushList('Учредители', data.founders, personLabel, 8)
+    pushList('Предшественники', data.predecessors, personLabel, 6)
+    pushList('Правопреемники', data.successors, personLabel, 6)
+  } else if (key === 'check_flags') {
+    pushList('Флаги ФНС', data.flags, (item) => {
+      const rec = asRecord(item)
+      if (!rec) return formatText(item)
+      const mark = String(rec.kind ?? '').toUpperCase() === 'NEGATIVE' ? '−'
+        : String(rec.kind ?? '').toUpperCase() === 'POSITIVE' ? '+' : '•'
+      const title = formatText(rec.title ?? rec.code)
+      const value = formatText(rec.value)
+      return `${mark} ${title}${value ? `: ${value}` : ''}`
+    }, 10)
+    const positive = asRecord(data.positive)
+    if (positive) {
+      push('Позитив ФНС', positive.text)
+      if (typeof positive.inMsp === 'boolean') push('В реестре МСП (ФНС)', positive.inMsp ? 'да' : 'нет')
+      if (positive.sshr !== null && positive.sshr !== undefined && positive.sshr !== '') {
+        push('ССЧР (ФНС)', typeof positive.sshr === 'number' ? formatNumber(positive.sshr) : formatText(positive.sshr))
+      }
+      if (positive.mspCategory) push('Категория МСП (ФНС)', formatText(positive.mspCategory))
+      if (positive.mspIncludedDate) push('Включено в МСП', formatDate(String(positive.mspIncludedDate)))
+      if (positive.mspSupport) push('Поддержка МСП', formatText(positive.mspSupport))
+    }
+    const negative = asRecord(data.negative)
+    if (negative) {
+      push('Негатив ФНС', negative.text)
+      if (negative.employeeCount !== null && negative.employeeCount !== undefined && negative.employeeCount !== '') {
+        push('Численность (ФНС)', typeof negative.employeeCount === 'number' ? formatNumber(negative.employeeCount) : formatText(negative.employeeCount))
+      }
+      if (negative.taxRisk !== null && negative.taxRisk !== undefined && negative.taxRisk !== '') {
+        push('Налоговый риск', formatText(negative.taxRisk))
+      }
+    }
+  } else if (key === 'history') {
+    const events = Array.isArray(data.events) ? data.events : []
+    const count = data.count ?? events.length
+    if (count !== null && count !== undefined) push('Событий', formatText(count))
+    pushList('Последние события', events, eventLine, 8)
+  } else if (key === 'finance_history') {
+    const years = Array.isArray(data.years) ? data.years.slice() : []
+    years.sort((a, b) => Number(asRecord(b)?.year ?? 0) - Number(asRecord(a)?.year ?? 0))
+    for (const item of years) {
+      const year = asRecord(item)
+      if (!year) continue
+      const label = year.year !== null && year.year !== undefined ? `${year.year} год` : 'Год не указан'
+      const parts = [
+        year.revenue !== null && year.revenue !== undefined && year.revenue !== '' ? `выручка ${formatMoneyLoose(year.revenue)}` : '',
+        year.expense !== null && year.expense !== undefined && year.expense !== '' ? `расходы ${formatMoneyLoose(year.expense)}` : '',
+        year.profit !== null && year.profit !== undefined && year.profit !== '' ? `прибыль ${formatMoneyLoose(year.profit)}` : '',
+      ].filter(Boolean)
+      if (parts.length) rows.push({ label, value: parts.join(' · ') })
+      else rows.push({ label, value: 'нет данных за год' })
+    }
+    if (!years.length && data.count !== null && data.count !== undefined) push('Лет отчётности', formatText(data.count))
+  } else if (key === 'sanctions') {
+    const matches = Array.isArray(data.matches) ? data.matches : []
+    const count = data.count ?? matches.length
+    push('Совпадений', formatText(count))
+    pushList('Санкционные списки', matches, (item) => {
+      const rec = asRecord(item)
+      if (!rec) return formatText(item)
+      const conf = confidenceLabel(rec.confidence)
+      const details = [
+        rec.list ? `список ${rec.list}` : '',
+        rec.name ? `наименование ${rec.name}` : '',
+        rec.country ? `страна ${rec.country}` : '',
+        rec.program ? `программа ${rec.program}` : '',
+        conf ? `точность ${conf}` : '',
+      ].filter(Boolean)
+      return details.join(', ')
+    }, 6)
+  } else if (key === 'cbr') {
+    const matches = Array.isArray(data.matches) ? data.matches : []
+    const count = data.count ?? matches.length
+    push('Совпадений', formatText(count))
+    pushList('Предупреждения ЦБ РФ', matches, (item) => {
+      const rec = asRecord(item)
+      if (!rec) return formatText(item)
+      const reason = [rec.reason, rec.description].filter(v => typeof v === 'string' && v.trim()).join(': ')
+      const conf = confidenceLabel(rec.confidence)
+      const details = [
+        rec.name ? formatText(rec.name) : '',
+        rec.inn ? `ИНН ${rec.inn}` : '',
+        reason,
+        rec.date ? formatDate(String(rec.date)) : '',
+        conf ? `точность ${conf}` : '',
+      ].filter(Boolean)
+      return details.join(' — ')
+    }, 6)
+  } else if (key === 'inspections') {
+    const records = Array.isArray(data.records) ? data.records : []
+    const count = data.count ?? records.length
+    push('Проверок', formatText(count))
+    pushList('Проверки', records, (item) => {
+      const rec = asRecord(item)
+      if (!rec) return formatText(item)
+      const dates = [rec.startDate, rec.endDate]
+        .filter(v => typeof v === 'string' && v.trim())
+        .map(v => formatDate(String(v)))
+        .join(' — ')
+      const details = [
+        rec.number ? `№ ${rec.number}` : '',
+        rec.authority ? formatText(rec.authority) : '',
+        [rec.kind, rec.form].filter(v => typeof v === 'string' && v.trim()).join(' / '),
+        rec.status ? `статус: ${formatText(rec.status)}` : '',
+        dates,
+        rec.result ? `результат: ${formatText(rec.result)}` : '',
+      ].filter(Boolean)
+      return details.join(', ')
+    }, 6)
+  } else if (key === 'licenses') {
+    const records = Array.isArray(data.records) ? data.records : []
+    const count = data.count ?? records.length
+    push('Лицензий', formatText(count))
+    pushList('Лицензии', records, item => objectSummary(item), 6)
   } else if (key === 'contacts') {
-    const summary = recordsSummary(data.records)
-    if (summary) rows.push({ label: 'Контакты', value: summary })
+    const summary = contactsSummary(data)
+    if (summary.phones) push('Телефоны', summary.phones)
+    if (summary.emails) push('Email', summary.emails)
+    if (summary.sites) push('Сайты', summary.sites)
+    if (!summary.phones && !summary.emails && !summary.sites) {
+      const recordsText = recordsSummary(data.records)
+      if (recordsText) push('Контакты', recordsText)
+    }
   } else if (key === 'monitoring') {
-    const count = data.count ?? (Array.isArray(data.events) ? data.events.length : undefined)
-    if (count !== null && count !== undefined) rows.push({ label: 'Событий', value: String(count) })
+    const events = Array.isArray(data.events) ? data.events : []
+    const count = data.count ?? events.length
+    if (count !== null && count !== undefined) rows.push({ label: 'Событий', value: formatText(count) })
+    pushList('Последние события', events, eventLine, 6)
   } else {
     for (const [field, raw] of Object.entries(data)) {
-      if (['source', 'updated_at', 'history', 'records', 'events'].includes(field)) continue
+      if (['source', 'updated_at', 'history', 'records', 'events', 'available', 'error'].includes(field)) continue
       if (raw !== null && typeof raw === 'object') continue
       push(field, raw)
     }
@@ -961,11 +1453,17 @@ const paidSectionRows = computed(() => {
       const locked = section.locked === true
       const data = asRecord(section.data)
       const view = paidSectionView(meta.key, data)
+      const dataAvailable = data?.available !== false
+      const available = section.available !== false && dataAvailable
+      const rawReason = typeof data?.error === 'string' && data.error.trim()
+        ? data.error.trim()
+        : (typeof section.error === 'string' && section.error.trim() ? section.error.trim() : '')
       return {
         key: meta.key,
         title: meta.title,
         locked,
-        available: section.available !== false,
+        available,
+        reason: rawReason,
         preview: section.preview?.trim() || (locked ? meta.fallback : ''),
         rows: view.rows,
         updatedAt: view.updatedAt,
@@ -1291,8 +1789,9 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
               <div>
                 <h2 id="pc-pro-title" class="pc-pro__title">Данные PRO</h2>
                 <p class="pc-pro__lead">
-                  ЕГРЮЛ, связи, суды, ФССП, банкротство, лицензии и контакты —
-                  блоки, которые требуют платного источника.
+                  ЕГРЮЛ, связи, риск-флаги ФНС, история, финансы, санкции, ЦБ,
+                  проверки, суды, ФССП, лицензии и контакты — блоки, которые
+                  требуют платного источника.
                 </p>
               </div>
               <span class="pc-badge" :class="paidSectionsLocked ? 'pc-badge--pro-locked' : 'pc-badge--pro'">
@@ -1332,12 +1831,18 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
                   <span class="visually-hidden"> — {{ section.title }}</span>
                   <span aria-hidden="true">→</span>
                 </NuxtLink>
-                <p v-else class="pc-pro-card__state" :class="{ 'pc-pro-card__state--ok': section.available }">
-                  <template v-if="section.available">
+                <p v-else class="pc-pro-card__state" :class="{ 'pc-pro-card__state--ok': section.available && section.rows.length }">
+                  <template v-if="section.available && section.rows.length">
                     Доступно по вашему тарифу
                     <template v-if="section.updatedAt"> · {{ formatDate(section.updatedAt) }}</template>
                   </template>
-                  <template v-else>Источник не ответил — данные появятся позже</template>
+                  <template v-else-if="section.available">
+                    Нет данных по доступным источникам
+                    <template v-if="section.updatedAt"> · {{ formatDate(section.updatedAt) }}</template>
+                  </template>
+                  <template v-else>
+                    Нет данных{{ section.reason ? `: ${section.reason}` : ' — источник не ответил' }}
+                  </template>
                 </p>
               </article>
             </div>
@@ -1358,7 +1863,8 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
                     <p class="pc-upsell__label pc-upsell__label--pro">PRO</p>
                     <ul class="pc-upsell__list">
                       <li>Всё из бесплатной проверки</li>
-                      <li>ЕГРЮЛ, связи, суды, ФССП</li>
+                      <li>ЕГРЮЛ, связи, риск-флаги, история</li>
+                      <li>Санкции, ЦБ, проверки, суды, ФССП</li>
                       <li>Банкротство, лицензии, контакты</li>
                     </ul>
                   </div>
