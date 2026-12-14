@@ -131,6 +131,20 @@ interface PaidRow {
   value: string
 }
 
+interface SearchItem {
+  inn: string
+  ogrn?: string | null
+  type?: string | null
+  name?: string | null
+  short_name?: string | null
+  status?: string | null
+  address?: string | null
+  okved?: string | null
+  registration_date?: string | null
+  source?: string | null
+  found_in?: string | null
+}
+
 interface PartyCheck {
   inn: string
   ogrn?: string | null
@@ -168,7 +182,18 @@ const isDemo = ref(false)
 const responseMs = ref<number | null>(null)
 const lastRequest = ref<{ kind: 'inn' | 'ogrn'; value: string } | null>(null)
 
+const suggestions = ref<SearchItem[]>([])
+const suggestionsOpen = ref(false)
+const suggestionsLoading = ref(false)
+const suggestionsError = ref('')
+const activeSuggestion = ref(-1)
+
 let controller: AbortController | null = null
+let observer: IntersectionObserver | null = null
+let searchController: AbortController | null = null
+let searchTimer: ReturnType<typeof setTimeout> | null = null
+let searchSeq = 0
+let blurTimer: ReturnType<typeof setTimeout> | null = null
 
 class RequestError extends Error {
   constructor(
@@ -237,6 +262,9 @@ const PRO_SECTION_META: Array<{ key: string; title: string; fallback: string }> 
   { key: 'bankruptcy', title: 'Банкротство', fallback: 'Проверка банкротства и Федресурса доступна в PRO' },
   { key: 'licenses', title: 'Лицензии', fallback: 'Действующие лицензии доступны в PRO' },
   { key: 'contacts', title: 'Контакты', fallback: 'Телефоны, email и сайты доступны в PRO' },
+  { key: 'contracts', title: 'Госзакупки', fallback: 'Государственные контракты доступны в PRO' },
+  { key: 'rnp', title: 'РНП ФАС', fallback: 'Реестр недобросовестных поставщиков доступен в PRO' },
+  { key: 'trademarks', title: 'Товарные знаки', fallback: 'Товарные знаки и патенты доступны в PRO' },
   { key: 'monitoring', title: 'Мониторинг', fallback: 'Мониторинг изменений и выгрузки доступны в PRO' },
 ]
 
@@ -255,6 +283,9 @@ const FREE_SECTIONS: Record<string, PaidSection> = {
   bankruptcy: { locked: true, preview: 'Проверка банкротства доступна в PRO' },
   licenses: { locked: true, preview: 'Лицензии доступны в PRO' },
   contacts: { locked: true, preview: 'Телефоны, email и сайты доступны в PRO' },
+  contracts: { locked: true, preview: 'Государственные контракты доступны в PRO' },
+  rnp: { locked: true, preview: 'Реестр недобросовестных поставщиков доступен в PRO' },
+  trademarks: { locked: true, preview: 'Товарные знаки и патенты доступны в PRO' },
   monitoring: { locked: true, preview: 'Мониторинг изменений доступен в PRO' },
 }
 
@@ -273,12 +304,16 @@ const PRO_SECTIONS: Record<string, PaidSection> = {
       dateOgrn: '2021-08-01',
       okopf: 'Общество с ограниченной ответственностью',
       okopfCode: '12300',
-      okfs: 'Частная собственность',
-      okogu: '12345',
+      okfs: '16',
+      okogu: '4210014',
       okpo: '12345678',
       oktmo: '45382000',
+      okato: '45286555000',
       address: 'г. Москва, ул. Примерная, д. 1',
       addressDetails: 'этаж 2, офис 201',
+      addressIndex: '123456',
+      addressDate: '2021-08-01',
+      addressKladrCode: '770000000000001',
       okved: '62.01',
       okvedText: 'Разработка компьютерного программного обеспечения',
       okvedDate: '2021-08-01',
@@ -301,6 +336,15 @@ const PRO_SECTIONS: Record<string, PaidSection> = {
       branches: [
         { name: 'Филиал в Санкт-Петербурге', address: 'г. Санкт-Петербург, Невский пр., д. 10' },
       ],
+      representatives: [
+        { name: 'Представительство в Казани', address: 'г. Казань, ул. Баумана, д. 5' },
+      ],
+      predecessors: [
+        { name: 'ООО «Ромашка-Прайм»', inn: '7701234560', ogrn: '1107746000000' },
+      ],
+      successors: [
+        { name: 'ООО «Ромашка-Холдинг»', inn: '7701234568', ogrn: '1207746000000' },
+      ],
       history: [
         { date: '2025-03-15', type: 'Руководитель', description: 'Смена руководителя' },
         { date: '2024-11-20', type: 'Адрес', description: 'Изменение адреса' },
@@ -315,7 +359,13 @@ const PRO_SECTIONS: Record<string, PaidSection> = {
     data: {
       manager: { name: 'Иванов Иван Иванович', role: 'Генеральный директор' },
       founders: [
-        { name: 'Иванов Иван Иванович', innfl: '770101001001', share: '10000' },
+        { name: 'Иванов Иван Иванович', innfl: '770101001001', share: '10000', sharePercent: '100', shareAmount: '10000', type: 'ФЛ', date: '2021-08-01' },
+      ],
+      predecessors: [
+        { name: 'ООО «Ромашка-Прайм»', inn: '7701234560' },
+      ],
+      successors: [
+        { name: 'ООО «Ромашка-Холдинг»', inn: '7701234568' },
       ],
       source: 'apifns',
     },
@@ -467,6 +517,9 @@ const PRO_SECTIONS: Record<string, PaidSection> = {
       updated_at: '2026-12-13T12:00:00Z',
     },
   },
+  contracts: { locked: false, available: false },
+  rnp: { locked: false, available: false },
+  trademarks: { locked: false, available: false },
   monitoring: {
     locked: false,
     available: true,
@@ -792,18 +845,135 @@ function normalizeInput(value: string): string {
 
 function validate(value: string): { kind: 'inn' | 'ogrn'; value: string } | string {
   const digits = normalizeInput(value)
-  if (!digits) return 'Введите ИНН или ОГРН.'
+  if (!digits) return 'Введите ИНН, ОГРН или название компании.'
   if (digits.length === 10 || digits.length === 12) return { kind: 'inn', value: digits }
   if (digits.length === 13 || digits.length === 15) return { kind: 'ogrn', value: digits }
   return 'ИНН содержит 10 или 12 цифр, ОГРН — 13 или 15. Проверьте номер.'
 }
 
+function isNumericQuery(value: string): boolean {
+  return /^[\d\s-]+$/.test(value.trim())
+}
+
 function onQueryInput(event: Event) {
   const target = event.target as HTMLInputElement | null
   if (!target) return
-  const digits = normalizeInput(target.value).slice(0, 15)
-  query.value = digits
-  if (target.value !== digits) target.value = digits
+  query.value = target.value.slice(0, 100)
+  activeSuggestion.value = -1
+  scheduleSearch(query.value)
+}
+
+function closeSuggestions() {
+  suggestionsOpen.value = false
+  activeSuggestion.value = -1
+}
+
+function onSearchFocus() {
+  if (query.value.trim().length >= 2) {
+    if (suggestions.value.length || suggestionsError.value) suggestionsOpen.value = true
+    else scheduleSearch(query.value)
+  }
+}
+
+function onSearchBlur() {
+  if (blurTimer) clearTimeout(blurTimer)
+  blurTimer = setTimeout(() => closeSuggestions(), 160)
+}
+
+function scheduleSearch(raw: string) {
+  if (searchTimer) clearTimeout(searchTimer)
+  const q = raw.trim()
+  if (q.length < 2) {
+    searchController?.abort()
+    searchController = null
+    searchSeq += 1
+    suggestions.value = []
+    suggestionsError.value = ''
+    suggestionsLoading.value = false
+    closeSuggestions()
+    return
+  }
+  searchTimer = setTimeout(() => {
+    void runSearch(q)
+  }, 280)
+}
+
+async function runSearch(raw: string) {
+  const q = raw.trim()
+  if (q.length < 2) return
+  const seq = ++searchSeq
+  searchController?.abort()
+  const localController = new AbortController()
+  searchController = localController
+  suggestionsLoading.value = true
+  suggestionsError.value = ''
+  try {
+    const params = new URLSearchParams({ q, limit: '5' })
+    const headers: Record<string, string> = { Accept: 'application/json' }
+    if (accessToken.value) headers.Authorization = `Bearer ${accessToken.value}`
+    const response = await fetch(`/api/v1/party/search?${params.toString()}`, {
+      signal: localController.signal,
+      headers,
+    })
+    if (!response.ok) throw new Error(`search ${response.status}`)
+    const json = await response.json().catch(() => null)
+    const payload = json?.data ?? json
+    const items = Array.isArray(payload?.items) ? payload.items : []
+    if (seq !== searchSeq || localController.signal.aborted) return
+    suggestions.value = items as SearchItem[]
+    suggestionsOpen.value = true
+    activeSuggestion.value = -1
+  } catch {
+    if (seq !== searchSeq || localController.signal.aborted) return
+    suggestions.value = []
+    suggestionsError.value = 'Поиск временно недоступен'
+    suggestionsOpen.value = true
+    activeSuggestion.value = -1
+  } finally {
+    if (seq === searchSeq) suggestionsLoading.value = false
+  }
+}
+
+function selectSuggestion(item: SearchItem) {
+  if (!item?.inn) return
+  query.value = item.inn
+  closeSuggestions()
+  if (searchTimer) clearTimeout(searchTimer)
+  searchController?.abort()
+  void runCheck(item.inn)
+}
+
+function onQueryKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    closeSuggestions()
+    return
+  }
+  if (!suggestionsOpen.value || !suggestions.value.length) return
+  if (event.key === 'ArrowDown') {
+    event.preventDefault()
+    activeSuggestion.value = (activeSuggestion.value + 1) % suggestions.value.length
+  } else if (event.key === 'ArrowUp') {
+    event.preventDefault()
+    activeSuggestion.value = activeSuggestion.value <= 0
+      ? suggestions.value.length - 1
+      : activeSuggestion.value - 1
+  } else if (event.key === 'Enter' && activeSuggestion.value >= 0) {
+    event.preventDefault()
+    selectSuggestion(suggestions.value[activeSuggestion.value])
+  }
+}
+
+function suggestionTitle(item: SearchItem): string {
+  return item.short_name || item.name || item.inn
+}
+
+function suggestionSubtitle(item: SearchItem): string {
+  const parts = [
+    item.type === 'INDIVIDUAL' ? 'ИП' : 'ЮЛ',
+    item.status || '',
+    item.address || '',
+  ].filter(Boolean)
+  return parts.join(' · ')
 }
 
 function setError(title: string, message: string, hint = '', action: 'pro' | null = null) {
@@ -820,10 +990,11 @@ async function runCheck(raw: string) {
     result.value = null
     isDemo.value = false
     lastRequest.value = null
-    setError('Проверьте номер', validated, 'Подойдёт ИНН юрлица или ИП либо ОГРН/ОГРНИП.')
+    setError('Проверьте номер', validated, 'Подойдёт ИНН юрлица или ИП либо ОГРН/ОГРНИП, а также название компании.')
     return
   }
 
+  closeSuggestions()
   controller?.abort()
   const localController = new AbortController()
   controller = localController
@@ -904,9 +1075,56 @@ async function runCheck(raw: string) {
   }
 }
 
+async function submitByName(raw: string) {
+  await runSearch(raw)
+  if (suggestionsLoading.value) {
+    // runSearch could be superseded; guard below uses current suggestions
+  }
+  const items = suggestions.value
+  if (items.length === 1) {
+    selectSuggestion(items[0])
+    return
+  }
+  if (items.length > 1) {
+    suggestionsOpen.value = true
+    activeSuggestion.value = 0
+    return
+  }
+  result.value = null
+  isDemo.value = false
+  lastRequest.value = null
+  if (suggestionsError.value) {
+    setError(
+      'Поиск временно недоступен',
+      'Не удалось получить подсказки по названию.',
+      'Введите ИНН или ОГРН — проверка по номеру работает напрямую.',
+    )
+    return
+  }
+  setError(
+    'Компания не найдена',
+    `По запросу «${raw}» не найдено компаний.`,
+    'Уточните название или введите ИНН/ОГРН.',
+  )
+}
+
 function submit() {
   if (pageStatus.value === 'loading') return
-  void runCheck(query.value)
+  const raw = query.value.trim()
+  if (!raw) {
+    closeSuggestions()
+    result.value = null
+    isDemo.value = false
+    lastRequest.value = null
+    setError('Проверьте запрос', 'Введите ИНН, ОГРН или название компании.', 'Например, 7707083893 или «Ромашка».')
+    return
+  }
+  if (isNumericQuery(raw)) {
+    void runCheck(raw)
+    return
+  }
+  closeSuggestions()
+  void submitByName(raw)
 }
 
 function repeat() {
@@ -918,6 +1136,12 @@ function repeat() {
 function applyDemo(key: DemoKey) {
   controller?.abort()
   controller = null
+  searchController?.abort()
+  if (searchTimer) clearTimeout(searchTimer)
+  suggestions.value = []
+  suggestionsError.value = ''
+  suggestionsLoading.value = false
+  closeSuggestions()
   const fixture = DEMO_FIXTURES[key]
   result.value = fixture
   query.value = fixture.inn
@@ -947,6 +1171,11 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   controller?.abort()
+  searchController?.abort()
+  if (searchTimer) clearTimeout(searchTimer)
+  if (blurTimer) clearTimeout(blurTimer)
+  observer?.disconnect()
+  observer = null
 })
 
 // ─────────────────────────────── Форматирование ───────────────────────────────
@@ -1474,6 +1703,1109 @@ const paidSectionRows = computed(() => {
 const hasPaidSections = computed(() => paidSectionRows.value.length > 0)
 const paidSectionsLocked = computed(() => paidSectionRows.value.some(section => section.locked))
 const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
+
+// ─────────────────────────── Checko-like карточка ───────────────────────────
+
+const activeSection = ref('')
+
+const PRO_FALLBACK: Record<string, string> = Object.fromEntries(
+  PRO_SECTION_META.map(meta => [meta.key, meta.fallback]),
+)
+
+function plural(n: number, one: string, few: string, many: string): string {
+  const mod10 = n % 10
+  const mod100 = n % 100
+  if (mod10 === 1 && mod100 !== 11) return one
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few
+  return many
+}
+
+function parseAmount(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') return null
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null
+  if (typeof value === 'boolean') return value ? 1 : 0
+  const n = Number(String(value).replace(/\s/g, '').replace(',', '.'))
+  return Number.isFinite(n) ? n : null
+}
+
+function formatSummaryMoney(value: number | null | undefined): string {
+  if (value === null || value === undefined) return '—'
+  const abs = Math.abs(value)
+  const sign = value < 0 ? '−' : ''
+  if (abs >= 1_000_000_000) {
+    return `${sign}${(abs / 1_000_000_000).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} млрд ₽`
+  }
+  if (abs >= 1_000_000) {
+    return `${sign}${(abs / 1_000_000).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} млн ₽`
+  }
+  return `${sign}${abs.toLocaleString('ru-RU')} ₽`
+}
+
+// Суммы из API-ФНС (`bo`/`finance_history`) приходят в тысячах рублей.
+function formatThousandsMoney(value: unknown): string {
+  const n = parseAmount(value)
+  if (n === null) {
+    const text = formatMoneyLoose(value)
+    return text || '—'
+  }
+  if (n === 0) return '0 ₽'
+  const abs = Math.abs(n)
+  const sign = n < 0 ? '−' : ''
+  if (abs >= 1_000_000) {
+    return `${sign}${(abs / 1_000_000).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} млрд ₽`
+  }
+  if (abs >= 1_000) {
+    return `${sign}${(abs / 1_000).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} млн ₽`
+  }
+  return `${sign}${abs.toLocaleString('ru-RU')} тыс ₽`
+}
+
+function sectionOf(key: string): PaidSection | undefined {
+  return result.value?.sections?.[key] ?? undefined
+}
+
+function hasSectionMap(): boolean {
+  return !!result.value?.sections && Object.keys(result.value.sections).length > 0
+}
+
+function isSectionLocked(key: string): boolean {
+  return sectionOf(key)?.locked === true
+}
+
+// Данные секции наружу отдаём только когда она не locked и доступна.
+// Это гарантирует, что значения locked-секций не попадают в DOM.
+function sectionData(key: string): Record<string, unknown> | null {
+  const section = sectionOf(key)
+  if (!section || section.locked === true) return null
+  const data = asRecord(section.data)
+  if (!data) return null
+  if (section.available === false || data.available === false) return null
+  return data
+}
+
+function sectionPreview(key: string): string {
+  const section = sectionOf(key)
+  return section?.preview?.trim() || PRO_FALLBACK[key] || ''
+}
+
+function reasonText(raw: unknown): string {
+  const text = typeof raw === 'string' ? raw.trim() : ''
+  if (!text) return 'в источнике нет сведений'
+  const map: Record<string, string> = {
+    disabled: 'источник не подключён',
+    no_data: 'в источнике нет сведений',
+    timeout: 'источник не ответил вовремя',
+    error: 'источник вернул ошибку',
+  }
+  return map[text.toLowerCase()] ?? text
+}
+
+function sectionReason(key: string): string {
+  const section = sectionOf(key)
+  if (!section) return 'источник не подключён'
+  const data = asRecord(section.data)
+  const raw = (typeof data?.error === 'string' && data.error)
+    || (typeof section.error === 'string' && section.error)
+    || ''
+  return reasonText(raw)
+}
+
+function arrayOfAny(value: unknown): unknown[] {
+  return Array.isArray(value) ? value : []
+}
+
+function arrayOfRecords(value: unknown): Array<Record<string, unknown>> {
+  if (!Array.isArray(value)) return []
+  return value
+    .map(item => asRecord(item))
+    .filter((item): item is Record<string, unknown> => !!item)
+}
+
+function stringList(value: unknown): string[] {
+  if (Array.isArray(value)) return value.map(item => formatText(item)).filter(Boolean)
+  if (typeof value === 'string' && value.trim()) return [value.trim()]
+  return []
+}
+
+function addressDetailsText(value: unknown): string {
+  if (typeof value === 'string') return value.trim()
+  const rec = asRecord(value)
+  if (!rec) return ''
+  const parts: string[] = []
+  for (const raw of Object.values(rec)) {
+    if (raw === null || raw === undefined || raw === '') continue
+    if (typeof raw === 'object') {
+      const nested = asRecord(raw)
+      if (nested) {
+        const line = [formatText(nested['Тип']), formatText(nested['Наим'] ?? nested.name)].filter(Boolean).join(' ')
+        if (line) parts.push(line)
+      } else if (Array.isArray(raw)) {
+        const line = raw.map(item => formatText(item)).filter(Boolean).join(' ')
+        if (line) parts.push(line)
+      }
+    } else {
+      parts.push(formatText(raw))
+    }
+  }
+  return parts.join(', ')
+}
+
+function fullAddressOf(e: Record<string, unknown>): string {
+  const base = formatText(e.address)
+  const details = addressDetailsText(e.addressDetails)
+  if (!details) return base
+  if (!base) return details
+  return base.includes(details) ? base : `${base}, ${details}`
+}
+
+// ── ЕГРЮЛ: реквизиты, регистрация, коды статистики ──
+
+const egrulData = computed<Record<string, unknown> | null>(() => sectionData('egrul'))
+
+const egrulView = computed(() => {
+  const e = egrulData.value
+  if (!e) return null
+  const capital = asRecord(e.charterCapital)
+  const capitalText = capital
+    ? [
+        formatMoneyLoose(capital.amount),
+        formatText(capital.type),
+        capital.date ? `от ${formatDate(String(capital.date))}` : '',
+      ].filter(Boolean).join(' · ')
+    : formatMoneyLoose(e.charterCapital)
+
+  const addRow = (list: PaidRow[], label: string, value: unknown) => {
+    const text = typeof value === 'string' ? value.trim() : formatText(value)
+    if (text) list.push({ label, value: text })
+  }
+
+  const requisitesRows: PaidRow[] = []
+  addRow(requisitesRows, 'ОГРН', e.ogrn)
+  addRow(requisitesRows, 'ИНН', e.inn)
+  addRow(requisitesRows, 'КПП', e.kpp)
+  addRow(requisitesRows, 'ОПФ', [formatText(e.okopf), formatText(e.okopfCode) ? `код ${formatText(e.okopfCode)}` : ''].filter(Boolean).join(' · '))
+  addRow(requisitesRows, 'Уставный капитал', capitalText)
+  addRow(requisitesRows, 'Статус', e.status)
+  if (e.dateTermination) addRow(requisitesRows, 'Дата прекращения', formatDate(String(e.dateTermination)))
+
+  const registrationRows: PaidRow[] = []
+  addRow(registrationRows, 'Дата регистрации', e.dateReg ? formatDate(String(e.dateReg)) : '')
+  addRow(registrationRows, 'Дата присвоения ОГРН', e.dateOgrn ? formatDate(String(e.dateOgrn)) : '')
+  addRow(registrationRows, 'Юридический адрес', fullAddressOf(e))
+  addRow(registrationRows, 'Индекс', e.addressIndex)
+  addRow(registrationRows, 'Код региона', e.addressRegionCode)
+  if (e.addressDate) addRow(registrationRows, 'Дата адреса', formatDate(String(e.addressDate)))
+
+  const rosstatRows: PaidRow[] = []
+  addRow(rosstatRows, 'ОКПО', e.okpo)
+  addRow(rosstatRows, 'ОКФС', e.okfs)
+  addRow(rosstatRows, 'ОКОГУ', e.okogu)
+  addRow(rosstatRows, 'ОКТМО', e.oktmo)
+  addRow(rosstatRows, 'ОКАТО', e.okato)
+  addRow(rosstatRows, 'Код КЛАДР', e.addressKladrCode)
+
+  return {
+    raw: e,
+    address: fullAddressOf(e),
+    capitalText,
+    requisitesRows,
+    registrationRows,
+    rosstatRows,
+    branches: arrayOfAny(e.branches),
+    representatives: arrayOfAny(e.representatives),
+    predecessors: arrayOfAny(e.predecessors),
+    successors: arrayOfAny(e.successors),
+  }
+})
+
+function statusModel(r: PartyCheck): { label: string; tone: 'ok' | 'bad' | 'warn' | 'neutral' } {
+  if (r.status?.active === true) return { label: 'Действующая компания', tone: 'ok' }
+  if (r.status?.active === false) return { label: 'Не действующая компания', tone: 'bad' }
+  const raw = typeof egrulData.value?.status === 'string' ? String(egrulData.value.status).trim() : ''
+  if (raw) {
+    if (/действ/i.test(raw)) return { label: 'Действующая компания', tone: 'ok' }
+    if (/ликвидир|прекращ|недейств|исключ/i.test(raw)) return { label: raw, tone: 'bad' }
+    return { label: raw, tone: 'warn' }
+  }
+  return { label: 'Статус неизвестен', tone: 'neutral' }
+}
+
+const headerStatus = computed(() => {
+  const r = result.value
+  if (!r) return { label: 'Статус неизвестен', tone: 'neutral' as const }
+  return statusModel(r)
+})
+
+interface HeaderFact {
+  label: string
+  value: string
+}
+
+const headerFacts = computed<HeaderFact[]>(() => {
+  const r = result.value
+  if (!r) return []
+  const facts: HeaderFact[] = []
+  const push = (label: string, value: unknown) => {
+    const text = typeof value === 'string' ? value.trim() : formatText(value)
+    if (text) facts.push({ label, value: text })
+  }
+  push('ИНН', r.inn)
+  const e = egrulData.value
+  push('ОГРН', r.ogrn || (e ? formatText(e.ogrn) : ''))
+  const view = egrulView.value
+  if (view) {
+    const raw = view.raw
+    push('КПП', raw.kpp)
+    push('ОКПО', raw.okpo)
+    push('Дата регистрации', raw.dateReg ? formatDate(String(raw.dateReg)) : (raw.dateOgrn ? formatDate(String(raw.dateOgrn)) : ''))
+    push('ОПФ', [formatText(raw.okopf), formatText(raw.okopfCode) ? `код ${formatText(raw.okopfCode)}` : ''].filter(Boolean).join(' · ') || r.identity.opf)
+    const okvedCode = formatText(raw.okved) || formatText(r.identity.okved)
+    const okvedText = formatText(raw.okvedText)
+    const additional = arrayOfAny(raw.additionalOkved).length
+    const main = [okvedCode, okvedText].filter(Boolean).join(' — ')
+    const extra = additional > 0
+      ? `ещё ${additional} ${plural(additional, 'вид', 'вида', 'видов')} деятельности`
+      : ''
+    push('Основной ОКВЭД', [main, extra].filter(Boolean).join(' · '))
+    push('Юридический адрес', view.address)
+    push('Уставный капитал', view.capitalText)
+  } else {
+    push('Регион', r.identity.region)
+    push('ОПФ', r.identity.opf)
+    push('Основной ОКВЭД', r.identity.okved)
+  }
+  return facts
+})
+
+// ── Финансы ──
+
+interface FinanceTableRow {
+  year: string
+  revenue: string
+  expense: string
+  profit: string
+  assets: string
+  capital: string
+  profitNegative: boolean
+  revenueValue: number | null
+  profitValue: number | null
+}
+
+const financeTable = computed<{
+  rows: FinanceTableRow[]
+  source: 'history' | 'free' | 'none'
+  noteSource: string
+  updatedAt: string
+  historyLocked: boolean
+}>(() => {
+  const hist = sectionData('finance_history')
+  if (hist && Array.isArray(hist.years) && hist.years.length) {
+    const years = arrayOfRecords(hist.years).slice().sort((a, b) => Number(b.year) - Number(a.year))
+    const rows = years.map((y): FinanceTableRow => {
+      const raw = asRecord(y.rawLines) ?? {}
+      const rev = y.revenue ?? raw['2110']
+      const exp = y.expense ?? raw['2120']
+      const prof = y.profit ?? raw['2400']
+      const assets = raw['1600']
+      const capital = raw['1300']
+      const has = (v: unknown) => v !== null && v !== undefined && v !== ''
+      const profitValue = parseAmount(prof)
+      return {
+        year: formatText(y.year) || '—',
+        revenue: has(rev) ? formatThousandsMoney(rev) : '—',
+        expense: has(exp) ? formatThousandsMoney(exp) : '—',
+        profit: has(prof) ? formatThousandsMoney(prof) : '—',
+        assets: has(assets) ? formatThousandsMoney(assets) : '—',
+        capital: has(capital) ? formatThousandsMoney(capital) : '—',
+        profitNegative: (profitValue ?? 0) < 0,
+        revenueValue: parseAmount(rev),
+        profitValue,
+      }
+    })
+    return {
+      rows,
+      source: 'history',
+      noteSource: 'API-ФНС · суммы приведены в тыс. и млн ₽',
+      updatedAt: typeof hist.updated_at === 'string'
+        ? hist.updated_at
+        : (typeof hist.updatedAt === 'string' ? hist.updatedAt : ''),
+      historyLocked: false,
+    }
+  }
+
+  const free = result.value?.finance
+  const freeRows = (free?.years ?? []).slice().sort((a, b) => b.year - a.year).map((y): FinanceTableRow => {
+    const rev = y.income ?? y.revenue ?? null
+    const prof = y.profit ?? null
+    return {
+      year: String(y.year),
+      revenue: rev === null || rev === undefined ? '—' : formatSummaryMoney(rev),
+      expense: y.expense === null || y.expense === undefined ? '—' : formatSummaryMoney(y.expense),
+      profit: prof === null || prof === undefined ? '—' : formatSummaryMoney(prof),
+      assets: '—',
+      capital: '—',
+      profitNegative: (prof ?? 0) < 0,
+      revenueValue: rev,
+      profitValue: prof,
+    }
+  })
+  return {
+    rows: freeRows,
+    source: freeRows.length ? 'free' : 'none',
+    noteSource: free?.source ? sourceLabel(free.source) : '',
+    updatedAt: typeof free?.updated_at === 'string' ? free.updated_at : '',
+    historyLocked: isSectionLocked('finance_history'),
+  }
+})
+
+// ── Налоги, численность, МСП ──
+
+const TAX_TYPE_LABELS: Record<string, string> = {
+  vat: 'НДС',
+  income: 'Налог на прибыль',
+  profit_tax: 'Налог на прибыль',
+  property: 'Налог на имущество',
+  transport: 'Транспортный налог',
+  land: 'Земельный налог',
+  personal: 'НДФЛ',
+  social: 'Страховые взносы',
+  other: 'Прочее',
+}
+
+function taxTypeName(key: string): string {
+  return TAX_TYPE_LABELS[key] ?? taxTypeLabel(key)
+}
+
+const taxesView = computed(() => {
+  const t = result.value?.taxes
+  if (!t?.available) return null
+  const rows = t.by_type
+    ? Object.entries(t.by_type).map(([key, value]) => ({ key, label: taxTypeName(key), value }))
+    : []
+  return {
+    year: t.year ?? null,
+    total: t.total ?? null,
+    rows,
+    modes: (t.tax_modes ?? []).map(taxModeLabel),
+    source: t.source ? sourceLabel(t.source) : '',
+    updatedAt: typeof t.updated_at === 'string' ? t.updated_at : '',
+  }
+})
+
+const debtView = computed(() => {
+  const debt = result.value?.debt
+  if (!debt?.available) return null
+  return {
+    total: debt.total ?? null,
+    hasDebt: debt.has_debt === true || (debt.total ?? 0) > 0,
+    rows: [
+      { label: 'Налог', value: debt.tax },
+      { label: 'Пени', value: debt.penalty },
+      { label: 'Штрафы', value: debt.fine },
+    ],
+    asOf: debt.as_of ?? null,
+    source: debt.source ? sourceLabel(debt.source) : '',
+  }
+})
+
+const headcountView = computed(() => {
+  const h = result.value?.headcount
+  if (!h?.available || h.count === null || h.count === undefined) return null
+  return {
+    count: h.count,
+    year: h.year ?? null,
+    source: h.source ? sourceLabel(h.source) : '',
+  }
+})
+
+const mspView = computed(() => {
+  const m = result.value?.msp
+  if (!m?.available) return null
+  return {
+    category: m.category ?? result.value?.status?.category ?? null,
+    includedDate: m.included_date ?? null,
+    renew: m.renew ?? null,
+    source: m.source ? sourceLabel(m.source) : '',
+  }
+})
+
+// ── Контакты ──
+
+function uniqueStrings(items: string[]): string[] {
+  return [...new Set(items.map(item => item.trim()).filter(Boolean))]
+}
+
+const contactsView = computed(() => {
+  if (isSectionLocked('contacts')) return null
+  const d = sectionData('contacts')
+  if (!d) return null
+  const phones: string[] = []
+  const emails: string[] = []
+  const sites: string[] = []
+  phones.push(...stringList(d.phones))
+  emails.push(...stringList(d.emails))
+  sites.push(...stringList(d.sites))
+  if (!phones.length && !emails.length && !sites.length && Array.isArray(d.records)) {
+    for (const rec of arrayOfRecords(d.records)) {
+      phones.push(...stringList(rec['Телефон'] ?? rec.phone ?? rec.phones))
+      emails.push(...stringList(rec['e-mail'] ?? rec.email ?? rec.emails))
+      sites.push(...stringList(rec['Сайт'] ?? rec.site ?? rec.sites))
+    }
+  }
+  const uniqPhones = uniqueStrings(phones)
+  const uniqEmails = uniqueStrings(emails)
+  const uniqSites = uniqueStrings(sites)
+  return {
+    phones: uniqPhones,
+    emails: uniqEmails,
+    sites: uniqSites,
+    total: uniqPhones.length + uniqEmails.length + uniqSites.length,
+    address: egrulView.value?.address || '',
+    updatedAt: typeof d.updated_at === 'string' ? d.updated_at : '',
+  }
+})
+
+function telHref(phone: string): string {
+  return `tel:${phone.replace(/[^\d+]/g, '')}`
+}
+
+function siteHref(site: string): string {
+  const text = site.trim()
+  return /^https?:\/\//i.test(text) ? text : `https://${text}`
+}
+
+// ── Виды деятельности ──
+
+const okvedView = computed(() => {
+  const e = egrulData.value
+  const identity = result.value?.identity
+  const mainCode = e ? formatText(e.okved) : formatText(identity?.okved)
+  const mainText = e ? formatText(e.okvedText) : ''
+  const mainDate = e?.okvedDate ? formatDate(String(e.okvedDate)) : ''
+  const additional = e
+    ? arrayOfRecords(e.additionalOkved).map(item => ({
+        code: formatText(item.code),
+        text: formatText(item.text),
+        date: item.date ? formatDate(String(item.date)) : '',
+      }))
+    : []
+  return {
+    mainCode,
+    mainText,
+    mainDate,
+    additional,
+    total: (mainCode || mainText ? 1 : 0) + additional.length,
+    locked: isSectionLocked('egrul'),
+  }
+})
+
+// ── Руководитель, учредители, связи ──
+
+const graphData = computed<Record<string, unknown> | null>(() => sectionData('graph'))
+
+const managerView = computed(() => {
+  if (egrulData.value === null && isSectionLocked('egrul') && graphData.value === null && isSectionLocked('graph')) {
+    return null
+  }
+  if (isSectionLocked('egrul') && isSectionLocked('graph')) return null
+  const m = asRecord(egrulData.value?.manager) ?? asRecord(graphData.value?.manager)
+  if (!m) return null
+  const roles = [formatText(m.role), formatText(m.roleType)].filter((v, i, arr) => v && arr.indexOf(v) === i)
+  return {
+    name: formatText(m.name) || '—',
+    role: roles.join(' · '),
+    innfl: formatText(m.innfl),
+    date: m.date ? formatDate(String(m.date)) : '',
+  }
+})
+
+const foundersView = computed(() => {
+  if (isSectionLocked('egrul') && isSectionLocked('graph')) return []
+  const fromEgrul = arrayOfRecords(egrulData.value?.founders)
+  const fromGraph = arrayOfRecords(graphData.value?.founders)
+  const list = fromEgrul.length ? fromEgrul : fromGraph
+  return list.map((f, index) => {
+    const hasPercent = f.sharePercent !== null && f.sharePercent !== undefined && f.sharePercent !== ''
+    const hasShare = f.share !== null && f.share !== undefined && f.share !== ''
+    return {
+      id: `${formatText(f.name)}-${index}`,
+      name: formatText(f.name) || '—',
+      innfl: formatText(f.innfl),
+      type: formatText(f.type),
+      share: hasPercent ? formatPercent(f.sharePercent) : (hasShare ? formatShare(f.share) : ''),
+      amount: formatMoneyLoose(f.shareAmount),
+      date: f.date ? formatDate(String(f.date)) : '',
+    }
+  })
+})
+
+const graphView = computed(() => {
+  if (isSectionLocked('graph')) return null
+  const g = graphData.value
+  const e = egrulData.value
+  if (!g && !e) return null
+  const manager = asRecord(g?.manager) ?? asRecord(e?.manager)
+  const graphFounders = arrayOfRecords(g?.founders)
+  const founders = graphFounders.length ? graphFounders : arrayOfRecords(e?.founders)
+  const predecessors = arrayOfAny(g?.predecessors).length ? arrayOfAny(g?.predecessors) : arrayOfAny(e?.predecessors)
+  const successors = arrayOfAny(g?.successors).length ? arrayOfAny(g?.successors) : arrayOfAny(e?.successors)
+  return {
+    manager: manager ? personLabel(manager) : '',
+    founders,
+    predecessors,
+    successors,
+    total: (manager ? 1 : 0) + founders.length + predecessors.length + successors.length,
+    updatedAt: typeof g?.updated_at === 'string' ? g.updated_at : '',
+  }
+})
+
+// ── Риск-флаги ФНС ──
+
+const NEGATIVE_FLAG_CODES = new Set([
+  'BANKRUPTCY_SIGNS',
+  'ACCOUNT_BLOCK',
+  'DISQUALIFIED',
+  'INVALID_DATA',
+  'MASS_ADDRESS',
+  'MASS_DIRECTOR',
+  'MASS_FOUNDER',
+  'SANCTIONED',
+  'CBR_WARNING',
+  'COURT_CASES',
+  'RNP',
+])
+
+const FLAG_TITLES: Record<string, string> = {
+  MSP: 'Реестр МСП',
+  MSP_SUPPORT: 'Поддержка МСП',
+  EMPLOYEE_COUNT: 'Численность сотрудников',
+  TAX_RISK: 'Риск налоговой проверки',
+  MASS_ADDRESS: 'Массовый адрес',
+  MASS_DIRECTOR: 'Массовый руководитель',
+  MASS_FOUNDER: 'Массовые учредители',
+  DISQUALIFIED: 'Дисквалификация руководителя',
+  INVALID_DATA: 'Недостоверные сведения',
+  NO_REPORTING: 'Нет отчётности',
+  BANKRUPTCY_SIGNS: 'Признаки банкротства',
+  ACCOUNT_BLOCK: 'Блокировка счетов',
+  RECENTLY_REGISTERED: 'Недавняя регистрация',
+  SANCTIONED: 'Санкционные списки',
+  CBR_WARNING: 'Предупреждающий список ЦБ РФ',
+  COURT_CASES: 'Арбитражные дела',
+  RNP: 'Реестр недобросовестных поставщиков',
+}
+
+const FLAG_TITLE_ALIASES: Record<string, string> = {
+  'РеестрМСП': 'Реестр МСП',
+  'ПоддержкаМСП': 'Поддержка МСП',
+  'КолРаб': 'Численность сотрудников',
+  'РискНалогПроверки': 'Риск налоговой проверки',
+}
+
+function flagTitle(code: string, fallback: unknown): string {
+  if (code && FLAG_TITLES[code]) return FLAG_TITLES[code]
+  const raw = formatText(fallback)
+  if (raw && FLAG_TITLE_ALIASES[raw]) return FLAG_TITLE_ALIASES[raw]
+  return raw || code || 'Фактор'
+}
+
+function humanFlagValue(code: string, raw: unknown): string {
+  const text = formatText(raw)
+  if (!text) return ''
+  if (/^да\b/i.test(text)) return text.replace(/^да\b/i, code === 'TAX_RISK' ? 'Есть' : 'Да')
+  if (/^нет\b/i.test(text)) return text.replace(/^нет\b/i, 'Нет')
+  return text
+}
+
+const checkFlagsView = computed(() => {
+  const d = sectionData('check_flags')
+  if (!d) return null
+  const flags = arrayOfRecords(d.flags).map(rec => {
+    const code = formatText(rec.code)
+    const kind = formatText(rec.kind).toUpperCase()
+    return {
+      code,
+      kind,
+      title: flagTitle(code, rec.title),
+      value: humanFlagValue(code, rec.value),
+    }
+  })
+  if (!flags.length) {
+    const pos = asRecord(d.positive)
+    const neg = asRecord(d.negative)
+    if (pos?.text) flags.push({ code: 'POSITIVE', kind: 'POSITIVE', title: 'Положительные факторы', value: formatText(pos.text) })
+    if (neg?.text) flags.push({ code: 'NEGATIVE', kind: 'NEGATIVE', title: 'Негативные факторы', value: formatText(neg.text) })
+  }
+  const positiveRows = flags.filter(f => f.kind === 'POSITIVE')
+  const negativeRows = flags.filter(f => f.kind !== 'POSITIVE' && NEGATIVE_FLAG_CODES.has(f.code))
+  const attentionRows = flags.filter(f => f.kind !== 'POSITIVE' && !NEGATIVE_FLAG_CODES.has(f.code))
+  const pos = asRecord(d.positive)
+  const neg = asRecord(d.negative)
+  return {
+    positiveRows,
+    attentionRows,
+    negativeRows,
+    total: flags.length,
+    positiveText: formatText(pos?.text),
+    negativeText: formatText(neg?.text),
+    support: arrayOfAny(pos?.mspSupport),
+    updatedAt: typeof d.updated_at === 'string' ? d.updated_at : '',
+  }
+})
+
+// ── История, лицензии, мониторинг ──
+
+function eventRows(value: unknown) {
+  return arrayOfRecords(value).map((rec) => ({
+    date: rec.date ? formatDate(String(rec.date)) : '—',
+    type: formatText(rec.type),
+    description: formatText(rec.description),
+  }))
+}
+
+const historyView = computed(() => {
+  if (isSectionLocked('history')) return null
+  const h = sectionData('history')
+  const rawEvents = h && Array.isArray(h.events) ? h.events : arrayOfAny(egrulData.value?.history)
+  const events = eventRows(rawEvents)
+  if (!h && !events.length) return null
+  const count = parseAmount(h?.count) ?? events.length
+  return {
+    events,
+    count,
+    updatedAt: typeof h?.updated_at === 'string' ? h.updated_at : '',
+  }
+})
+
+const licensesView = computed(() => {
+  if (isSectionLocked('licenses')) return null
+  const d = sectionData('licenses')
+  if (!d) return null
+  const records = arrayOfRecords(d.records)
+  const fromEgrul = arrayOfAny(egrulData.value?.licenses).map(item => asRecord(item) ?? { name: formatText(item) })
+  const list = records.length ? records : fromEgrul
+  return {
+    count: parseAmount(d.count) ?? list.length,
+    records: list.map(rec => ({
+      number: formatText(rec.number ?? rec['Номер']),
+      activity: formatText(rec.activity ?? rec['ВидДеятельности'] ?? rec.name),
+      authority: formatText(rec.authority ?? rec['Лицо'] ?? rec['Орган']),
+      from: rec.from ? formatDate(String(rec.from)) : (rec['Дата'] ? formatDate(String(rec['Дата'])) : ''),
+      to: rec.to ? formatDate(String(rec.to)) : '',
+      status: formatText(rec.status),
+    })),
+    updatedAt: typeof d.updated_at === 'string' ? d.updated_at : '',
+  }
+})
+
+const monitoringView = computed(() => {
+  if (isSectionLocked('monitoring')) return null
+  const d = sectionData('monitoring')
+  if (!d) return null
+  const events = eventRows(d.events)
+  return {
+    events,
+    count: parseAmount(d.count) ?? events.length,
+    updatedAt: typeof d.updated_at === 'string' ? d.updated_at : '',
+  }
+})
+
+// ── Санкции, ЦБ РФ, проверки ──
+
+const sanctionsView = computed(() => {
+  if (isSectionLocked('sanctions')) return null
+  const d = sectionData('sanctions')
+  if (!d) return null
+  const matches = arrayOfRecords(d.matches).map(m => ({
+    list: formatText(m.list),
+    name: formatText(m.name),
+    inn: formatText(m.inn),
+    country: formatText(m.country),
+    program: formatText(m.program),
+    confidence: confidenceLabel(m.confidence),
+    date: m.date ? formatDate(String(m.date)) : '',
+  }))
+  return {
+    count: parseAmount(d.count) ?? matches.length,
+    matches,
+    updatedAt: typeof d.updated_at === 'string' ? d.updated_at : '',
+  }
+})
+
+const cbrView = computed(() => {
+  if (isSectionLocked('cbr')) return null
+  const d = sectionData('cbr')
+  if (!d) return null
+  const matches = arrayOfRecords(d.matches).map(m => ({
+    name: formatText(m.name),
+    inn: formatText(m.inn),
+    reason: [formatText(m.reason), formatText(m.description)].filter(Boolean).join(': '),
+    date: m.date ? formatDate(String(m.date)) : '',
+    confidence: confidenceLabel(m.confidence),
+  }))
+  return {
+    count: parseAmount(d.count) ?? matches.length,
+    matches,
+    updatedAt: typeof d.updated_at === 'string' ? d.updated_at : '',
+  }
+})
+
+const inspectionsView = computed(() => {
+  if (isSectionLocked('inspections')) return null
+  const d = sectionData('inspections')
+  if (!d) return null
+  const records = arrayOfRecords(d.records).map(r => ({
+    number: formatText(r.number),
+    authority: formatText(r.authority),
+    kind: [formatText(r.kind), formatText(r.form)].filter(Boolean).join(' / '),
+    status: formatText(r.status),
+    dates: [r.startDate, r.endDate]
+      .filter(v => typeof v === 'string' && v.trim())
+      .map(v => formatDate(String(v)))
+      .join(' — '),
+    result: formatText(r.result),
+    sourceUrl: typeof r.sourceUrl === 'string' ? r.sourceUrl : '',
+  }))
+  return {
+    count: parseAmount(d.count) ?? records.length,
+    records,
+    updatedAt: typeof d.updated_at === 'string' ? d.updated_at : '',
+  }
+})
+
+// ── Универсальный рендер для секций без специфичной формы (суды, ФССП и т.п.) ──
+
+const GENERIC_FIELD_LABELS: Record<string, string> = {
+  total: 'Всего',
+  count: 'Количество',
+  cases: 'Дела',
+  sum: 'Сумма',
+  amount: 'Сумма',
+  status: 'Статус',
+  category: 'Категория',
+  date: 'Дата',
+  name: 'Наименование',
+  type: 'Тип',
+  number: 'Номер',
+  reason: 'Причина',
+  region: 'Регион',
+  authority: 'Орган',
+  result: 'Результат',
+}
+
+const GENERIC_META_FIELDS = new Set([
+  'source', 'updated_at', 'updatedAt', 'available', 'error', 'count', 'locked',
+  'preview', 'records', 'items', 'cases', 'matches', 'events', 'rows', 'total',
+])
+
+const genericViews = computed<Record<string, ReturnType<typeof buildGenericView>>>(() => {
+  const keys = ['courts', 'enforcement', 'bankruptcy', 'contracts', 'rnp', 'trademarks']
+  const out: Record<string, ReturnType<typeof buildGenericView>> = {}
+  for (const key of keys) out[key] = buildGenericView(key)
+  return out
+})
+
+function pickGenericRecords(d: Record<string, unknown>): unknown[] {
+  for (const field of ['records', 'items', 'cases', 'matches', 'events', 'rows']) {
+    const list = arrayOfAny(d[field])
+    if (list.length) return list
+  }
+  return []
+}
+
+function buildGenericView(key: string) {
+  const d = sectionData(key)
+  if (!d) return null
+  const records = pickGenericRecords(d)
+  const fields: PaidRow[] = []
+  for (const [field, raw] of Object.entries(d)) {
+    if (GENERIC_META_FIELDS.has(field)) continue
+    if (raw === null || raw === undefined || raw === '') continue
+    if (typeof raw === 'object') continue
+    fields.push({ label: GENERIC_FIELD_LABELS[field] ?? field, value: formatText(raw) })
+  }
+  return {
+    records: records.map((item) => {
+      const rec = asRecord(item)
+      if (!rec) return { summary: formatText(item), rows: [] as PaidRow[] }
+      const rows: PaidRow[] = []
+      for (const [field, raw] of Object.entries(rec)) {
+        if (raw === null || raw === undefined || raw === '') continue
+        if (typeof raw === 'object' && !Array.isArray(raw)) continue
+        rows.push({ label: GENERIC_FIELD_LABELS[field] ?? OBJECT_KEY_LABELS[field] ?? field, value: formatText(raw) })
+      }
+      return { summary: objectSummary(rec), rows }
+    }),
+    fields,
+    count: parseAmount(d.count ?? d.total),
+    updatedAt: typeof d.updated_at === 'string' ? d.updated_at : '',
+  }
+}
+
+// ── Сводка в шапке ──
+
+interface SummaryCard {
+  key: string
+  label: string
+  value: string
+  hint?: string
+  tone?: 'ok' | 'warn' | 'bad' | 'neutral'
+  locked?: boolean
+  href: string
+}
+
+const lastFinanceRow = computed<FinanceTableRow | null>(() => financeTable.value.rows[0] ?? null)
+
+const headerSummary = computed<SummaryCard[]>(() => {
+  const r = result.value
+  if (!r) return []
+  const cards: SummaryCard[] = []
+  const f = lastFinanceRow.value
+  if (f) {
+    cards.push({
+      key: 'finance',
+      label: `Финансы · ${f.year}`,
+      value: f.revenue === '—' ? 'Нет выручки' : f.revenue,
+      hint: f.profit !== '—' ? `прибыль ${f.profit}` : '',
+      tone: f.profitNegative ? 'bad' : 'neutral',
+      href: 'pc-sec-finance',
+    })
+  } else {
+    cards.push({ key: 'finance', label: 'Финансы', value: 'Нет данных', tone: 'neutral', href: 'pc-sec-finance' })
+  }
+  const t = taxesView.value
+  cards.push({
+    key: 'taxes',
+    label: 'Налоги',
+    value: t && t.total !== null ? formatSummaryMoney(t.total) : 'Нет данных',
+    hint: t?.year ? `${t.year} год${t.modes.length ? ` · ${t.modes.join(', ')}` : ''}` : '',
+    href: 'pc-sec-taxes',
+  })
+  const managerLocked = !managerView.value && (isSectionLocked('egrul') || isSectionLocked('graph'))
+  cards.push({
+    key: 'manager',
+    label: 'Руководитель',
+    value: managerView.value?.name || (managerLocked ? 'Доступно в PRO' : 'Нет данных'),
+    hint: managerView.value?.role || '',
+    locked: managerLocked,
+    href: 'pc-sec-manager',
+  })
+  const founders = foundersView.value
+  const foundersLocked = !founders.length && (isSectionLocked('egrul') || isSectionLocked('graph'))
+  cards.push({
+    key: 'founders',
+    label: 'Учредители',
+    value: founders.length
+      ? `${founders.length} ${plural(founders.length, 'учредитель', 'учредителя', 'учредителей')}`
+      : (foundersLocked ? 'Доступно в PRO' : 'Нет данных'),
+    hint: founders.length ? founders.slice(0, 2).map(item => item.name).join(', ') : '',
+    locked: foundersLocked,
+    href: 'pc-sec-founders',
+  })
+  const hc = headcountView.value
+  cards.push({
+    key: 'headcount',
+    label: 'Сотрудники',
+    value: hc ? `${formatNumber(hc.count)} чел.` : 'Нет данных',
+    hint: hc?.year ? `${hc.year} год` : '',
+    href: 'pc-sec-headcount',
+  })
+  const msp = mspView.value
+  cards.push({
+    key: 'msp',
+    label: 'МСП',
+    value: r.status?.in_msp
+      ? categoryLabel(r.status.category ?? msp?.category ?? r.identity.category)
+      : 'Не в реестре МСП',
+    hint: msp?.includedDate ? `с ${formatDate(msp.includedDate)}` : '',
+    tone: r.status?.in_msp ? 'ok' : 'neutral',
+    href: 'pc-sec-msp',
+  })
+  return cards
+})
+
+interface ControlItem {
+  key: string
+  label: string
+  value: string
+  tone: 'ok' | 'warn' | 'bad' | 'neutral'
+  locked: boolean
+  href: string
+}
+
+function lockedOrValue(
+  key: string,
+  evaluate: (data: Record<string, unknown>) => { value: string; tone: ControlItem['tone'] },
+): { value: string; tone: ControlItem['tone']; locked: boolean } {
+  const section = sectionOf(key)
+  if (!section) return { value: 'Нет данных', tone: 'neutral', locked: false }
+  if (section.locked === true) return { value: 'Доступно в PRO', tone: 'neutral', locked: true }
+  const data = sectionData(key)
+  if (!data) return { value: 'Нет данных', tone: 'neutral', locked: false }
+  return { ...evaluate(data), locked: false }
+}
+
+const headerControls = computed<ControlItem[]>(() => {
+  if (!result.value) return []
+  const sanctions = lockedOrValue('sanctions', (d) => {
+    const n = parseAmount(d.count) ?? arrayOfAny(d.matches).length
+    return n > 0 ? { value: `Найдено: ${n}`, tone: 'bad' as const } : { value: 'Не найдены', tone: 'ok' as const }
+  })
+  const cbr = lockedOrValue('cbr', (d) => {
+    const n = parseAmount(d.count) ?? arrayOfAny(d.matches).length
+    return n > 0 ? { value: `Есть в списке: ${n}`, tone: 'bad' as const } : { value: 'Не найдено', tone: 'ok' as const }
+  })
+  const inspections = lockedOrValue('inspections', (d) => {
+    const n = parseAmount(d.count) ?? arrayOfAny(d.records).length
+    return n > 0 ? { value: `Проверок: ${n}`, tone: 'warn' as const } : { value: 'Не найдены', tone: 'ok' as const }
+  })
+  const bankruptcy = lockedOrValue('bankruptcy', (d) => {
+    const raw = parseAmount(d.count ?? d.total)
+    const n = raw ?? arrayOfAny(d.records).length
+    return n > 0 ? { value: 'Есть сведения', tone: 'bad' as const } : { value: 'Не найдено', tone: 'ok' as const }
+  })
+  const flags = checkFlagsView.value
+  const blockFlag = flags
+    ? flags.attentionRows.concat(flags.negativeRows).find(item => /ACCOUNT_BLOCK|блокировк/i.test(`${item.code} ${item.title}`))
+    : null
+  let blocks: { value: string; tone: ControlItem['tone']; locked: boolean }
+  if (isSectionLocked('check_flags')) blocks = { value: 'Доступно в PRO', tone: 'neutral', locked: true }
+  else if (!flags) blocks = { value: 'Нет данных', tone: 'neutral', locked: false }
+  else blocks = blockFlag
+    ? { value: 'Обнаружена блокировка', tone: 'bad', locked: false }
+    : { value: 'Не обнаружено', tone: 'ok', locked: false }
+
+  return [
+    { key: 'sanctions', label: 'Санкции', ...sanctions, href: 'pc-sec-sanctions' },
+    { key: 'cbr', label: 'ЦБ РФ', ...cbr, href: 'pc-sec-cbr' },
+    { key: 'inspections', label: 'Проверки', ...inspections, href: 'pc-sec-inspections' },
+    { key: 'bankruptcy', label: 'Банкротство / ЕФРСБ', ...bankruptcy, href: 'pc-sec-bankruptcy' },
+    { key: 'blocks', label: 'Блокировки счетов', ...blocks, href: 'pc-sec-reliability' },
+  ]
+})
+
+// ── Навигация по разделам ──
+
+interface NavItem {
+  id: string
+  label: string
+  count?: string | number | null
+  locked?: boolean
+}
+
+const navItems = computed<NavItem[]>(() => {
+  const r = result.value
+  if (!r) return []
+  const items: NavItem[] = []
+  const push = (id: string, label: string, count?: string | number | null, locked?: boolean) => {
+    items.push({ id, label, count: count === 0 || count ? count : null, locked })
+  }
+  push('pc-sec-overview', 'Общая информация')
+  push('pc-sec-reliability', 'Надёжность')
+  const map = hasSectionMap()
+  if (map) {
+    push('pc-sec-requisites', 'Реквизиты', null, isSectionLocked('egrul'))
+    push('pc-sec-registration', 'Регистрация', null, isSectionLocked('egrul'))
+    push('pc-sec-rosstat', 'Коды статистики', null, isSectionLocked('egrul'))
+    push('pc-sec-contacts', 'Контакты', contactsView.value?.total ?? null, isSectionLocked('contacts'))
+  }
+  const okved = okvedView.value
+  push('pc-sec-okved', 'Виды деятельности', okved.total || null)
+  const fin = financeTable.value
+  push('pc-sec-finance', 'Финансовая отчётность', fin.rows.length || null)
+  push('pc-sec-taxes', 'Налоги и сборы')
+  push('pc-sec-headcount', 'Сотрудники')
+  push('pc-sec-msp', 'МСП')
+  if (map) {
+    push('pc-sec-manager', 'Руководитель', null, isSectionLocked('egrul') && isSectionLocked('graph'))
+    push('pc-sec-founders', 'Учредители', foundersView.value.length || null, isSectionLocked('egrul') && isSectionLocked('graph'))
+    push('pc-sec-graph', 'Связи', graphView.value?.total || null, isSectionLocked('graph'))
+    push('pc-sec-licenses', 'Лицензии', licensesView.value?.count ?? null, isSectionLocked('licenses'))
+    push('pc-sec-sanctions', 'Санкции', sanctionsView.value?.count ?? null, isSectionLocked('sanctions'))
+    push('pc-sec-cbr', 'ЦБ РФ', cbrView.value?.count ?? null, isSectionLocked('cbr'))
+    push('pc-sec-inspections', 'Проверки', inspectionsView.value?.count ?? null, isSectionLocked('inspections'))
+    push('pc-sec-courts', 'Суды', null, isSectionLocked('courts'))
+    push('pc-sec-enforcement', 'ФССП', null, isSectionLocked('enforcement'))
+    push('pc-sec-bankruptcy', 'Банкротство', null, isSectionLocked('bankruptcy'))
+    push('pc-sec-contracts', 'Госзакупки', null, isSectionLocked('contracts'))
+    push('pc-sec-rnp', 'РНП', null, isSectionLocked('rnp'))
+    push('pc-sec-trademarks', 'Товарные знаки', null, isSectionLocked('trademarks'))
+    push('pc-sec-history', 'История изменений', historyView.value?.count ?? null, isSectionLocked('history'))
+    push('pc-sec-monitoring', 'Мониторинг', monitoringView.value?.count ?? null, isSectionLocked('monitoring'))
+  }
+  push('pc-sec-completeness', 'Полнота данных')
+  return items
+})
+
+let observerPausedUntil = 0
+
+function scrollToSection(id: string) {
+  if (!import.meta.client) return
+  const el = document.getElementById(id)
+  if (!el) return
+  activeSection.value = id
+  observerPausedUntil = Date.now() + 1000
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+  try {
+    history.replaceState(null, '', `#${id}`)
+  } catch {
+    // ignore history errors (sandbox/iframe)
+  }
+}
+
+function setupObserver() {
+  if (!import.meta.client) return
+  observer?.disconnect()
+  observer = null
+  if (!hasData.value || typeof IntersectionObserver === 'undefined') return
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-nav-section]'))
+  if (!sections.length) return
+  const visibleIds = new Set<string>()
+  observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      const id = entry.target.id
+      if (!id) continue
+      if (entry.isIntersecting) visibleIds.add(id)
+      else visibleIds.delete(id)
+    }
+    if (Date.now() < observerPausedUntil) return
+    let best: string | null = null
+    let bestTop = Number.POSITIVE_INFINITY
+    for (const id of visibleIds) {
+      const el = document.getElementById(id)
+      if (!el) continue
+      const top = el.getBoundingClientRect().top
+      if (top < bestTop) {
+        bestTop = top
+        best = id
+      }
+    }
+    if (best) activeSection.value = best
+  }, { rootMargin: '-140px 0px -60% 0px', threshold: 0 })
+  for (const section of sections) observer.observe(section)
+}
+
+watch([hasData, result], async () => {
+  await nextTick()
+  if (!activeSection.value && navItems.value.length) activeSection.value = navItems.value[0].id
+  setupObserver()
+}, { flush: 'post' })
+
+function paywallReasonTitle(key: string): string {
+  if (key === 'egrul') return 'Данные ЕГРЮЛ'
+  if (key === 'graph') return 'Связи и аффилированные лица'
+  return PRO_SECTION_META.find(meta => meta.key === key)?.title || 'Данные'
+}
+
+const GENERIC_SECTIONS = [
+  { key: 'courts', id: 'pc-sec-courts', title: 'Арбитражные дела', empty: 'Арбитражные дела не найдены' },
+  { key: 'enforcement', id: 'pc-sec-enforcement', title: 'ФССП', empty: 'Исполнительные производства не найдены' },
+  { key: 'bankruptcy', id: 'pc-sec-bankruptcy', title: 'Банкротство и ЕФРСБ', empty: 'Сведения о банкротстве не найдены' },
+  { key: 'contracts', id: 'pc-sec-contracts', title: 'Госзакупки', empty: 'Государственные контракты не найдены' },
+  { key: 'rnp', id: 'pc-sec-rnp', title: 'РНП ФАС', empty: 'В реестре недобросовестных поставщиков не значится' },
+  { key: 'trademarks', id: 'pc-sec-trademarks', title: 'Товарные знаки', empty: 'Товарные знаки не найдены' },
+]
 </script>
 
 <template>
@@ -1481,36 +2813,83 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
     <div class="container">
       <header class="pc-hero">
         <p class="pc-hero__eyebrow">Проверка контрагента</p>
-        <h1 class="pc-hero__title">Проверка контрагента по ИНН</h1>
+        <h1 class="pc-hero__title">Проверка контрагента по ИНН, ОГРН или названию</h1>
         <p class="pc-hero__lead">
-          Статус, реестр МСП, финансы, налоги, численность и налоговый долг —
-          в одной карточке. Каждый риск с источником и датой.
+          Статус, реквизиты ЕГРЮЛ, финансы, налоги, руководители, учредители и
+          связи — в одной карточке. Каждый риск с источником и датой.
         </p>
       </header>
 
       <div class="pc-panel">
         <form class="pc-form" role="search" @submit.prevent="submit">
-          <label class="pc-label" for="pc-query">ИНН или ОГРН</label>
+          <label class="pc-label" for="pc-query">ИНН, ОГРН или название компании</label>
           <div class="pc-form__row">
-            <input
-              id="pc-query"
-              :value="query"
-              class="pc-input"
-              type="text"
-              inputmode="numeric"
-              autocomplete="off"
-              spellcheck="false"
-              maxlength="15"
-              placeholder="Например, 7707083893"
-              :aria-describedby="pageStatus === 'error' ? 'pc-error-hint' : 'pc-hint'"
-              :disabled="pageStatus === 'loading'"
-              @input="onQueryInput"
-            />
+            <div class="pc-search">
+              <input
+                id="pc-query"
+                :value="query"
+                class="pc-input"
+                type="text"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                maxlength="100"
+                placeholder="Например, 7707083893, 1027700132195 или «Ромашка»"
+                role="combobox"
+                aria-autocomplete="list"
+                :aria-expanded="suggestionsOpen && !suggestionsLoading && (suggestions.length > 0 || !!suggestionsError)"
+                aria-controls="pc-suggestions"
+                :aria-activedescendant="activeSuggestion >= 0 ? `pc-suggestion-${activeSuggestion}` : undefined"
+                :aria-describedby="pageStatus === 'error' ? 'pc-error-hint' : 'pc-hint'"
+                :disabled="pageStatus === 'loading'"
+                @input="onQueryInput"
+                @keydown="onQueryKeydown"
+                @focus="onSearchFocus"
+                @blur="onSearchBlur"
+              />
+              <span v-if="suggestionsLoading" class="pc-search__spinner" aria-hidden="true"></span>
+              <ul
+                v-if="suggestionsOpen && !suggestionsLoading && (suggestions.length > 0 || !!suggestionsError)"
+                id="pc-suggestions"
+                class="pc-suggestions"
+                role="listbox"
+                aria-label="Подсказки поиска"
+              >
+                <li v-if="suggestionsError" class="pc-suggestions__empty" role="presentation">
+                  {{ suggestionsError }}
+                </li>
+                <li v-else-if="!suggestions.length" class="pc-suggestions__empty" role="presentation">
+                  Ничего не найдено — уточните запрос
+                </li>
+                <li
+                  v-for="(item, index) in suggestions"
+                  :id="`pc-suggestion-${index}`"
+                  :key="`${item.inn}-${index}`"
+                  class="pc-suggestions__item"
+                  :class="{ 'pc-suggestions__item--active': index === activeSuggestion }"
+                  role="option"
+                  :aria-selected="index === activeSuggestion"
+                  @mousedown.prevent
+                  @click="selectSuggestion(item)"
+                >
+                  <span class="pc-suggestions__title">{{ suggestionTitle(item) }}</span>
+                  <span class="pc-suggestions__meta">
+                    <span>ИНН {{ item.inn }}</span>
+                    <template v-if="item.ogrn"><span>ОГРН {{ item.ogrn }}</span></template>
+                    <template v-if="item.registration_date"><span>от {{ formatDate(item.registration_date) }}</span></template>
+                  </span>
+                  <span v-if="suggestionSubtitle(item)" class="pc-suggestions__sub">{{ suggestionSubtitle(item) }}</span>
+                </li>
+              </ul>
+            </div>
             <button type="submit" class="pc-btn pc-btn--primary" :disabled="pageStatus === 'loading'">
               {{ pageStatus === 'loading' ? 'Проверяем…' : 'Проверить' }}
             </button>
           </div>
-          <p id="pc-hint" class="pc-hint">10–12 цифр ИНН или 13–15 цифр ОГРН. Публичные данные организаций.</p>
+          <p id="pc-hint" class="pc-hint">
+            ИНН (10–12 цифр), ОГРН (13–15 цифр) или название компании — начните
+            вводить, чтобы увидеть подсказки.
+          </p>
         </form>
 
         <p class="pc-examples">
@@ -1547,7 +2926,7 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
 
         <!-- Idle -->
         <div v-else-if="pageStatus === 'idle'" class="pc-state pc-state--idle">
-          <h2 class="pc-state__title">Введите ИНН или ОГРН</h2>
+          <h2 class="pc-state__title">Введите ИНН, ОГРН или название компании</h2>
           <p class="pc-state__text">
             Проверка использует бесплатные открытые источники: реестр МСП,
             бухгалтерскую отчётность, уплаченные налоги, численность и
@@ -1564,289 +2943,1199 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
 
         <!-- Карточка -->
         <article v-else-if="hasData && result" class="pc-card">
-          <div class="pc-card__head">
-            <div class="pc-card__badges">
-              <span class="pc-badge pc-badge--risk" :class="`pc-badge--${riskConfig.tone}`">
-                {{ riskConfig.label }}
-              </span>
-              <span v-if="isDemo" class="pc-badge pc-badge--demo">демо-пример</span>
-              <span v-else class="pc-badge pc-badge--api">ответ API</span>
-              <span v-if="result.rules_version" class="pc-badge pc-badge--muted">
-                правила {{ result.rules_version }}
+          <!-- Шапка компании -->
+          <header class="pc-company">
+            <div class="pc-company__top">
+              <div class="pc-company__badges">
+                <span class="pc-badge pc-badge--risk" :class="`pc-badge--${headerStatus.tone}`">
+                  {{ headerStatus.label }}
+                </span>
+                <span class="pc-badge pc-badge--risk" :class="`pc-badge--${riskConfig.tone}`">
+                  {{ riskConfig.label }}
+                </span>
+                <span v-if="isDemo" class="pc-badge pc-badge--demo">демо-пример</span>
+                <span v-else class="pc-badge pc-badge--api">ответ API</span>
+                <span v-if="result.rules_version" class="pc-badge pc-badge--muted">
+                  правила {{ result.rules_version }}
+                </span>
+              </div>
+              <span class="pc-card__checked">
+                Проверено {{ formatDate(result.checked_at, true) }}
+                <template v-if="responseMs"> · {{ responseMs }} мс</template>
               </span>
             </div>
-            <span class="pc-card__checked">
-              Проверено {{ formatDate(result.checked_at, true) }}
-              <template v-if="responseMs"> · {{ responseMs }} мс</template>
-            </span>
-          </div>
 
-          <div class="pc-identity">
-            <h2 class="pc-identity__name">
-              {{ result.identity.name.full_with_opf || result.identity.name.short_with_opf || 'Без названия' }}
-            </h2>
-            <p class="pc-identity__meta">
-              <span>{{ result.identity.type === 'INDIVIDUAL' ? 'Индивидуальный предприниматель' : 'Юридическое лицо' }}</span>
-              <span v-if="result.identity.opf">· {{ result.identity.opf }}</span>
-              <span v-if="result.identity.region">· {{ result.identity.region }}</span>
+            <div class="pc-company__identity">
+              <h2 class="pc-company__name">
+                {{ result.identity.name.short_with_opf || result.identity.name.full_with_opf || 'Без названия' }}
+              </h2>
+              <p
+                v-if="result.identity.name.full_with_opf && result.identity.name.full_with_opf !== result.identity.name.short_with_opf"
+                class="pc-company__full"
+              >
+                {{ result.identity.name.full_with_opf }}
+              </p>
+              <p class="pc-identity__meta">
+                <span>{{ result.identity.type === 'INDIVIDUAL' ? 'Индивидуальный предприниматель' : 'Юридическое лицо' }}</span>
+                <span v-if="result.identity.opf">· {{ result.identity.opf }}</span>
+                <span v-if="result.identity.region">· {{ result.identity.region }}</span>
+              </p>
+            </div>
+
+            <dl class="pc-facts">
+              <div
+                v-for="fact in headerFacts"
+                :key="fact.label"
+                class="pc-facts__item"
+                :class="{ 'pc-facts__item--wide': fact.label === 'Юридический адрес' || fact.label === 'Основной ОКВЭД' }"
+              >
+                <dt>{{ fact.label }}</dt>
+                <dd>{{ fact.value }}</dd>
+              </div>
+            </dl>
+            <p v-if="hasSectionMap() && !egrulData && isSectionLocked('egrul')" class="pc-company__locked-note">
+              КПП, ОКПО, дата регистрации, юридический адрес, ОПФ, уставный капитал
+              и дополнительные ОКВЭД доступны в PRO.
+              <NuxtLink :to="upgradeUrl">Открыть в PRO</NuxtLink>
             </p>
-            <div class="pc-chips">
-              <span class="pc-chip">ИНН {{ result.inn }}</span>
-              <span v-if="result.ogrn" class="pc-chip">ОГРН {{ result.ogrn }}</span>
-              <span class="pc-chip">{{ categoryLabel(result.identity.category) }}</span>
-            </div>
-          </div>
 
-          <section class="pc-risk" :class="`pc-risk--${riskConfig.tone}`" aria-labelledby="pc-risk-title">
-            <div class="pc-risk__head">
-              <h3 id="pc-risk-title" class="pc-risk__title">Риск-профиль</h3>
-              <span class="pc-badge pc-badge--risk" :class="`pc-badge--${riskConfig.tone}`">{{ riskConfig.label }}</span>
+            <div class="pc-summary-grid">
+              <a
+                v-for="card in headerSummary"
+                :key="card.key"
+                class="pc-summary-card"
+                :class="[
+                  `pc-summary-card--${card.tone || 'neutral'}`,
+                  { 'pc-summary-card--locked': card.locked },
+                ]"
+                :href="`#${card.href}`"
+                @click.prevent="scrollToSection(card.href)"
+              >
+                <span class="pc-summary-card__label">{{ card.label }}</span>
+                <span class="pc-summary-card__value">{{ card.value }}</span>
+                <span v-if="card.hint" class="pc-summary-card__hint">{{ card.hint }}</span>
+              </a>
             </div>
-            <p class="pc-risk__desc">{{ riskConfig.description }}</p>
 
-            <ul v-if="result.risks.length" class="pc-risks">
-              <li v-for="risk in result.risks" :key="risk.code" class="pc-risk-item">
-                <div class="pc-risk-item__head">
-                  <span class="pc-badge" :class="`pc-badge--${SEVERITY_CONFIG[risk.severity]?.tone ?? 'neutral'}`">
-                    {{ SEVERITY_CONFIG[risk.severity]?.label ?? risk.severity }}
-                  </span>
-                  <code class="pc-risk-item__code">{{ risk.code }}</code>
-                  <span class="pc-risk-item__source">источник: {{ sourceLabel(risk.source) }}</span>
-                </div>
-                <p class="pc-risk-item__message">{{ risk.message }}</p>
-                <dl v-if="evidenceRows(risk.evidence).length" class="pc-evidence">
-                  <div v-for="row in evidenceRows(risk.evidence)" :key="row.label" class="pc-evidence__row">
-                    <dt>{{ row.label }}</dt>
-                    <dd>{{ row.value }}</dd>
-                  </div>
-                </dl>
+            <ul class="pc-controls" aria-label="Проверки по источникам">
+              <li
+                v-for="item in headerControls"
+                :key="item.key"
+                class="pc-control"
+                :class="`pc-control--${item.tone}`"
+              >
+                <span class="pc-control__label">{{ item.label }}</span>
+                <span class="pc-control__value">{{ item.value }}</span>
               </li>
             </ul>
-            <p v-else class="pc-risk__empty">Рисков не обнаружено по доступным источникам.</p>
-          </section>
+          </header>
 
-          <div class="pc-sections">
-            <section class="pc-section" aria-labelledby="pc-sec-status">
-              <h3 id="pc-sec-status" class="pc-section__title">Статус</h3>
-              <dl class="pc-dl">
-                <div class="pc-dl__row">
-                  <dt>В реестре МСП</dt>
-                  <dd>{{ result.status.in_msp ? 'да' : 'нет' }}</dd>
-                </div>
-                <div class="pc-dl__row">
-                  <dt>Активность</dt>
-                  <dd>{{ activeLabel(result.status.active) }}</dd>
-                </div>
-                <div class="pc-dl__row">
-                  <dt>Категория</dt>
-                  <dd>{{ categoryLabel(result.status.category) }}</dd>
-                </div>
-                <div v-if="result.status.source" class="pc-dl__row">
-                  <dt>Источник</dt>
-                  <dd>{{ sourceLabel(result.status.source) }}</dd>
-                </div>
-              </dl>
-              <p v-if="result.status.active === null" class="pc-section__note">
-                Статус ЕГРЮЛ в MVP не заявляется: наличие в МСП не означает, что организация действующая.
+          <!-- Навигация по разделам -->
+          <nav class="pc-nav" aria-label="Разделы карточки компании">
+            <div class="pc-nav__inner" tabindex="0">
+              <a
+                v-for="item in navItems"
+                :key="item.id"
+                :href="`#${item.id}`"
+                class="pc-nav__link"
+                :class="{
+                  'pc-nav__link--active': activeSection === item.id,
+                  'pc-nav__link--locked': item.locked,
+                }"
+                :aria-current="activeSection === item.id ? 'true' : undefined"
+                @click.prevent="scrollToSection(item.id)"
+              >
+                <span>{{ item.label }}</span>
+                <span v-if="item.count !== null && item.count !== undefined" class="pc-nav__count">{{ item.count }}</span>
+                <svg
+                  v-if="item.locked"
+                  class="pc-nav__lock"
+                  viewBox="0 0 20 20"
+                  width="12"
+                  height="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="4" y="9" width="12" height="8" rx="2" />
+                  <path d="M7 9V6.5a3 3 0 0 1 6 0V9" />
+                </svg>
+              </a>
+            </div>
+          </nav>
+
+          <div class="pc-body">
+            <!-- Общая информация -->
+            <section id="pc-sec-overview" data-nav-section class="pc-block" aria-labelledby="pc-h-overview">
+              <div class="pc-block__head">
+                <h3 id="pc-h-overview" class="pc-block__title">Общая информация</h3>
+              </div>
+              <div class="pc-info-grid">
+                <dl class="pc-info">
+                  <div class="pc-info__row">
+                    <dt>Тип</dt>
+                    <dd>{{ result.identity.type === 'INDIVIDUAL' ? 'Индивидуальный предприниматель' : 'Юридическое лицо' }}</dd>
+                  </div>
+                  <div class="pc-info__row">
+                    <dt>ОПФ</dt>
+                    <dd>{{ result.identity.opf || '—' }}</dd>
+                  </div>
+                  <div class="pc-info__row">
+                    <dt>Регион</dt>
+                    <dd>{{ result.identity.region || '—' }}</dd>
+                  </div>
+                  <div class="pc-info__row">
+                    <dt>Статус</dt>
+                    <dd>{{ headerStatus.label }}</dd>
+                  </div>
+                  <div class="pc-info__row">
+                    <dt>Категория МСП</dt>
+                    <dd>{{ categoryLabel(result.status.category ?? result.identity.category) }}</dd>
+                  </div>
+                  <div class="pc-info__row">
+                    <dt>ОКВЭД</dt>
+                    <dd>
+                      {{ okvedView.mainCode || '—' }}
+                      <template v-if="okvedView.mainText"> — {{ okvedView.mainText }}</template>
+                    </dd>
+                  </div>
+                </dl>
+                <dl class="pc-info">
+                  <div class="pc-info__row">
+                    <dt>В реестре МСП</dt>
+                    <dd>{{ result.status.in_msp ? 'да' : 'нет' }}</dd>
+                  </div>
+                  <div class="pc-info__row">
+                    <dt>Активность (ЕГРЮЛ)</dt>
+                    <dd>{{ activeLabel(result.status.active) }}</dd>
+                  </div>
+                  <div class="pc-info__row">
+                    <dt>Источник статуса</dt>
+                    <dd>{{ result.status.source ? sourceLabel(result.status.source) : '—' }}</dd>
+                  </div>
+                  <div v-if="result.msp?.included_date" class="pc-info__row">
+                    <dt>Включено в МСП</dt>
+                    <dd>{{ formatDate(result.msp.included_date) }}</dd>
+                  </div>
+                  <div class="pc-info__row">
+                    <dt>Проверено</dt>
+                    <dd>{{ formatDate(result.checked_at, true) }}</dd>
+                  </div>
+                  <div v-if="responseMs" class="pc-info__row">
+                    <dt>Время ответа</dt>
+                    <dd>{{ responseMs }} мс</dd>
+                  </div>
+                </dl>
+              </div>
+              <p v-if="result.status.active === null" class="pc-block__note">
+                Статус ЕГРЮЛ недоступен в бесплатной проверке: наличие в МСП не означает, что организация действующая.
               </p>
             </section>
 
-            <section class="pc-section" aria-labelledby="pc-sec-msp">
-              <h3 id="pc-sec-msp" class="pc-section__title">МСП</h3>
-              <template v-if="result.msp?.available">
-                <dl class="pc-dl">
-                  <div class="pc-dl__row">
-                    <dt>Категория</dt>
-                    <dd>{{ categoryLabel(result.msp.category) }}</dd>
+            <!-- Надёжность -->
+            <section id="pc-sec-reliability" data-nav-section class="pc-block" aria-labelledby="pc-h-reliability">
+              <div class="pc-block__head">
+                <h3 id="pc-h-reliability" class="pc-block__title">Надёжность</h3>
+                <span class="pc-badge" :class="`pc-badge--${riskConfig.tone}`">{{ riskConfig.label }}</span>
+              </div>
+              <div class="pc-risk" :class="`pc-risk--${riskConfig.tone}`">
+                <p class="pc-risk__desc">{{ riskConfig.description }}</p>
+                <ul v-if="result.risks.length" class="pc-risks">
+                  <li v-for="risk in result.risks" :key="risk.code" class="pc-risk-item">
+                    <div class="pc-risk-item__head">
+                      <span class="pc-badge" :class="`pc-badge--${SEVERITY_CONFIG[risk.severity]?.tone ?? 'neutral'}`">
+                        {{ SEVERITY_CONFIG[risk.severity]?.label ?? risk.severity }}
+                      </span>
+                      <code class="pc-risk-item__code">{{ risk.code }}</code>
+                      <span class="pc-risk-item__source">источник: {{ sourceLabel(risk.source) }}</span>
+                    </div>
+                    <p class="pc-risk-item__message">{{ risk.message }}</p>
+                    <dl v-if="evidenceRows(risk.evidence).length" class="pc-evidence">
+                      <div v-for="row in evidenceRows(risk.evidence)" :key="row.label" class="pc-evidence__row">
+                        <dt>{{ row.label }}</dt>
+                        <dd>{{ row.value }}</dd>
+                      </div>
+                    </dl>
+                  </li>
+                </ul>
+                <p v-else class="pc-risk__empty">Рисков не обнаружено по доступным источникам.</p>
+              </div>
+
+              <div v-if="hasSectionMap()" class="pc-subblock">
+                <h4 class="pc-subblock__title">Факторы ФНС</h4>
+                <template v-if="checkFlagsView">
+                  <p v-if="checkFlagsView.positiveText" class="pc-block__note">
+                    <strong>Позитив ФНС:</strong> {{ checkFlagsView.positiveText }}
+                  </p>
+                  <p v-if="checkFlagsView.negativeText" class="pc-block__note">
+                    <strong>Негатив ФНС:</strong> {{ checkFlagsView.negativeText }}
+                  </p>
+                  <div class="pc-flags-grid">
+                    <div class="pc-flags-col pc-flags-col--ok">
+                      <h5 class="pc-flags-col__title">
+                        Положительные
+                        <span class="pc-count">{{ checkFlagsView.positiveRows.length }}</span>
+                      </h5>
+                      <ul v-if="checkFlagsView.positiveRows.length" class="pc-flags-list">
+                        <li v-for="flag in checkFlagsView.positiveRows" :key="`${flag.code}-${flag.title}`" class="pc-flag">
+                          <span class="pc-flag__title">{{ flag.title }}</span>
+                          <span v-if="flag.value" class="pc-flag__value">{{ flag.value }}</span>
+                        </li>
+                      </ul>
+                      <p v-else class="pc-empty">Нет</p>
+                    </div>
+                    <div class="pc-flags-col pc-flags-col--warn">
+                      <h5 class="pc-flags-col__title">
+                        Требуют внимания
+                        <span class="pc-count">{{ checkFlagsView.attentionRows.length }}</span>
+                      </h5>
+                      <ul v-if="checkFlagsView.attentionRows.length" class="pc-flags-list">
+                        <li v-for="flag in checkFlagsView.attentionRows" :key="`${flag.code}-${flag.title}`" class="pc-flag">
+                          <span class="pc-flag__title">{{ flag.title }}</span>
+                          <span v-if="flag.value" class="pc-flag__value">{{ flag.value }}</span>
+                        </li>
+                      </ul>
+                      <p v-else class="pc-empty">Нет</p>
+                    </div>
+                    <div class="pc-flags-col pc-flags-col--bad">
+                      <h5 class="pc-flags-col__title">
+                        Негативные
+                        <span class="pc-count">{{ checkFlagsView.negativeRows.length }}</span>
+                      </h5>
+                      <ul v-if="checkFlagsView.negativeRows.length" class="pc-flags-list">
+                        <li v-for="flag in checkFlagsView.negativeRows" :key="`${flag.code}-${flag.title}`" class="pc-flag">
+                          <span class="pc-flag__title">{{ flag.title }}</span>
+                          <span v-if="flag.value" class="pc-flag__value">{{ flag.value }}</span>
+                        </li>
+                      </ul>
+                      <p v-else class="pc-empty">Нет</p>
+                    </div>
                   </div>
-                  <div class="pc-dl__row">
-                    <dt>Включено</dt>
-                    <dd>{{ formatDate(result.msp.included_date) }}</dd>
+                  <div v-if="checkFlagsView.support.length" class="pc-support">
+                    <h5 class="pc-flags-col__title">Поддержка МСП</h5>
+                    <ul class="pc-list">
+                      <li v-for="(item, idx) in checkFlagsView.support" :key="idx">{{ objectSummary(item) }}</li>
+                    </ul>
                   </div>
-                  <div class="pc-dl__row">
-                    <dt>Обновление</dt>
-                    <dd>{{ result.msp.renew ? 'есть' : 'нет' }}</dd>
-                  </div>
-                </dl>
-              </template>
-              <p v-else class="pc-empty">нет данных</p>
+                </template>
+                <PartyPaywallCard
+                  v-else-if="isSectionLocked('check_flags')"
+                  :title="paywallReasonTitle('check_flags')"
+                  :preview="sectionPreview('check_flags')"
+                  :upgrade-url="upgradeUrl"
+                />
+                <PartyNoDataNote v-else :reason="sectionReason('check_flags')" />
+              </div>
             </section>
 
-            <section class="pc-section" aria-labelledby="pc-sec-finance">
-              <h3 id="pc-sec-finance" class="pc-section__title">Финансы</h3>
-              <template v-if="result.finance?.available && financeRows.length">
-                <div class="pc-table-wrap">
-                  <table class="pc-table">
+            <!-- Реквизиты -->
+            <section
+              v-if="hasSectionMap()"
+              id="pc-sec-requisites"
+              data-nav-section
+              class="pc-block"
+              aria-labelledby="pc-h-requisites"
+            >
+              <div class="pc-block__head">
+                <h3 id="pc-h-requisites" class="pc-block__title">Реквизиты</h3>
+              </div>
+              <template v-if="egrulView">
+                <div class="pc-table-wrap" tabindex="0">
+                  <table class="pc-data-table pc-data-table--kv">
+                    <tbody>
+                      <tr v-for="row in egrulView.requisitesRows" :key="row.label">
+                        <th scope="row">{{ row.label }}</th>
+                        <td>{{ row.value }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </template>
+              <PartyPaywallCard
+                v-else-if="isSectionLocked('egrul')"
+                :title="paywallReasonTitle('egrul')"
+                :preview="sectionPreview('egrul')"
+                :upgrade-url="upgradeUrl"
+              />
+              <PartyNoDataNote v-else :reason="sectionReason('egrul')" />
+            </section>
+
+            <!-- Сведения о регистрации -->
+            <section
+              v-if="hasSectionMap()"
+              id="pc-sec-registration"
+              data-nav-section
+              class="pc-block"
+              aria-labelledby="pc-h-registration"
+            >
+              <div class="pc-block__head">
+                <h3 id="pc-h-registration" class="pc-block__title">Сведения о регистрации</h3>
+              </div>
+              <template v-if="egrulView">
+                <div class="pc-table-wrap" tabindex="0">
+                  <table class="pc-data-table pc-data-table--kv">
+                    <tbody>
+                      <tr v-for="row in egrulView.registrationRows" :key="row.label">
+                        <th scope="row">{{ row.label }}</th>
+                        <td>{{ row.value }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div v-if="egrulView.branches.length || egrulView.representatives.length" class="pc-sublists">
+                  <div v-if="egrulView.branches.length">
+                    <h4 class="pc-subblock__title">Филиалы ({{ egrulView.branches.length }})</h4>
+                    <ul class="pc-list">
+                      <li v-for="(item, idx) in egrulView.branches" :key="`branch-${idx}`">{{ objectSummary(item) }}</li>
+                    </ul>
+                  </div>
+                  <div v-if="egrulView.representatives.length">
+                    <h4 class="pc-subblock__title">Представительства ({{ egrulView.representatives.length }})</h4>
+                    <ul class="pc-list">
+                      <li v-for="(item, idx) in egrulView.representatives" :key="`rep-${idx}`">{{ objectSummary(item) }}</li>
+                    </ul>
+                  </div>
+                </div>
+                <div v-if="egrulView.predecessors.length || egrulView.successors.length" class="pc-sublists">
+                  <div v-if="egrulView.predecessors.length">
+                    <h4 class="pc-subblock__title">Правопредшественники ({{ egrulView.predecessors.length }})</h4>
+                    <ul class="pc-list">
+                      <li v-for="(item, idx) in egrulView.predecessors" :key="`pred-${idx}`">{{ objectSummary(item) }}</li>
+                    </ul>
+                  </div>
+                  <div v-if="egrulView.successors.length">
+                    <h4 class="pc-subblock__title">Правопреемники ({{ egrulView.successors.length }})</h4>
+                    <ul class="pc-list">
+                      <li v-for="(item, idx) in egrulView.successors" :key="`succ-${idx}`">{{ objectSummary(item) }}</li>
+                    </ul>
+                  </div>
+                </div>
+              </template>
+              <PartyPaywallCard
+                v-else-if="isSectionLocked('egrul')"
+                :title="paywallReasonTitle('egrul')"
+                :preview="sectionPreview('egrul')"
+                :upgrade-url="upgradeUrl"
+              />
+              <PartyNoDataNote v-else :reason="sectionReason('egrul')" />
+            </section>
+
+            <!-- Коды статистики -->
+            <section
+              v-if="hasSectionMap()"
+              id="pc-sec-rosstat"
+              data-nav-section
+              class="pc-block"
+              aria-labelledby="pc-h-rosstat"
+            >
+              <div class="pc-block__head">
+                <h3 id="pc-h-rosstat" class="pc-block__title">Коды статистики</h3>
+              </div>
+              <template v-if="egrulView && egrulView.rosstatRows.length">
+                <div class="pc-table-wrap" tabindex="0">
+                  <table class="pc-data-table pc-data-table--kv">
+                    <tbody>
+                      <tr v-for="row in egrulView.rosstatRows" :key="row.label">
+                        <th scope="row">{{ row.label }}</th>
+                        <td class="pc-mono">{{ row.value }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </template>
+              <PartyPaywallCard
+                v-else-if="isSectionLocked('egrul')"
+                :title="paywallReasonTitle('egrul')"
+                :preview="sectionPreview('egrul')"
+                :upgrade-url="upgradeUrl"
+              />
+              <PartyNoDataNote v-else :reason="sectionReason('egrul')" />
+            </section>
+
+            <!-- Контакты -->
+            <section
+              v-if="hasSectionMap()"
+              id="pc-sec-contacts"
+              data-nav-section
+              class="pc-block"
+              aria-labelledby="pc-h-contacts"
+            >
+              <div class="pc-block__head">
+                <h3 id="pc-h-contacts" class="pc-block__title">Контакты</h3>
+              </div>
+              <template v-if="contactsView">
+                <dl class="pc-info">
+                  <div v-if="contactsView.address" class="pc-info__row">
+                    <dt>Юридический адрес</dt>
+                    <dd>{{ contactsView.address }}</dd>
+                  </div>
+                  <div v-if="contactsView.phones.length" class="pc-info__row">
+                    <dt>Телефоны</dt>
+                    <dd>
+                      <ul class="pc-link-list">
+                        <li v-for="phone in contactsView.phones" :key="phone">
+                          <a :href="telHref(phone)">{{ phone }}</a>
+                        </li>
+                      </ul>
+                    </dd>
+                  </div>
+                  <div v-if="contactsView.emails.length" class="pc-info__row">
+                    <dt>Email</dt>
+                    <dd>
+                      <ul class="pc-link-list">
+                        <li v-for="email in contactsView.emails" :key="email">
+                          <a :href="`mailto:${email}`">{{ email }}</a>
+                        </li>
+                      </ul>
+                    </dd>
+                  </div>
+                  <div v-if="contactsView.sites.length" class="pc-info__row">
+                    <dt>Сайты</dt>
+                    <dd>
+                      <ul class="pc-link-list">
+                        <li v-for="site in contactsView.sites" :key="site">
+                          <a :href="siteHref(site)" target="_blank" rel="noopener noreferrer">{{ site }}</a>
+                        </li>
+                      </ul>
+                    </dd>
+                  </div>
+                </dl>
+                <p v-if="!contactsView.address && isSectionLocked('egrul')" class="pc-block__note">
+                  Юридический адрес доступен в PRO.
+                </p>
+                <p v-if="contactsView.updatedAt" class="pc-block__note">
+                  Обновлено {{ formatDate(contactsView.updatedAt) }}
+                </p>
+                <PartyNoDataNote
+                  v-if="!contactsView.total && !contactsView.address"
+                  text="Контакты не найдены"
+                  reason="в доступных источниках нет телефонов, email и сайтов"
+                />
+              </template>
+              <PartyPaywallCard
+                v-else-if="isSectionLocked('contacts')"
+                :title="paywallReasonTitle('contacts')"
+                :preview="sectionPreview('contacts')"
+                :upgrade-url="upgradeUrl"
+              />
+              <PartyNoDataNote v-else :reason="sectionReason('contacts')" />
+            </section>
+
+            <!-- Виды деятельности -->
+            <section id="pc-sec-okved" data-nav-section class="pc-block" aria-labelledby="pc-h-okved">
+              <div class="pc-block__head">
+                <h3 id="pc-h-okved" class="pc-block__title">Виды деятельности</h3>
+                <span v-if="okvedView.total" class="pc-count">{{ okvedView.total }}</span>
+              </div>
+              <div v-if="okvedView.mainCode || okvedView.mainText || okvedView.additional.length" class="pc-table-wrap" tabindex="0">
+                <table class="pc-data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Код</th>
+                      <th scope="col">Наименование</th>
+                      <th scope="col">Тип</th>
+                      <th scope="col">Дата</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-if="okvedView.mainCode || okvedView.mainText">
+                      <td class="pc-mono">{{ okvedView.mainCode || '—' }}</td>
+                      <td>{{ okvedView.mainText || (okvedView.locked ? 'Наименование доступно в PRO' : '—') }}</td>
+                      <td><span class="pc-badge pc-badge--ok">основной</span></td>
+                      <td>{{ okvedView.mainDate || '—' }}</td>
+                    </tr>
+                    <tr v-for="item in okvedView.additional" :key="item.code">
+                      <td class="pc-mono">{{ item.code }}</td>
+                      <td>{{ item.text }}</td>
+                      <td>дополнительный</td>
+                      <td>{{ item.date || '—' }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <PartyNoDataNote v-else text="Виды деятельности не указаны" />
+              <PartyPaywallCard
+                v-if="okvedView.locked"
+                compact
+                :title="paywallReasonTitle('egrul')"
+                :preview="sectionPreview('egrul')"
+                :upgrade-url="upgradeUrl"
+              />
+            </section>
+
+            <!-- Финансовая отчётность -->
+            <section id="pc-sec-finance" data-nav-section class="pc-block" aria-labelledby="pc-h-finance">
+              <div class="pc-block__head">
+                <h3 id="pc-h-finance" class="pc-block__title">Финансовая отчётность</h3>
+              </div>
+              <template v-if="financeTable.rows.length">
+                <div class="pc-table-wrap" tabindex="0">
+                  <table class="pc-data-table">
                     <thead>
                       <tr>
                         <th scope="col">Год</th>
                         <th scope="col">Выручка</th>
                         <th scope="col">Расходы</th>
                         <th scope="col">Прибыль</th>
+                        <th scope="col">Активы</th>
+                        <th scope="col">Капитал</th>
                       </tr>
                     </thead>
                     <tbody>
-                      <tr v-for="year in financeRows" :key="year.year">
-                        <th scope="row">{{ year.year }}</th>
-                        <td>{{ formatMoney(financeIncome(year)) }}</td>
-                        <td>{{ formatMoney(year.expense) }}</td>
-                        <td :class="{ 'pc-negative': (year.profit ?? 0) < 0 }">{{ formatMoney(year.profit) }}</td>
+                      <tr v-for="row in financeTable.rows" :key="row.year">
+                        <th scope="row">{{ row.year }}</th>
+                        <td>{{ row.revenue }}</td>
+                        <td>{{ row.expense }}</td>
+                        <td :class="{ 'pc-negative': row.profitNegative }">{{ row.profit }}</td>
+                        <td>{{ row.assets }}</td>
+                        <td>{{ row.capital }}</td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
-                <p v-if="result.finance.source" class="pc-section__note">Источник: {{ sourceLabel(result.finance.source) }}</p>
-              </template>
-              <p v-else class="pc-empty">нет данных</p>
-            </section>
-
-            <section class="pc-section" aria-labelledby="pc-sec-taxes">
-              <h3 id="pc-sec-taxes" class="pc-section__title">Налоги и спецрежимы</h3>
-              <template v-if="result.taxes?.available">
-                <dl class="pc-dl">
-                  <div class="pc-dl__row">
-                    <dt>Год</dt>
-                    <dd>{{ result.taxes.year ?? '—' }}</dd>
-                  </div>
-                  <div class="pc-dl__row">
-                    <dt>Уплачено</dt>
-                    <dd>{{ formatMoney(result.taxes.total) }}</dd>
-                  </div>
-                  <div v-for="row in taxTypeRows" :key="row.key" class="pc-dl__row">
-                    <dt>{{ row.label }}</dt>
-                    <dd>{{ formatMoney(row.value) }}</dd>
-                  </div>
-                  <div class="pc-dl__row">
-                    <dt>Спецрежимы</dt>
-                    <dd>{{ result.taxes.tax_modes?.length ? result.taxes.tax_modes.map(taxModeLabel).join(', ') : 'не указаны' }}</dd>
-                  </div>
-                </dl>
-              </template>
-              <p v-else class="pc-empty">нет данных</p>
-            </section>
-
-            <section class="pc-section" aria-labelledby="pc-sec-headcount">
-              <h3 id="pc-sec-headcount" class="pc-section__title">Численность</h3>
-              <template v-if="result.headcount?.available && result.headcount.count !== null && result.headcount.count !== undefined">
-                <p class="pc-big-number">{{ formatNumber(result.headcount.count) }}<span>чел.</span></p>
-                <p v-if="result.headcount.year" class="pc-section__note">Среднесписочная численность за {{ result.headcount.year }} год</p>
-              </template>
-              <p v-else class="pc-empty">нет данных</p>
-            </section>
-
-            <section class="pc-section" aria-labelledby="pc-sec-debt">
-              <h3 id="pc-sec-debt" class="pc-section__title">Налоговый долг</h3>
-              <template v-if="result.debt?.available">
-                <p class="pc-big-number" :class="{ 'pc-negative': (result.debt.total ?? 0) > 0 }">{{ formatMoney(result.debt.total) }}</p>
-                <dl class="pc-dl">
-                  <div class="pc-dl__row">
-                    <dt>Налог</dt>
-                    <dd>{{ formatMoney(result.debt.tax) }}</dd>
-                  </div>
-                  <div class="pc-dl__row">
-                    <dt>Пени</dt>
-                    <dd>{{ formatMoney(result.debt.penalty) }}</dd>
-                  </div>
-                  <div class="pc-dl__row">
-                    <dt>Штрафы</dt>
-                    <dd>{{ formatMoney(result.debt.fine) }}</dd>
-                  </div>
-                  <div class="pc-dl__row">
-                    <dt>На дату</dt>
-                    <dd>{{ formatDate(result.debt.as_of) }}</dd>
-                  </div>
-                </dl>
-              </template>
-              <p v-else class="pc-empty">нет данных</p>
-              <p class="pc-section__note">Отсутствие записи в реестре должников не означает отсутствие долга.</p>
-            </section>
-
-            <section class="pc-section" aria-labelledby="pc-sec-identity">
-              <h3 id="pc-sec-identity" class="pc-section__title">Идентификация</h3>
-              <dl class="pc-dl">
-                <div class="pc-dl__row">
-                  <dt>Тип</dt>
-                  <dd>{{ result.identity.type === 'INDIVIDUAL' ? 'ИП' : 'Юрлицо' }}</dd>
-                </div>
-                <div class="pc-dl__row">
-                  <dt>ОПФ</dt>
-                  <dd>{{ result.identity.opf || '—' }}</dd>
-                </div>
-                <div class="pc-dl__row">
-                  <dt>Регион</dt>
-                  <dd>{{ result.identity.region || '—' }}</dd>
-                </div>
-                <div class="pc-dl__row pc-dl__row--wide">
-                  <dt>ОКВЭД</dt>
-                  <dd>{{ result.identity.okved || '—' }}</dd>
-                </div>
-              </dl>
-            </section>
-          </div>
-
-          <section v-if="hasPaidSections" class="pc-pro" aria-labelledby="pc-pro-title">
-            <div class="pc-pro__head">
-              <div>
-                <h2 id="pc-pro-title" class="pc-pro__title">Данные PRO</h2>
-                <p class="pc-pro__lead">
-                  ЕГРЮЛ, связи, риск-флаги ФНС, история, финансы, санкции, ЦБ,
-                  проверки, суды, ФССП, лицензии и контакты — блоки, которые
-                  требуют платного источника.
+                <p class="pc-block__note">
+                  <template v-if="financeTable.noteSource">Источник: {{ financeTable.noteSource }}.</template>
+                  <template v-if="financeTable.updatedAt"> Обновлено {{ formatDate(financeTable.updatedAt) }}.</template>
                 </p>
+              </template>
+              <PartyNoDataNote v-else text="Нет данных" :reason="financeTable.noteSource || 'отчётность не найдена'" />
+              <PartyPaywallCard
+                v-if="financeTable.historyLocked"
+                compact
+                :title="paywallReasonTitle('finance_history')"
+                :preview="sectionPreview('finance_history')"
+                :upgrade-url="upgradeUrl"
+              />
+            </section>
+
+            <!-- Налоги и сборы -->
+            <section id="pc-sec-taxes" data-nav-section class="pc-block" aria-labelledby="pc-h-taxes">
+              <div class="pc-block__head">
+                <h3 id="pc-h-taxes" class="pc-block__title">Налоги и сборы</h3>
               </div>
-              <span class="pc-badge" :class="paidSectionsLocked ? 'pc-badge--pro-locked' : 'pc-badge--pro'">
-                {{ paidSectionsLocked ? 'Закрыто в бесплатном' : 'PRO активен' }}
-              </span>
-            </div>
-
-            <div class="pc-pro__grid">
-              <article
-                v-for="section in paidSectionRows"
-                :key="section.key"
-                class="pc-pro-card"
-                :class="{ 'pc-pro-card--locked': section.locked }"
-              >
-                <div class="pc-pro-card__head">
-                  <h3 class="pc-pro-card__title">{{ section.title }}</h3>
-                  <span v-if="section.locked" class="pc-pro-card__lock" aria-hidden="true">
-                    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                      <rect x="4" y="9" width="12" height="8" rx="2" />
-                      <path d="M7 9V6.5a3 3 0 0 1 6 0V9" />
-                    </svg>
-                  </span>
-                  <span v-else class="pc-badge pc-badge--pro">PRO</span>
+              <template v-if="taxesView || debtView">
+                <div class="pc-two-col">
+                  <div v-if="taxesView">
+                    <dl class="pc-info">
+                      <div class="pc-info__row">
+                        <dt>Год</dt>
+                        <dd>{{ taxesView.year ?? '—' }}</dd>
+                      </div>
+                      <div class="pc-info__row">
+                        <dt>Уплачено всего</dt>
+                        <dd>{{ taxesView.total !== null ? formatSummaryMoney(taxesView.total) : '—' }}</dd>
+                      </div>
+                      <div v-for="row in taxesView.rows" :key="row.key" class="pc-info__row">
+                        <dt>{{ row.label }}</dt>
+                        <dd>{{ formatSummaryMoney(row.value) }}</dd>
+                      </div>
+                      <div v-if="taxesView.modes.length" class="pc-info__row">
+                        <dt>Режим</dt>
+                        <dd>{{ taxesView.modes.join(', ') }}</dd>
+                      </div>
+                    </dl>
+                    <p v-if="taxesView.source" class="pc-block__note">Источник: {{ taxesView.source }}</p>
+                  </div>
+                  <div v-if="debtView">
+                    <h4 class="pc-subblock__title">Налоговый долг</h4>
+                    <p class="pc-big-number" :class="{ 'pc-negative': debtView.hasDebt }">
+                      {{ debtView.total !== null ? formatSummaryMoney(debtView.total) : '—' }}
+                    </p>
+                    <dl class="pc-info">
+                      <div v-for="row in debtView.rows" :key="row.label" class="pc-info__row">
+                        <dt>{{ row.label }}</dt>
+                        <dd>{{ formatSummaryMoney(row.value) }}</dd>
+                      </div>
+                      <div class="pc-info__row">
+                        <dt>На дату</dt>
+                        <dd>{{ formatDate(debtView.asOf) }}</dd>
+                      </div>
+                    </dl>
+                    <p v-if="debtView.source" class="pc-block__note">Источник: {{ debtView.source }}</p>
+                  </div>
                 </div>
+                <p class="pc-block__note">Отсутствие записи в реестре должников не означает отсутствие долга.</p>
+              </template>
+              <PartyNoDataNote v-else text="Нет данных по налогам" />
+            </section>
 
-                <p v-if="section.preview" class="pc-pro-card__preview">{{ section.preview }}</p>
-
-                <dl v-if="!section.locked && section.available && section.rows.length" class="pc-pro-card__dl">
-                  <div v-for="row in section.rows" :key="row.label" class="pc-pro-card__dl-row">
-                    <dt>{{ row.label }}</dt>
-                    <dd>{{ row.value }}</dd>
+            <!-- Сотрудники -->
+            <section id="pc-sec-headcount" data-nav-section class="pc-block" aria-labelledby="pc-h-headcount">
+              <div class="pc-block__head">
+                <h3 id="pc-h-headcount" class="pc-block__title">Сотрудники</h3>
+              </div>
+              <template v-if="headcountView">
+                <p class="pc-big-number">{{ formatNumber(headcountView.count) }}<span>чел.</span></p>
+                <dl class="pc-info">
+                  <div v-if="headcountView.year" class="pc-info__row">
+                    <dt>Год</dt>
+                    <dd>{{ headcountView.year }}</dd>
+                  </div>
+                  <div v-if="headcountView.source" class="pc-info__row">
+                    <dt>Источник</dt>
+                    <dd>{{ headcountView.source }}</dd>
                   </div>
                 </dl>
+                <p class="pc-block__note">Среднесписочная численность за {{ headcountView.year || 'последний доступный год' }} год.</p>
+              </template>
+              <PartyNoDataNote v-else text="Нет данных о численности" />
+            </section>
 
-                <NuxtLink v-if="section.locked" :to="upgradeUrl" class="pc-pro-card__cta">
-                  Открыть в PRO
-                  <span class="visually-hidden"> — {{ section.title }}</span>
-                  <span aria-hidden="true">→</span>
-                </NuxtLink>
-                <p v-else class="pc-pro-card__state" :class="{ 'pc-pro-card__state--ok': section.available && section.rows.length }">
-                  <template v-if="section.available && section.rows.length">
-                    Доступно по вашему тарифу
-                    <template v-if="section.updatedAt"> · {{ formatDate(section.updatedAt) }}</template>
-                  </template>
-                  <template v-else-if="section.available">
-                    Нет данных по доступным источникам
-                    <template v-if="section.updatedAt"> · {{ formatDate(section.updatedAt) }}</template>
-                  </template>
-                  <template v-else>
-                    Нет данных{{ section.reason ? `: ${section.reason}` : ' — источник не ответил' }}
-                  </template>
+            <!-- МСП -->
+            <section id="pc-sec-msp" data-nav-section class="pc-block" aria-labelledby="pc-h-msp">
+              <div class="pc-block__head">
+                <h3 id="pc-h-msp" class="pc-block__title">МСП</h3>
+              </div>
+              <template v-if="mspView">
+                <dl class="pc-info">
+                  <div class="pc-info__row">
+                    <dt>Категория</dt>
+                    <dd>{{ categoryLabel(mspView.category) }}</dd>
+                  </div>
+                  <div v-if="mspView.includedDate" class="pc-info__row">
+                    <dt>Включено в реестр</dt>
+                    <dd>{{ formatDate(mspView.includedDate) }}</dd>
+                  </div>
+                  <div v-if="mspView.renew !== null && mspView.renew !== undefined" class="pc-info__row">
+                    <dt>Обновление</dt>
+                    <dd>{{ mspView.renew ? 'есть' : 'нет' }}</dd>
+                  </div>
+                  <div v-if="mspView.source" class="pc-info__row">
+                    <dt>Источник</dt>
+                    <dd>{{ mspView.source }}</dd>
+                  </div>
+                </dl>
+              </template>
+              <PartyNoDataNote v-else text="Нет данных в реестре МСП" />
+            </section>
+
+            <!-- Руководитель -->
+            <section
+              v-if="hasSectionMap()"
+              id="pc-sec-manager"
+              data-nav-section
+              class="pc-block"
+              aria-labelledby="pc-h-manager"
+            >
+              <div class="pc-block__head">
+                <h3 id="pc-h-manager" class="pc-block__title">Руководитель</h3>
+              </div>
+              <template v-if="managerView">
+                <div class="pc-person-card">
+                  <p class="pc-person-card__name">{{ managerView.name }}</p>
+                  <p v-if="managerView.role" class="pc-person-card__role">{{ managerView.role }}</p>
+                  <dl class="pc-info">
+                    <div v-if="managerView.innfl" class="pc-info__row">
+                      <dt>ИНН</dt>
+                      <dd>{{ managerView.innfl }}</dd>
+                    </div>
+                    <div v-if="managerView.date" class="pc-info__row">
+                      <dt>Дата записи</dt>
+                      <dd>{{ managerView.date }}</dd>
+                    </div>
+                  </dl>
+                </div>
+              </template>
+              <PartyPaywallCard
+                v-else-if="isSectionLocked('egrul') || isSectionLocked('graph')"
+                :title="paywallReasonTitle('egrul')"
+                :preview="sectionPreview('egrul')"
+                :upgrade-url="upgradeUrl"
+              />
+              <PartyNoDataNote v-else text="Сведения о руководителе не найдены" :reason="sectionReason('egrul')" />
+            </section>
+
+            <!-- Учредители -->
+            <section
+              v-if="hasSectionMap()"
+              id="pc-sec-founders"
+              data-nav-section
+              class="pc-block"
+              aria-labelledby="pc-h-founders"
+            >
+              <div class="pc-block__head">
+                <h3 id="pc-h-founders" class="pc-block__title">Учредители</h3>
+                <span v-if="foundersView.length" class="pc-count">{{ foundersView.length }}</span>
+              </div>
+              <template v-if="foundersView.length">
+                <div class="pc-table-wrap" tabindex="0">
+                  <table class="pc-data-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Учредитель</th>
+                        <th scope="col">ИНН</th>
+                        <th scope="col">Тип</th>
+                        <th scope="col">Доля</th>
+                        <th scope="col">Сумма</th>
+                        <th scope="col">Дата</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="item in foundersView" :key="item.id">
+                        <th scope="row">{{ item.name }}</th>
+                        <td class="pc-mono">{{ item.innfl || '—' }}</td>
+                        <td>{{ item.type || '—' }}</td>
+                        <td>{{ item.share || '—' }}</td>
+                        <td>{{ item.amount || '—' }}</td>
+                        <td>{{ item.date || '—' }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </template>
+              <PartyPaywallCard
+                v-else-if="isSectionLocked('egrul') || isSectionLocked('graph')"
+                :title="paywallReasonTitle('graph')"
+                :preview="sectionPreview('graph')"
+                :upgrade-url="upgradeUrl"
+              />
+              <PartyNoDataNote v-else text="Сведения об учредителях не найдены" />
+            </section>
+
+            <!-- Связи -->
+            <section
+              v-if="hasSectionMap()"
+              id="pc-sec-graph"
+              data-nav-section
+              class="pc-block"
+              aria-labelledby="pc-h-graph"
+            >
+              <div class="pc-block__head">
+                <h3 id="pc-h-graph" class="pc-block__title">Связи</h3>
+                <span v-if="graphView?.total" class="pc-count">{{ graphView.total }}</span>
+              </div>
+              <template v-if="graphView">
+                <dl class="pc-info">
+                  <div v-if="graphView.manager" class="pc-info__row">
+                    <dt>Руководитель</dt>
+                    <dd>{{ graphView.manager }}</dd>
+                  </div>
+                  <div v-if="graphView.founders.length" class="pc-info__row">
+                    <dt>Учредители ({{ graphView.founders.length }})</dt>
+                    <dd>
+                      <ul class="pc-list">
+                        <li v-for="(item, idx) in graphView.founders" :key="`gf-${idx}`">{{ personLabel(item) }}</li>
+                      </ul>
+                    </dd>
+                  </div>
+                  <div v-if="graphView.predecessors.length" class="pc-info__row">
+                    <dt>Правопредшественники ({{ graphView.predecessors.length }})</dt>
+                    <dd>
+                      <ul class="pc-list">
+                        <li v-for="(item, idx) in graphView.predecessors" :key="`gp-${idx}`">{{ objectSummary(item) }}</li>
+                      </ul>
+                    </dd>
+                  </div>
+                  <div v-if="graphView.successors.length" class="pc-info__row">
+                    <dt>Правопреемники ({{ graphView.successors.length }})</dt>
+                    <dd>
+                      <ul class="pc-list">
+                        <li v-for="(item, idx) in graphView.successors" :key="`gs-${idx}`">{{ objectSummary(item) }}</li>
+                      </ul>
+                    </dd>
+                  </div>
+                </dl>
+                <p v-if="graphView.updatedAt" class="pc-block__note">
+                  Обновлено {{ formatDate(graphView.updatedAt) }}
                 </p>
-              </article>
-            </div>
+                <PartyNoDataNote v-if="!graphView.total" text="Связи не найдены" />
+              </template>
+              <PartyPaywallCard
+                v-else-if="isSectionLocked('graph')"
+                :title="paywallReasonTitle('graph')"
+                :preview="sectionPreview('graph')"
+                :upgrade-url="upgradeUrl"
+              />
+              <PartyNoDataNote v-else :reason="sectionReason('graph')" />
+            </section>
 
+            <!-- Лицензии -->
+            <section
+              v-if="hasSectionMap()"
+              id="pc-sec-licenses"
+              data-nav-section
+              class="pc-block"
+              aria-labelledby="pc-h-licenses"
+            >
+              <div class="pc-block__head">
+                <h3 id="pc-h-licenses" class="pc-block__title">Лицензии</h3>
+                <span v-if="licensesView?.count" class="pc-count">{{ licensesView.count }}</span>
+              </div>
+              <template v-if="licensesView">
+                <div v-if="licensesView.records.length" class="pc-table-wrap" tabindex="0">
+                  <table class="pc-data-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Номер</th>
+                        <th scope="col">Вид деятельности</th>
+                        <th scope="col">Орган</th>
+                        <th scope="col">С даты</th>
+                        <th scope="col">По дату</th>
+                        <th scope="col">Статус</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="(item, idx) in licensesView.records" :key="`${item.number}-${idx}`">
+                        <th scope="row">{{ item.number || '—' }}</th>
+                        <td>{{ item.activity || '—' }}</td>
+                        <td>{{ item.authority || '—' }}</td>
+                        <td>{{ item.from || '—' }}</td>
+                        <td>{{ item.to || '—' }}</td>
+                        <td>{{ item.status || '—' }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <PartyNoDataNote v-else text="Лицензии не найдены" />
+                <p v-if="licensesView.updatedAt" class="pc-block__note">
+                  Обновлено {{ formatDate(licensesView.updatedAt) }}
+                </p>
+              </template>
+              <PartyPaywallCard
+                v-else-if="isSectionLocked('licenses')"
+                :title="paywallReasonTitle('licenses')"
+                :preview="sectionPreview('licenses')"
+                :upgrade-url="upgradeUrl"
+              />
+              <PartyNoDataNote v-else :reason="sectionReason('licenses')" />
+            </section>
+
+            <!-- Санкции -->
+            <section
+              v-if="hasSectionMap()"
+              id="pc-sec-sanctions"
+              data-nav-section
+              class="pc-block"
+              aria-labelledby="pc-h-sanctions"
+            >
+              <div class="pc-block__head">
+                <h3 id="pc-h-sanctions" class="pc-block__title">Санкции</h3>
+                <span v-if="sanctionsView" class="pc-count">{{ sanctionsView.count }}</span>
+              </div>
+              <template v-if="sanctionsView">
+                <div v-if="sanctionsView.matches.length" class="pc-table-wrap" tabindex="0">
+                  <table class="pc-data-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Список</th>
+                        <th scope="col">Наименование</th>
+                        <th scope="col">Страна</th>
+                        <th scope="col">Программа</th>
+                        <th scope="col">Точность</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="(m, idx) in sanctionsView.matches" :key="idx">
+                        <th scope="row">{{ m.list || '—' }}</th>
+                        <td>{{ m.name || '—' }}</td>
+                        <td>{{ m.country || '—' }}</td>
+                        <td>{{ m.program || '—' }}</td>
+                        <td>{{ m.confidence || '—' }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p v-else class="pc-positive-note">Совпадений в санкционных списках не найдено.</p>
+                <p v-if="sanctionsView.updatedAt" class="pc-block__note">
+                  Обновлено {{ formatDate(sanctionsView.updatedAt) }}
+                </p>
+              </template>
+              <PartyPaywallCard
+                v-else-if="isSectionLocked('sanctions')"
+                :title="paywallReasonTitle('sanctions')"
+                :preview="sectionPreview('sanctions')"
+                :upgrade-url="upgradeUrl"
+              />
+              <PartyNoDataNote v-else :reason="sectionReason('sanctions')" />
+            </section>
+
+            <!-- ЦБ РФ -->
+            <section
+              v-if="hasSectionMap()"
+              id="pc-sec-cbr"
+              data-nav-section
+              class="pc-block"
+              aria-labelledby="pc-h-cbr"
+            >
+              <div class="pc-block__head">
+                <h3 id="pc-h-cbr" class="pc-block__title">ЦБ РФ</h3>
+                <span v-if="cbrView" class="pc-count">{{ cbrView.count }}</span>
+              </div>
+              <template v-if="cbrView">
+                <div v-if="cbrView.matches.length" class="pc-table-wrap" tabindex="0">
+                  <table class="pc-data-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Наименование</th>
+                        <th scope="col">ИНН</th>
+                        <th scope="col">Причина</th>
+                        <th scope="col">Дата</th>
+                        <th scope="col">Точность</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="(m, idx) in cbrView.matches" :key="idx">
+                        <th scope="row">{{ m.name || '—' }}</th>
+                        <td class="pc-mono">{{ m.inn || '—' }}</td>
+                        <td>{{ m.reason || '—' }}</td>
+                        <td>{{ m.date || '—' }}</td>
+                        <td>{{ m.confidence || '—' }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p v-else class="pc-positive-note">В предупреждающем списке ЦБ РФ не значится.</p>
+                <p v-if="cbrView.updatedAt" class="pc-block__note">
+                  Обновлено {{ formatDate(cbrView.updatedAt) }}
+                </p>
+              </template>
+              <PartyPaywallCard
+                v-else-if="isSectionLocked('cbr')"
+                :title="paywallReasonTitle('cbr')"
+                :preview="sectionPreview('cbr')"
+                :upgrade-url="upgradeUrl"
+              />
+              <PartyNoDataNote v-else :reason="sectionReason('cbr')" />
+            </section>
+
+            <!-- Проверки -->
+            <section
+              v-if="hasSectionMap()"
+              id="pc-sec-inspections"
+              data-nav-section
+              class="pc-block"
+              aria-labelledby="pc-h-inspections"
+            >
+              <div class="pc-block__head">
+                <h3 id="pc-h-inspections" class="pc-block__title">Проверки</h3>
+                <span v-if="inspectionsView" class="pc-count">{{ inspectionsView.count }}</span>
+              </div>
+              <template v-if="inspectionsView">
+                <div v-if="inspectionsView.records.length" class="pc-table-wrap" tabindex="0">
+                  <table class="pc-data-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Номер</th>
+                        <th scope="col">Орган</th>
+                        <th scope="col">Вид</th>
+                        <th scope="col">Статус</th>
+                        <th scope="col">Период</th>
+                        <th scope="col">Результат</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="(r, idx) in inspectionsView.records" :key="`${r.number}-${idx}`">
+                        <th scope="row">{{ r.number || '—' }}</th>
+                        <td>{{ r.authority || '—' }}</td>
+                        <td>{{ r.kind || '—' }}</td>
+                        <td>{{ r.status || '—' }}</td>
+                        <td>{{ r.dates || '—' }}</td>
+                        <td>{{ r.result || '—' }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p v-else class="pc-positive-note">Проверок не найдено.</p>
+                <p v-if="inspectionsView.updatedAt" class="pc-block__note">
+                  Обновлено {{ formatDate(inspectionsView.updatedAt) }}
+                </p>
+              </template>
+              <PartyPaywallCard
+                v-else-if="isSectionLocked('inspections')"
+                :title="paywallReasonTitle('inspections')"
+                :preview="sectionPreview('inspections')"
+                :upgrade-url="upgradeUrl"
+              />
+              <PartyNoDataNote v-else :reason="sectionReason('inspections')" />
+            </section>
+
+            <!-- Универсальные PRO-разделы -->
+            <template v-if="hasSectionMap()">
+              <section
+                v-for="sec in GENERIC_SECTIONS"
+                :id="sec.id"
+                :key="sec.key"
+                data-nav-section
+                class="pc-block"
+                :aria-labelledby="`pc-h-${sec.key}`"
+              >
+                <div class="pc-block__head">
+                  <h3 :id="`pc-h-${sec.key}`" class="pc-block__title">{{ sec.title }}</h3>
+                  <span v-if="genericViews[sec.key]?.count" class="pc-count">{{ genericViews[sec.key]?.count }}</span>
+                </div>
+                <template v-if="genericViews[sec.key]">
+                  <dl v-if="genericViews[sec.key]?.fields.length" class="pc-info">
+                    <div v-for="row in genericViews[sec.key]?.fields" :key="row.label" class="pc-info__row">
+                      <dt>{{ row.label }}</dt>
+                      <dd>{{ row.value }}</dd>
+                    </div>
+                  </dl>
+                  <div v-if="genericViews[sec.key]?.records.length" class="pc-record-list">
+                    <article
+                      v-for="(rec, idx) in genericViews[sec.key]?.records"
+                      :key="idx"
+                      class="pc-record"
+                    >
+                      <dl v-if="rec.rows.length" class="pc-info">
+                        <div v-for="row in rec.rows" :key="row.label" class="pc-info__row">
+                          <dt>{{ row.label }}</dt>
+                          <dd>{{ row.value }}</dd>
+                        </div>
+                      </dl>
+                      <p v-else class="pc-record__summary">{{ rec.summary }}</p>
+                    </article>
+                  </div>
+                  <p
+                    v-else-if="!(genericViews[sec.key]?.fields.length)"
+                    class="pc-positive-note"
+                  >{{ sec.empty }}</p>
+                  <p v-if="genericViews[sec.key]?.updatedAt" class="pc-block__note">
+                    Обновлено {{ formatDate(genericViews[sec.key]?.updatedAt || '') }}
+                  </p>
+                </template>
+                <PartyPaywallCard
+                  v-else-if="isSectionLocked(sec.key)"
+                  :title="paywallReasonTitle(sec.key)"
+                  :preview="sectionPreview(sec.key)"
+                  :upgrade-url="upgradeUrl"
+                />
+                <PartyNoDataNote v-else :reason="sectionReason(sec.key)" />
+              </section>
+            </template>
+
+            <!-- История изменений -->
+            <section
+              v-if="hasSectionMap()"
+              id="pc-sec-history"
+              data-nav-section
+              class="pc-block"
+              aria-labelledby="pc-h-history"
+            >
+              <div class="pc-block__head">
+                <h3 id="pc-h-history" class="pc-block__title">История изменений</h3>
+                <span v-if="historyView?.count" class="pc-count">{{ historyView.count }}</span>
+              </div>
+              <template v-if="historyView">
+                <div v-if="historyView.events.length" class="pc-table-wrap" tabindex="0">
+                  <table class="pc-data-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Дата</th>
+                        <th scope="col">Тип</th>
+                        <th scope="col">Изменение</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="(ev, idx) in historyView.events" :key="idx">
+                        <th scope="row">{{ ev.date }}</th>
+                        <td>{{ ev.type || '—' }}</td>
+                        <td>{{ ev.description || '—' }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <PartyNoDataNote v-else text="Изменений не найдено" />
+              </template>
+              <PartyPaywallCard
+                v-else-if="isSectionLocked('history')"
+                :title="paywallReasonTitle('history')"
+                :preview="sectionPreview('history')"
+                :upgrade-url="upgradeUrl"
+              />
+              <PartyNoDataNote v-else :reason="sectionReason('history')" />
+            </section>
+
+            <!-- Мониторинг -->
+            <section
+              v-if="hasSectionMap()"
+              id="pc-sec-monitoring"
+              data-nav-section
+              class="pc-block"
+              aria-labelledby="pc-h-monitoring"
+            >
+              <div class="pc-block__head">
+                <h3 id="pc-h-monitoring" class="pc-block__title">Мониторинг</h3>
+                <span v-if="monitoringView?.count" class="pc-count">{{ monitoringView.count }}</span>
+              </div>
+              <template v-if="monitoringView">
+                <div v-if="monitoringView.events.length" class="pc-table-wrap" tabindex="0">
+                  <table class="pc-data-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Дата</th>
+                        <th scope="col">Событие</th>
+                        <th scope="col">Описание</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="(ev, idx) in monitoringView.events" :key="idx">
+                        <th scope="row">{{ ev.date }}</th>
+                        <td>{{ ev.type || '—' }}</td>
+                        <td>{{ ev.description || '—' }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <PartyNoDataNote v-else text="Событий мониторинга нет" />
+              </template>
+              <PartyPaywallCard
+                v-else-if="isSectionLocked('monitoring')"
+                :title="paywallReasonTitle('monitoring')"
+                :preview="sectionPreview('monitoring')"
+                :upgrade-url="upgradeUrl"
+              />
+              <PartyNoDataNote v-else :reason="sectionReason('monitoring')" />
+            </section>
+
+            <!-- Полнота данных -->
+            <section id="pc-sec-completeness" data-nav-section class="pc-block pc-completeness" aria-labelledby="pc-completeness-title">
+              <div class="pc-block__head">
+                <h3 id="pc-completeness-title" class="pc-block__title pc-section__title">Полнота данных</h3>
+                <span class="pc-completeness__score">{{ completenessPercent }}%</span>
+              </div>
+              <div
+                class="pc-progress"
+                role="progressbar"
+                :aria-valuenow="completenessPercent"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                :aria-label="`Полнота данных ${completenessPercent}%`"
+              >
+                <span class="pc-progress__fill" :style="{ width: `${completenessPercent}%` }" />
+              </div>
+              <div class="pc-completeness__grid">
+                <div>
+                  <h4 class="pc-completeness__label">Доступно</h4>
+                  <ul class="pc-tags">
+                    <li v-for="name in result.completeness.available" :key="name" class="pc-tag pc-tag--on">{{ sourceLabel(name) }}</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4 class="pc-completeness__label">Нет в MVP</h4>
+                  <ul class="pc-tags">
+                    <li v-for="name in result.completeness.missing" :key="name" class="pc-tag">{{ sourceLabel(name) }}</li>
+                  </ul>
+                </div>
+              </div>
+              <details class="pc-sources">
+                <summary>Источники ({{ sourcesMatched.length }})</summary>
+                <ul class="pc-sources__list">
+                  <li v-for="source in sourcesMatched" :key="source.name" class="pc-sources__item">
+                    <span class="pc-sources__name">{{ sourceLabel(source.name) }}</span>
+                    <span class="pc-sources__state" :class="{ 'pc-sources__state--ok': source.matched }">
+                      {{ source.matched ? 'есть данные' : 'нет данных' }}
+                    </span>
+                    <span v-if="source.updated_at" class="pc-sources__date">{{ formatDate(source.updated_at) }}</span>
+                    <span v-else-if="source.error" class="pc-sources__date">{{ source.error }}</span>
+                  </li>
+                </ul>
+              </details>
+            </section>
+
+            <!-- Апселл -->
             <div v-if="paidSectionsLocked" class="pc-upsell">
               <div class="pc-upsell__text">
                 <h3 class="pc-upsell__title">Чем PRO отличается от бесплатной проверки</h3>
@@ -1879,49 +4168,11 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
                 <NuxtLink to="/pricing" class="pc-btn pc-btn--secondary">Сравнить тарифы</NuxtLink>
               </div>
             </div>
-          </section>
 
-          <section class="pc-completeness" aria-labelledby="pc-completeness-title">
-            <div class="pc-completeness__head">
-              <h3 id="pc-completeness-title" class="pc-section__title">Полнота данных</h3>
-              <span class="pc-completeness__score">{{ completenessPercent }}%</span>
+            <div class="pc-disclaimer">
+              <strong>Важно.</strong>
+              {{ result.disclaimer || 'Не является юридическим заключением; данные носят справочный характер.' }}
             </div>
-            <div class="pc-progress" role="progressbar" :aria-valuenow="completenessPercent" aria-valuemin="0" aria-valuemax="100" :aria-label="`Полнота данных ${completenessPercent}%`">
-              <span class="pc-progress__fill" :style="{ width: `${completenessPercent}%` }" />
-            </div>
-            <div class="pc-completeness__grid">
-              <div>
-                <h4 class="pc-completeness__label">Доступно</h4>
-                <ul class="pc-tags">
-                  <li v-for="name in result.completeness.available" :key="name" class="pc-tag pc-tag--on">{{ sourceLabel(name) }}</li>
-                </ul>
-              </div>
-              <div>
-                <h4 class="pc-completeness__label">Нет в MVP</h4>
-                <ul class="pc-tags">
-                  <li v-for="name in result.completeness.missing" :key="name" class="pc-tag">{{ sourceLabel(name) }}</li>
-                </ul>
-              </div>
-            </div>
-
-            <details class="pc-sources">
-              <summary>Источники ({{ sourcesMatched.length }})</summary>
-              <ul class="pc-sources__list">
-                <li v-for="source in sourcesMatched" :key="source.name" class="pc-sources__item">
-                  <span class="pc-sources__name">{{ sourceLabel(source.name) }}</span>
-                  <span class="pc-sources__state" :class="{ 'pc-sources__state--ok': source.matched }">
-                    {{ source.matched ? 'есть данные' : 'нет данных' }}
-                  </span>
-                  <span v-if="source.updated_at" class="pc-sources__date">{{ formatDate(source.updated_at) }}</span>
-                  <span v-else-if="source.error" class="pc-sources__date">{{ source.error }}</span>
-                </li>
-              </ul>
-            </details>
-          </section>
-
-          <div class="pc-disclaimer">
-            <strong>Важно.</strong>
-            {{ result.disclaimer || 'Не является юридическим заключением; данные носят справочный характер.' }}
           </div>
         </article>
       </div>
@@ -1934,12 +4185,12 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
             <p>Реестр МСП, бухгалтерская отчётность, уплаченные налоги, спецрежимы, численность и налоговая задолженность.</p>
           </div>
           <div class="pc-about__item">
-            <h3>Честный риск-профиль</h3>
-            <p>Правила версионируются, каждый риск содержит источник и evidence. Нет данных — значит «нет данных», а не ноль.</p>
+            <h3>Реквизиты и связи</h3>
+            <p>ЕГРЮЛ, коды Росстата, ОКВЭД, руководитель, учредители, контакты, история изменений и риск-флаги ФНС в PRO.</p>
           </div>
           <div class="pc-about__item">
-            <h3>Что ещё будет</h3>
-            <p>ЕГРЮЛ, суды, ФССП, банкротство и санкции — отдельные фазы. Контракт уже готов к их добавлению.</p>
+            <h3>Честный риск-профиль</h3>
+            <p>Правила версионируются, каждый риск содержит источник и evidence. Нет данных — значит «нет данных», а не ноль.</p>
           </div>
         </div>
       </section>
@@ -1964,7 +4215,7 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
 }
 
 .pc-hero {
-  max-width: 820px;
+  max-width: 860px;
   margin: 0 auto 26px;
   text-align: center;
 }
@@ -1979,7 +4230,7 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
 }
 
 .pc-hero__title {
-  font-size: clamp(2.1rem, 4vw, 3.1rem);
+  font-size: clamp(2rem, 4vw, 3rem);
   line-height: 1.08;
   letter-spacing: -0.03em;
   font-weight: 800;
@@ -1995,9 +4246,9 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
   text-wrap: balance;
 }
 
-/* ═══════════ Форма ═══════════ */
+/* ═══════════ Поисковая форма ═══════════ */
 .pc-panel {
-  max-width: 860px;
+  max-width: 920px;
   margin: 0 auto 22px;
   padding: 22px;
   background: var(--bg);
@@ -2020,11 +4271,16 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
   gap: 10px;
 }
 
-.pc-input {
+.pc-search {
+  position: relative;
   flex: 1;
   min-width: 0;
+}
+
+.pc-input {
+  width: 100%;
   height: 50px;
-  padding: 0 16px;
+  padding: 0 40px 0 16px;
   font-family: inherit;
   font-size: 16px;
   font-weight: 600;
@@ -2033,13 +4289,12 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
   border: 1px solid var(--line-strong);
   border-radius: 10px;
   outline: none;
-  font-variant-numeric: tabular-nums;
   transition: border-color var(--dur-fast) ease;
 }
 
 .pc-input::placeholder {
-  color: var(--text-mute);
   font-weight: 500;
+  color: var(--text-mute);
 }
 
 .pc-input:focus {
@@ -2049,8 +4304,83 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
 }
 
 .pc-input:disabled {
-  background: var(--bg-subtle);
   cursor: wait;
+  background: var(--bg-subtle);
+}
+
+.pc-search__spinner {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  border: 2px solid var(--line);
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  animation: pc-spin 0.7s linear infinite;
+}
+
+.pc-suggestions {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  max-height: 360px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+}
+
+.pc-suggestions__empty {
+  padding: 12px;
+  font-size: 13px;
+  color: var(--text-soft);
+}
+
+.pc-suggestions__item {
+  display: grid;
+  gap: 2px;
+  padding: 9px 10px;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: background var(--dur-fast) ease;
+}
+
+.pc-suggestions__item:hover,
+.pc-suggestions__item--active {
+  background: var(--brand-bg);
+}
+
+.pc-suggestions__title {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.pc-suggestions__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.pc-suggestions__sub {
+  overflow-wrap: anywhere;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--text-mute);
 }
 
 .pc-hint {
@@ -2077,10 +4407,10 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
   font-size: 13px;
   font-weight: 700;
   color: var(--brand);
+  cursor: pointer;
   background: transparent;
   border: 1px solid transparent;
   border-radius: 7px;
-  cursor: pointer;
   transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease;
 }
 
@@ -2144,8 +4474,8 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
   font-weight: 800;
   letter-spacing: 0.02em;
   line-height: 1.25;
-  border-radius: 999px;
   border: 1px solid transparent;
+  border-radius: 999px;
 }
 
 .pc-badge--ok {
@@ -2191,13 +4521,25 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
   font-size: 12.5px;
 }
 
+.pc-badge--pro {
+  color: var(--brand-hover);
+  background: var(--brand-bg);
+  border-color: var(--brand-soft);
+}
+
+.pc-badge--pro-locked {
+  color: var(--text-soft);
+  background: var(--bg-muted);
+  border-color: var(--line-strong);
+}
+
 /* ═══════════ Состояния ═══════════ */
 .pc-state {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
-  max-width: 860px;
+  max-width: 920px;
   margin: 0 auto;
   padding: 28px;
   background: var(--bg);
@@ -2269,29 +4611,32 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
   color: var(--text-soft);
 }
 
-/* ═══════════ Карточка ═══════════ */
+/* ═══════════ Карточка: шапка ═══════════ */
 .pc-card {
-  max-width: 1080px;
+  max-width: 1180px;
   margin: 0 auto;
-  overflow: hidden;
+  overflow: clip;
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 18px;
   box-shadow: var(--shadow-md);
 }
 
-.pc-card__head {
+.pc-company {
+  padding: 18px 22px 16px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--line);
+}
+
+.pc-company__top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
-  padding: 16px 22px;
-  background: var(--bg-subtle);
-  border-bottom: 1px solid var(--line);
 }
 
-.pc-card__badges {
+.pc-company__badges {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2306,17 +4651,26 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
   font-variant-numeric: tabular-nums;
 }
 
-.pc-identity {
-  padding: 20px 22px 0;
+.pc-company__identity {
+  margin-top: 12px;
 }
 
-.pc-identity__name {
+.pc-company__name {
   overflow-wrap: anywhere;
-  font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+  font-size: clamp(1.4rem, 2.6vw, 1.95rem);
   font-weight: 800;
-  line-height: 1.18;
+  line-height: 1.16;
   letter-spacing: -0.02em;
   color: var(--text);
+}
+
+.pc-company__full {
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-soft);
 }
 
 .pc-identity__meta {
@@ -2326,27 +4680,521 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
   color: var(--text-soft);
 }
 
-.pc-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 12px;
+.pc-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 18px;
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
 }
 
-.pc-chip {
-  padding: 3px 9px;
-  font-size: 12px;
+.pc-facts__item {
+  min-width: 0;
+}
+
+.pc-facts__item--wide {
+  grid-column: span 2;
+}
+
+.pc-facts dt {
+  font-size: 11px;
   font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+}
+
+.pc-facts dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.pc-company__locked-note {
+  margin-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+.pc-company__locked-note a {
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.pc-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.pc-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 11px;
+  color: inherit;
+  text-decoration: none;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+
+.pc-summary-card:hover {
+  background: var(--brand-bg);
+  border-color: var(--brand-soft);
+}
+
+.pc-summary-card__label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+}
+
+.pc-summary-card__value {
+  overflow-wrap: anywhere;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.pc-summary-card__hint {
+  overflow-wrap: anywhere;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--text-soft);
+}
+
+.pc-summary-card--ok .pc-summary-card__value { color: var(--ok); }
+.pc-summary-card--warn .pc-summary-card__value { color: var(--warn); }
+.pc-summary-card--bad .pc-summary-card__value { color: var(--bad); }
+
+.pc-summary-card--locked {
+  border-style: dashed;
+}
+
+.pc-summary-card--locked .pc-summary-card__value {
+  color: var(--text-mute);
+  font-weight: 700;
+}
+
+.pc-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pc-control {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+  min-height: 28px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  line-height: 1.3;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.pc-control__label {
+  color: var(--text-mute);
+}
+
+.pc-control__value {
+  font-weight: 700;
+  color: var(--text-soft);
+}
+
+.pc-control--ok .pc-control__value { color: var(--ok); }
+.pc-control--warn .pc-control__value { color: var(--warn); }
+.pc-control--bad { border-color: var(--bad); background: var(--bad-bg); }
+.pc-control--bad .pc-control__value { color: var(--bad); }
+
+/* ═══════════ Навигация по разделам ═══════════ */
+.pc-nav {
+  position: sticky;
+  top: 64px;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(6px);
+}
+
+.pc-nav__inner {
+  display: flex;
+  gap: 4px;
+  padding: 8px 14px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pc-nav__link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-soft);
+  text-decoration: none;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  transition: color var(--dur-fast) ease, background var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+
+.pc-nav__link:hover {
+  color: var(--brand);
+  background: var(--brand-bg);
+}
+
+.pc-nav__link--active {
+  color: var(--brand-hover);
+  background: var(--brand-bg);
+  border-color: var(--brand-soft);
+}
+
+.pc-nav__link--locked {
+  color: var(--text-mute);
+}
+
+.pc-nav__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  font-size: 10.5px;
+  font-weight: 800;
   color: var(--text-soft);
   background: var(--bg-muted);
   border-radius: 999px;
   font-variant-numeric: tabular-nums;
 }
 
-/* ═══════════ Риски ═══════════ */
+.pc-nav__link--active .pc-nav__count {
+  color: var(--brand-hover);
+  background: var(--brand-soft);
+}
+
+.pc-nav__lock {
+  flex: none;
+  color: var(--text-mute);
+}
+
+/* ═══════════ Тело карточки: секции ═══════════ */
+.pc-body {
+  display: grid;
+  gap: 4px;
+  padding: 6px 22px 22px;
+}
+
+.pc-block {
+  min-width: 0;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 128px;
+}
+
+.pc-block:last-child {
+  border-bottom: 0;
+}
+
+.pc-block__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.pc-block__title {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.pc-section__title {
+  font-size: 15px;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.pc-block__note {
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-mute);
+}
+
+.pc-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--text-soft);
+  background: var(--bg-muted);
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pc-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 24px;
+}
+
+.pc-info {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+
+.pc-info__row {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.42fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.pc-info__row:last-child {
+  border-bottom: 0;
+}
+
+.pc-info dt {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text-mute);
+}
+
+.pc-info dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.pc-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 28px;
+  align-items: start;
+}
+
+.pc-subblock {
+  margin-top: 16px;
+}
+
+.pc-subblock__title {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.pc-sublists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin-top: 12px;
+}
+
+.pc-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+}
+
+.pc-link-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pc-link-list a {
+  font-weight: 700;
+  color: var(--brand);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.pc-link-list a:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.pc-person-card {
+  padding: 14px 16px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.pc-person-card__name {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.pc-person-card__role {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-soft);
+}
+
+.pc-person-card .pc-info {
+  margin-top: 10px;
+}
+
+.pc-big-number {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.pc-big-number span {
+  margin-left: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-mute);
+}
+
+.pc-negative {
+  color: var(--bad);
+}
+
+.pc-empty {
+  padding: 4px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-mute);
+}
+
+.pc-positive-note {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ok);
+}
+
+/* ═══════════ Таблицы ═══════════ */
+.pc-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.pc-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  background: var(--bg);
+}
+
+.pc-data-table th,
+.pc-data-table td {
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.4;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.pc-data-table thead th {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+  white-space: nowrap;
+  background: var(--bg-subtle);
+}
+
+.pc-data-table tbody th {
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.pc-data-table tbody td {
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.pc-data-table tbody tr:last-child th,
+.pc-data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.pc-data-table--kv th {
+  width: 34%;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-mute);
+  background: var(--bg-subtle);
+}
+
+.pc-data-table--kv td {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.pc-mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ═══════════ Надёжность и флаги ═══════════ */
 .pc-risk {
-  margin: 18px 22px 0;
-  padding: 16px 18px;
+  padding: 14px 16px;
   background: var(--bg-subtle);
   border: 1px solid var(--line);
   border-left-width: 4px;
@@ -2358,39 +5206,24 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
 .pc-risk--bad { border-left-color: var(--bad); }
 .pc-risk--neutral { border-left-color: var(--line-strong); }
 
-.pc-risk__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.pc-risk__title {
-  font-size: 16px;
-  font-weight: 800;
-  color: var(--text);
-}
-
 .pc-risk__desc {
-  margin-top: 4px;
   font-size: 14px;
   line-height: 1.5;
   color: var(--text-soft);
 }
 
 .pc-risk__empty {
-  margin-top: 10px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--ok);
+  margin-top: 8px;
+  font-size: 13.5px;
   font-weight: 600;
+  line-height: 1.45;
+  color: var(--ok);
 }
 
 .pc-risks {
   display: grid;
   gap: 10px;
-  margin: 14px 0 0;
+  margin: 12px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -2448,296 +5281,91 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
 .pc-evidence dt { font-weight: 600; }
 .pc-evidence dd { margin: 0; font-variant-numeric: tabular-nums; }
 
-/* ═══════════ Секции ═══════════ */
-.pc-sections {
+.pc-flags-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  padding: 18px 22px 0;
-}
-
-.pc-section {
-  min-width: 0;
-  padding: 14px 16px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-
-.pc-section__title {
-  margin-bottom: 8px;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-mute);
-}
-
-.pc-dl {
-  display: grid;
-  gap: 7px;
-  margin: 0;
-}
-
-.pc-dl__row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
-  align-items: baseline;
-}
-
-.pc-dl__row--wide {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.pc-dl dt {
-  font-size: 12px;
-  line-height: 1.35;
-  color: var(--text-mute);
-}
-
-.pc-dl dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-  font-size: 13.5px;
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--text);
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.pc-dl__row--wide dd {
-  text-align: left;
-}
-
-.pc-empty {
-  padding: 6px 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-mute);
-}
-
-.pc-section__note {
-  margin-top: 8px;
-  font-size: 11.5px;
-  line-height: 1.45;
-  color: var(--text-mute);
-}
-
-.pc-big-number {
-  font-size: 24px;
-  font-weight: 800;
-  line-height: 1.15;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-
-.pc-big-number span {
-  margin-left: 5px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-mute);
-}
-
-.pc-negative {
-  color: var(--bad);
-}
-
-.pc-table-wrap {
-  overflow-x: auto;
-}
-
-.pc-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12px;
-}
-
-.pc-table th,
-.pc-table td {
-  padding: 6px 6px 6px 0;
-  text-align: right;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.pc-table thead th {
-  padding-bottom: 4px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--text-mute);
-  border-bottom: 1px solid var(--line);
-}
-
-.pc-table tbody th {
-  text-align: left;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.pc-table tbody td {
-  color: var(--text-soft);
-}
-
-/* ═══════════ PRO-блоки ═══════════ */
-.pc-badge--pro {
-  color: var(--brand-hover);
-  background: var(--brand-bg);
-  border-color: var(--brand-soft);
-}
-
-.pc-badge--pro-locked {
-  color: var(--text-soft);
-  background: var(--bg-muted);
-  border-color: var(--line-strong);
-}
-
-.pc-pro {
-  margin: 18px 22px 0;
-  padding: 16px 18px;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-
-.pc-pro__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px 16px;
-}
-
-.pc-pro__title {
-  font-size: 16px;
-  font-weight: 800;
-  line-height: 1.25;
-  color: var(--text);
-}
-
-.pc-pro__lead {
-  max-width: 70ch;
-  margin-top: 4px;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--text-soft);
-}
-
-.pc-pro__grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
-  align-items: start;
-  margin-top: 14px;
 }
 
-.pc-pro-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.pc-flags-col {
   min-width: 0;
   padding: 12px 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-top-width: 3px;
+  border-radius: 10px;
+}
+
+.pc-flags-col--ok { border-top-color: var(--ok); }
+.pc-flags-col--warn { border-top-color: var(--warn); }
+.pc-flags-col--bad { border-top-color: var(--bad); }
+
+.pc-flags-col__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.pc-flags-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pc-flag {
+  display: grid;
+  gap: 1px;
+  padding: 7px 9px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.pc-flag__title {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.pc-flag__value {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-soft);
+}
+
+.pc-support {
+  margin-top: 12px;
+}
+
+/* ═══════════ Универсальные записи ═══════════ */
+.pc-record-list {
+  display: grid;
+  gap: 8px;
+}
+
+.pc-record {
+  padding: 10px 12px;
   background: var(--bg-subtle);
   border: 1px solid var(--line);
   border-radius: 10px;
 }
 
-.pc-pro-card--locked {
-  border-style: dashed;
-}
-
-.pc-pro-card__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.pc-pro-card__title {
-  font-size: 13.5px;
-  font-weight: 800;
-  line-height: 1.3;
-  color: var(--text);
-}
-
-.pc-pro-card__lock {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  color: var(--text-mute);
-  background: var(--bg-muted);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-
-.pc-pro-card__preview {
-  flex: 1;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--text-soft);
-}
-
-.pc-pro-card__dl {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-}
-
-.pc-pro-card__dl-row {
-  display: grid;
-  gap: 1px;
-}
-
-.pc-pro-card__dl dt {
-  font-size: 11px;
-  line-height: 1.3;
-  color: var(--text-mute);
-}
-
-.pc-pro-card__dl dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--text);
-}
-
-.pc-pro-card__cta {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: 5px;
-  min-height: 34px;
-  margin-top: 2px;
+.pc-record__summary {
   font-size: 13px;
-  font-weight: 700;
-  color: var(--brand);
-  text-decoration: none;
+  line-height: 1.45;
+  color: var(--text);
 }
 
-.pc-pro-card__cta:hover {
-  color: var(--brand-hover);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.pc-pro-card__state {
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--text-mute);
-}
-
-.pc-pro-card__state--ok {
-  color: var(--ok);
-}
-
+/* ═══════════ Апселл ═══════════ */
 .pc-upsell {
   display: flex;
   flex-wrap: wrap;
@@ -2748,7 +5376,7 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
   padding: 14px 16px;
   background: var(--brand-bg);
   border: 1px solid var(--brand-soft);
-  border-radius: 10px;
+  border-radius: 12px;
 }
 
 .pc-upsell__text {
@@ -2807,21 +5435,6 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
 }
 
 /* ═══════════ Полнота и источники ═══════════ */
-.pc-completeness {
-  margin: 18px 22px 0;
-  padding: 16px 18px;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-
-.pc-completeness__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-}
-
 .pc-completeness__score {
   font-size: 18px;
   font-weight: 800;
@@ -2918,7 +5531,7 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
 .pc-sources__date { margin-left: auto; color: var(--text-mute); font-variant-numeric: tabular-nums; }
 
 .pc-disclaimer {
-  margin: 18px 22px 22px;
+  margin-top: 10px;
   padding: 12px 14px;
   font-size: 12.5px;
   line-height: 1.5;
@@ -2931,7 +5544,7 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
 
 /* ═══════════ Нижние секции ═══════════ */
 .pc-about {
-  max-width: 1080px;
+  max-width: 1180px;
   margin: 52px auto 0;
 }
 
@@ -2975,7 +5588,7 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
   align-items: center;
   justify-content: space-between;
   gap: 18px 24px;
-  max-width: 1080px;
+  max-width: 1180px;
   margin: 26px auto 0;
   padding: 24px 28px;
   background: var(--bg-subtle);
@@ -3012,8 +5625,12 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
   outline-offset: 2px;
 }
 
-@media (max-width: 900px) {
-  .pc-sections {
+@media (max-width: 1000px) {
+  .pc-summary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pc-facts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -3026,7 +5643,7 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
   }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 760px) {
   .pc {
     padding: 20px 0 48px;
   }
@@ -3045,41 +5662,66 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
 
   .pc-input {
     height: 48px;
+    font-size: 15px;
   }
 
-  .pc-sections,
-  .pc-pro__grid,
+  .pc-company {
+    padding: 16px;
+  }
+
+  .pc-card__checked {
+    text-align: left;
+  }
+
+  .pc-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pc-facts__item--wide {
+    grid-column: auto;
+  }
+
+  .pc-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pc-nav {
+    top: 64px;
+  }
+
+  .pc-nav__inner {
+    padding: 8px 10px;
+  }
+
+  .pc-body {
+    padding: 4px 16px 18px;
+  }
+
+  .pc-block {
+    padding: 16px 0;
+    scroll-margin-top: 122px;
+  }
+
+  .pc-info-grid,
+  .pc-two-col,
+  .pc-sublists,
+  .pc-flags-grid,
   .pc-about__grid,
   .pc-completeness__grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .pc-sections {
-    padding-right: 16px;
-    padding-left: 16px;
+  .pc-info__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
   }
 
-  .pc-identity,
-  .pc-risk,
-  .pc-pro,
-  .pc-completeness,
-  .pc-disclaimer {
-    margin-right: 16px;
-    margin-left: 16px;
+  .pc-data-table {
+    min-width: 560px;
   }
 
-  .pc-identity {
-    padding-right: 0;
-    padding-left: 0;
-  }
-
-  .pc-card__head {
-    padding-right: 16px;
-    padding-left: 16px;
-  }
-
-  .pc-card__checked {
-    text-align: left;
+  .pc-data-table--kv {
+    min-width: 0;
   }
 
   .pc-idle-list {
@@ -3104,13 +5746,16 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pc-spinner {
+  .pc-spinner,
+  .pc-search__spinner {
     animation: none;
   }
 
   .pc-input,
   .pc-btn,
-  .pc-example {
+  .pc-example,
+  .pc-summary-card,
+  .pc-nav__link {
     transition: none;
   }
 }
