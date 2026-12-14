@@ -110,18 +110,24 @@ interface Completeness {
   missing: string[]
 }
 
-// PRO-секция ответа: free получает locked+preview без значений, PRO — данные.
-// Поля values намеренно не описаны: web не выдумывает платные данные и
-// показывает только то, что сервер положил в preview/available.
+// PRO-секция ответа: free получает locked+preview без значений, PRO — data.
+// Web показывает только то, что положил сервер: preview для locked и data
+// для открытых секций.
 interface PaidSection {
   locked?: boolean
   available?: boolean
   preview?: string
+  data?: Record<string, unknown> | null
 }
 
 interface UpgradeInfo {
   plan?: string
   url?: string
+}
+
+interface PaidRow {
+  label: string
+  value: string
 }
 
 interface PartyCheck {
@@ -148,6 +154,7 @@ interface PartyCheck {
 type DemoKey = 'clean' | 'medium' | 'high' | 'pro'
 
 const route = useRoute()
+const { accessToken } = useAuth()
 
 const query = ref('')
 const result = ref<PartyCheck | null>(null)
@@ -155,6 +162,7 @@ const pageStatus = ref<SectionStatus>('idle')
 const errorTitle = ref('')
 const errorMessage = ref('')
 const errorHint = ref('')
+const errorAction = ref<'pro' | null>(null)
 const isDemo = ref(false)
 const responseMs = ref<number | null>(null)
 const lastRequest = ref<{ kind: 'inn' | 'ogrn'; value: string } | null>(null)
@@ -163,7 +171,7 @@ let controller: AbortController | null = null
 
 class RequestError extends Error {
   constructor(
-    readonly kind: 'badRequest' | 'notFound' | 'unavailable' | 'network' | 'unknown',
+    readonly kind: 'badRequest' | 'notFound' | 'unavailable' | 'paymentRequired' | 'network' | 'unknown',
     message: string,
     readonly hint = '',
   ) {
@@ -223,16 +231,57 @@ const FREE_SECTIONS: Record<string, PaidSection> = {
   monitoring: { locked: true, preview: 'Мониторинг изменений доступен в PRO' },
 }
 
-// PRO-ответ: блоки открыты; preview — общее описание состава, без выдуманных сумм.
+// PRO-ответ: блоки открыты; data — те же поля, что присылает suggestions.
 const PRO_SECTIONS: Record<string, PaidSection> = {
-  egrul: { locked: false, available: true, preview: 'Адрес, КПП, руководитель, учредители и филиалы' },
-  graph: { locked: false, available: true, preview: 'Учредители, общие адреса, аффилированность' },
-  courts: { locked: false, available: false, preview: 'Источник судов не ответил' },
-  enforcement: { locked: false, available: true, preview: 'Исполнительные производства' },
-  bankruptcy: { locked: false, available: true, preview: 'Федресурс и РНП ФАС' },
-  licenses: { locked: false, available: true, preview: 'Действующие лицензии' },
-  contacts: { locked: false, available: true, preview: 'Телефоны, email и сайты' },
-  monitoring: { locked: false, available: true, preview: 'Изменения и выгрузки' },
+  egrul: {
+    locked: false,
+    available: true,
+    data: {
+      kpp: '770101001',
+      status: 'Действующее',
+      address: 'г. Москва, ул. Примерная, д. 1',
+      manager: { name: 'Иванов Иван Иванович', role: 'Генеральный директор' },
+      founders: [
+        { name: 'Иванов Иван Иванович', innfl: '770101001001', share: '10000' },
+      ],
+      history: [{ type: 'Руководитель' }, { type: 'Адрес' }],
+      source: 'apifns',
+      updated_at: '2026-12-13T12:00:00Z',
+    },
+  },
+  graph: {
+    locked: false,
+    available: true,
+    data: {
+      manager: { name: 'Иванов Иван Иванович', role: 'Генеральный директор' },
+      founders: [
+        { name: 'Иванов Иван Иванович', innfl: '770101001001', share: '10000' },
+      ],
+      source: 'apifns',
+    },
+  },
+  courts: { locked: false, available: false },
+  enforcement: { locked: false, available: false },
+  bankruptcy: { locked: false, available: false },
+  licenses: { locked: false, available: false },
+  contacts: {
+    locked: false,
+    available: true,
+    data: {
+      count: 1,
+      records: [{ 'Телефон': ['+7 495 000-00-00'], 'e-mail': ['info@example.ru'], 'Сайт': ['example.ru'] }],
+      source: 'apifns',
+    },
+  },
+  monitoring: {
+    locked: false,
+    available: true,
+    data: {
+      count: 2,
+      events: [{ type: '2026-12-01' }, { type: '2026-11-01' }],
+      source: 'apifns',
+    },
+  },
 }
 
 const TAX_MODE_LABELS: Record<string, string> = {
@@ -559,10 +608,11 @@ function onQueryInput(event: Event) {
   if (target.value !== digits) target.value = digits
 }
 
-function setError(title: string, message: string, hint = '') {
+function setError(title: string, message: string, hint = '', action: 'pro' | null = null) {
   errorTitle.value = title
   errorMessage.value = message
   errorHint.value = hint
+  errorAction.value = action
   pageStatus.value = 'error'
 }
 
@@ -587,14 +637,19 @@ async function runCheck(raw: string) {
   errorTitle.value = ''
   errorMessage.value = ''
   errorHint.value = ''
+  errorAction.value = null
   responseMs.value = null
   pageStatus.value = 'loading'
 
   try {
     const params = new URLSearchParams({ [validated.kind]: validated.value })
+    // JWT из cookie: gateway по нему определяет план (FREE / PRO_START / ...).
+    // Без токена gateway отдаёт FREE-ответ с locked-секциями.
+    const headers: Record<string, string> = { Accept: 'application/json' }
+    if (accessToken.value) headers.Authorization = `Bearer ${accessToken.value}`
     const response = await fetch(`/api/v1/party/check?${params.toString()}`, {
       signal: localController.signal,
-      headers: { Accept: 'application/json' },
+      headers,
     })
 
     if (!response.ok) {
@@ -603,6 +658,9 @@ async function runCheck(raw: string) {
       }
       if (response.status === 404) {
         throw new RequestError('notFound', 'Контрагент не найден в доступных источниках.', 'Проверьте ИНН/ОГРН или попробуйте позже: часть источников обновляется раз в месяц.')
+      }
+      if (response.status === 402) {
+        throw new RequestError('paymentRequired', 'Пакет PRO-проверок на этот месяц закончился, а на балансе недостаточно средств для оплаты дополнительных проверок.', 'Пополните баланс в личном кабинете или выберите тариф PRO — тогда проверка снова откроет все блоки.')
       }
       if (response.status === 502 || response.status === 503 || response.status === 504) {
         throw new RequestError('unavailable', 'Сервис проверки временно недоступен.', 'Попробуйте ещё раз через минуту.')
@@ -625,9 +683,16 @@ async function runCheck(raw: string) {
     if (localController.signal.aborted) return
     if (error instanceof RequestError) {
       setError(
-        error.kind === 'notFound' ? 'Контрагент не найден' : error.kind === 'unavailable' ? 'Сервис недоступен' : 'Не удалось выполнить проверку',
+        error.kind === 'notFound'
+          ? 'Контрагент не найден'
+          : error.kind === 'unavailable'
+            ? 'Сервис недоступен'
+            : error.kind === 'paymentRequired'
+              ? 'Лимит PRO-проверок исчерпан'
+              : 'Не удалось выполнить проверку',
         error.message,
         error.hint,
+        error.kind === 'paymentRequired' ? 'pro' : null,
       )
       return
     }
@@ -663,6 +728,7 @@ function applyDemo(key: DemoKey) {
   errorTitle.value = ''
   errorMessage.value = ''
   errorHint.value = ''
+  errorAction.value = null
   pageStatus.value = 'success'
 }
 
@@ -800,6 +866,89 @@ const completenessPercent = computed(() => {
 
 const sourcesMatched = computed(() => result.value?.sources ?? [])
 
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : null
+}
+
+function formatShare(value: unknown): string {
+  const n = typeof value === 'number' ? value : Number(String(value))
+  if (!Number.isFinite(n)) return String(value)
+  // В ЕГРЮЛ доля приходит в сотых долях процента: 10000 => 100%, 5000 => 50%.
+  return `${Number.isInteger(n) ? n / 100 : n}%`
+}
+
+function personLabel(value: unknown): string {
+  const rec = asRecord(value)
+  if (!rec) return value == null ? '' : String(value)
+  const parts: string[] = []
+  if (typeof rec.name === 'string' && rec.name) parts.push(rec.name)
+  if (typeof rec.role === 'string' && rec.role) parts.push(`(${rec.role})`)
+  if (typeof rec.innfl === 'string' && rec.innfl) parts.push(`ИНН ${rec.innfl}`)
+  if (rec.share !== null && rec.share !== undefined) parts.push(`доля ${formatShare(rec.share)}`)
+  return parts.join(' ')
+}
+
+function recordsSummary(records: unknown): string {
+  if (!Array.isArray(records)) return ''
+  const parts: string[] = []
+  for (const item of records) {
+    const rec = asRecord(item)
+    if (!rec) continue
+    for (const [key, raw] of Object.entries(rec)) {
+      const value = Array.isArray(raw) ? raw.map(v => String(v)).join(', ') : String(raw ?? '')
+      if (value) parts.push(`${key}: ${value}`)
+    }
+  }
+  return parts.join('; ')
+}
+
+function paidSectionView(key: string, data: Record<string, unknown> | null) {
+  if (!data) return { rows: [] as PaidRow[], updatedAt: '' }
+  const rows: PaidRow[] = []
+  const push = (label: string, value: unknown) => {
+    if (value === null || value === undefined || value === '') return
+    const text = Array.isArray(value)
+      ? value.map(item => (typeof item === 'object' && item !== null ? personLabel(item) : String(item))).filter(Boolean).join('; ')
+      : (typeof value === 'object' ? personLabel(value) : String(value))
+    if (text) rows.push({ label, value: text })
+  }
+
+  if (key === 'egrul') {
+    push('КПП', data.kpp)
+    push('Статус', data.status)
+    push('Адрес', data.address)
+    push('ОКВЭД', data.okved)
+    push('Руководитель', data.manager)
+    const founders = Array.isArray(data.founders) ? data.founders : []
+    if (founders.length) rows.push({ label: 'Учредители', value: founders.map(personLabel).filter(Boolean).join('; ') })
+    const history = Array.isArray(data.history) ? data.history : []
+    if (history.length) rows.push({ label: 'История изменений', value: `${history.length} записей` })
+  } else if (key === 'graph') {
+    push('Руководитель', data.manager)
+    const founders = Array.isArray(data.founders) ? data.founders : []
+    if (founders.length) rows.push({ label: 'Учредители', value: founders.map(personLabel).filter(Boolean).join('; ') })
+  } else if (key === 'contacts') {
+    const summary = recordsSummary(data.records)
+    if (summary) rows.push({ label: 'Контакты', value: summary })
+  } else if (key === 'monitoring') {
+    const count = data.count ?? (Array.isArray(data.events) ? data.events.length : undefined)
+    if (count !== null && count !== undefined) rows.push({ label: 'Событий', value: String(count) })
+  } else {
+    for (const [field, raw] of Object.entries(data)) {
+      if (['source', 'updated_at', 'history', 'records', 'events'].includes(field)) continue
+      if (raw !== null && typeof raw === 'object') continue
+      push(field, raw)
+    }
+  }
+
+  return {
+    rows,
+    updatedAt: typeof data.updated_at === 'string' ? data.updated_at : '',
+  }
+}
+
 // PRO-блоки рендерим только если сервер прислал sections. Legacy-ответ без
 // sections не получает выдуманных замков и выглядит как раньше.
 const paidSectionRows = computed(() => {
@@ -809,12 +958,17 @@ const paidSectionRows = computed(() => {
     .filter(meta => map[meta.key])
     .map((meta) => {
       const section = map[meta.key] as PaidSection
+      const locked = section.locked === true
+      const data = asRecord(section.data)
+      const view = paidSectionView(meta.key, data)
       return {
         key: meta.key,
         title: meta.title,
-        locked: section.locked === true,
+        locked,
         available: section.available !== false,
-        preview: section.preview?.trim() || meta.fallback,
+        preview: section.preview?.trim() || (locked ? meta.fallback : ''),
+        rows: view.rows,
+        updatedAt: view.updatedAt,
       }
     })
 })
@@ -887,7 +1041,10 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
           <h2 class="pc-state__title">{{ errorTitle }}</h2>
           <p class="pc-state__text">{{ errorMessage }}</p>
           <p v-if="errorHint" id="pc-error-hint" class="pc-state__hint">{{ errorHint }}</p>
-          <button v-if="lastRequest" type="button" class="pc-btn pc-btn--secondary" @click="repeat">Повторить</button>
+          <div v-if="lastRequest || errorAction === 'pro'" class="pc-state__actions">
+            <NuxtLink v-if="errorAction === 'pro'" to="/pricing#pro" class="pc-btn pc-btn--primary">Открыть тарифы PRO</NuxtLink>
+            <button v-if="lastRequest" type="button" class="pc-btn pc-btn--secondary" @click="repeat">Повторить</button>
+          </div>
         </div>
 
         <!-- Idle -->
@@ -1161,7 +1318,14 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
                   <span v-else class="pc-badge pc-badge--pro">PRO</span>
                 </div>
 
-                <p class="pc-pro-card__preview">{{ section.preview }}</p>
+                <p v-if="section.preview" class="pc-pro-card__preview">{{ section.preview }}</p>
+
+                <dl v-if="!section.locked && section.available && section.rows.length" class="pc-pro-card__dl">
+                  <div v-for="row in section.rows" :key="row.label" class="pc-pro-card__dl-row">
+                    <dt>{{ row.label }}</dt>
+                    <dd>{{ row.value }}</dd>
+                  </div>
+                </dl>
 
                 <NuxtLink v-if="section.locked" :to="upgradeUrl" class="pc-pro-card__cta">
                   Открыть в PRO
@@ -1169,7 +1333,11 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
                   <span aria-hidden="true">→</span>
                 </NuxtLink>
                 <p v-else class="pc-pro-card__state" :class="{ 'pc-pro-card__state--ok': section.available }">
-                  {{ section.available ? 'Доступно по вашему тарифу' : 'Источник не ответил — данные появятся позже' }}
+                  <template v-if="section.available">
+                    Доступно по вашему тарифу
+                    <template v-if="section.updatedAt"> · {{ formatDate(section.updatedAt) }}</template>
+                  </template>
+                  <template v-else>Источник не ответил — данные появятся позже</template>
                 </p>
               </article>
             </div>
@@ -1568,6 +1736,13 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
   color: var(--text-mute);
 }
 
+.pc-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
 .pc-spinner {
   width: 26px;
   height: 26px;
@@ -1949,6 +2124,7 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
+  align-items: start;
   margin-top: 14px;
 }
 
@@ -1998,6 +2174,32 @@ const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
   font-size: 12.5px;
   line-height: 1.45;
   color: var(--text-soft);
+}
+
+.pc-pro-card__dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.pc-pro-card__dl-row {
+  display: grid;
+  gap: 1px;
+}
+
+.pc-pro-card__dl dt {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--text-mute);
+}
+
+.pc-pro-card__dl dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
 }
 
 .pc-pro-card__cta {
