@@ -694,8 +694,8 @@ onBeforeUnmount(() => {
   <div class="ls">
     <!-- 1. Hero как у Rusprofile: деловой фон, заголовок, форма проверки, иконки -->
     <section class="ls-hero" aria-labelledby="ls-title">
-      <img class="ls-hero__decor ls-hero__decor--left" src="/img/rusprofile-like/hero-left.png" alt="" aria-hidden="true" />
-      <img class="ls-hero__decor ls-hero__decor--right" src="/img/rusprofile-like/hero-right.png" alt="" aria-hidden="true" />
+      <img class="ls-hero__decor ls-hero__decor--left" src="/img/hero/hero-left.svg" alt="" aria-hidden="true" />
+      <img class="ls-hero__decor ls-hero__decor--right" src="/img/hero/hero-right.svg" alt="" aria-hidden="true" />
       <div class="container ls-hero__inner">
         <p class="ls-eyebrow"><UIcon name="i-lucide-shield-check" aria-hidden="true" />Проверка контрагентов</p>
         <h1 id="ls-title" class="ls-title">Проверка контрагента по ИНН, ОГРН или названию</h1>
