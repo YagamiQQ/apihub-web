@@ -97,19 +97,19 @@ const sourceDate = computed(() => {
       <PartyFinanceChart
         v-if="revenuePoints.length"
         id="finance-chart-revenue"
-        title="Динамика выручки, ₽"
+        title="Выручка по годам, ₽"
         :points="revenuePoints"
       />
       <PartyFinanceChart
         v-if="profitPoints.length"
         id="finance-chart-profit"
-        title="Динамика прибыли, ₽"
+        title="Прибыль по годам, ₽"
         :points="profitPoints"
       />
       <PartyFinanceChart
         v-if="debtPoints.length"
         id="finance-chart-debt"
-        title="Динамика долгов, ₽"
+        title="Долги по годам, ₽"
         :points="debtPoints"
       />
     </div>
@@ -160,7 +160,7 @@ const sourceDate = computed(() => {
     </div>
 
     <p class="pfs__note">
-      Графики построены только по фактическим значениям БФО за указанные годы, без прогнозов и сглаживания.
+      Диаграммы построены только по фактическим значениям БФО за указанные годы, без прогнозов и сглаживания.
       Таблица содержит те же значения и является доступной альтернативой графикам.
     </p>
   </div>
