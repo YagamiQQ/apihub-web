@@ -1,0 +1,3769 @@
+{
+  "generatedAt": "2026-12-15T12:59:22.152Z",
+  "base": "http://127.0.0.1:3001",
+  "metrics": [
+    {
+      "state": "full-pro",
+      "viewport": "1440",
+      "path": "/party/7721581040",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
+      "nav": {
+        "position": "sticky",
+        "top": 936,
+        "links": 17,
+        "counterTexts": [
+          {
+            "href": "#summary",
+            "text": "Сводка1"
+          },
+          {
+            "href": "#egrul",
+            "text": "Реквизиты1"
+          },
+          {
+            "href": "#risks",
+            "text": "Риски и надёжность1"
+          },
+          {
+            "href": "#finance",
+            "text": "Финансы2"
+          },
+          {
+            "href": "#taxes",
+            "text": "Налоги3"
+          },
+          {
+            "href": "#courts",
+            "text": "Суды2"
+          },
+          {
+            "href": "#fssp",
+            "text": "Исполнительные производства1"
+          },
+          {
+            "href": "#bankruptcy",
+            "text": "Банкротство0"
+          },
+          {
+            "href": "#inspections",
+            "text": "Проверки1"
+          },
+          {
+            "href": "#contracts",
+            "text": "Госзакупки3"
+          },
+          {
+            "href": "#rnp",
+            "text": "РНП0"
+          },
+          {
+            "href": "#licenses",
+            "text": "Лицензии1"
+          },
+          {
+            "href": "#rosstat",
+            "text": "Коды статистики6"
+          },
+          {
+            "href": "#registries",
+            "text": "Прочие реестрынет данных"
+          },
+          {
+            "href": "#relations",
+            "text": "Связинет данных"
+          },
+          {
+            "href": "#events",
+            "text": "Историянет данных"
+          },
+          {
+            "href": "#sources",
+            "text": "Источники и методология15"
+          }
+        ],
+        "listOverflowX": "visible"
+      },
+      "headerHeight": 65,
+      "facts": [
+        {
+          "key": "finance",
+          "state": "has-data",
+          "text": "Выручка273 627 000 ₽за 2025 год Бухгалтерская отчётность (ГИР БО)обновлено13.12.2026"
+        },
+        {
+          "key": "courts",
+          "state": "has-data",
+          "text": "Суды2 делаСумма исков: 1 790 000 ₽ Арбитражные дела (КАД)обновлено14.12.2026"
+        },
+        {
+          "key": "fssp",
+          "state": "has-data",
+          "text": "Исполнительные производства1 производствоНа сумму 120 000 ₽ ФССП Россииобновлено14.12.2026"
+        },
+        {
+          "key": "bankruptcy",
+          "state": "has-data",
+          "text": "БанкротствоНе обнаруженоСообщений о банкротстве нет Федресурс / ЕФРСБобновлено14.12.2026"
+        },
+        {
+          "key": "msp",
+          "state": "has-data",
+          "text": "Реестр МСПВ реестре МСП · МикропредприятиеПризнак субъекта МСП Реестр МСПобновлено13.12.2026"
+        }
+      ],
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": false,
+        "pro": false
+      },
+      "actionLabels": [
+        "Отслеживать"
+      ],
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0,
+      "bodyTextLength": 5828
+    },
+    {
+      "state": "free-locked",
+      "viewport": "1440",
+      "path": "/party/7721581040",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
+      "nav": {
+        "position": "sticky",
+        "top": 963,
+        "links": 17,
+        "counterTexts": [
+          {
+            "href": "#summary",
+            "text": "Сводка1"
+          },
+          {
+            "href": "#egrul",
+            "text": "Реквизиты1"
+          },
+          {
+            "href": "#risks",
+            "text": "Риски и надёжность1"
+          },
+          {
+            "href": "#finance",
+            "text": "ФинансыPRO"
+          },
+          {
+            "href": "#taxes",
+            "text": "НалогиPRO"
+          },
+          {
+            "href": "#courts",
+            "text": "СудыPRO"
+          },
+          {
+            "href": "#fssp",
+            "text": "Исполнительные производстваPRO"
+          },
+          {
+            "href": "#bankruptcy",
+            "text": "БанкротствоPRO"
+          },
+          {
+            "href": "#inspections",
+            "text": "ПроверкиPRO"
+          },
+          {
+            "href": "#contracts",
+            "text": "ГосзакупкиPRO"
+          },
+          {
+            "href": "#rnp",
+            "text": "РНПPRO"
+          },
+          {
+            "href": "#licenses",
+            "text": "ЛицензииPRO"
+          },
+          {
+            "href": "#rosstat",
+            "text": "Коды статистикиPRO"
+          },
+          {
+            "href": "#registries",
+            "text": "Прочие реестрыPRO"
+          },
+          {
+            "href": "#relations",
+            "text": "СвязиPRO"
+          },
+          {
+            "href": "#events",
+            "text": "ИсторияPRO"
+          },
+          {
+            "href": "#sources",
+            "text": "Источники и методология15"
+          }
+        ],
+        "listOverflowX": "visible"
+      },
+      "headerHeight": 65,
+      "facts": [
+        {
+          "key": "finance",
+          "state": "pro",
+          "text": "ВыручкаДоступно в PROPRO Бухгалтерская отчётность (ГИР БО)обновлено13.12.2026"
+        },
+        {
+          "key": "courts",
+          "state": "pro",
+          "text": "СудыДоступно в PROPRO Арбитражные дела (КАД)обновлено14.12.2026"
+        },
+        {
+          "key": "fssp",
+          "state": "pro",
+          "text": "Исполнительные производстваДоступно в PROPRO ФССП Россииобновлено14.12.2026"
+        },
+        {
+          "key": "bankruptcy",
+          "state": "pro",
+          "text": "БанкротствоДоступно в PROPRO Федресурс / ЕФРСБобновлено14.12.2026"
+        },
+        {
+          "key": "msp",
+          "state": "has-data",
+          "text": "Реестр МСПВ реестре МСП · МикропредприятиеПризнак субъекта МСП Реестр МСПобновлено13.12.2026"
+        }
+      ],
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": false,
+        "unavailable": false,
+        "pro": true
+      },
+      "actionLabels": [
+        "Открыть PRO — полный доступ к отчёту",
+        "Отслеживать"
+      ],
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0,
+      "bodyTextLength": 7422
+    },
+    {
+      "state": "source-unavailable",
+      "viewport": "1440",
+      "path": "/party/7017097836",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"Тихий Двор\"",
+      "nav": {
+        "position": "sticky",
+        "top": 997,
+        "links": 17,
+        "counterTexts": [
+          {
+            "href": "#summary",
+            "text": "Сводка1"
+          },
+          {
+            "href": "#egrul",
+            "text": "Реквизиты1"
+          },
+          {
+            "href": "#risks",
+            "text": "Риски и надёжность1"
+          },
+          {
+            "href": "#finance",
+            "text": "Финансынедоступен"
+          },
+          {
+            "href": "#taxes",
+            "text": "Налоги3"
+          },
+          {
+            "href": "#courts",
+            "text": "Суды0"
+          },
+          {
+            "href": "#fssp",
+            "text": "Исполнительные производства0"
+          },
+          {
+            "href": "#bankruptcy",
+            "text": "Банкротство0"
+          },
+          {
+            "href": "#inspections",
+            "text": "Проверки0"
+          },
+          {
+            "href": "#contracts",
+            "text": "Госзакупки0"
+          },
+          {
+            "href": "#rnp",
+            "text": "РНП0"
+          },
+          {
+            "href": "#licenses",
+            "text": "Лицензииесть"
+          },
+          {
+            "href": "#rosstat",
+            "text": "Коды статистики6"
+          },
+          {
+            "href": "#registries",
+            "text": "Прочие реестрынет данных"
+          },
+          {
+            "href": "#relations",
+            "text": "Связинет данных"
+          },
+          {
+            "href": "#events",
+            "text": "Историянет данных"
+          },
+          {
+            "href": "#sources",
+            "text": "Источники и методология15"
+          }
+        ],
+        "listOverflowX": "visible"
+      },
+      "headerHeight": 65,
+      "facts": [
+        {
+          "key": "finance",
+          "state": "unavailable",
+          "text": "ВыручкаИсточник недоступенИсточник недоступен Бухгалтерская отчётность (ГИР БО)источник недоступенИсточник временно недоступен: превышен таймаут загрузки ГИР БО"
+        },
+        {
+          "key": "courts",
+          "state": "has-data",
+          "text": "Суды0 делИски без указанной суммы Арбитражные дела (КАД)обновлено14.12.2026"
+        },
+        {
+          "key": "fssp",
+          "state": "has-data",
+          "text": "Исполнительные производства0 производствСумма не указана ФССП Россииобновлено14.12.2026"
+        },
+        {
+          "key": "bankruptcy",
+          "state": "has-data",
+          "text": "БанкротствоНе обнаруженоСообщений о банкротстве нет Федресурс / ЕФРСБобновлено14.12.2026"
+        },
+        {
+          "key": "msp",
+          "state": "has-data",
+          "text": "Реестр МСПВ реестре МСП · МикропредприятиеПризнак субъекта МСП Реестр МСПобновлено13.12.2026"
+        }
+      ],
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Источник недоступен",
+          "badges": [
+            "Источник недоступен"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": true,
+        "pro": false
+      },
+      "actionLabels": [
+        "Отслеживать"
+      ],
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0,
+      "bodyTextLength": 6084
+    },
+    {
+      "state": "no-data",
+      "viewport": "1440",
+      "path": "/party/7017100260",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"Новая Точка\"",
+      "nav": {
+        "position": "sticky",
+        "top": 978,
+        "links": 17,
+        "counterTexts": [
+          {
+            "href": "#summary",
+            "text": "Сводка1"
+          },
+          {
+            "href": "#egrul",
+            "text": "Реквизиты1"
+          },
+          {
+            "href": "#risks",
+            "text": "Риски и надёжность1"
+          },
+          {
+            "href": "#finance",
+            "text": "Финансынет данных"
+          },
+          {
+            "href": "#taxes",
+            "text": "Налоги3"
+          },
+          {
+            "href": "#courts",
+            "text": "Суды0"
+          },
+          {
+            "href": "#fssp",
+            "text": "Исполнительные производства0"
+          },
+          {
+            "href": "#bankruptcy",
+            "text": "Банкротство0"
+          },
+          {
+            "href": "#inspections",
+            "text": "Проверки0"
+          },
+          {
+            "href": "#contracts",
+            "text": "Госзакупки0"
+          },
+          {
+            "href": "#rnp",
+            "text": "РНП0"
+          },
+          {
+            "href": "#licenses",
+            "text": "Лицензииесть"
+          },
+          {
+            "href": "#rosstat",
+            "text": "Коды статистики6"
+          },
+          {
+            "href": "#registries",
+            "text": "Прочие реестрынет данных"
+          },
+          {
+            "href": "#relations",
+            "text": "Связинет данных"
+          },
+          {
+            "href": "#events",
+            "text": "Историянет данных"
+          },
+          {
+            "href": "#sources",
+            "text": "Источники и методология15"
+          }
+        ],
+        "listOverflowX": "visible"
+      },
+      "headerHeight": 65,
+      "facts": [
+        {
+          "key": "finance",
+          "state": "no-data",
+          "text": "ВыручкаНет данныхБухгалтерская отчётность в ГИР БО не найденаНет данных Бухгалтерская отчётность (ГИР БО)обновлено13.12.2026"
+        },
+        {
+          "key": "courts",
+          "state": "has-data",
+          "text": "Суды0 делИски без указанной суммы Арбитражные дела (КАД)обновлено14.12.2026"
+        },
+        {
+          "key": "fssp",
+          "state": "has-data",
+          "text": "Исполнительные производства0 производствСумма не указана ФССП Россииобновлено14.12.2026"
+        },
+        {
+          "key": "bankruptcy",
+          "state": "has-data",
+          "text": "БанкротствоНе обнаруженоСообщений о банкротстве нет Федресурс / ЕФРСБобновлено14.12.2026"
+        },
+        {
+          "key": "msp",
+          "state": "has-data",
+          "text": "Реестр МСПВ реестре МСП · МикропредприятиеПризнак субъекта МСП Реестр МСПобновлено13.12.2026"
+        }
+      ],
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": false,
+        "pro": false
+      },
+      "actionLabels": [
+        "Отслеживать"
+      ],
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0,
+      "bodyTextLength": 5870
+    },
+    {
+      "state": "high-risk",
+      "viewport": "1440",
+      "path": "/party/7017099270",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"ТехноПарк-Инвест\"",
+      "nav": {
+        "position": "sticky",
+        "top": 1032,
+        "links": 17,
+        "counterTexts": [
+          {
+            "href": "#summary",
+            "text": "Сводка3"
+          },
+          {
+            "href": "#egrul",
+            "text": "Реквизиты1"
+          },
+          {
+            "href": "#risks",
+            "text": "Риски и надёжность3"
+          },
+          {
+            "href": "#finance",
+            "text": "Финансы2"
+          },
+          {
+            "href": "#taxes",
+            "text": "Налоги3"
+          },
+          {
+            "href": "#courts",
+            "text": "Суды0"
+          },
+          {
+            "href": "#fssp",
+            "text": "Исполнительные производства0"
+          },
+          {
+            "href": "#bankruptcy",
+            "text": "Банкротство0"
+          },
+          {
+            "href": "#inspections",
+            "text": "Проверки0"
+          },
+          {
+            "href": "#contracts",
+            "text": "Госзакупки0"
+          },
+          {
+            "href": "#rnp",
+            "text": "РНП0"
+          },
+          {
+            "href": "#licenses",
+            "text": "Лицензииесть"
+          },
+          {
+            "href": "#rosstat",
+            "text": "Коды статистики6"
+          },
+          {
+            "href": "#registries",
+            "text": "Прочие реестрынет данных"
+          },
+          {
+            "href": "#relations",
+            "text": "Связинет данных"
+          },
+          {
+            "href": "#events",
+            "text": "Историянет данных"
+          },
+          {
+            "href": "#sources",
+            "text": "Источники и методология15"
+          }
+        ],
+        "listOverflowX": "visible"
+      },
+      "headerHeight": 65,
+      "facts": [
+        {
+          "key": "finance",
+          "state": "has-data",
+          "text": "Выручка74 000 000 ₽за 2025 год Бухгалтерская отчётность (ГИР БО)обновлено13.12.2026"
+        },
+        {
+          "key": "courts",
+          "state": "has-data",
+          "text": "Суды0 делИски без указанной суммы Арбитражные дела (КАД)обновлено14.12.2026"
+        },
+        {
+          "key": "fssp",
+          "state": "has-data",
+          "text": "Исполнительные производства0 производствСумма не указана ФССП Россииобновлено14.12.2026"
+        },
+        {
+          "key": "bankruptcy",
+          "state": "has-data",
+          "text": "БанкротствоНе обнаруженоСообщений о банкротстве нет Федресурс / ЕФРСБобновлено14.12.2026"
+        },
+        {
+          "key": "msp",
+          "state": "has-data",
+          "text": "Реестр МСПВ реестре МСП · МикропредприятиеПризнак субъекта МСП Реестр МСПобновлено13.12.2026"
+        }
+      ],
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": false,
+        "pro": false
+      },
+      "actionLabels": [
+        "Отслеживать"
+      ],
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0,
+      "bodyTextLength": 6157
+    },
+    {
+      "state": "full-pro",
+      "viewport": "768",
+      "path": "/party/7721581040",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
+      "nav": {
+        "position": "sticky",
+        "top": 1182,
+        "links": 17,
+        "counterTexts": [
+          {
+            "href": "#summary",
+            "text": "Сводка1"
+          },
+          {
+            "href": "#egrul",
+            "text": "Реквизиты1"
+          },
+          {
+            "href": "#risks",
+            "text": "Риски и надёжность1"
+          },
+          {
+            "href": "#finance",
+            "text": "Финансы2"
+          },
+          {
+            "href": "#taxes",
+            "text": "Налоги3"
+          },
+          {
+            "href": "#courts",
+            "text": "Суды2"
+          },
+          {
+            "href": "#fssp",
+            "text": "Исполнительные производства1"
+          },
+          {
+            "href": "#bankruptcy",
+            "text": "Банкротство0"
+          },
+          {
+            "href": "#inspections",
+            "text": "Проверки1"
+          },
+          {
+            "href": "#contracts",
+            "text": "Госзакупки3"
+          },
+          {
+            "href": "#rnp",
+            "text": "РНП0"
+          },
+          {
+            "href": "#licenses",
+            "text": "Лицензии1"
+          },
+          {
+            "href": "#rosstat",
+            "text": "Коды статистики6"
+          },
+          {
+            "href": "#registries",
+            "text": "Прочие реестрынет данных"
+          },
+          {
+            "href": "#relations",
+            "text": "Связинет данных"
+          },
+          {
+            "href": "#events",
+            "text": "Историянет данных"
+          },
+          {
+            "href": "#sources",
+            "text": "Источники и методология15"
+          }
+        ],
+        "listOverflowX": "auto"
+      },
+      "headerHeight": 65,
+      "facts": [
+        {
+          "key": "finance",
+          "state": "has-data",
+          "text": "Выручка273 627 000 ₽за 2025 год Бухгалтерская отчётность (ГИР БО)обновлено13.12.2026"
+        },
+        {
+          "key": "courts",
+          "state": "has-data",
+          "text": "Суды2 делаСумма исков: 1 790 000 ₽ Арбитражные дела (КАД)обновлено14.12.2026"
+        },
+        {
+          "key": "fssp",
+          "state": "has-data",
+          "text": "Исполнительные производства1 производствоНа сумму 120 000 ₽ ФССП Россииобновлено14.12.2026"
+        },
+        {
+          "key": "bankruptcy",
+          "state": "has-data",
+          "text": "БанкротствоНе обнаруженоСообщений о банкротстве нет Федресурс / ЕФРСБобновлено14.12.2026"
+        },
+        {
+          "key": "msp",
+          "state": "has-data",
+          "text": "Реестр МСПВ реестре МСП · МикропредприятиеПризнак субъекта МСП Реестр МСПобновлено13.12.2026"
+        }
+      ],
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": false,
+        "pro": false
+      },
+      "actionLabels": [
+        "Отслеживать"
+      ],
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0,
+      "bodyTextLength": 5828
+    },
+    {
+      "state": "free-locked",
+      "viewport": "768",
+      "path": "/party/7721581040",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
+      "nav": {
+        "position": "sticky",
+        "top": 1212,
+        "links": 17,
+        "counterTexts": [
+          {
+            "href": "#summary",
+            "text": "Сводка1"
+          },
+          {
+            "href": "#egrul",
+            "text": "Реквизиты1"
+          },
+          {
+            "href": "#risks",
+            "text": "Риски и надёжность1"
+          },
+          {
+            "href": "#finance",
+            "text": "ФинансыPRO"
+          },
+          {
+            "href": "#taxes",
+            "text": "НалогиPRO"
+          },
+          {
+            "href": "#courts",
+            "text": "СудыPRO"
+          },
+          {
+            "href": "#fssp",
+            "text": "Исполнительные производстваPRO"
+          },
+          {
+            "href": "#bankruptcy",
+            "text": "БанкротствоPRO"
+          },
+          {
+            "href": "#inspections",
+            "text": "ПроверкиPRO"
+          },
+          {
+            "href": "#contracts",
+            "text": "ГосзакупкиPRO"
+          },
+          {
+            "href": "#rnp",
+            "text": "РНПPRO"
+          },
+          {
+            "href": "#licenses",
+            "text": "ЛицензииPRO"
+          },
+          {
+            "href": "#rosstat",
+            "text": "Коды статистикиPRO"
+          },
+          {
+            "href": "#registries",
+            "text": "Прочие реестрыPRO"
+          },
+          {
+            "href": "#relations",
+            "text": "СвязиPRO"
+          },
+          {
+            "href": "#events",
+            "text": "ИсторияPRO"
+          },
+          {
+            "href": "#sources",
+            "text": "Источники и методология15"
+          }
+        ],
+        "listOverflowX": "auto"
+      },
+      "headerHeight": 65,
+      "facts": [
+        {
+          "key": "finance",
+          "state": "pro",
+          "text": "ВыручкаДоступно в PROPRO Бухгалтерская отчётность (ГИР БО)обновлено13.12.2026"
+        },
+        {
+          "key": "courts",
+          "state": "pro",
+          "text": "СудыДоступно в PROPRO Арбитражные дела (КАД)обновлено14.12.2026"
+        },
+        {
+          "key": "fssp",
+          "state": "pro",
+          "text": "Исполнительные производстваДоступно в PROPRO ФССП Россииобновлено14.12.2026"
+        },
+        {
+          "key": "bankruptcy",
+          "state": "pro",
+          "text": "БанкротствоДоступно в PROPRO Федресурс / ЕФРСБобновлено14.12.2026"
+        },
+        {
+          "key": "msp",
+          "state": "has-data",
+          "text": "Реестр МСПВ реестре МСП · МикропредприятиеПризнак субъекта МСП Реестр МСПобновлено13.12.2026"
+        }
+      ],
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": false,
+        "unavailable": false,
+        "pro": true
+      },
+      "actionLabels": [
+        "Открыть PRO — полный доступ к отчёту",
+        "Отслеживать"
+      ],
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0,
+      "bodyTextLength": 7422
+    },
+    {
+      "state": "source-unavailable",
+      "viewport": "768",
+      "path": "/party/7017097836",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"Тихий Двор\"",
+      "nav": {
+        "position": "sticky",
+        "top": 1247,
+        "links": 17,
+        "counterTexts": [
+          {
+            "href": "#summary",
+            "text": "Сводка1"
+          },
+          {
+            "href": "#egrul",
+            "text": "Реквизиты1"
+          },
+          {
+            "href": "#risks",
+            "text": "Риски и надёжность1"
+          },
+          {
+            "href": "#finance",
+            "text": "Финансынедоступен"
+          },
+          {
+            "href": "#taxes",
+            "text": "Налоги3"
+          },
+          {
+            "href": "#courts",
+            "text": "Суды0"
+          },
+          {
+            "href": "#fssp",
+            "text": "Исполнительные производства0"
+          },
+          {
+            "href": "#bankruptcy",
+            "text": "Банкротство0"
+          },
+          {
+            "href": "#inspections",
+            "text": "Проверки0"
+          },
+          {
+            "href": "#contracts",
+            "text": "Госзакупки0"
+          },
+          {
+            "href": "#rnp",
+            "text": "РНП0"
+          },
+          {
+            "href": "#licenses",
+            "text": "Лицензииесть"
+          },
+          {
+            "href": "#rosstat",
+            "text": "Коды статистики6"
+          },
+          {
+            "href": "#registries",
+            "text": "Прочие реестрынет данных"
+          },
+          {
+            "href": "#relations",
+            "text": "Связинет данных"
+          },
+          {
+            "href": "#events",
+            "text": "Историянет данных"
+          },
+          {
+            "href": "#sources",
+            "text": "Источники и методология15"
+          }
+        ],
+        "listOverflowX": "auto"
+      },
+      "headerHeight": 65,
+      "facts": [
+        {
+          "key": "finance",
+          "state": "unavailable",
+          "text": "ВыручкаИсточник недоступенИсточник недоступен Бухгалтерская отчётность (ГИР БО)источник недоступенИсточник временно недоступен: превышен таймаут загрузки ГИР БО"
+        },
+        {
+          "key": "courts",
+          "state": "has-data",
+          "text": "Суды0 делИски без указанной суммы Арбитражные дела (КАД)обновлено14.12.2026"
+        },
+        {
+          "key": "fssp",
+          "state": "has-data",
+          "text": "Исполнительные производства0 производствСумма не указана ФССП Россииобновлено14.12.2026"
+        },
+        {
+          "key": "bankruptcy",
+          "state": "has-data",
+          "text": "БанкротствоНе обнаруженоСообщений о банкротстве нет Федресурс / ЕФРСБобновлено14.12.2026"
+        },
+        {
+          "key": "msp",
+          "state": "has-data",
+          "text": "Реестр МСПВ реестре МСП · МикропредприятиеПризнак субъекта МСП Реестр МСПобновлено13.12.2026"
+        }
+      ],
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Источник недоступен",
+          "badges": [
+            "Источник недоступен"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": true,
+        "pro": false
+      },
+      "actionLabels": [
+        "Отслеживать"
+      ],
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0,
+      "bodyTextLength": 6084
+    },
+    {
+      "state": "no-data",
+      "viewport": "768",
+      "path": "/party/7017100260",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"Новая Точка\"",
+      "nav": {
+        "position": "sticky",
+        "top": 1227,
+        "links": 17,
+        "counterTexts": [
+          {
+            "href": "#summary",
+            "text": "Сводка1"
+          },
+          {
+            "href": "#egrul",
+            "text": "Реквизиты1"
+          },
+          {
+            "href": "#risks",
+            "text": "Риски и надёжность1"
+          },
+          {
+            "href": "#finance",
+            "text": "Финансынет данных"
+          },
+          {
+            "href": "#taxes",
+            "text": "Налоги3"
+          },
+          {
+            "href": "#courts",
+            "text": "Суды0"
+          },
+          {
+            "href": "#fssp",
+            "text": "Исполнительные производства0"
+          },
+          {
+            "href": "#bankruptcy",
+            "text": "Банкротство0"
+          },
+          {
+            "href": "#inspections",
+            "text": "Проверки0"
+          },
+          {
+            "href": "#contracts",
+            "text": "Госзакупки0"
+          },
+          {
+            "href": "#rnp",
+            "text": "РНП0"
+          },
+          {
+            "href": "#licenses",
+            "text": "Лицензииесть"
+          },
+          {
+            "href": "#rosstat",
+            "text": "Коды статистики6"
+          },
+          {
+            "href": "#registries",
+            "text": "Прочие реестрынет данных"
+          },
+          {
+            "href": "#relations",
+            "text": "Связинет данных"
+          },
+          {
+            "href": "#events",
+            "text": "Историянет данных"
+          },
+          {
+            "href": "#sources",
+            "text": "Источники и методология15"
+          }
+        ],
+        "listOverflowX": "auto"
+      },
+      "headerHeight": 65,
+      "facts": [
+        {
+          "key": "finance",
+          "state": "no-data",
+          "text": "ВыручкаНет данныхБухгалтерская отчётность в ГИР БО не найденаНет данных Бухгалтерская отчётность (ГИР БО)обновлено13.12.2026"
+        },
+        {
+          "key": "courts",
+          "state": "has-data",
+          "text": "Суды0 делИски без указанной суммы Арбитражные дела (КАД)обновлено14.12.2026"
+        },
+        {
+          "key": "fssp",
+          "state": "has-data",
+          "text": "Исполнительные производства0 производствСумма не указана ФССП Россииобновлено14.12.2026"
+        },
+        {
+          "key": "bankruptcy",
+          "state": "has-data",
+          "text": "БанкротствоНе обнаруженоСообщений о банкротстве нет Федресурс / ЕФРСБобновлено14.12.2026"
+        },
+        {
+          "key": "msp",
+          "state": "has-data",
+          "text": "Реестр МСПВ реестре МСП · МикропредприятиеПризнак субъекта МСП Реестр МСПобновлено13.12.2026"
+        }
+      ],
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": false,
+        "pro": false
+      },
+      "actionLabels": [
+        "Отслеживать"
+      ],
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0,
+      "bodyTextLength": 5870
+    },
+    {
+      "state": "high-risk",
+      "viewport": "768",
+      "path": "/party/7017099270",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"ТехноПарк-Инвест\"",
+      "nav": {
+        "position": "sticky",
+        "top": 1278,
+        "links": 17,
+        "counterTexts": [
+          {
+            "href": "#summary",
+            "text": "Сводка3"
+          },
+          {
+            "href": "#egrul",
+            "text": "Реквизиты1"
+          },
+          {
+            "href": "#risks",
+            "text": "Риски и надёжность3"
+          },
+          {
+            "href": "#finance",
+            "text": "Финансы2"
+          },
+          {
+            "href": "#taxes",
+            "text": "Налоги3"
+          },
+          {
+            "href": "#courts",
+            "text": "Суды0"
+          },
+          {
+            "href": "#fssp",
+            "text": "Исполнительные производства0"
+          },
+          {
+            "href": "#bankruptcy",
+            "text": "Банкротство0"
+          },
+          {
+            "href": "#inspections",
+            "text": "Проверки0"
+          },
+          {
+            "href": "#contracts",
+            "text": "Госзакупки0"
+          },
+          {
+            "href": "#rnp",
+            "text": "РНП0"
+          },
+          {
+            "href": "#licenses",
+            "text": "Лицензииесть"
+          },
+          {
+            "href": "#rosstat",
+            "text": "Коды статистики6"
+          },
+          {
+            "href": "#registries",
+            "text": "Прочие реестрынет данных"
+          },
+          {
+            "href": "#relations",
+            "text": "Связинет данных"
+          },
+          {
+            "href": "#events",
+            "text": "Историянет данных"
+          },
+          {
+            "href": "#sources",
+            "text": "Источники и методология15"
+          }
+        ],
+        "listOverflowX": "auto"
+      },
+      "headerHeight": 65,
+      "facts": [
+        {
+          "key": "finance",
+          "state": "has-data",
+          "text": "Выручка74 000 000 ₽за 2025 год Бухгалтерская отчётность (ГИР БО)обновлено13.12.2026"
+        },
+        {
+          "key": "courts",
+          "state": "has-data",
+          "text": "Суды0 делИски без указанной суммы Арбитражные дела (КАД)обновлено14.12.2026"
+        },
+        {
+          "key": "fssp",
+          "state": "has-data",
+          "text": "Исполнительные производства0 производствСумма не указана ФССП Россииобновлено14.12.2026"
+        },
+        {
+          "key": "bankruptcy",
+          "state": "has-data",
+          "text": "БанкротствоНе обнаруженоСообщений о банкротстве нет Федресурс / ЕФРСБобновлено14.12.2026"
+        },
+        {
+          "key": "msp",
+          "state": "has-data",
+          "text": "Реестр МСПВ реестре МСП · МикропредприятиеПризнак субъекта МСП Реестр МСПобновлено13.12.2026"
+        }
+      ],
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": false,
+        "pro": false
+      },
+      "actionLabels": [
+        "Отслеживать"
+      ],
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0,
+      "bodyTextLength": 6157
+    },
+    {
+      "state": "full-pro",
+      "viewport": "375",
+      "path": "/party/7721581040",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
+      "nav": {
+        "position": "sticky",
+        "top": 1719,
+        "links": 17,
+        "counterTexts": [
+          {
+            "href": "#summary",
+            "text": "Сводка1"
+          },
+          {
+            "href": "#egrul",
+            "text": "Реквизиты1"
+          },
+          {
+            "href": "#risks",
+            "text": "Риски и надёжность1"
+          },
+          {
+            "href": "#finance",
+            "text": "Финансы2"
+          },
+          {
+            "href": "#taxes",
+            "text": "Налоги3"
+          },
+          {
+            "href": "#courts",
+            "text": "Суды2"
+          },
+          {
+            "href": "#fssp",
+            "text": "Исполнительные производства1"
+          },
+          {
+            "href": "#bankruptcy",
+            "text": "Банкротство0"
+          },
+          {
+            "href": "#inspections",
+            "text": "Проверки1"
+          },
+          {
+            "href": "#contracts",
+            "text": "Госзакупки3"
+          },
+          {
+            "href": "#rnp",
+            "text": "РНП0"
+          },
+          {
+            "href": "#licenses",
+            "text": "Лицензии1"
+          },
+          {
+            "href": "#rosstat",
+            "text": "Коды статистики6"
+          },
+          {
+            "href": "#registries",
+            "text": "Прочие реестрынет данных"
+          },
+          {
+            "href": "#relations",
+            "text": "Связинет данных"
+          },
+          {
+            "href": "#events",
+            "text": "Историянет данных"
+          },
+          {
+            "href": "#sources",
+            "text": "Источники и методология15"
+          }
+        ],
+        "listOverflowX": "auto"
+      },
+      "headerHeight": 65,
+      "facts": [
+        {
+          "key": "finance",
+          "state": "has-data",
+          "text": "Выручка273 627 000 ₽за 2025 год Бухгалтерская отчётность (ГИР БО)обновлено13.12.2026"
+        },
+        {
+          "key": "courts",
+          "state": "has-data",
+          "text": "Суды2 делаСумма исков: 1 790 000 ₽ Арбитражные дела (КАД)обновлено14.12.2026"
+        },
+        {
+          "key": "fssp",
+          "state": "has-data",
+          "text": "Исполнительные производства1 производствоНа сумму 120 000 ₽ ФССП Россииобновлено14.12.2026"
+        },
+        {
+          "key": "bankruptcy",
+          "state": "has-data",
+          "text": "БанкротствоНе обнаруженоСообщений о банкротстве нет Федресурс / ЕФРСБобновлено14.12.2026"
+        },
+        {
+          "key": "msp",
+          "state": "has-data",
+          "text": "Реестр МСПВ реестре МСП · МикропредприятиеПризнак субъекта МСП Реестр МСПобновлено13.12.2026"
+        }
+      ],
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": false,
+        "pro": false
+      },
+      "actionLabels": [
+        "Отслеживать"
+      ],
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0,
+      "bodyTextLength": 5828
+    },
+    {
+      "state": "free-locked",
+      "viewport": "375",
+      "path": "/party/7721581040",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
+      "nav": {
+        "position": "sticky",
+        "top": 1787,
+        "links": 17,
+        "counterTexts": [
+          {
+            "href": "#summary",
+            "text": "Сводка1"
+          },
+          {
+            "href": "#egrul",
+            "text": "Реквизиты1"
+          },
+          {
+            "href": "#risks",
+            "text": "Риски и надёжность1"
+          },
+          {
+            "href": "#finance",
+            "text": "ФинансыPRO"
+          },
+          {
+            "href": "#taxes",
+            "text": "НалогиPRO"
+          },
+          {
+            "href": "#courts",
+            "text": "СудыPRO"
+          },
+          {
+            "href": "#fssp",
+            "text": "Исполнительные производстваPRO"
+          },
+          {
+            "href": "#bankruptcy",
+            "text": "БанкротствоPRO"
+          },
+          {
+            "href": "#inspections",
+            "text": "ПроверкиPRO"
+          },
+          {
+            "href": "#contracts",
+            "text": "ГосзакупкиPRO"
+          },
+          {
+            "href": "#rnp",
+            "text": "РНПPRO"
+          },
+          {
+            "href": "#licenses",
+            "text": "ЛицензииPRO"
+          },
+          {
+            "href": "#rosstat",
+            "text": "Коды статистикиPRO"
+          },
+          {
+            "href": "#registries",
+            "text": "Прочие реестрыPRO"
+          },
+          {
+            "href": "#relations",
+            "text": "СвязиPRO"
+          },
+          {
+            "href": "#events",
+            "text": "ИсторияPRO"
+          },
+          {
+            "href": "#sources",
+            "text": "Источники и методология15"
+          }
+        ],
+        "listOverflowX": "auto"
+      },
+      "headerHeight": 65,
+      "facts": [
+        {
+          "key": "finance",
+          "state": "pro",
+          "text": "ВыручкаДоступно в PROPRO Бухгалтерская отчётность (ГИР БО)обновлено13.12.2026"
+        },
+        {
+          "key": "courts",
+          "state": "pro",
+          "text": "СудыДоступно в PROPRO Арбитражные дела (КАД)обновлено14.12.2026"
+        },
+        {
+          "key": "fssp",
+          "state": "pro",
+          "text": "Исполнительные производстваДоступно в PROPRO ФССП Россииобновлено14.12.2026"
+        },
+        {
+          "key": "bankruptcy",
+          "state": "pro",
+          "text": "БанкротствоДоступно в PROPRO Федресурс / ЕФРСБобновлено14.12.2026"
+        },
+        {
+          "key": "msp",
+          "state": "has-data",
+          "text": "Реестр МСПВ реестре МСП · МикропредприятиеПризнак субъекта МСП Реестр МСПобновлено13.12.2026"
+        }
+      ],
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": false,
+        "unavailable": false,
+        "pro": true
+      },
+      "actionLabels": [
+        "Открыть PRO — полный доступ к отчёту",
+        "Отслеживать"
+      ],
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0,
+      "bodyTextLength": 7422
+    },
+    {
+      "state": "source-unavailable",
+      "viewport": "375",
+      "path": "/party/7017097836",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"Тихий Двор\"",
+      "nav": {
+        "position": "sticky",
+        "top": 1843,
+        "links": 17,
+        "counterTexts": [
+          {
+            "href": "#summary",
+            "text": "Сводка1"
+          },
+          {
+            "href": "#egrul",
+            "text": "Реквизиты1"
+          },
+          {
+            "href": "#risks",
+            "text": "Риски и надёжность1"
+          },
+          {
+            "href": "#finance",
+            "text": "Финансынедоступен"
+          },
+          {
+            "href": "#taxes",
+            "text": "Налоги3"
+          },
+          {
+            "href": "#courts",
+            "text": "Суды0"
+          },
+          {
+            "href": "#fssp",
+            "text": "Исполнительные производства0"
+          },
+          {
+            "href": "#bankruptcy",
+            "text": "Банкротство0"
+          },
+          {
+            "href": "#inspections",
+            "text": "Проверки0"
+          },
+          {
+            "href": "#contracts",
+            "text": "Госзакупки0"
+          },
+          {
+            "href": "#rnp",
+            "text": "РНП0"
+          },
+          {
+            "href": "#licenses",
+            "text": "Лицензииесть"
+          },
+          {
+            "href": "#rosstat",
+            "text": "Коды статистики6"
+          },
+          {
+            "href": "#registries",
+            "text": "Прочие реестрынет данных"
+          },
+          {
+            "href": "#relations",
+            "text": "Связинет данных"
+          },
+          {
+            "href": "#events",
+            "text": "Историянет данных"
+          },
+          {
+            "href": "#sources",
+            "text": "Источники и методология15"
+          }
+        ],
+        "listOverflowX": "auto"
+      },
+      "headerHeight": 65,
+      "facts": [
+        {
+          "key": "finance",
+          "state": "unavailable",
+          "text": "ВыручкаИсточник недоступенИсточник недоступен Бухгалтерская отчётность (ГИР БО)источник недоступенИсточник временно недоступен: превышен таймаут загрузки ГИР БО"
+        },
+        {
+          "key": "courts",
+          "state": "has-data",
+          "text": "Суды0 делИски без указанной суммы Арбитражные дела (КАД)обновлено14.12.2026"
+        },
+        {
+          "key": "fssp",
+          "state": "has-data",
+          "text": "Исполнительные производства0 производствСумма не указана ФССП Россииобновлено14.12.2026"
+        },
+        {
+          "key": "bankruptcy",
+          "state": "has-data",
+          "text": "БанкротствоНе обнаруженоСообщений о банкротстве нет Федресурс / ЕФРСБобновлено14.12.2026"
+        },
+        {
+          "key": "msp",
+          "state": "has-data",
+          "text": "Реестр МСПВ реестре МСП · МикропредприятиеПризнак субъекта МСП Реестр МСПобновлено13.12.2026"
+        }
+      ],
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Источник недоступен",
+          "badges": [
+            "Источник недоступен"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": true,
+        "pro": false
+      },
+      "actionLabels": [
+        "Отслеживать"
+      ],
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0,
+      "bodyTextLength": 6084
+    },
+    {
+      "state": "no-data",
+      "viewport": "375",
+      "path": "/party/7017100260",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"Новая Точка\"",
+      "nav": {
+        "position": "sticky",
+        "top": 1747,
+        "links": 17,
+        "counterTexts": [
+          {
+            "href": "#summary",
+            "text": "Сводка1"
+          },
+          {
+            "href": "#egrul",
+            "text": "Реквизиты1"
+          },
+          {
+            "href": "#risks",
+            "text": "Риски и надёжность1"
+          },
+          {
+            "href": "#finance",
+            "text": "Финансынет данных"
+          },
+          {
+            "href": "#taxes",
+            "text": "Налоги3"
+          },
+          {
+            "href": "#courts",
+            "text": "Суды0"
+          },
+          {
+            "href": "#fssp",
+            "text": "Исполнительные производства0"
+          },
+          {
+            "href": "#bankruptcy",
+            "text": "Банкротство0"
+          },
+          {
+            "href": "#inspections",
+            "text": "Проверки0"
+          },
+          {
+            "href": "#contracts",
+            "text": "Госзакупки0"
+          },
+          {
+            "href": "#rnp",
+            "text": "РНП0"
+          },
+          {
+            "href": "#licenses",
+            "text": "Лицензииесть"
+          },
+          {
+            "href": "#rosstat",
+            "text": "Коды статистики6"
+          },
+          {
+            "href": "#registries",
+            "text": "Прочие реестрынет данных"
+          },
+          {
+            "href": "#relations",
+            "text": "Связинет данных"
+          },
+          {
+            "href": "#events",
+            "text": "Историянет данных"
+          },
+          {
+            "href": "#sources",
+            "text": "Источники и методология15"
+          }
+        ],
+        "listOverflowX": "auto"
+      },
+      "headerHeight": 65,
+      "facts": [
+        {
+          "key": "finance",
+          "state": "no-data",
+          "text": "ВыручкаНет данныхБухгалтерская отчётность в ГИР БО не найденаНет данных Бухгалтерская отчётность (ГИР БО)обновлено13.12.2026"
+        },
+        {
+          "key": "courts",
+          "state": "has-data",
+          "text": "Суды0 делИски без указанной суммы Арбитражные дела (КАД)обновлено14.12.2026"
+        },
+        {
+          "key": "fssp",
+          "state": "has-data",
+          "text": "Исполнительные производства0 производствСумма не указана ФССП Россииобновлено14.12.2026"
+        },
+        {
+          "key": "bankruptcy",
+          "state": "has-data",
+          "text": "БанкротствоНе обнаруженоСообщений о банкротстве нет Федресурс / ЕФРСБобновлено14.12.2026"
+        },
+        {
+          "key": "msp",
+          "state": "has-data",
+          "text": "Реестр МСПВ реестре МСП · МикропредприятиеПризнак субъекта МСП Реестр МСПобновлено13.12.2026"
+        }
+      ],
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": false,
+        "pro": false
+      },
+      "actionLabels": [
+        "Отслеживать"
+      ],
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0,
+      "bodyTextLength": 5870
+    },
+    {
+      "state": "high-risk",
+      "viewport": "375",
+      "path": "/party/7017099270",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"ТехноПарк-Инвест\"",
+      "nav": {
+        "position": "sticky",
+        "top": 1896,
+        "links": 17,
+        "counterTexts": [
+          {
+            "href": "#summary",
+            "text": "Сводка3"
+          },
+          {
+            "href": "#egrul",
+            "text": "Реквизиты1"
+          },
+          {
+            "href": "#risks",
+            "text": "Риски и надёжность3"
+          },
+          {
+            "href": "#finance",
+            "text": "Финансы2"
+          },
+          {
+            "href": "#taxes",
+            "text": "Налоги3"
+          },
+          {
+            "href": "#courts",
+            "text": "Суды0"
+          },
+          {
+            "href": "#fssp",
+            "text": "Исполнительные производства0"
+          },
+          {
+            "href": "#bankruptcy",
+            "text": "Банкротство0"
+          },
+          {
+            "href": "#inspections",
+            "text": "Проверки0"
+          },
+          {
+            "href": "#contracts",
+            "text": "Госзакупки0"
+          },
+          {
+            "href": "#rnp",
+            "text": "РНП0"
+          },
+          {
+            "href": "#licenses",
+            "text": "Лицензииесть"
+          },
+          {
+            "href": "#rosstat",
+            "text": "Коды статистики6"
+          },
+          {
+            "href": "#registries",
+            "text": "Прочие реестрынет данных"
+          },
+          {
+            "href": "#relations",
+            "text": "Связинет данных"
+          },
+          {
+            "href": "#events",
+            "text": "Историянет данных"
+          },
+          {
+            "href": "#sources",
+            "text": "Источники и методология15"
+          }
+        ],
+        "listOverflowX": "auto"
+      },
+      "headerHeight": 65,
+      "facts": [
+        {
+          "key": "finance",
+          "state": "has-data",
+          "text": "Выручка74 000 000 ₽за 2025 год Бухгалтерская отчётность (ГИР БО)обновлено13.12.2026"
+        },
+        {
+          "key": "courts",
+          "state": "has-data",
+          "text": "Суды0 делИски без указанной суммы Арбитражные дела (КАД)обновлено14.12.2026"
+        },
+        {
+          "key": "fssp",
+          "state": "has-data",
+          "text": "Исполнительные производства0 производствСумма не указана ФССП Россииобновлено14.12.2026"
+        },
+        {
+          "key": "bankruptcy",
+          "state": "has-data",
+          "text": "БанкротствоНе обнаруженоСообщений о банкротстве нет Федресурс / ЕФРСБобновлено14.12.2026"
+        },
+        {
+          "key": "msp",
+          "state": "has-data",
+          "text": "Реестр МСПВ реестре МСП · МикропредприятиеПризнак субъекта МСП Реестр МСПобновлено13.12.2026"
+        }
+      ],
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": false,
+        "pro": false
+      },
+      "actionLabels": [
+        "Отслеживать"
+      ],
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0,
+      "bodyTextLength": 6157
+    }
+  ],
+  "checks": {
+    "e2ePassed": 9,
+    "e2eTotal": 9,
+    "axeChecks": 15,
+    "axeSeriousCritical": 0,
+    "overflowStates": [],
+    "exportRequests": 0,
+    "exportControls": 0,
+    "maxCls": 0
+  }
+}

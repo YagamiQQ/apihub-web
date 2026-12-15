@@ -1,0 +1,534 @@
+/**
+ * Типы и чистые помощники отчёта party-check (B3).
+ * Источник истины — контракт party-report.openapi.yaml; утилиты не меняют
+ * данных и только вычисляют состояния/подписи для UI.
+ */
+
+export interface PartyName {
+  short_with_opf?: string | null
+  full_with_opf?: string | null
+}
+
+export interface PartyIdentity {
+  type: 'LEGAL' | 'INDIVIDUAL'
+  name: PartyName
+  inn?: string
+  ogrn?: string
+  kpp?: string | null
+  opf?: string | null
+  okved?: string | null
+  okved_name?: string | null
+  region?: string | null
+  address?: string | null
+  is_msp: boolean
+  msp_category?: string | null
+}
+
+export interface PartyStatus {
+  code: string
+  label: string
+  active: boolean
+  source: string
+  updated_at: string
+}
+
+export interface PartySourceRef {
+  source: string
+  available: boolean
+  updated_at?: string | null
+  as_of?: string | null
+  url?: string | null
+  error?: string | null
+}
+
+export interface PartyRisk {
+  code: string
+  severity: string
+  message: string
+  source: string
+  evidence?: unknown
+}
+
+export interface PartySection {
+  available?: boolean
+  locked?: boolean
+  source?: string
+  updated_at?: string | null
+  as_of?: string | null
+  preview?: string | null
+  error?: string | null
+  data?: any
+}
+
+export interface PartyCheck {
+  inn: string
+  ogrn?: string
+  checked_at: string
+  rules_version: string
+  identity: PartyIdentity
+  status: PartyStatus
+  risk_level: 'INFO' | 'LOW' | 'MEDIUM' | 'HIGH' | 'UNKNOWN'
+  scoring?: {
+    score?: number | null
+    grade?: string
+    rules_version?: string
+    factors?: Array<Record<string, unknown>>
+  } | null
+  risks: PartyRisk[]
+  sources: PartySourceRef[]
+  sections?: Record<string, PartySection> | null
+  completeness?: Record<string, unknown> | null
+  disclaimer: string
+  upgrade?: { plan?: string; url?: string } | null
+}
+
+export type SectionState = 'has-data' | 'no-data' | 'unavailable' | 'pro'
+
+export interface ReportNavItem {
+  id: string
+  label: string
+  state: SectionState
+  countLabel: string
+}
+
+export interface SummaryItem {
+  label: string
+  text?: string
+  amount?: number | null
+  currency?: string
+  /** true — amount является суммой в рублях; false — просто число */
+  isAmount?: boolean
+}
+
+export const SOURCE_LABELS: Record<string, string> = {
+  egrul: 'ЕГРЮЛ / ЕГРИП',
+  msp: 'Реестр МСП',
+  bfo: 'Бухгалтерская отчётность (ГИР БО)',
+  paytax: 'Уплаченные налоги',
+  sshr: 'Среднесписочная численность',
+  debtam: 'Налоговая задолженность',
+  kad: 'Арбитражные дела (КАД)',
+  fssp: 'ФССП России',
+  fedresurs: 'Федресурс / ЕФРСБ',
+  erp: 'ЕРП / ЕРКНМ',
+  eis: 'ЕИС закупки',
+  rnp: 'РНП ФАС',
+  cbr: 'ЦБ РФ',
+  licenses: 'Лицензии',
+  rosstat: 'Росстат',
+  registries: 'Прочие реестры',
+  rules: 'Правила оценки рисков',
+  fns_opendata: 'Открытые данные ФНС',
+}
+
+export function sourceLabel(source?: string | null): string {
+  if (!source) return 'Источник'
+  return SOURCE_LABELS[source.toLowerCase()] ?? source
+}
+
+export const MSP_CATEGORY_LABELS: Record<string, string> = {
+  MICRO: 'Микропредприятие',
+  SMALL: 'Малое предприятие',
+  MEDIUM: 'Среднее предприятие',
+}
+
+export const RISK_SEVERITY_LABELS: Record<string, string> = {
+  INFO: 'Информационный',
+  LOW: 'Низкий',
+  MEDIUM: 'Средний',
+  HIGH: 'Высокий',
+}
+
+export const SECTION_BLOCK_LABELS: Record<string, string> = {
+  egrul: 'Реквизиты и ЕГРЮЛ',
+  msp: 'Реестр МСП',
+  risks: 'Риски и надёжность',
+  finance: 'Финансы',
+  taxes: 'Налоги',
+  headcount: 'Среднесписочная численность',
+  debt: 'Недоимка',
+  courts: 'Суды',
+  fssp: 'Исполнительные производства',
+  bankruptcy: 'Банкротство',
+  inspections: 'Проверки',
+  contracts: 'Госзакупки',
+  rnp: 'РНП',
+  cbr: 'ЦБ РФ и банк',
+  licenses: 'Лицензии',
+  rosstat: 'Коды статистики',
+  registries: 'Прочие реестры',
+  relations: 'Связи',
+  events: 'История',
+}
+
+export const REPORT_GROUPS: Array<{ id: string; title: string; keys: string[] }> = [
+  { id: 'egrul', title: 'Реквизиты', keys: ['egrul'] },
+  { id: 'risks', title: 'Риски и надёжность', keys: ['risks'] },
+  { id: 'finance', title: 'Финансы', keys: ['finance'] },
+  { id: 'taxes', title: 'Налоги', keys: ['taxes', 'headcount', 'debt'] },
+  { id: 'courts', title: 'Суды', keys: ['courts'] },
+  { id: 'fssp', title: 'Исполнительные производства', keys: ['fssp'] },
+  { id: 'bankruptcy', title: 'Банкротство', keys: ['bankruptcy'] },
+  { id: 'inspections', title: 'Проверки', keys: ['inspections'] },
+  { id: 'contracts', title: 'Госзакупки', keys: ['contracts'] },
+  { id: 'rnp', title: 'РНП', keys: ['rnp'] },
+  { id: 'licenses', title: 'Лицензии', keys: ['licenses', 'cbr'] },
+  { id: 'rosstat', title: 'Коды статистики', keys: ['rosstat'] },
+  { id: 'registries', title: 'Прочие реестры', keys: ['registries'] },
+  { id: 'relations', title: 'Связи', keys: ['relations'] },
+  { id: 'events', title: 'История', keys: ['events'] },
+]
+
+export function getSection(report: PartyCheck | null | undefined, key: string): PartySection | null {
+  if (!report?.sections) return null
+  return report.sections[key] ?? null
+}
+
+/**
+ * Есть ли в секции содержательные данные.
+ * «Нет данных» ≠ 0: пустой years[] или пустой список — no-data, а явные
+ * счётчики/флаги (0 дел, 0 недоимки, has_bankruptcy=false) — валидные данные.
+ */
+export function sectionHasData(key: string, section: PartySection | null | undefined): boolean {
+  if (!section || section.locked || section.available === false) return false
+  const data = section.data
+  if (data === null || data === undefined) return false
+  if (typeof data !== 'object') return true
+
+  const obj = data as Record<string, any>
+  switch (key) {
+    case 'finance':
+      return Array.isArray(obj.years) && obj.years.length > 0
+    case 'licenses':
+    case 'registries':
+    case 'events':
+      return Array.isArray(obj.items) && obj.items.length > 0
+    case 'relations':
+      return (typeof obj.total === 'number' && obj.total > 0)
+        || (Array.isArray(obj.items) && obj.items.length > 0)
+    case 'rnp':
+      return typeof obj.in_rnp === 'boolean'
+    case 'bankruptcy':
+      return typeof obj.has_bankruptcy === 'boolean'
+    case 'courts':
+      return !!obj.summary || Array.isArray(obj.items)
+    case 'fssp':
+      return typeof obj.total === 'number' || Array.isArray(obj.items)
+    default:
+      return true
+  }
+}
+
+export function sectionState(key: string, section: PartySection | null | undefined): SectionState {
+  if (!section) return 'no-data'
+  if (section.locked) return 'pro'
+  if (section.available === false) return 'unavailable'
+  return sectionHasData(key, section) ? 'has-data' : 'no-data'
+}
+
+export function groupState(items: Array<{ key: string; section: PartySection | null }>): SectionState {
+  const states = items.map(i => sectionState(i.key, i.section))
+  if (states.includes('has-data')) return 'has-data'
+  if (states.includes('unavailable')) return 'unavailable'
+  if (states.includes('pro')) return 'pro'
+  return 'no-data'
+}
+
+export function sectionCount(key: string, section: PartySection | null | undefined, report?: PartyCheck | null): number | null {
+  if (!section || section.locked || section.available === false) return null
+  const data = section.data
+  if (data === null || data === undefined) return null
+  const obj = data as Record<string, any>
+  switch (key) {
+    case 'risks':
+      return report ? report.risks.length : null
+    case 'finance':
+      return Array.isArray(obj.years) ? obj.years.length : null
+    case 'taxes':
+      return Array.isArray(obj.by_type) ? obj.by_type.length : null
+    case 'headcount':
+      return typeof obj.count === 'number' ? obj.count : null
+    case 'debt':
+      return Array.isArray(obj.items) ? obj.items.length : null
+    case 'courts':
+      return typeof obj.summary?.total === 'number' ? obj.summary.total : null
+    case 'fssp':
+      return typeof obj.total === 'number' ? obj.total : null
+    case 'bankruptcy':
+      return Array.isArray(obj.messages) ? obj.messages.length : null
+    case 'inspections':
+      return typeof obj.total === 'number' ? obj.total : null
+    case 'contracts':
+      return typeof obj.total === 'number' ? obj.total : null
+    case 'rnp':
+      return Array.isArray(obj.records) ? obj.records.length : null
+    case 'licenses':
+      return Array.isArray(obj.items) ? obj.items.length : null
+    case 'rosstat':
+      return Object.values(obj).filter(v => v !== null && v !== undefined && v !== '').length
+    case 'registries':
+      return Array.isArray(obj.items) ? obj.items.length : null
+    case 'relations':
+      return typeof obj.total === 'number' ? obj.total : null
+    case 'events':
+      return Array.isArray(obj.items) ? obj.items.length : null
+    case 'egrul': {
+      const founders = Array.isArray(obj.founders) ? obj.founders.length : 0
+      const branches = Array.isArray(obj.branches) ? obj.branches.length : 0
+      return founders + branches
+    }
+    default:
+      return null
+  }
+}
+
+export function stateBadgeLabel(state: SectionState): string {
+  switch (state) {
+    case 'has-data':
+      return 'Есть данные'
+    case 'no-data':
+      return 'Нет данных'
+    case 'unavailable':
+      return 'Источник недоступен'
+    case 'pro':
+      return 'PRO'
+  }
+}
+
+export function stateTone(state: SectionState): 'ok' | 'warn' | 'bad' | 'neutral' | 'brand' {
+  switch (state) {
+    case 'has-data':
+      return 'ok'
+    case 'no-data':
+      return 'neutral'
+    case 'unavailable':
+      return 'bad'
+    case 'pro':
+      return 'brand'
+  }
+}
+
+export function navCountLabel(key: string, section: PartySection | null, report: PartyCheck, state: SectionState): string {
+  if (state === 'pro') return 'PRO'
+  if (state === 'unavailable') return 'недоступен'
+  if (state === 'no-data') return 'нет данных'
+  const count = sectionCount(key, section, report)
+  return count === null ? 'есть' : String(count)
+}
+
+export function formatDateRu(value?: string | null): string {
+  if (!value) return '—'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return new Intl.DateTimeFormat('ru-RU', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  }).format(date)
+}
+
+export function formatDateTimeRu(value?: string | null): string {
+  if (!value) return '—'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return new Intl.DateTimeFormat('ru-RU', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date)
+}
+
+export function formatNumberRu(value?: number | null): string {
+  if (value === null || value === undefined) return 'Нет данных'
+  return new Intl.NumberFormat('ru-RU').format(value)
+}
+
+export function latestFinanceYear(finance: PartySection | null | undefined): Record<string, any> | null {
+  const years = finance?.data?.years
+  if (!Array.isArray(years) || !years.length) return null
+  const latest = finance?.data?.latest_year
+  if (latest !== null && latest !== undefined) {
+    const match = years.find((y: any) => y.year === latest)
+    if (match) return match
+  }
+  return [...years].sort((a: any, b: any) => Number(b.year) - Number(a.year))[0] ?? null
+}
+
+export function noDataReason(key: string, section: PartySection | null | undefined): string {
+  if (key === 'finance') {
+    return section?.data?.reporting_note
+      || 'Бухгалтерская отчётность в ГИР БО не найдена'
+  }
+  if (key === 'registries') return 'Записей в прочих реестрах не найдено'
+  if (key === 'licenses') return 'Лицензий не найдено'
+  if (key === 'events') return 'Событий не найдено'
+  if (key === 'relations') return 'Связей не найдено'
+  return 'Источник доступен, но записей нет'
+}
+
+export function buildSectionSummary(key: string, section: PartySection | null | undefined): SummaryItem[] {
+  const data = section?.data
+  if (!data || typeof data !== 'object') return []
+  const obj = data as Record<string, any>
+  const items: SummaryItem[] = []
+
+  switch (key) {
+    case 'egrul': {
+      if (obj.inn) items.push({ label: 'ИНН', text: String(obj.inn) })
+      if (obj.ogrn) items.push({ label: 'ОГРН', text: String(obj.ogrn) })
+      if (obj.kpp) items.push({ label: 'КПП', text: String(obj.kpp) })
+      if (obj.opf) items.push({ label: 'ОПФ', text: String(obj.opf) })
+      if (obj.okved) {
+        items.push({
+          label: 'Основной ОКВЭД',
+          text: obj.okved_name ? `${obj.okved} — ${obj.okved_name}` : String(obj.okved),
+        })
+      }
+      if (obj.registration_date) items.push({ label: 'Дата регистрации', text: formatDateRu(obj.registration_date) })
+      if (obj.address) items.push({ label: 'Адрес', text: String(obj.address) })
+      if (obj.manager?.name) {
+        items.push({
+          label: 'Руководитель',
+          text: `${obj.manager.position || 'Руководитель'}: ${obj.manager.name}`,
+        })
+      }
+      if (Array.isArray(obj.founders)) items.push({ label: 'Учредителей', text: String(obj.founders.length) })
+      if (Array.isArray(obj.branches)) items.push({ label: 'Филиалов', text: String(obj.branches.length) })
+      return items
+    }
+    case 'msp': {
+      const included = obj.included === true
+      items.push({
+        label: 'Реестр МСП',
+        text: included ? 'Включён в реестр МСП' : 'Не входит в реестр МСП',
+      })
+      if (obj.category) {
+        items.push({ label: 'Категория', text: MSP_CATEGORY_LABELS[String(obj.category)] ?? String(obj.category) })
+      }
+      if (obj.included_date) items.push({ label: 'Дата включения', text: formatDateRu(obj.included_date) })
+      if (obj.excluded_date) items.push({ label: 'Дата исключения', text: formatDateRu(obj.excluded_date) })
+      return items
+    }
+    case 'finance': {
+      const latest = latestFinanceYear(section)
+      if (latest) {
+        items.push({ label: 'Последний отчётный год', text: String(latest.year) })
+        items.push({
+          label: `Выручка за ${latest.year}`,
+          amount: latest.revenue ?? null,
+          currency: obj.currency || 'RUB',
+          isAmount: true,
+        })
+        items.push({
+          label: `Прибыль за ${latest.year}`,
+          amount: latest.profit ?? null,
+          currency: obj.currency || 'RUB',
+          isAmount: true,
+        })
+      }
+      if (Array.isArray(obj.years)) {
+        items.push({ label: 'Отчётных лет', text: String(obj.years.length) })
+      }
+      if (obj.reporting_note) items.push({ label: 'Примечание', text: String(obj.reporting_note) })
+      return items
+    }
+    case 'taxes': {
+      if (obj.year) items.push({ label: 'Год', text: String(obj.year) })
+      items.push({ label: 'Начислено налогов', amount: obj.total ?? null, currency: 'RUB', isAmount: true })
+      if (Array.isArray(obj.by_type)) items.push({ label: 'Видов платежей', text: String(obj.by_type.length) })
+      return items
+    }
+    case 'headcount': {
+      if (obj.year) items.push({ label: 'Год', text: String(obj.year) })
+      if (obj.count !== undefined && obj.count !== null) {
+        items.push({ label: 'Численность', text: `${formatNumberRu(obj.count)} чел.` })
+      }
+      items.push({ label: 'Средняя зарплата', amount: obj.avg_salary ?? null, currency: 'RUB', isAmount: true })
+      return items
+    }
+    case 'debt': {
+      items.push({ label: 'Задолженность', amount: obj.amount ?? null, currency: 'RUB', isAmount: true })
+      if (Array.isArray(obj.items)) items.push({ label: 'Записей', text: String(obj.items.length) })
+      return items
+    }
+    case 'courts': {
+      const s = obj.summary || {}
+      items.push({ label: 'Дел всего', text: String(s.total ?? 0) })
+      items.push({ label: 'Ответчик', text: String(s.as_defendant ?? 0) })
+      items.push({ label: 'Истец', text: String(s.as_plaintiff ?? 0) })
+      items.push({ label: 'Иные роли', text: String(s.as_other ?? 0) })
+      items.push({ label: 'Сумма исков', amount: s.total_amount ?? null, currency: 'RUB', isAmount: true })
+      return items
+    }
+    case 'fssp': {
+      items.push({ label: 'Производств', text: String(obj.total ?? 0) })
+      items.push({ label: 'Сумма', amount: obj.amount ?? null, currency: 'RUB', isAmount: true })
+      return items
+    }
+    case 'bankruptcy': {
+      items.push({
+        label: 'Банкротство',
+        text: obj.has_bankruptcy ? 'Есть сообщения о банкротстве' : 'Не обнаружено',
+      })
+      if (Array.isArray(obj.messages)) items.push({ label: 'Сообщений', text: String(obj.messages.length) })
+      return items
+    }
+    case 'inspections': {
+      items.push({ label: 'Проверок всего', text: String(obj.total ?? 0) })
+      items.push({ label: 'Плановых', text: String(obj.planned ?? 0) })
+      items.push({ label: 'Внеплановых', text: String(obj.unplanned ?? 0) })
+      items.push({ label: 'С нарушениями', text: String(obj.violations ?? 0) })
+      return items
+    }
+    case 'contracts': {
+      items.push({ label: 'Контрактов', text: String(obj.total ?? 0) })
+      items.push({ label: 'Сумма', amount: obj.amount ?? null, currency: 'RUB', isAmount: true })
+      items.push({ label: 'Как поставщик', text: String(obj.as_supplier_count ?? 0) })
+      items.push({ label: 'Как заказчик', text: String(obj.as_customer_count ?? 0) })
+      return items
+    }
+    case 'rnp': {
+      items.push({ label: 'В РНП ФАС', text: obj.in_rnp ? 'Да' : 'Нет' })
+      if (Array.isArray(obj.records)) items.push({ label: 'Записей', text: String(obj.records.length) })
+      return items
+    }
+    case 'cbr': {
+      if (obj.bank?.name) {
+        items.push({
+          label: 'Банк',
+          text: obj.bank.bik ? `${obj.bank.name} (БИК ${obj.bank.bik})` : String(obj.bank.name),
+        })
+      }
+      items.push({
+        label: 'Warning-list ЦБ',
+        text: obj.warning_list ? 'Обнаружено' : 'Не обнаружено',
+      })
+      return items
+    }
+    case 'licenses': {
+      if (Array.isArray(obj.items)) items.push({ label: 'Лицензий', text: String(obj.items.length) })
+      return items
+    }
+    case 'rosstat': {
+      const codes = Object.values(obj).filter(v => v !== null && v !== undefined && v !== '')
+      items.push({ label: 'Кодов статистики', text: String(codes.length) })
+      return items
+    }
+    case 'registries': {
+      if (Array.isArray(obj.items)) items.push({ label: 'Записей', text: String(obj.items.length) })
+      return items
+    }
+    case 'relations': {
+      items.push({ label: 'Связей', text: String(obj.total ?? 0) })
+      return items
+    }
+    case 'events': {
+      if (Array.isArray(obj.items)) items.push({ label: 'Событий', text: String(obj.items.length) })
+      return items
+    }
+    default:
+      return items
+  }
+}

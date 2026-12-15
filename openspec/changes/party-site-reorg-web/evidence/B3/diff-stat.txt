@@ -1,0 +1,43 @@
+ components/PartyReportHero.vue                     |   909 +
+ components/PartyReportNav.vue                      |   273 +
+ components/PartyReportSection.vue                  |   328 +
+ .../party-site-reorg-web/evidence/B3/audit.json    |  3938 +++
+ .../evidence/B3/axe/free-locked-1440.json          | 24107 ++++++++++++++++++
+ .../evidence/B3/axe/free-locked-375.json           | 23827 ++++++++++++++++++
+ .../evidence/B3/axe/free-locked-768.json           | 23827 ++++++++++++++++++
+ .../evidence/B3/axe/full-pro-1440.json             | 24342 ++++++++++++++++++
+ .../evidence/B3/axe/full-pro-375.json              | 24062 ++++++++++++++++++
+ .../evidence/B3/axe/full-pro-768.json              | 24062 ++++++++++++++++++
+ .../evidence/B3/axe/high-risk-1440.json            | 24813 +++++++++++++++++++
+ .../evidence/B3/axe/high-risk-375.json             | 24533 ++++++++++++++++++
+ .../evidence/B3/axe/high-risk-768.json             | 24533 ++++++++++++++++++
+ .../evidence/B3/axe/no-data-1440.json              | 24083 ++++++++++++++++++
+ .../evidence/B3/axe/no-data-375.json               | 23803 ++++++++++++++++++
+ .../evidence/B3/axe/no-data-768.json               | 23803 ++++++++++++++++++
+ .../evidence/B3/axe/source-unavailable-1440.json   | 24083 ++++++++++++++++++
+ .../evidence/B3/axe/source-unavailable-375.json    | 23803 ++++++++++++++++++
+ .../evidence/B3/axe/source-unavailable-768.json    | 23803 ++++++++++++++++++
+ .../party-site-reorg-web/evidence/B3/commands.txt  |    32 +
+ .../party-site-reorg-web/evidence/B3/metrics.json  |  3769 +++
+ .../party-site-reorg-web/evidence/B3/report.md     |    82 +
+ .../evidence/B3/screenshots/free-locked-1440.png   |   Bin 0 -> 867763 bytes
+ .../evidence/B3/screenshots/free-locked-375.png    |   Bin 0 -> 788448 bytes
+ .../evidence/B3/screenshots/free-locked-768.png    |   Bin 0 -> 805021 bytes
+ .../evidence/B3/screenshots/full-pro-1440.png      |   Bin 0 -> 693350 bytes
+ .../evidence/B3/screenshots/full-pro-375.png       |   Bin 0 -> 635772 bytes
+ .../evidence/B3/screenshots/full-pro-768.png       |   Bin 0 -> 634449 bytes
+ .../evidence/B3/screenshots/high-risk-1440.png     |   Bin 0 -> 724222 bytes
+ .../evidence/B3/screenshots/high-risk-375.png      |   Bin 0 -> 667149 bytes
+ .../evidence/B3/screenshots/high-risk-768.png      |   Bin 0 -> 664175 bytes
+ .../evidence/B3/screenshots/no-data-1440.png       |   Bin 0 -> 689366 bytes
+ .../evidence/B3/screenshots/no-data-375.png        |   Bin 0 -> 629842 bytes
+ .../evidence/B3/screenshots/no-data-768.png        |   Bin 0 -> 630980 bytes
+ .../B3/screenshots/source-unavailable-1440.png     |   Bin 0 -> 713340 bytes
+ .../B3/screenshots/source-unavailable-375.png      |   Bin 0 -> 650807 bytes
+ .../B3/screenshots/source-unavailable-768.png      |   Bin 0 -> 652190 bytes
+ .../specs/party-report-ui/spec.md                  |    57 +
+ openspec/changes/party-site-reorg-web/tasks.md     |    13 +-
+ pages/party/[id].vue                               |   573 +-
+ scripts/party-reorg-b3-audit.mjs                   |   538 +
+ utils/party-report.ts                              |   534 +
+ 42 files changed, 372104 insertions(+), 426 deletions(-)

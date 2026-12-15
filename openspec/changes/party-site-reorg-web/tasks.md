@@ -46,15 +46,21 @@
 
 ## B3 — обзор и каркас отчёта
 
-- [ ] B3.1 Первый экран: статус, вердикт риска, ключевые факты, дата
+- [x] B3.1 Первый экран: статус, вердикт риска, ключевые факты, дата
   актуальности, источники; действия по состоянию доступа (без экспорта и
-  печати в v1). **Агент:** report-header-agent.
-- [ ] B3.2 Sticky-навигация секций, состояния `есть данные/нет данных/
+  печати в v1). **Агент:** report-header-agent. (Evidence: `evidence/B3/`;
+  `PartyReportHero.vue`, `utils/party-report.ts`; факты/состояния/провенанс из
+  API, free locked+preview без платных данных, «Отслеживать»/CTA PRO.)
+- [x] B3.2 Sticky-навигация секций, состояния `есть данные/нет данных/
   недоступно/PRO`, провенанс у каждого блока, «нет данных» ≠ 0. **Агент:**
-  report-nav-agent.
-- [ ] B3-A Приёмка B3. **Агент:** acceptance-agent. **Критерии:** вердикт/
+  report-nav-agent. (Evidence: `evidence/B3/`; `PartyReportNav.vue`,
+  `PartyReportSection.vue`, `pages/party/[id].vue`; якоря/счётчики/
+  `aria-current`/фокус, 375/768/1440, prefers-reduced-motion, axe 0 critical/
+  serious, CLS 0.)
+- [x] B3-A Приёмка B3. **Агент:** acceptance-agent. **Критерии:** вердикт/
   факты/дата/источники на первом экране; все состояния; axe 0 critical/
-  serious; CLS ≤0,1.
+  serious; CLS ≤0,1. **Статус:** ACCEPTED — см.
+  `apihub-platform/openspec/changes/party-site-reorg/acceptance-B3.md`.
 
 ## B4 — секции отчёта
 
