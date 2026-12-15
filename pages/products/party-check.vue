@@ -1357,10 +1357,28 @@ function formatNumber(value: number | null | undefined): string {
   return value.toLocaleString('ru-RU')
 }
 
+function normalizeSpaces(value: string): string {
+  return value.replace(/[\s\u00A0\u202F]+/g, ' ').trim()
+}
+
+function normalizeQuotes(value: string): string {
+  return value.replace(/"([^"]*)"/g, '«$1»')
+}
+
+// Единая нормализация пользовательского текста: пробелы/неразрывные пробелы,
+// кавычки "..." -> «...». Смысл и значения не переписываем.
+function normalizeText(value: string): string {
+  return normalizeQuotes(normalizeSpaces(value))
+}
+
 function formatDate(value: string | null | undefined, withTime = false): string {
   if (!value) return '—'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return value
+  const text = String(value).trim()
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text)
+  const date = dateOnly
+    ? new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]))
+    : new Date(text)
+  if (Number.isNaN(date.getTime())) return text
   return new Intl.DateTimeFormat('ru-RU', withTime
     ? { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }
     : { day: '2-digit', month: 'long', year: 'numeric' }).format(date)
@@ -1430,8 +1448,26 @@ function evidenceLabel(key: string): string {
     penalty: 'Пени',
     fine: 'Штраф',
     count: 'Численность',
+    code: 'Код',
+    title: 'Фактор',
+    value: 'Значение',
+    kind: 'Тип',
+    provider: 'Источник',
+    severity: 'Уровень',
+    message: 'Описание',
+    risk_source: 'Источник риска',
+    active: 'Активен',
+    status: 'Статус',
+    date: 'Дата',
+    months: 'Стаж, мес.',
+    amount: 'Сумма',
+    type: 'Тип',
+    in_msp: 'В реестре МСП',
+    included_date: 'Дата включения',
+    tax_source: 'Источник налогов',
+    growthRatio: 'Рост',
   }
-  return labels[key] ?? key
+  return labels[key] ?? humanizeKey(key)
 }
 
 function evidenceValue(value: unknown): string {
@@ -1447,10 +1483,13 @@ function evidenceValue(value: unknown): string {
 
 function evidenceRows(evidence: Record<string, unknown>): Array<{ label: string; value: string }> {
   if (!evidence) return []
-  return Object.entries(evidence).map(([key, value]) => ({
-    label: evidenceLabel(key),
-    value: evidenceValue(value),
-  }))
+  const code = formatText(evidence.code)
+  return Object.entries(evidence).map(([key, value]) => {
+    let text = evidenceValue(value)
+    if (key === 'title') text = flagTitle(code, value)
+    if (typeof value === 'string') text = normalizeText(text)
+    return { label: evidenceLabel(key), value: text }
+  })
 }
 
 const completenessPercent = computed(() => {
@@ -1505,7 +1544,7 @@ function formatText(value: unknown): string {
   if (typeof value === 'number') return formatNumber(value)
   if (Array.isArray(value)) return value.map(item => formatText(item)).filter(Boolean).join(', ')
   if (typeof value === 'object') return objectSummary(value)
-  return String(value).trim()
+  return normalizeText(String(value))
 }
 
 const OBJECT_KEY_LABELS: Record<string, string> = {
@@ -1650,8 +1689,8 @@ function paidSectionView(key: string, data: Record<string, unknown> | null) {
       data.oktmo ? `ОКТМО ${data.oktmo}` : '',
     ].filter(Boolean)
     if (rosstatCodes.length) push('Коды Росстата', rosstatCodes.join(' · '))
-    const address = [data.address, data.addressDetails].filter(v => typeof v === 'string' && v.trim()).join(', ')
-    push('Адрес', address || data.address)
+    const address = normalizeText(formatText(data.address)) || addressDetailsText(data.addressDetails)
+    push('Адрес', address)
     const okvedMain = [data.okved, data.okvedText].filter((v, i, arr) => typeof v === 'string' && v.trim() && arr.indexOf(v) === i).join(' — ')
     push('ОКВЭД основной', [okvedMain, data.okvedDate ? `от ${formatDate(String(data.okvedDate))}` : ''].filter(Boolean).join(' '))
     pushList('ОКВЭД дополнительные', data.additionalOkved, (item) => {
@@ -1871,6 +1910,26 @@ const hasPaidSections = computed(() => paidSectionRows.value.length > 0)
 const paidSectionsLocked = computed(() => paidSectionRows.value.some(section => section.locked))
 const upgradeUrl = computed(() => result.value?.upgrade?.url || '/pricing#pro')
 
+// ── Сворачивание длинных списков ──
+const expanded = ref<Record<string, boolean>>({})
+watch(result, () => { expanded.value = {} })
+
+function isExpanded(key: string): boolean {
+  return expanded.value[key] === true
+}
+
+function toggleExpanded(key: string) {
+  expanded.value = { ...expanded.value, [key]: !expanded.value[key] }
+}
+
+function visibleItems<T>(key: string, items: T[], limit = 5): T[] {
+  return isExpanded(key) ? items : items.slice(0, limit)
+}
+
+function hiddenCount(key: string, total: number, limit = 5): number {
+  return isExpanded(key) ? 0 : Math.max(0, total - limit)
+}
+
 // ─────────────────────────── Checko-like карточка ───────────────────────────
 
 const activeSection = ref('')
@@ -1909,22 +1968,16 @@ function formatSummaryMoney(value: number | null | undefined): string {
 }
 
 // Суммы из API-ФНС (`bo`/`finance_history`) приходят в тысячах рублей.
+// Единицы не пересчитываем: показываем как есть, с явной подписью «тыс. руб.».
 function formatThousandsMoney(value: unknown): string {
   const n = parseAmount(value)
   if (n === null) {
     const text = formatMoneyLoose(value)
     return text || '—'
   }
-  if (n === 0) return '0 ₽'
   const abs = Math.abs(n)
   const sign = n < 0 ? '−' : ''
-  if (abs >= 1_000_000) {
-    return `${sign}${(abs / 1_000_000).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} млрд ₽`
-  }
-  if (abs >= 1_000) {
-    return `${sign}${(abs / 1_000).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} млн ₽`
-  }
-  return `${sign}${abs.toLocaleString('ru-RU')} тыс ₽`
+  return `${sign}${abs.toLocaleString('ru-RU', { maximumFractionDigits: 2 })} тыс. руб.`
 }
 
 function sectionOf(key: string): PaidSection | undefined {
@@ -2017,12 +2070,24 @@ function addressDetailsText(value: unknown): string {
   return parts.join(', ')
 }
 
+// Основной адрес — только поле address из ЕГРЮЛ (нормализованное).
+// Детали (addressDetails) используем, только если address пуст, либо показываем
+// отдельным раскрываемым блоком — не склеиваем и не додумываем.
 function fullAddressOf(e: Record<string, unknown>): string {
-  const base = formatText(e.address)
+  const base = normalizeText(formatText(e.address))
+  if (base) return base
+  return addressDetailsText(e.addressDetails)
+}
+
+function addressDetailsOf(e: Record<string, unknown>): string {
+  const base = normalizeText(formatText(e.address))
   const details = addressDetailsText(e.addressDetails)
-  if (!details) return base
-  if (!base) return details
-  return base.includes(details) ? base : `${base}, ${details}`
+  if (!details) return ''
+  if (!base) return ''
+  const b = base.toLowerCase()
+  const d = details.toLowerCase()
+  if (b.includes(d) || d.includes(b)) return ''
+  return details
 }
 
 // ── ЕГРЮЛ: реквизиты, регистрация, коды статистики ──
@@ -2074,6 +2139,7 @@ const egrulView = computed(() => {
   return {
     raw: e,
     address: fullAddressOf(e),
+    addressDetails: addressDetailsOf(e),
     capitalText,
     requisitesRows,
     registrationRows,
@@ -2086,16 +2152,36 @@ const egrulView = computed(() => {
 })
 
 function statusModel(r: PartyCheck): { label: string; tone: 'ok' | 'bad' | 'warn' | 'neutral' } {
+  const raw = typeof egrulData.value?.status === 'string' ? normalizeText(String(egrulData.value.status)) : ''
   if (r.status?.active === true) return { label: 'Действующая компания', tone: 'ok' }
-  if (r.status?.active === false) return { label: 'Не действующая компания', tone: 'bad' }
-  const raw = typeof egrulData.value?.status === 'string' ? String(egrulData.value.status).trim() : ''
+  if (r.status?.active === false) {
+    return raw
+      ? { label: raw, tone: /действ/i.test(raw) && !/недейств|прекращ|ликвидир/i.test(raw) ? 'ok' : 'bad' }
+      : { label: 'Не действующая компания', tone: 'bad' }
+  }
   if (raw) {
-    if (/действ/i.test(raw)) return { label: 'Действующая компания', tone: 'ok' }
     if (/ликвидир|прекращ|недейств|исключ/i.test(raw)) return { label: raw, tone: 'bad' }
+    if (/действ/i.test(raw)) return { label: 'Действующая компания', tone: 'ok' }
     return { label: raw, tone: 'warn' }
   }
   return { label: 'Статус неизвестен', tone: 'neutral' }
 }
+
+const companyNameView = computed(() => {
+  const e = egrulData.value
+  const id = result.value?.identity
+  const candidates = [
+    e?.shortName,
+    id?.name?.short_with_opf,
+    id?.name?.full_with_opf,
+  ]
+    .map(v => normalizeText(formatText(v)))
+    .filter(Boolean)
+  const short = candidates[0] || 'Без названия'
+  const fullRaw = normalizeText(formatText(e?.fullName || id?.name?.full_with_opf || ''))
+  const full = fullRaw && fullRaw !== short ? fullRaw : ''
+  return { short, full }
+})
 
 const headerStatus = computed(() => {
   const r = result.value
@@ -2123,7 +2209,6 @@ const headerFacts = computed<HeaderFact[]>(() => {
   if (view) {
     const raw = view.raw
     push('КПП', raw.kpp)
-    push('ОКПО', raw.okpo)
     push('Дата регистрации', raw.dateReg ? formatDate(String(raw.dateReg)) : (raw.dateOgrn ? formatDate(String(raw.dateOgrn)) : ''))
     push('ОПФ', [formatText(raw.okopf), formatText(raw.okopfCode) ? `код ${formatText(raw.okopfCode)}` : ''].filter(Boolean).join(' · ') || r.identity.opf)
     const okvedCode = formatText(raw.okved) || formatText(r.identity.okved)
@@ -2135,7 +2220,6 @@ const headerFacts = computed<HeaderFact[]>(() => {
       : ''
     push('Основной ОКВЭД', [main, extra].filter(Boolean).join(' · '))
     push('Юридический адрес', view.address)
-    push('Уставный капитал', view.capitalText)
   } else {
     push('Регион', r.identity.region)
     push('ОПФ', r.identity.opf)
@@ -2192,7 +2276,7 @@ const financeTable = computed<{
     return {
       rows,
       source: 'history',
-      noteSource: 'API-ФНС · суммы приведены в тыс. и млн ₽',
+      noteSource: 'API-ФНС (bo) · суммы в тыс. руб.',
       updatedAt: typeof hist.updated_at === 'string'
         ? hist.updated_at
         : (typeof hist.updatedAt === 'string' ? hist.updatedAt : ''),
@@ -2206,9 +2290,9 @@ const financeTable = computed<{
     const prof = y.profit ?? null
     return {
       year: String(y.year),
-      revenue: rev === null || rev === undefined ? '—' : formatSummaryMoney(rev),
-      expense: y.expense === null || y.expense === undefined ? '—' : formatSummaryMoney(y.expense),
-      profit: prof === null || prof === undefined ? '—' : formatSummaryMoney(prof),
+      revenue: rev === null || rev === undefined ? '—' : formatMoney(rev),
+      expense: y.expense === null || y.expense === undefined ? '—' : formatMoney(y.expense),
+      profit: prof === null || prof === undefined ? '—' : formatMoney(prof),
       assets: '—',
       capital: '—',
       profitNegative: (prof ?? 0) < 0,
@@ -2219,7 +2303,7 @@ const financeTable = computed<{
   return {
     rows: freeRows,
     source: freeRows.length ? 'free' : 'none',
-    noteSource: free?.source ? sourceLabel(free.source) : '',
+    noteSource: free?.source ? `${sourceLabel(free.source)} · суммы в рублях` : '',
     updatedAt: typeof free?.updated_at === 'string' ? free.updated_at : '',
     historyLocked: isSectionLocked('finance_history'),
   }
@@ -2299,7 +2383,32 @@ const mspView = computed(() => {
 // ── Контакты ──
 
 function uniqueStrings(items: string[]): string[] {
-  return [...new Set(items.map(item => item.trim()).filter(Boolean))]
+  return [...new Set(items.map(item => normalizeText(item)).filter(Boolean))]
+}
+
+function normalizeEmail(value: string): string {
+  return normalizeText(value).toLowerCase()
+}
+
+function normalizeSite(value: string): string {
+  return normalizeText(value).toLowerCase().replace(/\/+$/, '')
+}
+
+function phoneDigits(value: string): string {
+  return value.replace(/[^\d]/g, '')
+}
+
+function formatPhone(value: string): string {
+  const text = normalizeText(value)
+  const digits = phoneDigits(text)
+  if (/^7\d{10}$/.test(digits)) {
+    return `+7 ${digits.slice(1, 4)} ${digits.slice(4, 7)}-${digits.slice(7, 9)}-${digits.slice(9)}`
+  }
+  if (/^8\d{10}$/.test(digits)) {
+    const d = `7${digits.slice(1)}`
+    return `+7 ${d.slice(1, 4)} ${d.slice(4, 7)}-${d.slice(7, 9)}-${d.slice(9)}`
+  }
+  return text
 }
 
 const contactsView = computed(() => {
@@ -2319,15 +2428,31 @@ const contactsView = computed(() => {
       sites.push(...stringList(rec['Сайт'] ?? rec.site ?? rec.sites))
     }
   }
-  const uniqPhones = uniqueStrings(phones)
-  const uniqEmails = uniqueStrings(emails)
-  const uniqSites = uniqueStrings(sites)
+  const phoneMap = new Map<string, string>()
+  for (const raw of phones) {
+    const key = phoneDigits(raw) || normalizeText(raw)
+    if (key && !phoneMap.has(key)) phoneMap.set(key, formatPhone(raw))
+  }
+  const emailMap = new Map<string, string>()
+  for (const raw of emails) {
+    const email = normalizeEmail(raw)
+    if (email && !emailMap.has(email)) emailMap.set(email, email)
+  }
+  const siteMap = new Map<string, string>()
+  for (const raw of sites) {
+    const site = normalizeSite(raw)
+    if (site && !siteMap.has(site)) siteMap.set(site, site)
+  }
+  const uniqPhones = [...phoneMap.values()]
+  const uniqEmails = [...emailMap.values()]
+  const uniqSites = [...siteMap.values()]
   return {
     phones: uniqPhones,
     emails: uniqEmails,
     sites: uniqSites,
     total: uniqPhones.length + uniqEmails.length + uniqSites.length,
     address: egrulView.value?.address || '',
+    addressDetails: egrulView.value?.addressDetails || '',
     updatedAt: typeof d.updated_at === 'string' ? d.updated_at : '',
   }
 })
@@ -2346,8 +2471,20 @@ function siteHref(site: string): string {
 const okvedView = computed(() => {
   const e = egrulData.value
   const identity = result.value?.identity
-  const mainCode = e ? formatText(e.okved) : formatText(identity?.okved)
-  const mainText = e ? formatText(e.okvedText) : ''
+  let mainCode = e ? formatText(e.okved) : ''
+  let mainText = e ? formatText(e.okvedText) : ''
+  if (!e) {
+    const fallback = formatText(identity?.okved)
+    if (fallback) {
+      const parts = fallback.split(/\s+[—–-]\s+/)
+      if (parts.length > 1) {
+        mainCode = parts[0]
+        mainText = parts.slice(1).join(' — ')
+      } else {
+        mainCode = fallback
+      }
+    }
+  }
   const mainDate = e?.okvedDate ? formatDate(String(e.okvedDate)) : ''
   const additional = e
     ? arrayOfRecords(e.additionalOkved).map(item => ({
@@ -2494,8 +2631,8 @@ const graphFilteredEdges = computed(() => {
   })
 })
 
-const GRAPH_VIEW_W = 860
-const GRAPH_VIEW_H = 540
+const GRAPH_VIEW_W = 900
+const GRAPH_VIEW_H = 360
 const GRAPH_NODE_LIMIT = 80
 
 const graphVisibleNodes = computed(() => graphAllNodes.value.slice(0, GRAPH_NODE_LIMIT))
@@ -2627,6 +2764,41 @@ function graphTargetId(): string {
   return result.value?.inn || lastRequest.value?.value || ''
 }
 
+// Fallback на секции ответа party-check (`links`, `affiliations`, `graph_risks`),
+// если отдельный API графа недоступен/не сконфигурирован.
+function graphPayloadFromSections(): GraphResponse | null {
+  const links = sectionData('links')
+  const aff = sectionData('affiliations')
+  const gr = sectionData('graph_risks')
+  if (!links && !aff) return null
+  const nodes = arrayOfAny(links?.nodes) as unknown as GraphNode[]
+  const edges = arrayOfAny(links?.edges) as unknown as GraphEdge[]
+  if (!nodes.length && !edges.length) return null
+  return {
+    inn: result.value?.inn,
+    available: links?.available !== false,
+    locked: false,
+    source: formatText(links?.source) || 'egrul',
+    nodes,
+    edges,
+    holdings: arrayOfAny(aff?.holdings) as unknown as GraphMetaGroup[],
+    metaGroups: arrayOfAny(aff?.metaGroups) as unknown as GraphMetaGroup[],
+    risks: arrayOfAny(gr?.risks) as unknown as GraphRisk[],
+    manualReview: arrayOfAny(aff?.manualReview) as unknown as GraphManualReview[],
+    graphRulesVersion: formatText(links?.graphRulesVersion),
+    truncated: links?.truncated === true,
+  }
+}
+
+function applyGraphFallback(): boolean {
+  const fallback = graphPayloadFromSections()
+  if (!fallback) return false
+  graphApi.value = fallback
+  graphState.value = fallback.available === false ? 'unavailable' : 'ready'
+  graphError.value = ''
+  return true
+}
+
 async function fetchGraph(depth = graphDepth.value) {
   const target = graphTargetId()
   if (!target || isDemo.value) {
@@ -2655,6 +2827,7 @@ async function fetchGraph(depth = graphDepth.value) {
     if (seq !== graphSeq) return
 
     if (response.status === 401 || response.status === 403) {
+      if (applyGraphFallback()) return
       graphState.value = 'locked'
       return
     }
@@ -2667,6 +2840,7 @@ async function fetchGraph(depth = graphDepth.value) {
           headers,
         })
         if (linksResponse.status === 401 || linksResponse.status === 403) {
+          if (applyGraphFallback()) return
           graphState.value = 'locked'
           return
         }
@@ -2678,6 +2852,7 @@ async function fetchGraph(depth = graphDepth.value) {
         // ignore fallback error, обработаем как недоступность
       }
       if (!payload) {
+        if (applyGraphFallback()) return
         graphState.value = 'unavailable'
         graphError.value = `HTTP ${response.status}`
         return
@@ -2689,16 +2864,19 @@ async function fetchGraph(depth = graphDepth.value) {
 
     if (seq !== graphSeq || localController.signal.aborted) return
     if (!payload) {
+      if (applyGraphFallback()) return
       graphState.value = 'error'
       graphError.value = 'Не удалось разобрать ответ графа.'
       return
     }
     if (payload.locked === true) {
+      if (applyGraphFallback()) return
       graphState.value = 'locked'
       return
     }
     graphApi.value = payload
     if (payload.available === false) {
+      if (applyGraphFallback()) return
       graphState.value = 'unavailable'
       graphError.value = typeof payload.error === 'string' ? payload.error : ''
     } else {
@@ -2706,6 +2884,7 @@ async function fetchGraph(depth = graphDepth.value) {
     }
   } catch (error: any) {
     if (localController.signal.aborted || seq !== graphSeq) return
+    if (applyGraphFallback()) return
     graphState.value = 'error'
     graphError.value = 'Не удалось загрузить граф связей. Показаны связи из карточки.'
   }
@@ -2976,6 +3155,7 @@ const FLAG_TITLES: Record<string, string> = {
   DISQUALIFIED: 'Дисквалификация руководителя',
   INVALID_DATA: 'Недостоверные сведения',
   NO_REPORTING: 'Нет отчётности',
+  TAX_ARREARS: 'Задолженность по налогам',
   BANKRUPTCY_SIGNS: 'Признаки банкротства',
   ACCOUNT_BLOCK: 'Блокировка счетов',
   RECENTLY_REGISTERED: 'Недавняя регистрация',
@@ -2983,6 +3163,18 @@ const FLAG_TITLES: Record<string, string> = {
   CBR_WARNING: 'Предупреждающий список ЦБ РФ',
   COURT_CASES: 'Арбитражные дела',
   RNP: 'Реестр недобросовестных поставщиков',
+  REVENUE_DROP: 'Падение выручки',
+  LOSS: 'Убыток',
+  TAX_DEBT: 'Налоговая задолженность',
+  NO_FINANCIAL_REPORTING: 'Нет бухгалтерской отчётности',
+  IN_MSP: 'Реестр МСП',
+  STATUS_ACTIVE: 'Организация действует',
+  REGISTRATION_STABLE: 'Стабильная регистрация',
+  PROFIT_POSITIVE: 'Прибыль по отчётности',
+  REVENUE_GROWTH: 'Рост выручки',
+  CAPITAL_POSITIVE: 'Положительный уставный капитал',
+  TAXES_PAID: 'Уплаченные налоги',
+  HEADCOUNT_POSITIVE: 'Численность больше нуля',
 }
 
 const FLAG_TITLE_ALIASES: Record<string, string> = {
@@ -2990,21 +3182,43 @@ const FLAG_TITLE_ALIASES: Record<string, string> = {
   'ПоддержкаМСП': 'Поддержка МСП',
   'КолРаб': 'Численность сотрудников',
   'РискНалогПроверки': 'Риск налоговой проверки',
+  'МассАдрес': 'Массовый адрес',
+  'МассРуков': 'Массовый руководитель',
+  'МассУчред': 'Массовые учредители',
+  'Дисквал': 'Дисквалификация руководителя',
+  'Недостов': 'Недостоверные сведения',
+  'БлокСчет': 'Блокировка счетов',
+  'ЗадолжНалог': 'Задолженность по налогам',
+  'НетОтчет': 'Нет отчётности',
+  'НедавРег': 'Недавняя регистрация',
+  'Банкротство': 'Признаки банкротства',
+}
+
+// Только аккуратная разбивка ключа на слова/регистр — без выдумывания смысла.
+function humanizeKey(value: string): string {
+  const text = normalizeText(value)
+    .replace(/_/g, ' ')
+    .replace(/([a-zа-я0-9])([A-ZА-Я])/g, '$1 $2')
+    .replace(/\s+/g, ' ')
+    .trim()
+  if (!text) return 'Фактор'
+  return text.charAt(0).toUpperCase() + text.slice(1).toLowerCase()
 }
 
 function flagTitle(code: string, fallback: unknown): string {
-  if (code && FLAG_TITLES[code]) return FLAG_TITLES[code]
+  const codeKey = normalizeText(code).toUpperCase()
+  if (codeKey && FLAG_TITLES[codeKey]) return FLAG_TITLES[codeKey]
   const raw = formatText(fallback)
   if (raw && FLAG_TITLE_ALIASES[raw]) return FLAG_TITLE_ALIASES[raw]
-  return raw || code || 'Фактор'
+  if (raw && FLAG_TITLES[raw.toUpperCase()]) return FLAG_TITLES[raw.toUpperCase()]
+  // Если fallback — сырой технический ключ (латиница/верблюжий регистр), humanize.
+  if (raw && /^[A-Za-z0-9_]+$/.test(raw)) return humanizeKey(raw)
+  return raw || humanizeKey(code) || 'Фактор'
 }
 
-function humanFlagValue(code: string, raw: unknown): string {
-  const text = formatText(raw)
-  if (!text) return ''
-  if (/^да\b/i.test(text)) return text.replace(/^да\b/i, code === 'TAX_RISK' ? 'Есть' : 'Да')
-  if (/^нет\b/i.test(text)) return text.replace(/^нет\b/i, 'Нет')
-  return text
+// Значение показываем как пришло (нормализованные пробелы/кавычки).
+function humanFlagValue(_code: string, raw: unknown): string {
+  return formatText(raw)
 }
 
 const checkFlagsView = computed(() => {
@@ -3043,14 +3257,55 @@ const checkFlagsView = computed(() => {
   }
 })
 
+// ── Скоринг надёжности ──
+
+const scoringView = computed(() => {
+  const fromResult = asRecord(result.value?.scoring)
+  const fromSection = sectionData('scoring')
+  const s = fromResult ?? fromSection
+  if (!s) return null
+  const rawFactors = Array.isArray(s.factors)
+    ? arrayOfRecords(s.factors)
+    : [...arrayOfAny(s.positive_factors), ...arrayOfAny(s.negative_factors)].map(item => asRecord(item)).filter((item): item is Record<string, unknown> => !!item)
+  const factors = rawFactors.map((f) => {
+    const impact = parseAmount(f.impact) ?? 0
+    const code = formatText(f.code)
+    return {
+      code,
+      label: formatText(f.label) || flagTitle(code, code),
+      impact,
+      severity: formatText(f.severity).toUpperCase(),
+      source: formatText(f.source),
+      evidence: arrayOfRecords([f.evidence]).length ? evidenceRows(f.evidence as Record<string, unknown>) : [],
+    }
+  })
+  const score = parseAmount(s.score)
+  if (score === null && !factors.length) return null
+  return {
+    score: score ?? 0,
+    grade: formatText(s.grade),
+    summary: formatText(s.summary),
+    riskLevel: formatText(s.risk_level).toUpperCase(),
+    factors,
+  }
+})
+
 // ── История, лицензии, мониторинг ──
 
 function eventRows(value: unknown) {
-  return arrayOfRecords(value).map((rec) => ({
-    date: rec.date ? formatDate(String(rec.date)) : '—',
-    type: formatText(rec.type),
-    description: formatText(rec.description),
-  }))
+  const seen = new Set<string>()
+  return arrayOfRecords(value)
+    .map((rec) => ({
+      date: rec.date ? formatDate(String(rec.date)) : '—',
+      type: formatText(rec.type),
+      description: formatText(rec.description),
+    }))
+    .filter((row) => {
+      const key = `${row.date}|${row.type}|${row.description}`
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
 }
 
 const historyView = computed(() => {
@@ -3374,7 +3629,77 @@ const headerControls = computed<ControlItem[]>(() => {
   ]
 })
 
-// ── Навигация по разделам ──
+// ── Доступность секций, недоступные источники и навигация ──
+
+const SECTION_TITLES: Record<string, string> = {
+  egrul: 'ЕГРЮЛ',
+  graph: 'Связи',
+  check_flags: 'Риск-флаги ФНС',
+  history: 'История изменений',
+  finance_history: 'Историческая отчётность',
+  sanctions: 'Санкции',
+  cbr: 'ЦБ РФ',
+  inspections: 'Проверки',
+  courts: 'Арбитражные дела',
+  enforcement: 'ФССП',
+  bankruptcy: 'Банкротство и ЕФРСБ',
+  licenses: 'Лицензии',
+  contacts: 'Контакты',
+  contracts: 'Госзакупки',
+  rnp: 'РНП ФАС',
+  trademarks: 'Товарные знаки',
+  monitoring: 'Мониторинг',
+  registries: 'Реестры',
+}
+
+const UNAVAILABLE_SOURCE_KEYS = [
+  'egrul', 'graph', 'check_flags', 'history', 'finance_history', 'sanctions', 'cbr',
+  'inspections', 'courts', 'enforcement', 'bankruptcy', 'licenses', 'contacts',
+  'contracts', 'rnp', 'trademarks', 'monitoring', 'registries',
+]
+
+function sectionState(key: string): 'ok' | 'locked' | 'unavailable' | 'missing' {
+  const section = sectionOf(key)
+  if (!section) return 'missing'
+  if (section.locked === true) return 'locked'
+  const data = asRecord(section.data)
+  if (section.available === false || data?.available === false) return 'unavailable'
+  const err = (typeof data?.error === 'string' && data.error.trim()) || (typeof section.error === 'string' && section.error.trim()) || ''
+  if (err && !data) return 'unavailable'
+  return 'ok'
+}
+
+const unavailableSections = computed(() => {
+  if (!hasSectionMap()) return []
+  return UNAVAILABLE_SOURCE_KEYS
+    .filter(key => sectionState(key) === 'unavailable')
+    .map(key => ({
+      key,
+      title: SECTION_TITLES[key] || PRO_SECTION_META.find(m => m.key === key)?.title || key,
+      reason: sectionReason(key),
+    }))
+})
+
+const lockedSectionTitles = computed(() => {
+  if (!hasSectionMap()) return []
+  return PRO_SECTION_META
+    .filter(meta => sectionOf(meta.key)?.locked === true)
+    .map(meta => meta.title)
+})
+
+const hasLockedSections = computed(() => lockedSectionTitles.value.length > 0)
+
+const graphSectionVisible = computed(() => {
+  if (!hasSectionMap()) return true
+  const state = sectionState('graph')
+  if (state === 'locked' || state === 'unavailable') return false
+  if (graphShowPaywall.value) return false
+  return graphState.value === 'ready' || graphState.value === 'loading' || graphState.value === 'idle' || !!graphView.value
+})
+
+const genericVisibleSections = computed(() =>
+  GENERIC_SECTIONS.filter(sec => genericViews.value[sec.key] !== null),
+)
 
 interface NavItem {
   id: string
@@ -3393,36 +3718,35 @@ const navItems = computed<NavItem[]>(() => {
   push('pc-sec-overview', 'Общая информация')
   push('pc-sec-reliability', 'Надёжность')
   const map = hasSectionMap()
-  if (map) {
-    push('pc-sec-requisites', 'Реквизиты', null, isSectionLocked('egrul'))
-    push('pc-sec-registration', 'Регистрация', null, isSectionLocked('egrul'))
-    push('pc-sec-rosstat', 'Коды статистики', null, isSectionLocked('egrul'))
-    push('pc-sec-contacts', 'Контакты', contactsView.value?.total ?? null, isSectionLocked('contacts'))
+  const egrul = egrulView.value
+  if (map && egrul) {
+    push('pc-sec-requisites', 'Реквизиты')
+    push('pc-sec-registration', 'Регистрация')
+    if (egrul.rosstatRows.length) push('pc-sec-rosstat', 'Коды статистики')
   }
+  if (contactsView.value) push('pc-sec-contacts', 'Контакты', contactsView.value.total || null)
   const okved = okvedView.value
-  push('pc-sec-okved', 'Виды деятельности', okved.total || null)
+  if (okved.total) push('pc-sec-okved', 'Виды деятельности', okved.total || null)
   const fin = financeTable.value
-  push('pc-sec-finance', 'Финансовая отчётность', fin.rows.length || null)
-  push('pc-sec-taxes', 'Налоги и сборы')
-  push('pc-sec-headcount', 'Сотрудники')
-  push('pc-sec-msp', 'МСП')
-  if (map) {
-    push('pc-sec-manager', 'Руководитель', null, isSectionLocked('egrul') && isSectionLocked('graph'))
-    push('pc-sec-founders', 'Учредители', foundersView.value.length || null, isSectionLocked('egrul') && isSectionLocked('graph'))
-    push('pc-sec-graph', 'Связи', graphView.value?.total || null, isSectionLocked('graph'))
-    push('pc-sec-licenses', 'Лицензии', licensesView.value?.count ?? null, isSectionLocked('licenses'))
-    push('pc-sec-sanctions', 'Санкции', sanctionsView.value?.count ?? null, isSectionLocked('sanctions'))
-    push('pc-sec-cbr', 'ЦБ РФ', cbrView.value?.count ?? null, isSectionLocked('cbr'))
-    push('pc-sec-inspections', 'Проверки', inspectionsView.value?.count ?? null, isSectionLocked('inspections'))
-    push('pc-sec-courts', 'Суды', null, isSectionLocked('courts'))
-    push('pc-sec-enforcement', 'ФССП', null, isSectionLocked('enforcement'))
-    push('pc-sec-bankruptcy', 'Банкротство', null, isSectionLocked('bankruptcy'))
-    push('pc-sec-contracts', 'Госзакупки', null, isSectionLocked('contracts'))
-    push('pc-sec-rnp', 'РНП', null, isSectionLocked('rnp'))
-    push('pc-sec-trademarks', 'Товарные знаки', null, isSectionLocked('trademarks'))
-    push('pc-sec-history', 'История изменений', historyView.value?.count ?? null, isSectionLocked('history'))
-    push('pc-sec-monitoring', 'Мониторинг', monitoringView.value?.count ?? null, isSectionLocked('monitoring'))
+  if (fin.rows.length) push('pc-sec-finance', 'Финансовая отчётность', fin.rows.length)
+  if (taxesView.value || debtView.value) push('pc-sec-taxes', 'Налоги и сборы')
+  if (headcountView.value) push('pc-sec-headcount', 'Сотрудники')
+  if (mspView.value) push('pc-sec-msp', 'МСП')
+  if (map && managerView.value) push('pc-sec-manager', 'Руководитель')
+  if (map && foundersView.value.length) push('pc-sec-founders', 'Учредители', foundersView.value.length)
+  if (map && graphSectionVisible.value) {
+    const graphCount = graphAllEdges.value.length || graphView.value?.total || null
+    push('pc-sec-graph', 'Связи', graphCount)
   }
+  if (licensesView.value) push('pc-sec-licenses', 'Лицензии', licensesView.value.count ?? null)
+  if (sanctionsView.value) push('pc-sec-sanctions', 'Санкции', sanctionsView.value.count ?? null)
+  if (cbrView.value) push('pc-sec-cbr', 'ЦБ РФ', cbrView.value.count ?? null)
+  if (inspectionsView.value) push('pc-sec-inspections', 'Проверки', inspectionsView.value.count ?? null)
+  for (const sec of genericVisibleSections.value) {
+    push(sec.id, sec.title, genericViews.value[sec.key]?.count ?? null)
+  }
+  if (historyView.value) push('pc-sec-history', 'История изменений', historyView.value.count ?? null)
+  if (monitoringView.value) push('pc-sec-monitoring', 'Мониторинг', monitoringView.value.count ?? null)
   push('pc-sec-completeness', 'Полнота данных')
   return items
 })
@@ -3488,6 +3812,39 @@ function paywallReasonTitle(key: string): string {
   return PRO_SECTION_META.find(meta => meta.key === key)?.title || 'Данные'
 }
 
+function riskTitle(risk: Risk): string {
+  const code = formatText(risk.code)
+  return FLAG_TITLES[code.toUpperCase()] || humanizeKey(code)
+}
+
+const overviewRows = computed<PaidRow[]>(() => {
+  const r = result.value
+  if (!r) return []
+  const rows: PaidRow[] = []
+  const push = (label: string, value: unknown) => {
+    const text = formatText(value)
+    if (text) rows.push({ label, value: text })
+  }
+  push('ОПФ', r.identity.opf || '—')
+  push('Статус', headerStatus.value.label)
+  push('Категория МСП', categoryLabel(r.status.category ?? r.identity.category))
+  push('В реестре МСП', r.status.in_msp ? 'да' : 'нет')
+  push('Активность (ЕГРЮЛ)', activeLabel(r.status.active))
+  if (r.status.source) push('Источник статуса', sourceLabel(r.status.source))
+  if (r.msp?.included_date) push('Включено в МСП', formatDate(r.msp.included_date))
+  push('Проверено', formatDate(r.checked_at, true))
+  if (responseMs.value) push('Время ответа', `${responseMs.value} мс`)
+  return rows
+})
+
+function founderTypeLabel(value: string): string {
+  const key = value.toUpperCase()
+  if (key === 'FL') return 'Физлицо'
+  if (key === 'UL') return 'Юрлицо'
+  if (key === 'RF') return 'Российская Федерация'
+  return value || '—'
+}
+
 const GENERIC_SECTIONS = [
   { key: 'courts', id: 'pc-sec-courts', title: 'Арбитражные дела', empty: 'Арбитражные дела не найдены' },
   { key: 'enforcement', id: 'pc-sec-enforcement', title: 'ФССП', empty: 'Исполнительные производства не найдены' },
@@ -3499,7 +3856,7 @@ const GENERIC_SECTIONS = [
 </script>
 
 <template>
-  <section class="pc">
+  <section class="pc" :class="{ 'pc--has-result': hasData }">
     <div class="container">
       <header class="pc-hero">
         <p class="pc-hero__eyebrow">Проверка контрагента</p>
@@ -3656,15 +4013,8 @@ const GENERIC_SECTIONS = [
             </div>
 
             <div class="pc-company__identity">
-              <h2 class="pc-company__name">
-                {{ result.identity.name.short_with_opf || result.identity.name.full_with_opf || 'Без названия' }}
-              </h2>
-              <p
-                v-if="result.identity.name.full_with_opf && result.identity.name.full_with_opf !== result.identity.name.short_with_opf"
-                class="pc-company__full"
-              >
-                {{ result.identity.name.full_with_opf }}
-              </p>
+              <h2 class="pc-company__name">{{ companyNameView.short }}</h2>
+              <p v-if="companyNameView.full" class="pc-company__full">{{ companyNameView.full }}</p>
               <p class="pc-identity__meta">
                 <span>{{ result.identity.type === 'INDIVIDUAL' ? 'Индивидуальный предприниматель' : 'Юридическое лицо' }}</span>
                 <span v-if="result.identity.opf">· {{ result.identity.opf }}</span>
@@ -3719,7 +4069,9 @@ const GENERIC_SECTIONS = [
               </li>
             </ul>
 
-            <div v-if="!isDemo" class="pc-actions" aria-label="Действия с карточкой">
+            <details v-if="!isDemo" class="pc-details pc-actions-details">
+              <summary>Выгрузка, отчёт и мониторинг</summary>
+              <div class="pc-actions" aria-label="Действия с карточкой">
               <div class="pc-actions__group">
                 <span class="pc-actions__label">Выгрузка</span>
                 <div class="pc-actions__buttons">
@@ -3780,109 +4132,44 @@ const GENERIC_SECTIONS = [
                   <NuxtLink v-else-if="monitoringState === 'forbidden'" :to="upgradeUrl" class="pc-link-btn">Открыть PRO</NuxtLink>
                 </p>
               </div>
-            </div>
+              </div>
+            </details>
           </header>
 
-          <!-- Навигация по разделам -->
-          <nav class="pc-nav" aria-label="Разделы карточки компании">
-            <div class="pc-nav__inner" tabindex="0">
-              <a
-                v-for="item in navItems"
-                :key="item.id"
-                :href="`#${item.id}`"
-                class="pc-nav__link"
-                :class="{
-                  'pc-nav__link--active': activeSection === item.id,
-                  'pc-nav__link--locked': item.locked,
-                }"
-                :aria-current="activeSection === item.id ? 'true' : undefined"
-                @click.prevent="scrollToSection(item.id)"
-              >
-                <span>{{ item.label }}</span>
-                <span v-if="item.count !== null && item.count !== undefined" class="pc-nav__count">{{ item.count }}</span>
-                <svg
-                  v-if="item.locked"
-                  class="pc-nav__lock"
-                  viewBox="0 0 20 20"
-                  width="12"
-                  height="12"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <rect x="4" y="9" width="12" height="8" rx="2" />
-                  <path d="M7 9V6.5a3 3 0 0 1 6 0V9" />
-                </svg>
-              </a>
-            </div>
-          </nav>
+          <div class="pc-layout">
+            <!-- Навигация по разделам: слева на desktop, чипы сверху на mobile -->
+            <aside class="pc-sidebar" aria-label="Навигация по карточке">
+              <p class="pc-nav__title">Разделы</p>
+              <nav class="pc-nav" aria-label="Разделы карточки компании">
+                <div class="pc-nav__inner" tabindex="0">
+                  <a
+                    v-for="item in navItems"
+                    :key="item.id"
+                    :href="`#${item.id}`"
+                    class="pc-nav__link"
+                    :class="{ 'pc-nav__link--active': activeSection === item.id }"
+                    :aria-current="activeSection === item.id ? 'true' : undefined"
+                    @click.prevent="scrollToSection(item.id)"
+                  >
+                    <span>{{ item.label }}</span>
+                    <span v-if="item.count !== null && item.count !== undefined" class="pc-nav__count">{{ item.count }}</span>
+                  </a>
+                </div>
+              </nav>
+            </aside>
 
-          <div class="pc-body">
+            <div class="pc-body">
             <!-- Общая информация -->
             <section id="pc-sec-overview" data-nav-section class="pc-block" aria-labelledby="pc-h-overview">
               <div class="pc-block__head">
                 <h3 id="pc-h-overview" class="pc-block__title">Общая информация</h3>
               </div>
-              <div class="pc-info-grid">
-                <dl class="pc-info">
-                  <div class="pc-info__row">
-                    <dt>Тип</dt>
-                    <dd>{{ result.identity.type === 'INDIVIDUAL' ? 'Индивидуальный предприниматель' : 'Юридическое лицо' }}</dd>
-                  </div>
-                  <div class="pc-info__row">
-                    <dt>ОПФ</dt>
-                    <dd>{{ result.identity.opf || '—' }}</dd>
-                  </div>
-                  <div class="pc-info__row">
-                    <dt>Регион</dt>
-                    <dd>{{ result.identity.region || '—' }}</dd>
-                  </div>
-                  <div class="pc-info__row">
-                    <dt>Статус</dt>
-                    <dd>{{ headerStatus.label }}</dd>
-                  </div>
-                  <div class="pc-info__row">
-                    <dt>Категория МСП</dt>
-                    <dd>{{ categoryLabel(result.status.category ?? result.identity.category) }}</dd>
-                  </div>
-                  <div class="pc-info__row">
-                    <dt>ОКВЭД</dt>
-                    <dd>
-                      {{ okvedView.mainCode || '—' }}
-                      <template v-if="okvedView.mainText"> — {{ okvedView.mainText }}</template>
-                    </dd>
-                  </div>
-                </dl>
-                <dl class="pc-info">
-                  <div class="pc-info__row">
-                    <dt>В реестре МСП</dt>
-                    <dd>{{ result.status.in_msp ? 'да' : 'нет' }}</dd>
-                  </div>
-                  <div class="pc-info__row">
-                    <dt>Активность (ЕГРЮЛ)</dt>
-                    <dd>{{ activeLabel(result.status.active) }}</dd>
-                  </div>
-                  <div class="pc-info__row">
-                    <dt>Источник статуса</dt>
-                    <dd>{{ result.status.source ? sourceLabel(result.status.source) : '—' }}</dd>
-                  </div>
-                  <div v-if="result.msp?.included_date" class="pc-info__row">
-                    <dt>Включено в МСП</dt>
-                    <dd>{{ formatDate(result.msp.included_date) }}</dd>
-                  </div>
-                  <div class="pc-info__row">
-                    <dt>Проверено</dt>
-                    <dd>{{ formatDate(result.checked_at, true) }}</dd>
-                  </div>
-                  <div v-if="responseMs" class="pc-info__row">
-                    <dt>Время ответа</dt>
-                    <dd>{{ responseMs }} мс</dd>
-                  </div>
-                </dl>
-              </div>
+              <dl class="pc-kv-grid pc-kv-grid--3 pc-overview-grid">
+                <div v-for="row in overviewRows" :key="row.label" class="pc-kv-grid__item">
+                  <dt>{{ row.label }}</dt>
+                  <dd>{{ row.value }}</dd>
+                </div>
+              </dl>
               <p v-if="result.status.active === null" class="pc-block__note">
                 Статус ЕГРЮЛ недоступен в бесплатной проверке: наличие в МСП не означает, что организация действующая.
               </p>
@@ -3902,7 +4189,7 @@ const GENERIC_SECTIONS = [
                       <span class="pc-badge" :class="`pc-badge--${SEVERITY_CONFIG[risk.severity]?.tone ?? 'neutral'}`">
                         {{ SEVERITY_CONFIG[risk.severity]?.label ?? risk.severity }}
                       </span>
-                      <code class="pc-risk-item__code">{{ risk.code }}</code>
+                      <span class="pc-risk-item__title">{{ riskTitle(risk) }}</span>
                       <span class="pc-risk-item__source">источник: {{ sourceLabel(risk.source) }}</span>
                     </div>
                     <p class="pc-risk-item__message">{{ risk.message }}</p>
@@ -3917,13 +4204,33 @@ const GENERIC_SECTIONS = [
                 <p v-else class="pc-risk__empty">Рисков не обнаружено по доступным источникам.</p>
               </div>
 
-              <div v-if="hasSectionMap()" class="pc-subblock">
+              <div v-if="scoringView" class="pc-scoring">
+                <div class="pc-scoring__head">
+                  <h4 class="pc-scoring__title">Скоринг надёжности</h4>
+                  <span class="pc-scoring__grade">{{ scoringView.grade || '—' }} · {{ scoringView.score }}/100</span>
+                </div>
+                <p v-if="scoringView.summary" class="pc-scoring__summary">{{ scoringView.summary }}</p>
+                <details v-if="scoringView.factors.length" class="pc-details pc-scoring__details">
+                  <summary>Факторы оценки ({{ scoringView.factors.length }})</summary>
+                  <ul class="pc-scoring__factors">
+                    <li v-for="(factor, idx) in scoringView.factors" :key="`${factor.code}-${idx}`" class="pc-scoring__factor">
+                      <span class="pc-scoring__impact" :class="{ 'pc-negative': factor.impact < 0, 'pc-positive': factor.impact > 0 }">
+                        {{ factor.impact > 0 ? `+${factor.impact}` : factor.impact }}
+                      </span>
+                      <span class="pc-scoring__factor-label">{{ factor.label }}</span>
+                      <span v-if="factor.source" class="pc-scoring__source">{{ sourceLabel(factor.source) }}</span>
+                    </li>
+                  </ul>
+                </details>
+              </div>
+
+              <div v-if="hasSectionMap() && checkFlagsView" class="pc-subblock">
                 <h4 class="pc-subblock__title">Факторы ФНС</h4>
                 <template v-if="checkFlagsView">
-                  <p v-if="checkFlagsView.positiveText" class="pc-block__note">
+                  <p v-if="checkFlagsView.positiveText && !checkFlagsView.positiveRows.length" class="pc-block__note">
                     <strong>Позитив ФНС:</strong> {{ checkFlagsView.positiveText }}
                   </p>
-                  <p v-if="checkFlagsView.negativeText" class="pc-block__note">
+                  <p v-if="checkFlagsView.negativeText && !checkFlagsView.negativeRows.length && !checkFlagsView.attentionRows.length" class="pc-block__note">
                     <strong>Негатив ФНС:</strong> {{ checkFlagsView.negativeText }}
                   </p>
                   <div class="pc-flags-grid">
@@ -3967,77 +4274,65 @@ const GENERIC_SECTIONS = [
                       <p v-else class="pc-empty">Нет</p>
                     </div>
                   </div>
-                  <div v-if="checkFlagsView.support.length" class="pc-support">
-                    <h5 class="pc-flags-col__title">Поддержка МСП</h5>
+                  <details v-if="checkFlagsView.support.length" class="pc-details pc-support">
+                    <summary>Поддержка МСП ({{ checkFlagsView.support.length }})</summary>
                     <ul class="pc-list">
-                      <li v-for="(item, idx) in checkFlagsView.support" :key="idx">{{ objectSummary(item) }}</li>
+                      <li v-for="(item, idx) in visibleItems('msp-support', checkFlagsView.support, 4)" :key="idx">{{ objectSummary(item) }}</li>
                     </ul>
-                  </div>
+                    <button
+                      v-if="checkFlagsView.support.length > 4"
+                      type="button"
+                      class="pc-link-btn pc-more-btn"
+                      @click="toggleExpanded('msp-support')"
+                    >
+                      {{ isExpanded('msp-support') ? 'Свернуть' : `Показать ещё (${hiddenCount('msp-support', checkFlagsView.support.length, 4)})` }}
+                    </button>
+                  </details>
                 </template>
-                <PartyPaywallCard
-                  v-else-if="isSectionLocked('check_flags')"
-                  :title="paywallReasonTitle('check_flags')"
-                  :preview="sectionPreview('check_flags')"
-                  :upgrade-url="upgradeUrl"
-                />
-                <PartyNoDataNote v-else :reason="sectionReason('check_flags')" />
               </div>
             </section>
 
             <!-- Реквизиты -->
             <section
-              v-if="hasSectionMap()"
+              v-if="hasSectionMap() && egrulView"
               id="pc-sec-requisites"
               data-nav-section
-              class="pc-block"
+              class="pc-block pc-block--half"
               aria-labelledby="pc-h-requisites"
             >
               <div class="pc-block__head">
                 <h3 id="pc-h-requisites" class="pc-block__title">Реквизиты</h3>
               </div>
-              <template v-if="egrulView">
-                <div class="pc-table-wrap" tabindex="0">
-                  <table class="pc-data-table pc-data-table--kv">
-                    <tbody>
-                      <tr v-for="row in egrulView.requisitesRows" :key="row.label">
-                        <th scope="row">{{ row.label }}</th>
-                        <td>{{ row.value }}</td>
-                      </tr>
-                    </tbody>
-                  </table>
+              <dl class="pc-kv-grid">
+                <div v-for="row in egrulView.requisitesRows" :key="row.label" class="pc-kv-grid__item">
+                  <dt>{{ row.label }}</dt>
+                  <dd>{{ row.value }}</dd>
                 </div>
-              </template>
-              <PartyPaywallCard
-                v-else-if="isSectionLocked('egrul')"
-                :title="paywallReasonTitle('egrul')"
-                :preview="sectionPreview('egrul')"
-                :upgrade-url="upgradeUrl"
-              />
-              <PartyNoDataNote v-else :reason="sectionReason('egrul')" />
+              </dl>
             </section>
 
             <!-- Сведения о регистрации -->
             <section
-              v-if="hasSectionMap()"
+              v-if="hasSectionMap() && egrulView"
               id="pc-sec-registration"
               data-nav-section
-              class="pc-block"
+              class="pc-block pc-block--half"
               aria-labelledby="pc-h-registration"
             >
               <div class="pc-block__head">
                 <h3 id="pc-h-registration" class="pc-block__title">Сведения о регистрации</h3>
               </div>
               <template v-if="egrulView">
-                <div class="pc-table-wrap" tabindex="0">
-                  <table class="pc-data-table pc-data-table--kv">
-                    <tbody>
-                      <tr v-for="row in egrulView.registrationRows" :key="row.label">
-                        <th scope="row">{{ row.label }}</th>
-                        <td>{{ row.value }}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
+                <dl class="pc-kv-grid">
+                  <div v-for="row in egrulView.registrationRows" :key="row.label" class="pc-kv-grid__item">
+                    <dt>{{ row.label }}</dt>
+                    <dd>{{ row.value }}</dd>
+                  </div>
+                </dl>
+                <details v-if="egrulView.addressDetails" class="pc-details pc-address-details">
+                  <summary>Детали адреса</summary>
+                  <p>{{ egrulView.addressDetails }}</p>
+                </details>
                 <div v-if="egrulView.branches.length || egrulView.representatives.length" class="pc-sublists">
                   <div v-if="egrulView.branches.length">
                     <h4 class="pc-subblock__title">Филиалы ({{ egrulView.branches.length }})</h4>
@@ -4067,53 +4362,33 @@ const GENERIC_SECTIONS = [
                   </div>
                 </div>
               </template>
-              <PartyPaywallCard
-                v-else-if="isSectionLocked('egrul')"
-                :title="paywallReasonTitle('egrul')"
-                :preview="sectionPreview('egrul')"
-                :upgrade-url="upgradeUrl"
-              />
-              <PartyNoDataNote v-else :reason="sectionReason('egrul')" />
             </section>
 
             <!-- Коды статистики -->
             <section
-              v-if="hasSectionMap()"
+              v-if="hasSectionMap() && egrulView && egrulView.rosstatRows.length"
               id="pc-sec-rosstat"
               data-nav-section
-              class="pc-block"
+              class="pc-block pc-block--half"
               aria-labelledby="pc-h-rosstat"
             >
               <div class="pc-block__head">
                 <h3 id="pc-h-rosstat" class="pc-block__title">Коды статистики</h3>
               </div>
-              <template v-if="egrulView && egrulView.rosstatRows.length">
-                <div class="pc-table-wrap" tabindex="0">
-                  <table class="pc-data-table pc-data-table--kv">
-                    <tbody>
-                      <tr v-for="row in egrulView.rosstatRows" :key="row.label">
-                        <th scope="row">{{ row.label }}</th>
-                        <td class="pc-mono">{{ row.value }}</td>
-                      </tr>
-                    </tbody>
-                  </table>
+              <dl class="pc-kv-grid pc-kv-grid--3">
+                <div v-for="row in egrulView.rosstatRows" :key="row.label" class="pc-kv-grid__item">
+                  <dt>{{ row.label }}</dt>
+                  <dd class="pc-mono">{{ row.value }}</dd>
                 </div>
-              </template>
-              <PartyPaywallCard
-                v-else-if="isSectionLocked('egrul')"
-                :title="paywallReasonTitle('egrul')"
-                :preview="sectionPreview('egrul')"
-                :upgrade-url="upgradeUrl"
-              />
-              <PartyNoDataNote v-else :reason="sectionReason('egrul')" />
+              </dl>
             </section>
 
             <!-- Контакты -->
             <section
-              v-if="hasSectionMap()"
+              v-if="hasSectionMap() && contactsView"
               id="pc-sec-contacts"
               data-nav-section
-              class="pc-block"
+              class="pc-block pc-block--half"
               aria-labelledby="pc-h-contacts"
             >
               <div class="pc-block__head">
@@ -4123,16 +4398,30 @@ const GENERIC_SECTIONS = [
                 <dl class="pc-info">
                   <div v-if="contactsView.address" class="pc-info__row">
                     <dt>Юридический адрес</dt>
-                    <dd>{{ contactsView.address }}</dd>
+                    <dd>
+                      {{ contactsView.address }}
+                      <details v-if="contactsView.addressDetails" class="pc-details pc-address-details">
+                        <summary>Детали адреса</summary>
+                        <p>{{ contactsView.addressDetails }}</p>
+                      </details>
+                    </dd>
                   </div>
                   <div v-if="contactsView.phones.length" class="pc-info__row">
                     <dt>Телефоны</dt>
                     <dd>
                       <ul class="pc-link-list">
-                        <li v-for="phone in contactsView.phones" :key="phone">
+                        <li v-for="phone in visibleItems('contacts-phones', contactsView.phones, 5)" :key="phone">
                           <a :href="telHref(phone)">{{ phone }}</a>
                         </li>
                       </ul>
+                      <button
+                        v-if="contactsView.phones.length > 5"
+                        type="button"
+                        class="pc-link-btn pc-more-btn"
+                        @click="toggleExpanded('contacts-phones')"
+                      >
+                        {{ isExpanded('contacts-phones') ? 'Свернуть' : `Показать ещё (${hiddenCount('contacts-phones', contactsView.phones.length, 5)})` }}
+                      </button>
                     </dd>
                   </div>
                   <div v-if="contactsView.emails.length" class="pc-info__row">
@@ -4156,9 +4445,6 @@ const GENERIC_SECTIONS = [
                     </dd>
                   </div>
                 </dl>
-                <p v-if="!contactsView.address && isSectionLocked('egrul')" class="pc-block__note">
-                  Юридический адрес доступен в PRO.
-                </p>
                 <p v-if="contactsView.updatedAt" class="pc-block__note">
                   Обновлено {{ formatDate(contactsView.updatedAt) }}
                 </p>
@@ -4168,22 +4454,15 @@ const GENERIC_SECTIONS = [
                   reason="в доступных источниках нет телефонов, email и сайтов"
                 />
               </template>
-              <PartyPaywallCard
-                v-else-if="isSectionLocked('contacts')"
-                :title="paywallReasonTitle('contacts')"
-                :preview="sectionPreview('contacts')"
-                :upgrade-url="upgradeUrl"
-              />
-              <PartyNoDataNote v-else :reason="sectionReason('contacts')" />
             </section>
 
             <!-- Виды деятельности -->
-            <section id="pc-sec-okved" data-nav-section class="pc-block" aria-labelledby="pc-h-okved">
+            <section v-if="okvedView.total" id="pc-sec-okved" data-nav-section class="pc-block pc-block--half" aria-labelledby="pc-h-okved">
               <div class="pc-block__head">
                 <h3 id="pc-h-okved" class="pc-block__title">Виды деятельности</h3>
                 <span v-if="okvedView.total" class="pc-count">{{ okvedView.total }}</span>
               </div>
-              <div v-if="okvedView.mainCode || okvedView.mainText || okvedView.additional.length" class="pc-table-wrap" tabindex="0">
+              <div class="pc-table-wrap" tabindex="0">
                 <table class="pc-data-table">
                   <thead>
                     <tr>
@@ -4196,76 +4475,89 @@ const GENERIC_SECTIONS = [
                   <tbody>
                     <tr v-if="okvedView.mainCode || okvedView.mainText">
                       <td class="pc-mono">{{ okvedView.mainCode || '—' }}</td>
-                      <td>{{ okvedView.mainText || (okvedView.locked ? 'Наименование доступно в PRO' : '—') }}</td>
+                      <td>{{ okvedView.mainText || '—' }}</td>
                       <td><span class="pc-badge pc-badge--ok">основной</span></td>
                       <td>{{ okvedView.mainDate || '—' }}</td>
-                    </tr>
-                    <tr v-for="item in okvedView.additional" :key="item.code">
-                      <td class="pc-mono">{{ item.code }}</td>
-                      <td>{{ item.text }}</td>
-                      <td>дополнительный</td>
-                      <td>{{ item.date || '—' }}</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
-              <PartyNoDataNote v-else text="Виды деятельности не указаны" />
-              <PartyPaywallCard
-                v-if="okvedView.locked"
-                compact
-                :title="paywallReasonTitle('egrul')"
-                :preview="sectionPreview('egrul')"
-                :upgrade-url="upgradeUrl"
-              />
-            </section>
-
-            <!-- Финансовая отчётность -->
-            <section id="pc-sec-finance" data-nav-section class="pc-block" aria-labelledby="pc-h-finance">
-              <div class="pc-block__head">
-                <h3 id="pc-h-finance" class="pc-block__title">Финансовая отчётность</h3>
-              </div>
-              <template v-if="financeTable.rows.length">
+              <details v-if="okvedView.additional.length" class="pc-details">
+                <summary>Дополнительные виды деятельности ({{ okvedView.additional.length }})</summary>
                 <div class="pc-table-wrap" tabindex="0">
                   <table class="pc-data-table">
                     <thead>
                       <tr>
-                        <th scope="col">Год</th>
-                        <th scope="col">Выручка</th>
-                        <th scope="col">Расходы</th>
-                        <th scope="col">Прибыль</th>
-                        <th scope="col">Активы</th>
-                        <th scope="col">Капитал</th>
+                        <th scope="col">Код</th>
+                        <th scope="col">Наименование</th>
+                        <th scope="col">Дата</th>
                       </tr>
                     </thead>
                     <tbody>
-                      <tr v-for="row in financeTable.rows" :key="row.year">
-                        <th scope="row">{{ row.year }}</th>
-                        <td>{{ row.revenue }}</td>
-                        <td>{{ row.expense }}</td>
-                        <td :class="{ 'pc-negative': row.profitNegative }">{{ row.profit }}</td>
-                        <td>{{ row.assets }}</td>
-                        <td>{{ row.capital }}</td>
+                      <tr v-for="item in visibleItems('okved', okvedView.additional, 5)" :key="item.code">
+                        <td class="pc-mono">{{ item.code }}</td>
+                        <td>{{ item.text }}</td>
+                        <td>{{ item.date || '—' }}</td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
-                <p class="pc-block__note">
-                  <template v-if="financeTable.noteSource">Источник: {{ financeTable.noteSource }}.</template>
-                  <template v-if="financeTable.updatedAt"> Обновлено {{ formatDate(financeTable.updatedAt) }}.</template>
-                </p>
-              </template>
-              <PartyNoDataNote v-else text="Нет данных" :reason="financeTable.noteSource || 'отчётность не найдена'" />
-              <PartyPaywallCard
-                v-if="financeTable.historyLocked"
-                compact
-                :title="paywallReasonTitle('finance_history')"
-                :preview="sectionPreview('finance_history')"
-                :upgrade-url="upgradeUrl"
-              />
+                <button
+                  v-if="okvedView.additional.length > 5"
+                  type="button"
+                  class="pc-link-btn pc-more-btn"
+                  @click="toggleExpanded('okved')"
+                >
+                  {{ isExpanded('okved') ? 'Свернуть' : `Показать ещё (${hiddenCount('okved', okvedView.additional.length, 5)})` }}
+                </button>
+              </details>
+            </section>
+
+            <!-- Финансовая отчётность -->
+            <section v-if="financeTable.rows.length" id="pc-sec-finance" data-nav-section class="pc-block" aria-labelledby="pc-h-finance">
+              <div class="pc-block__head">
+                <h3 id="pc-h-finance" class="pc-block__title">Финансовая отчётность</h3>
+              </div>
+              <div class="pc-table-wrap" tabindex="0">
+                <table class="pc-data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Год</th>
+                      <th scope="col">Выручка</th>
+                      <th scope="col">Расходы</th>
+                      <th scope="col">Прибыль</th>
+                      <th scope="col">Активы</th>
+                      <th scope="col">Капитал</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="row in visibleItems('finance', financeTable.rows, 5)" :key="row.year">
+                      <th scope="row">{{ row.year }}</th>
+                      <td>{{ row.revenue }}</td>
+                      <td>{{ row.expense }}</td>
+                      <td :class="{ 'pc-negative': row.profitNegative }">{{ row.profit }}</td>
+                      <td>{{ row.assets }}</td>
+                      <td>{{ row.capital }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <button
+                v-if="financeTable.rows.length > 5"
+                type="button"
+                class="pc-link-btn pc-more-btn"
+                @click="toggleExpanded('finance')"
+              >
+                {{ isExpanded('finance') ? 'Свернуть' : `Показать ещё (${hiddenCount('finance', financeTable.rows.length, 5)})` }}
+              </button>
+              <p class="pc-block__note">
+                <template v-if="financeTable.noteSource">Источник: {{ financeTable.noteSource }}.</template>
+                <template v-if="financeTable.updatedAt"> Обновлено {{ formatDate(financeTable.updatedAt) }}.</template>
+              </p>
             </section>
 
             <!-- Налоги и сборы -->
-            <section id="pc-sec-taxes" data-nav-section class="pc-block" aria-labelledby="pc-h-taxes">
+            <section v-if="taxesView || debtView" id="pc-sec-taxes" data-nav-section class="pc-block pc-block--half" aria-labelledby="pc-h-taxes">
               <div class="pc-block__head">
                 <h3 id="pc-h-taxes" class="pc-block__title">Налоги и сборы</h3>
               </div>
@@ -4312,11 +4604,10 @@ const GENERIC_SECTIONS = [
                 </div>
                 <p class="pc-block__note">Отсутствие записи в реестре должников не означает отсутствие долга.</p>
               </template>
-              <PartyNoDataNote v-else text="Нет данных по налогам" />
             </section>
 
             <!-- Сотрудники -->
-            <section id="pc-sec-headcount" data-nav-section class="pc-block" aria-labelledby="pc-h-headcount">
+            <section v-if="headcountView" id="pc-sec-headcount" data-nav-section class="pc-block pc-block--half" aria-labelledby="pc-h-headcount">
               <div class="pc-block__head">
                 <h3 id="pc-h-headcount" class="pc-block__title">Сотрудники</h3>
               </div>
@@ -4334,11 +4625,10 @@ const GENERIC_SECTIONS = [
                 </dl>
                 <p class="pc-block__note">Среднесписочная численность за {{ headcountView.year || 'последний доступный год' }} год.</p>
               </template>
-              <PartyNoDataNote v-else text="Нет данных о численности" />
             </section>
 
             <!-- МСП -->
-            <section id="pc-sec-msp" data-nav-section class="pc-block" aria-labelledby="pc-h-msp">
+            <section v-if="mspView" id="pc-sec-msp" data-nav-section class="pc-block pc-block--half" aria-labelledby="pc-h-msp">
               <div class="pc-block__head">
                 <h3 id="pc-h-msp" class="pc-block__title">МСП</h3>
               </div>
@@ -4362,15 +4652,14 @@ const GENERIC_SECTIONS = [
                   </div>
                 </dl>
               </template>
-              <PartyNoDataNote v-else text="Нет данных в реестре МСП" />
             </section>
 
             <!-- Руководитель -->
             <section
-              v-if="hasSectionMap()"
+              v-if="hasSectionMap() && managerView"
               id="pc-sec-manager"
               data-nav-section
-              class="pc-block"
+              class="pc-block pc-block--half"
               aria-labelledby="pc-h-manager"
             >
               <div class="pc-block__head">
@@ -4392,18 +4681,11 @@ const GENERIC_SECTIONS = [
                   </dl>
                 </div>
               </template>
-              <PartyPaywallCard
-                v-else-if="isSectionLocked('egrul') || isSectionLocked('graph')"
-                :title="paywallReasonTitle('egrul')"
-                :preview="sectionPreview('egrul')"
-                :upgrade-url="upgradeUrl"
-              />
-              <PartyNoDataNote v-else text="Сведения о руководителе не найдены" :reason="sectionReason('egrul')" />
             </section>
 
             <!-- Учредители -->
             <section
-              v-if="hasSectionMap()"
+              v-if="hasSectionMap() && foundersView.length"
               id="pc-sec-founders"
               data-nav-section
               class="pc-block"
@@ -4430,7 +4712,7 @@ const GENERIC_SECTIONS = [
                       <tr v-for="item in foundersView" :key="item.id">
                         <th scope="row">{{ item.name }}</th>
                         <td class="pc-mono">{{ item.innfl || '—' }}</td>
-                        <td>{{ item.type || '—' }}</td>
+                        <td>{{ founderTypeLabel(item.type) }}</td>
                         <td>{{ item.share || '—' }}</td>
                         <td>{{ item.amount || '—' }}</td>
                         <td>{{ item.date || '—' }}</td>
@@ -4439,18 +4721,11 @@ const GENERIC_SECTIONS = [
                   </table>
                 </div>
               </template>
-              <PartyPaywallCard
-                v-else-if="isSectionLocked('egrul') || isSectionLocked('graph')"
-                :title="paywallReasonTitle('graph')"
-                :preview="sectionPreview('graph')"
-                :upgrade-url="upgradeUrl"
-              />
-              <PartyNoDataNote v-else text="Сведения об учредителях не найдены" />
             </section>
 
             <!-- Связи -->
             <section
-              v-if="hasSectionMap()"
+              v-if="hasSectionMap() && graphSectionVisible"
               id="pc-sec-graph"
               data-nav-section
               class="pc-block"
@@ -4481,13 +4756,16 @@ const GENERIC_SECTIONS = [
                         <option v-for="d in [1, 2, 3, 4]" :key="d" :value="d">{{ d }} {{ d === 1 ? 'шаг' : d < 5 ? 'шага' : 'шагов' }}</option>
                       </select>
                     </label>
-                    <fieldset class="pc-graph__types">
-                      <legend>Типы связей</legend>
-                      <label v-for="type in GRAPH_EDGE_TYPES" :key="type" class="pc-graph__type">
-                        <input v-model="graphTypes" type="checkbox" :value="type" />
-                        <span>{{ GRAPH_EDGE_LABELS[type] }}</span>
-                      </label>
-                    </fieldset>
+                    <details class="pc-details pc-graph__types-details">
+                      <summary>Типы связей</summary>
+                      <fieldset class="pc-graph__types">
+                        <legend class="visually-hidden">Типы связей</legend>
+                        <label v-for="type in GRAPH_EDGE_TYPES" :key="type" class="pc-graph__type">
+                          <input v-model="graphTypes" type="checkbox" :value="type" />
+                          <span>{{ GRAPH_EDGE_LABELS[type] }}</span>
+                        </label>
+                      </fieldset>
+                    </details>
                   </div>
 
                   <p v-if="graphApi.truncated" class="pc-graph__notice" role="status">
@@ -4584,16 +4862,27 @@ const GENERIC_SECTIONS = [
                       </svg>
                     </div>
 
-                    <ul class="pc-graph__node-list" aria-label="Узлы графа">
-                      <li v-for="item in graphLayout.nodes" :key="`node-btn-${item.key}`">
-                        <button
-                          type="button"
-                          class="pc-link-btn"
-                          :class="{ 'pc-graph__node-btn--active': selectedGraphNodeId === item.key }"
-                          @click="selectGraphNode(item.node)"
-                        >{{ item.label }} <span class="pc-graph__node-btn-type">— {{ graphNodeTypeLabel(item.type) }}</span></button>
-                      </li>
-                    </ul>
+                    <details class="pc-details">
+                      <summary>Узлы графа ({{ graphLayout.nodes.length }})</summary>
+                      <ul class="pc-graph__node-list" aria-label="Узлы графа">
+                        <li v-for="item in visibleItems('graph-nodes', graphLayout.nodes, 8)" :key="`node-btn-${item.key}`">
+                          <button
+                            type="button"
+                            class="pc-link-btn"
+                            :class="{ 'pc-graph__node-btn--active': selectedGraphNodeId === item.key }"
+                            @click="selectGraphNode(item.node)"
+                          >{{ item.label }} <span class="pc-graph__node-btn-type">— {{ graphNodeTypeLabel(item.type) }}</span></button>
+                        </li>
+                      </ul>
+                      <button
+                        v-if="graphLayout.nodes.length > 8"
+                        type="button"
+                        class="pc-link-btn pc-more-btn"
+                        @click="toggleExpanded('graph-nodes')"
+                      >
+                        {{ isExpanded('graph-nodes') ? 'Свернуть' : `Показать ещё (${hiddenCount('graph-nodes', graphLayout.nodes.length, 8)})` }}
+                      </button>
+                    </details>
 
                     <div v-if="selectedGraphNode || selectedGraphEdge" class="pc-graph__details" aria-live="polite">
                       <div class="pc-graph__details-head">
@@ -4619,13 +4908,15 @@ const GENERIC_SECTIONS = [
                         <div><dt>Источник</dt><dd>{{ selectedGraphEdge.source || '—' }}</dd></div>
                         <div><dt>Уверенность</dt><dd>{{ confidenceLabel(selectedGraphEdge.confidence) }}{{ typeof selectedGraphEdge.confidence === 'number' ? ` (${selectedGraphEdge.confidence.toFixed(2)})` : '' }}</dd></div>
                         <div><dt>Evidence</dt><dd>{{ graphEvidenceText(selectedGraphEdge.evidence) }}</dd></div>
-                        <div v-if="selectedGraphEdge.validFrom"><dt>Действует с</dt><dd>{{ selectedGraphEdge.validFrom }}</dd></div>
-                        <div v-if="selectedGraphEdge.validTo"><dt>Действует по</dt><dd>{{ selectedGraphEdge.validTo }}</dd></div>
+                        <div v-if="selectedGraphEdge.validFrom"><dt>Действует с</dt><dd>{{ formatDate(selectedGraphEdge.validFrom) }}</dd></div>
+                        <div v-if="selectedGraphEdge.validTo"><dt>Действует по</dt><dd>{{ formatDate(selectedGraphEdge.validTo) }}</dd></div>
                         <div v-if="selectedGraphEdge.manualReview"><dt>Ручная проверка</dt><dd>{{ selectedGraphEdge.manualReviewReason || 'требуется подтверждение' }}</dd></div>
                       </dl>
                     </div>
 
-                    <div v-if="graphFilteredEdges.length" class="pc-table-wrap" tabindex="0">
+                    <details v-if="graphFilteredEdges.length" class="pc-details pc-graph__table-details">
+                      <summary>Таблица связей ({{ graphFilteredEdges.length }})</summary>
+                      <div class="pc-table-wrap" tabindex="0">
                       <table class="pc-data-table">
                         <thead>
                           <tr>
@@ -4640,7 +4931,7 @@ const GENERIC_SECTIONS = [
                         </thead>
                         <tbody>
                           <tr
-                            v-for="item in graphFilteredEdges"
+                            v-for="item in visibleItems('graph-edges', graphFilteredEdges, 5)"
                             :key="`row-${graphEdgeKey(item)}`"
                             :class="{ 'pc-graph__row--selected': selectedGraphEdgeKey === graphEdgeKey(item) }"
                           >
@@ -4654,12 +4945,21 @@ const GENERIC_SECTIONS = [
                             <td>{{ item.source || '—' }}</td>
                             <td>{{ confidenceLabel(item.confidence) }}</td>
                             <td>{{ truncateText(graphEvidenceText(item.evidence), 80) }}</td>
-                            <td>{{ item.validFrom || '—' }}</td>
+                            <td>{{ item.validFrom ? formatDate(item.validFrom) : '—' }}</td>
                           </tr>
                         </tbody>
                       </table>
-                    </div>
-                    <PartyNoDataNote v-else-if="graphAllEdges.length" text="Нет связей выбранных типов" reason="измените фильтр типов связей" />
+                      </div>
+                      <button
+                        v-if="graphFilteredEdges.length > 5"
+                        type="button"
+                        class="pc-link-btn pc-more-btn"
+                        @click="toggleExpanded('graph-edges')"
+                      >
+                        {{ isExpanded('graph-edges') ? 'Свернуть' : `Показать ещё (${hiddenCount('graph-edges', graphFilteredEdges.length, 5)})` }}
+                      </button>
+                    </details>
+                    <PartyNoDataNote v-if="!graphFilteredEdges.length && graphAllEdges.length" text="Нет связей выбранных типов" reason="измените фильтр типов связей" />
 
                     <div v-if="graphRisks.length" class="pc-graph__section">
                       <h4 class="pc-graph__subtitle">Графовые риски ({{ graphRisks.length }})</h4>
@@ -4692,8 +4992,8 @@ const GENERIC_SECTIONS = [
                       </div>
                     </div>
 
-                    <div v-if="graphHoldings.length" class="pc-graph__section">
-                      <h4 class="pc-graph__subtitle">Холдинги и метагруппы ({{ graphHoldings.length }})</h4>
+                    <details v-if="graphHoldings.length" class="pc-details pc-graph__section">
+                      <summary>Холдинги и метагруппы ({{ graphHoldings.length }})</summary>
                       <ul class="pc-graph__groups">
                         <li v-for="(group, idx) in graphHoldings" :key="`group-${group.id || idx}`">
                           <strong>{{ group.label || group.id || 'Группа' }}</strong>
@@ -4703,7 +5003,7 @@ const GENERIC_SECTIONS = [
                           <span v-else-if="group.companies?.length" class="pc-graph__group-list">{{ group.companies.join('; ') }}</span>
                         </li>
                       </ul>
-                    </div>
+                    </details>
 
                     <div v-if="graphManualReview.length" class="pc-graph__section">
                       <h4 class="pc-graph__subtitle">Ручная проверка ({{ graphManualReview.length }})</h4>
@@ -4767,17 +5067,11 @@ const GENERIC_SECTIONS = [
                   />
                 </template>
               </template>
-              <PartyPaywallCard
-                v-else
-                :title="paywallReasonTitle('graph')"
-                :preview="sectionPreview('graph')"
-                :upgrade-url="upgradeUrl"
-              />
             </section>
 
             <!-- Лицензии -->
             <section
-              v-if="hasSectionMap()"
+              v-if="hasSectionMap() && licensesView"
               id="pc-sec-licenses"
               data-nav-section
               class="pc-block"
@@ -4817,18 +5111,11 @@ const GENERIC_SECTIONS = [
                   Обновлено {{ formatDate(licensesView.updatedAt) }}
                 </p>
               </template>
-              <PartyPaywallCard
-                v-else-if="isSectionLocked('licenses')"
-                :title="paywallReasonTitle('licenses')"
-                :preview="sectionPreview('licenses')"
-                :upgrade-url="upgradeUrl"
-              />
-              <PartyNoDataNote v-else :reason="sectionReason('licenses')" />
             </section>
 
             <!-- Санкции -->
             <section
-              v-if="hasSectionMap()"
+              v-if="hasSectionMap() && sanctionsView"
               id="pc-sec-sanctions"
               data-nav-section
               class="pc-block"
@@ -4866,18 +5153,11 @@ const GENERIC_SECTIONS = [
                   Обновлено {{ formatDate(sanctionsView.updatedAt) }}
                 </p>
               </template>
-              <PartyPaywallCard
-                v-else-if="isSectionLocked('sanctions')"
-                :title="paywallReasonTitle('sanctions')"
-                :preview="sectionPreview('sanctions')"
-                :upgrade-url="upgradeUrl"
-              />
-              <PartyNoDataNote v-else :reason="sectionReason('sanctions')" />
             </section>
 
             <!-- ЦБ РФ -->
             <section
-              v-if="hasSectionMap()"
+              v-if="hasSectionMap() && cbrView"
               id="pc-sec-cbr"
               data-nav-section
               class="pc-block"
@@ -4915,18 +5195,11 @@ const GENERIC_SECTIONS = [
                   Обновлено {{ formatDate(cbrView.updatedAt) }}
                 </p>
               </template>
-              <PartyPaywallCard
-                v-else-if="isSectionLocked('cbr')"
-                :title="paywallReasonTitle('cbr')"
-                :preview="sectionPreview('cbr')"
-                :upgrade-url="upgradeUrl"
-              />
-              <PartyNoDataNote v-else :reason="sectionReason('cbr')" />
             </section>
 
             <!-- Проверки -->
             <section
-              v-if="hasSectionMap()"
+              v-if="hasSectionMap() && inspectionsView"
               id="pc-sec-inspections"
               data-nav-section
               class="pc-block"
@@ -4966,19 +5239,12 @@ const GENERIC_SECTIONS = [
                   Обновлено {{ formatDate(inspectionsView.updatedAt) }}
                 </p>
               </template>
-              <PartyPaywallCard
-                v-else-if="isSectionLocked('inspections')"
-                :title="paywallReasonTitle('inspections')"
-                :preview="sectionPreview('inspections')"
-                :upgrade-url="upgradeUrl"
-              />
-              <PartyNoDataNote v-else :reason="sectionReason('inspections')" />
             </section>
 
             <!-- Универсальные PRO-разделы -->
             <template v-if="hasSectionMap()">
               <section
-                v-for="sec in GENERIC_SECTIONS"
+                v-for="sec in genericVisibleSections"
                 :id="sec.id"
                 :key="sec.key"
                 data-nav-section
@@ -5019,19 +5285,12 @@ const GENERIC_SECTIONS = [
                     Обновлено {{ formatDate(genericViews[sec.key]?.updatedAt || '') }}
                   </p>
                 </template>
-                <PartyPaywallCard
-                  v-else-if="isSectionLocked(sec.key)"
-                  :title="paywallReasonTitle(sec.key)"
-                  :preview="sectionPreview(sec.key)"
-                  :upgrade-url="upgradeUrl"
-                />
-                <PartyNoDataNote v-else :reason="sectionReason(sec.key)" />
               </section>
             </template>
 
             <!-- История изменений -->
             <section
-              v-if="hasSectionMap()"
+              v-if="hasSectionMap() && historyView"
               id="pc-sec-history"
               data-nav-section
               class="pc-block"
@@ -5052,7 +5311,7 @@ const GENERIC_SECTIONS = [
                       </tr>
                     </thead>
                     <tbody>
-                      <tr v-for="(ev, idx) in historyView.events" :key="idx">
+                      <tr v-for="(ev, idx) in visibleItems('history', historyView.events, 5)" :key="idx">
                         <th scope="row">{{ ev.date }}</th>
                         <td>{{ ev.type || '—' }}</td>
                         <td>{{ ev.description || '—' }}</td>
@@ -5060,20 +5319,21 @@ const GENERIC_SECTIONS = [
                     </tbody>
                   </table>
                 </div>
-                <PartyNoDataNote v-else text="Изменений не найдено" />
+                <button
+                  v-if="historyView.events.length > 5"
+                  type="button"
+                  class="pc-link-btn pc-more-btn"
+                  @click="toggleExpanded('history')"
+                >
+                  {{ isExpanded('history') ? 'Свернуть' : `Показать ещё (${hiddenCount('history', historyView.events.length, 5)})` }}
+                </button>
+                <PartyNoDataNote v-if="!historyView.events.length" text="Изменений не найдено" />
               </template>
-              <PartyPaywallCard
-                v-else-if="isSectionLocked('history')"
-                :title="paywallReasonTitle('history')"
-                :preview="sectionPreview('history')"
-                :upgrade-url="upgradeUrl"
-              />
-              <PartyNoDataNote v-else :reason="sectionReason('history')" />
             </section>
 
             <!-- Мониторинг -->
             <section
-              v-if="hasSectionMap()"
+              v-if="hasSectionMap() && monitoringView"
               id="pc-sec-monitoring"
               data-nav-section
               class="pc-block"
@@ -5082,42 +5342,6 @@ const GENERIC_SECTIONS = [
               <div class="pc-block__head">
                 <h3 id="pc-h-monitoring" class="pc-block__title">Мониторинг</h3>
                 <span v-if="monitoringView?.count" class="pc-count">{{ monitoringView.count }}</span>
-              </div>
-
-              <div v-if="!isDemo" class="pc-monitor">
-                <div class="pc-monitor__text">
-                  <p class="pc-monitor__title">Следить за изменениями организации</p>
-                  <p class="pc-monitor__hint">
-                    Подписка на diff ЕГРЮЛ и рисков: новые руководители, адреса, учредители и другие события.
-                    Уведомления приходят на email аккаунта.
-                  </p>
-                  <p
-                    v-if="monitoringMessage || monitoringState === 'subscribed' || monitoringState === 'loading'"
-                    class="pc-actions__note"
-                    :class="{
-                      'pc-actions__note--error': monitoringState === 'error' || monitoringState === 'forbidden' || monitoringState === 'unauth',
-                      'pc-actions__note--ok': monitoringState === 'subscribed' || monitoringState === 'unsubscribed',
-                    }"
-                    role="status"
-                  >
-                    <template v-if="monitoringState === 'loading'">Проверяем подписку…</template>
-                    <template v-else-if="monitoringState === 'subscribed' && !monitoringMessage">Подписан на мониторинг.</template>
-                    <template v-else>{{ monitoringMessage }}</template>
-                    <button v-if="monitoringState === 'unauth'" type="button" class="pc-link-btn" @click="openLogin">Войти</button>
-                    <NuxtLink v-else-if="monitoringState === 'forbidden'" :to="upgradeUrl" class="pc-link-btn">Открыть PRO</NuxtLink>
-                  </p>
-                </div>
-                <div class="pc-monitor__actions">
-                  <button
-                    type="button"
-                    class="pc-btn pc-btn--primary pc-btn--sm"
-                    :disabled="monitoringBusy || monitoringState === 'loading'"
-                    @click="toggleMonitoring"
-                  >
-                    {{ monitoringBusy ? 'Сохраняем…' : monitoringIsSubscribed ? 'Отписаться от мониторинга' : 'Подписаться на мониторинг' }}
-                  </button>
-                  <NuxtLink to="/monitoring" class="pc-btn pc-btn--secondary pc-btn--sm">Все подписки и события</NuxtLink>
-                </div>
               </div>
 
               <template v-if="monitoringView">
@@ -5131,7 +5355,7 @@ const GENERIC_SECTIONS = [
                       </tr>
                     </thead>
                     <tbody>
-                      <tr v-for="(ev, idx) in monitoringView.events" :key="idx">
+                      <tr v-for="(ev, idx) in visibleItems('monitoring', monitoringView.events, 5)" :key="idx">
                         <th scope="row">{{ ev.date }}</th>
                         <td>{{ ev.type || '—' }}</td>
                         <td>{{ ev.description || '—' }}</td>
@@ -5139,15 +5363,16 @@ const GENERIC_SECTIONS = [
                     </tbody>
                   </table>
                 </div>
-                <PartyNoDataNote v-else text="Событий мониторинга нет" />
+                <button
+                  v-if="monitoringView.events.length > 5"
+                  type="button"
+                  class="pc-link-btn pc-more-btn"
+                  @click="toggleExpanded('monitoring')"
+                >
+                  {{ isExpanded('monitoring') ? 'Свернуть' : `Показать ещё (${hiddenCount('monitoring', monitoringView.events.length, 5)})` }}
+                </button>
+                <PartyNoDataNote v-if="!monitoringView.events.length" text="Событий мониторинга нет" />
               </template>
-              <PartyPaywallCard
-                v-else-if="isSectionLocked('monitoring')"
-                :title="paywallReasonTitle('monitoring')"
-                :preview="sectionPreview('monitoring')"
-                :upgrade-url="upgradeUrl"
-              />
-              <PartyNoDataNote v-else :reason="sectionReason('monitoring')" />
             </section>
 
             <!-- Полнота данных -->
@@ -5173,12 +5398,12 @@ const GENERIC_SECTIONS = [
                     <li v-for="name in result.completeness.available" :key="name" class="pc-tag pc-tag--on">{{ sourceLabel(name) }}</li>
                   </ul>
                 </div>
-                <div>
-                  <h4 class="pc-completeness__label">Нет в MVP</h4>
+                <details class="pc-details pc-completeness__missing">
+                  <summary>Нет в MVP ({{ result.completeness.missing.length }})</summary>
                   <ul class="pc-tags">
                     <li v-for="name in result.completeness.missing" :key="name" class="pc-tag">{{ sourceLabel(name) }}</li>
                   </ul>
-                </div>
+                </details>
               </div>
               <details class="pc-sources">
                 <summary>Источники ({{ sourcesMatched.length }})</summary>
@@ -5195,36 +5420,31 @@ const GENERIC_SECTIONS = [
               </details>
             </section>
 
-            <!-- Апселл -->
-            <div v-if="paidSectionsLocked" class="pc-upsell">
+            <!-- Недоступные источники (компактно, раскрываемо) -->
+            <details v-if="unavailableSections.length" class="pc-unavailable">
+              <summary>Недоступные источники ({{ unavailableSections.length }})</summary>
+              <ul class="pc-unavailable__list">
+                <li v-for="item in unavailableSections" :key="item.key">
+                  <span class="pc-unavailable__name">{{ item.title }}</span>
+                  <span class="pc-unavailable__reason">{{ item.reason }}</span>
+                </li>
+              </ul>
+            </details>
+
+            <!-- Компактный PRO-блок (один вместо множества paywall-карточек) -->
+            <div v-if="hasLockedSections" class="pc-upsell pc-upsell--compact">
               <div class="pc-upsell__text">
-                <h3 class="pc-upsell__title">Чем PRO отличается от бесплатной проверки</h3>
-                <div class="pc-upsell__compare">
-                  <div>
-                    <p class="pc-upsell__label">Бесплатно</p>
-                    <ul class="pc-upsell__list">
-                      <li>Идентификация и реестр МСП</li>
-                      <li>Финансы, налоги, численность</li>
-                      <li>Налоговый долг и базовые риски</li>
-                    </ul>
-                  </div>
-                  <div>
-                    <p class="pc-upsell__label pc-upsell__label--pro">PRO</p>
-                    <ul class="pc-upsell__list">
-                      <li>Всё из бесплатной проверки</li>
-                      <li>ЕГРЮЛ, связи, риск-флаги, история</li>
-                      <li>Санкции, ЦБ, проверки, суды, ФССП</li>
-                      <li>Банкротство, лицензии, контакты</li>
-                    </ul>
-                  </div>
-                </div>
+                <h3 class="pc-upsell__title">Полная карточка доступна в PRO</h3>
                 <p class="pc-upsell__note">
-                  PRO Start — 100 проверок в месяц, PRO Business — 500.
-                  Разовая проверка — 15 ₽.
+                  В тарифе PRO открываются: {{ lockedSectionTitles.join(', ') }}.
+                  Бесплатная часть проверки уже показана выше.
+                </p>
+                <p class="pc-upsell__note">
+                  PRO Start — 100 проверок в месяц, PRO Business — 500. Разовая проверка — 15 ₽.
                 </p>
               </div>
               <div class="pc-upsell__actions">
-                <NuxtLink :to="upgradeUrl" class="pc-btn pc-btn--primary">Открыть в PRO</NuxtLink>
+                <NuxtLink :to="upgradeUrl" class="pc-btn pc-btn--primary">Открыть тарифы PRO</NuxtLink>
                 <NuxtLink to="/pricing" class="pc-btn pc-btn--secondary">Сравнить тарифы</NuxtLink>
               </div>
             </div>
@@ -5233,11 +5453,12 @@ const GENERIC_SECTIONS = [
               <strong>Важно.</strong>
               {{ result.disclaimer || 'Не является юридическим заключением; данные носят справочный характер.' }}
             </div>
+            </div>
           </div>
         </article>
       </div>
 
-      <section class="pc-about" aria-labelledby="pc-about-title">
+      <section v-if="!hasData" class="pc-about" aria-labelledby="pc-about-title">
         <h2 id="pc-about-title" class="pc-about__title">Что показывает проверка</h2>
         <div class="pc-about__grid">
           <div class="pc-about__item">
@@ -5255,7 +5476,7 @@ const GENERIC_SECTIONS = [
         </div>
       </section>
 
-      <section class="pc-cta" aria-labelledby="pc-cta-title">
+      <section v-if="!hasData" class="pc-cta" aria-labelledby="pc-cta-title">
         <div>
           <h2 id="pc-cta-title">Проверяйте контрагентов до сделки</h2>
           <p>10 000 запросов в день бесплатно. Ключ выдаётся после подтверждения почты.</p>
@@ -7347,4 +7568,2261 @@ const GENERIC_SECTIONS = [
     transition: none;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   Task 7.2 — читаемость, крупные шрифты, левое меню, компактные секции
+   Используются только семантические переменные из assets/css/legacy.css.
+   ═══════════════════════════════════════════════════════════════════ */
+.pc {
+  padding: 32px 0 72px;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.pc .container {
+  max-width: 1360px;
+}
+
+.pc-hero {
+  max-width: 980px;
+  margin: 0 auto 24px;
+  text-align: left;
+}
+
+.pc-hero__eyebrow {
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--brand);
+}
+
+.pc-hero__title {
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.pc-hero__lead {
+  margin-top: 12px;
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+.pc-panel {
+  max-width: 1100px;
+  margin: 0 auto 26px;
+  padding: 24px;
+  border-radius: 18px;
+}
+
+.pc-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-soft);
+}
+
+.pc-form__row {
+  gap: 12px;
+}
+
+.pc-input {
+  height: 56px;
+  padding: 0 44px 0 18px;
+  font-size: 18px;
+  font-weight: 600;
+  border-radius: 12px;
+}
+
+.pc-suggestions__item {
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  min-height: 56px;
+}
+
+.pc-suggestions__title {
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.pc-suggestions__meta {
+  gap: 4px 12px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.pc-suggestions__sub {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.pc-suggestions__empty {
+  padding: 14px;
+  font-size: 16px;
+}
+
+.pc-hint {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.pc-examples {
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 15px;
+  color: var(--text-soft);
+}
+
+.pc-example {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 15px;
+  border-radius: 10px;
+  border-color: var(--line);
+  background: var(--bg-subtle);
+}
+
+.pc-btn {
+  min-height: 50px;
+  padding: 0 22px;
+  font-size: 17px;
+  border-radius: 12px;
+}
+
+.pc-btn--sm {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 15px;
+  border-radius: 10px;
+}
+
+.pc-link-btn {
+  font-size: 16px;
+  min-height: 32px;
+}
+
+.pc-more-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 0 14px;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--brand);
+  background: var(--brand-bg);
+  border: 1px solid var(--brand-soft);
+  border-radius: 10px;
+}
+
+.pc-badge {
+  min-height: 30px;
+  padding: 3px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.pc-badge--risk {
+  min-height: 34px;
+  padding: 4px 14px;
+  font-size: 15px;
+}
+
+/* Состояния */
+.pc-state {
+  max-width: 1100px;
+  padding: 32px;
+  gap: 12px;
+}
+
+.pc-state__title {
+  font-size: 26px;
+}
+
+.pc-state__text {
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+.pc-state__hint {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.pc-idle-list {
+  font-size: 17px;
+  line-height: 1.55;
+  gap: 8px 24px;
+}
+
+/* Карточка и шапка */
+.pc-card {
+  max-width: 1320px;
+  border-radius: 20px;
+}
+
+.pc-company {
+  padding: 28px 32px 24px;
+}
+
+.pc-card__checked {
+  font-size: 15px;
+  color: var(--text-soft);
+}
+
+.pc-company__identity {
+  margin-top: 16px;
+}
+
+.pc-company__name {
+  font-size: clamp(2rem, 2.6vw, 2.25rem);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+
+.pc-company__full {
+  margin-top: 6px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+.pc-identity__meta {
+  margin-top: 8px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.pc-facts {
+  gap: 16px 24px;
+  margin: 18px 0 0;
+  padding: 18px 20px;
+  border-radius: 14px;
+}
+
+.pc-facts dt {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-soft);
+}
+
+.pc-facts dd {
+  margin-top: 3px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.pc-company__locked-note {
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.pc-summary-grid {
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.pc-summary-card {
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 12px;
+}
+
+.pc-summary-card__label {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-soft);
+}
+
+.pc-summary-card__value {
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+.pc-summary-card__hint {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-soft);
+}
+
+.pc-controls {
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.pc-control {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+/* Действия */
+.pc-actions {
+  gap: 14px;
+  margin-top: 16px;
+  padding-top: 16px;
+}
+
+.pc-actions__label {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-soft);
+}
+
+.pc-actions__buttons {
+  gap: 8px;
+}
+
+.pc-actions__error,
+.pc-actions__ok,
+.pc-actions__note {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Левое меню + контент */
+.pc-layout {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  padding-top: 22px;
+}
+
+.pc-sidebar {
+  position: sticky;
+  top: 84px;
+  max-height: calc(100vh - 104px);
+  padding: 16px 12px;
+  overflow-y: auto;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  scrollbar-width: thin;
+}
+
+.pc-nav__title {
+  margin: 0 0 10px;
+  padding: 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-soft);
+}
+
+.pc-nav {
+  position: static;
+  z-index: auto;
+  background: transparent;
+  border: 0;
+  backdrop-filter: none;
+}
+
+.pc-nav__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0;
+  overflow: visible;
+}
+
+.pc-nav__link {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-soft);
+  white-space: normal;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 10px;
+}
+
+.pc-nav__link:hover {
+  color: var(--brand);
+  background: var(--brand-bg);
+}
+
+.pc-nav__link--active {
+  color: var(--brand-hover);
+  font-weight: 700;
+  background: var(--brand-bg);
+  border-color: var(--brand-soft);
+}
+
+.pc-nav__count {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  font-size: 13px;
+}
+
+.pc-body {
+  display: grid;
+  gap: 0;
+  padding: 0 8px 8px 0;
+  min-width: 0;
+}
+
+.pc-block {
+  padding: 28px 0;
+  scroll-margin-top: 96px;
+}
+
+.pc-block__head {
+  margin-bottom: 14px;
+  gap: 10px;
+}
+
+.pc-block__title,
+.pc-section__title {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-transform: none;
+  color: var(--text);
+}
+
+.pc-block__note {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+.pc-count {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 9px;
+  font-size: 14px;
+}
+
+.pc-info-grid {
+  gap: 16px 32px;
+}
+
+.pc-info__row {
+  grid-template-columns: minmax(160px, 0.42fr) minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px 0;
+}
+
+.pc-info dt {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+.pc-info dd {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.pc-two-col {
+  gap: 16px 32px;
+}
+
+.pc-subblock {
+  margin-top: 24px;
+}
+
+.pc-subblock__title {
+  margin-bottom: 12px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.pc-sublists {
+  gap: 16px 28px;
+  margin-top: 16px;
+}
+
+.pc-list {
+  gap: 8px;
+  padding-left: 20px;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+.pc-link-list {
+  gap: 8px;
+}
+
+.pc-link-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.pc-person-card {
+  padding: 18px 20px;
+  border-radius: 14px;
+}
+
+.pc-person-card__name {
+  font-size: 22px;
+  line-height: 1.35;
+}
+
+.pc-person-card__role {
+  margin-top: 4px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.pc-big-number {
+  font-size: 34px;
+}
+
+.pc-big-number span {
+  font-size: 16px;
+}
+
+.pc-empty,
+.pc-positive-note {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* Таблицы: крупнее и просторнее */
+.pc-table-wrap {
+  border-radius: 14px;
+}
+
+.pc-data-table {
+  font-size: 17px;
+}
+
+.pc-data-table th,
+.pc-data-table td {
+  padding: 12px 14px;
+  line-height: 1.5;
+}
+
+.pc-data-table thead th {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-soft);
+}
+
+.pc-data-table tbody th {
+  font-size: 17px;
+}
+
+.pc-data-table tbody td {
+  color: var(--text);
+}
+
+.pc-data-table--kv th {
+  width: 32%;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.pc-data-table--kv td {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.pc-mono {
+  font-size: 15px;
+}
+
+/* Надёжность, риски, флаги, скоринг */
+.pc-risk {
+  padding: 18px 20px;
+  border-radius: 14px;
+}
+
+.pc-risk__desc {
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.pc-risk__empty {
+  font-size: 17px;
+}
+
+.pc-risks {
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.pc-risk-item {
+  padding: 16px;
+  border-radius: 12px;
+}
+
+.pc-risk-item__head {
+  gap: 8px 12px;
+}
+
+.pc-risk-item__title {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.pc-risk-item__source {
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
+.pc-risk-item__message {
+  margin-top: 8px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.pc-evidence {
+  gap: 6px 20px;
+  margin-top: 10px;
+}
+
+.pc-evidence__row {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+.pc-flags-grid {
+  gap: 14px;
+}
+
+.pc-flags-col {
+  padding: 16px;
+  border-radius: 12px;
+}
+
+.pc-flags-col__title {
+  margin-bottom: 10px;
+  font-size: 17px;
+}
+
+.pc-flags-list {
+  gap: 8px;
+}
+
+.pc-flag {
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+
+.pc-flag__title {
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.pc-flag__value {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+.pc-scoring {
+  margin-top: 20px;
+  padding: 18px 20px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.pc-scoring__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pc-scoring__title {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.pc-scoring__grade {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 14px;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--brand-hover);
+  background: var(--brand-bg);
+  border: 1px solid var(--brand-soft);
+  border-radius: 999px;
+}
+
+.pc-scoring__summary {
+  margin-top: 8px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.pc-details {
+  margin-top: 12px;
+}
+
+.pc-details summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 4px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--brand);
+  cursor: pointer;
+}
+
+.pc-details > p,
+.pc-details > .pc-scoring__factors {
+  margin-top: 8px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.pc-scoring__factors {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pc-scoring__factor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.pc-scoring__impact {
+  min-width: 38px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.pc-positive { color: var(--ok); }
+
+.pc-scoring__factor-label {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.pc-scoring__source {
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
+/* Универсальные записи */
+.pc-record-list {
+  gap: 10px;
+}
+
+.pc-record {
+  padding: 14px 16px;
+  border-radius: 12px;
+}
+
+.pc-record__summary {
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+/* Компактный PRO-блок */
+.pc-upsell {
+  align-items: center;
+  gap: 16px 24px;
+  margin-top: 18px;
+  padding: 18px 20px;
+  border-radius: 14px;
+}
+
+.pc-upsell--compact .pc-upsell__text {
+  flex: 1 1 460px;
+}
+
+.pc-upsell__title {
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+.pc-upsell__note {
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.pc-upsell__actions {
+  gap: 10px;
+}
+
+/* Полнота, источники, недоступные */
+.pc-completeness__score {
+  font-size: 26px;
+}
+
+.pc-progress {
+  height: 10px;
+  margin: 10px 0 18px;
+}
+
+.pc-completeness__grid {
+  gap: 18px;
+}
+
+.pc-completeness__label {
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-soft);
+}
+
+.pc-tags {
+  gap: 8px;
+}
+
+.pc-tag {
+  padding: 4px 12px;
+  font-size: 14px;
+}
+
+.pc-sources {
+  margin-top: 18px;
+  padding-top: 14px;
+  font-size: 16px;
+}
+
+.pc-sources summary {
+  min-height: 40px;
+  font-size: 16px;
+}
+
+.pc-sources__item {
+  font-size: 15px;
+  gap: 6px 12px;
+}
+
+.pc-unavailable {
+  margin-top: 18px;
+  padding: 4px 16px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.pc-unavailable summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.pc-unavailable__list {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.pc-unavailable__list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.pc-unavailable__name {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.pc-unavailable__reason {
+  color: var(--text-soft);
+}
+
+.pc-disclaimer {
+  margin-top: 16px;
+  padding: 14px 16px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-soft);
+  border-radius: 12px;
+}
+
+/* Граф */
+.pc-select {
+  height: 44px;
+  padding: 0 34px 0 12px;
+  font-size: 16px;
+  border-radius: 10px;
+}
+
+.pc-graph-status {
+  padding: 14px 16px;
+  font-size: 16px;
+  line-height: 1.5;
+  border-radius: 12px;
+}
+
+.pc-graph__toolbar {
+  gap: 14px 24px;
+}
+
+.pc-graph__depth,
+.pc-graph__types legend,
+.pc-graph__type {
+  font-size: 15px;
+}
+
+.pc-graph__type {
+  min-height: 36px;
+}
+
+.pc-graph__type input {
+  width: 18px;
+  height: 18px;
+}
+
+.pc-graph__notice {
+  padding: 10px 14px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.pc-graph__meta {
+  gap: 6px 16px;
+  font-size: 15px;
+}
+
+.pc-graph__node-list {
+  gap: 8px 16px;
+  font-size: 15px;
+}
+
+.pc-graph__details {
+  padding: 16px;
+  border-radius: 12px;
+}
+
+.pc-graph__details-head h4 {
+  font-size: 18px;
+}
+
+.pc-graph__dl > div {
+  grid-template-columns: minmax(130px, 190px) minmax(0, 1fr);
+  gap: 6px 14px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.pc-graph__subtitle {
+  font-size: 19px;
+}
+
+.pc-graph__groups li,
+.pc-graph__manual li {
+  gap: 6px 10px;
+  padding: 10px 12px;
+  font-size: 16px;
+  line-height: 1.5;
+  border-radius: 10px;
+}
+
+.pc-graph__group-conf,
+.pc-graph__group-list {
+  font-size: 15px;
+}
+
+.pc-graph__code {
+  font-size: 13px;
+}
+
+.pc-monitor {
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+}
+
+.pc-monitor__title {
+  font-size: 18px;
+}
+
+.pc-monitor__hint {
+  margin-top: 4px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+/* Нижние секции */
+.pc-about {
+  max-width: 1100px;
+  margin-top: 56px;
+}
+
+.pc-about__title {
+  font-size: 28px;
+}
+
+.pc-about__item {
+  padding: 20px 22px;
+  border-radius: 16px;
+}
+
+.pc-about__item h3 {
+  font-size: 20px;
+}
+
+.pc-about__item p {
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.pc-cta {
+  max-width: 1100px;
+  padding: 26px 30px;
+  border-radius: 20px;
+}
+
+.pc-cta h2 {
+  font-size: 26px;
+}
+
+.pc-cta p {
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+/* Планшет / мобильный: левое меню превращается в компактные чипы сверху */
+@media (max-width: 1023px) {
+  .pc-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-top: 0;
+  }
+
+  .pc-sidebar {
+    position: sticky;
+    top: 64px;
+    z-index: 30;
+    max-height: none;
+    margin: 0 -1px;
+    padding: 0;
+    overflow: visible;
+    background: var(--bg);
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+  }
+
+  .pc-nav__title {
+    display: none;
+  }
+
+  .pc-nav__inner {
+    flex-direction: row;
+    gap: 6px;
+    padding: 10px 16px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pc-nav__link {
+    width: auto;
+    min-height: 42px;
+    padding: 6px 14px;
+    font-size: 15px;
+    white-space: nowrap;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg-subtle);
+  }
+
+  .pc-body {
+    padding: 4px 20px 20px;
+  }
+
+  .pc-block {
+    padding: 24px 0;
+    scroll-margin-top: 132px;
+  }
+}
+
+@media (max-width: 760px) {
+  .pc {
+    padding: 20px 0 48px;
+    font-size: 18px;
+  }
+
+  .pc .container {
+    padding: 0 16px;
+  }
+
+  .pc-hero__title {
+    font-size: 30px;
+  }
+
+  .pc-hero__lead {
+    font-size: 18px;
+  }
+
+  .pc-panel {
+    padding: 16px;
+  }
+
+  .pc-form__row {
+    flex-direction: column;
+  }
+
+  .pc-input {
+    height: 54px;
+    font-size: 18px;
+  }
+
+  .pc-btn {
+    min-height: 50px;
+  }
+
+  .pc-company {
+    padding: 20px 16px 18px;
+  }
+
+  .pc-card__checked {
+    text-align: left;
+  }
+
+  .pc-company__name {
+    font-size: 30px;
+  }
+
+  .pc-facts {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+
+  .pc-facts__item--wide {
+    grid-column: auto;
+  }
+
+  .pc-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pc-summary-card__value {
+    font-size: 17px;
+  }
+
+  .pc-body {
+    padding: 4px 14px 18px;
+  }
+
+  .pc-block {
+    padding: 22px 0;
+    scroll-margin-top: 132px;
+  }
+
+  .pc-block__title,
+  .pc-section__title {
+    font-size: 23px;
+  }
+
+  .pc-info-grid,
+  .pc-two-col,
+  .pc-sublists,
+  .pc-flags-grid,
+  .pc-about__grid,
+  .pc-completeness__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pc-info__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 10px 0;
+  }
+
+  .pc-info dd {
+    font-size: 17px;
+  }
+
+  .pc-data-table {
+    min-width: 620px;
+  }
+
+  .pc-data-table--kv {
+    min-width: 0;
+  }
+
+  .pc-data-table th,
+  .pc-data-table td {
+    padding: 10px 12px;
+  }
+
+  .pc-idle-list,
+  .pc-upsell__compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pc-upsell {
+    padding: 16px;
+  }
+
+  .pc-upsell__actions {
+    width: 100%;
+  }
+
+  .pc-upsell__actions .pc-btn {
+    flex: 1 1 160px;
+  }
+
+  .pc-cta {
+    padding: 22px 18px;
+  }
+
+  .pc-cta h2 {
+    font-size: 23px;
+  }
+
+  .pc-actions__group {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pc-graph__dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pc-monitor {
+    padding: 14px;
+  }
+
+  .pc-monitor__actions {
+    width: 100%;
+  }
+}
+
+
+/* ═══════════ 7.2 — дополнительная компактность без потери читаемости ═══════════ */
+.pc-company {
+  padding: 22px 28px 18px;
+}
+
+.pc-company__identity {
+  margin-top: 12px;
+}
+
+.pc-company__name {
+  font-size: 34px;
+}
+
+.pc-company__full {
+  font-size: 16px;
+}
+
+.pc-identity__meta {
+  margin-top: 6px;
+  font-size: 15px;
+}
+
+.pc-facts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 18px;
+  margin-top: 14px;
+  padding: 14px 16px;
+}
+
+.pc-facts__item--wide {
+  grid-column: auto;
+}
+
+.pc-facts dt {
+  font-size: 14px;
+}
+
+.pc-facts dd {
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.pc-summary-grid {
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pc-summary-card {
+  padding: 11px 13px;
+}
+
+.pc-summary-card__value {
+  font-size: 17px;
+}
+
+.pc-summary-card__hint {
+  font-size: 14px;
+}
+
+.pc-actions {
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+}
+
+.pc-layout {
+  padding-top: 16px;
+}
+
+.pc-block {
+  padding: 18px 0;
+}
+
+.pc-block__head {
+  margin-bottom: 10px;
+}
+
+.pc-info__row {
+  padding: 8px 0;
+  gap: 12px;
+}
+
+.pc-info dt {
+  font-size: 15px;
+}
+
+.pc-info dd {
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.pc-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.pc-kv-grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pc-kv-grid__item {
+  min-width: 0;
+  padding: 10px 16px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.pc-kv-grid__item:nth-child(2n) {
+  border-right: 0;
+}
+
+.pc-kv-grid--3 .pc-kv-grid__item:nth-child(2n) {
+  border-right: 1px solid var(--line);
+}
+
+.pc-kv-grid--3 .pc-kv-grid__item:nth-child(3n) {
+  border-right: 0;
+}
+
+.pc-kv-grid__item dt {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-soft);
+}
+
+.pc-kv-grid__item dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.pc-link-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+.pc-link-list li {
+  display: inline-flex;
+}
+
+.pc-link-list a {
+  min-height: 28px;
+  font-size: 17px;
+}
+
+.pc-data-table {
+  font-size: 17px;
+}
+
+.pc-data-table th,
+.pc-data-table td {
+  padding: 8px 12px;
+  line-height: 1.45;
+}
+
+.pc-data-table thead th {
+  font-size: 14px;
+}
+
+.pc-data-table tbody th,
+.pc-data-table tbody td {
+  font-size: 17px;
+}
+
+.pc-mono {
+  font-size: 15px;
+}
+
+.pc-risk {
+  padding: 14px 16px;
+}
+
+.pc-risk__desc {
+  font-size: 16px;
+}
+
+.pc-risk-item {
+  padding: 12px 14px;
+}
+
+.pc-risk-item__message {
+  margin-top: 6px;
+  font-size: 16px;
+}
+
+.pc-evidence {
+  gap: 4px 16px;
+  margin-top: 8px;
+}
+
+.pc-evidence__row {
+  font-size: 14px;
+}
+
+.pc-flags-grid {
+  gap: 10px;
+}
+
+.pc-flags-col {
+  padding: 12px;
+}
+
+.pc-flags-col__title {
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+
+.pc-flag {
+  padding: 8px 10px;
+}
+
+.pc-flag__title {
+  font-size: 15px;
+}
+
+.pc-flag__value {
+  font-size: 14px;
+}
+
+.pc-scoring {
+  margin-top: 14px;
+  padding: 14px 16px;
+}
+
+.pc-scoring__title {
+  font-size: 18px;
+}
+
+.pc-scoring__grade {
+  min-height: 30px;
+  font-size: 16px;
+}
+
+.pc-scoring__summary {
+  margin-top: 6px;
+  font-size: 15px;
+}
+
+.pc-details summary {
+  min-height: 38px;
+  font-size: 16px;
+}
+
+.pc-support {
+  margin-top: 10px;
+}
+
+.pc-support .pc-list {
+  font-size: 15px;
+  gap: 4px;
+}
+
+.pc-graph {
+  gap: 10px;
+}
+
+.pc-graph__toolbar {
+  gap: 8px 18px;
+}
+
+.pc-graph__types {
+  gap: 4px 12px;
+}
+
+.pc-graph__type {
+  min-height: 30px;
+}
+
+.pc-graph__canvas-wrap {
+  max-height: 420px;
+  overflow: auto;
+}
+
+.pc-graph__svg {
+  height: 400px;
+  max-height: 400px;
+}
+
+.pc-graph__node-list {
+  gap: 4px 14px;
+  font-size: 14px;
+}
+
+.pc-graph__table-details .pc-table-wrap {
+  margin-top: 8px;
+}
+
+.pc-graph__section {
+  gap: 6px;
+}
+
+.pc-graph__subtitle {
+  font-size: 17px;
+}
+
+.pc-graph__groups li {
+  padding: 8px 10px;
+  font-size: 15px;
+}
+
+.pc-completeness__score {
+  font-size: 22px;
+}
+
+.pc-progress {
+  height: 8px;
+  margin: 6px 0 12px;
+}
+
+.pc-completeness__grid {
+  gap: 12px;
+}
+
+.pc-completeness__label {
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.pc-tags {
+  gap: 6px;
+}
+
+.pc-tag {
+  padding: 3px 10px;
+  font-size: 13px;
+}
+
+.pc-sources {
+  margin-top: 12px;
+  padding-top: 10px;
+  font-size: 15px;
+}
+
+.pc-sources summary {
+  min-height: 36px;
+  font-size: 15px;
+}
+
+.pc-sources__item {
+  font-size: 14px;
+}
+
+.pc-unavailable {
+  margin-top: 12px;
+}
+
+.pc-unavailable summary {
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.pc-upsell {
+  margin-top: 12px;
+  padding: 14px 16px;
+}
+
+.pc-upsell__title {
+  font-size: 18px;
+}
+
+.pc-upsell__note {
+  margin-top: 4px;
+  font-size: 14px;
+}
+
+.pc-disclaimer {
+  margin-top: 12px;
+  padding: 10px 14px;
+  font-size: 14px;
+}
+
+.pc-about {
+  margin-top: 28px;
+}
+
+.pc-about__title {
+  margin-bottom: 10px;
+  font-size: 22px;
+}
+
+.pc-about__grid {
+  gap: 10px;
+}
+
+.pc-about__item {
+  padding: 14px 16px;
+  border-radius: 14px;
+}
+
+.pc-about__item h3 {
+  font-size: 17px;
+}
+
+.pc-about__item p {
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.pc-cta {
+  margin-top: 16px;
+  padding: 16px 20px;
+  border-radius: 16px;
+}
+
+.pc-cta h2 {
+  font-size: 22px;
+}
+
+.pc-cta p {
+  margin-top: 4px;
+  font-size: 16px;
+}
+
+@media (max-width: 1023px) {
+  .pc-kv-grid,
+  .pc-kv-grid--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pc-kv-grid--3 .pc-kv-grid__item:nth-child(3n) {
+    border-right: 1px solid var(--line);
+  }
+
+  .pc-kv-grid--3 .pc-kv-grid__item:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .pc-block {
+    padding: 16px 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .pc-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pc-kv-grid,
+  .pc-kv-grid--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pc-kv-grid__item,
+  .pc-kv-grid--3 .pc-kv-grid__item:nth-child(2n),
+  .pc-kv-grid--3 .pc-kv-grid__item:nth-child(3n) {
+    border-right: 0;
+  }
+
+  .pc-graph__svg {
+    height: 320px;
+    max-height: 320px;
+  }
+
+  .pc-block {
+    padding: 14px 0;
+  }
+}
+
+
+/* ═══════════ 7.2 — финальная компактность результата ═══════════ */
+.pc--has-result .pc-hero {
+  display: none;
+}
+
+.pc--has-result .pc-panel {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+}
+
+.pc--has-result .pc-hint,
+.pc--has-result .pc-examples {
+  display: none;
+}
+
+.pc--has-result .pc-label {
+  margin-bottom: 6px;
+}
+
+.pc-facts {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 12px 16px;
+  gap: 10px 16px;
+}
+
+.pc-facts__item--wide {
+  grid-column: span 2;
+}
+
+.pc-facts dd {
+  font-size: 16px;
+}
+
+.pc-block {
+  padding: 14px 0;
+}
+
+.pc-block__title,
+.pc-section__title {
+  font-size: 24px;
+}
+
+.pc-info__row {
+  padding: 6px 0;
+}
+
+.pc-info dd {
+  font-size: 16px;
+}
+
+.pc-kv-grid__item {
+  padding: 8px 14px;
+}
+
+.pc-kv-grid__item dd {
+  font-size: 16px;
+}
+
+.pc-data-table tbody th,
+.pc-data-table tbody td {
+  font-size: 16px;
+}
+
+.pc-data-table th,
+.pc-data-table td {
+  padding: 7px 12px;
+}
+
+.pc-list,
+.pc-link-list a {
+  font-size: 16px;
+}
+
+.pc-person-card__name {
+  font-size: 20px;
+}
+
+.pc-big-number {
+  font-size: 30px;
+}
+
+.pc-risk__desc,
+.pc-risk-item__message {
+  font-size: 15px;
+}
+
+.pc-risk-item__title {
+  font-size: 17px;
+}
+
+.pc-scoring__summary,
+.pc-flag__title {
+  font-size: 15px;
+}
+
+.pc-graph__svg {
+  height: 340px;
+  max-height: 340px;
+}
+
+.pc-graph__toolbar {
+  align-items: center;
+}
+
+.pc-cta {
+  margin-top: 12px;
+}
+
+@media (max-width: 1023px) {
+  .pc--has-result .pc-hero {
+    display: block;
+  }
+
+  .pc--has-result .pc-hint {
+    display: block;
+  }
+}
+
+@media (max-width: 760px) {
+  .pc-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pc-facts__item--wide {
+    grid-column: auto;
+  }
+}
+
+
+/* ═══════════ 7.2 — финальные штрихи компактности ═══════════ */
+.pc-actions-details {
+  margin-top: 12px;
+}
+
+.pc-actions-details > summary {
+  min-height: 44px;
+}
+
+.pc-actions-details .pc-actions {
+  margin-top: 4px;
+}
+
+.pc-graph__svg {
+  height: 300px;
+  max-height: 300px;
+}
+
+.pc-block {
+  padding: 12px 0;
+}
+
+.pc-scoring {
+  margin-top: 10px;
+  padding: 12px 14px;
+}
+
+.pc-subblock {
+  margin-top: 16px;
+}
+
+.pc-flags-col {
+  padding: 10px;
+}
+
+.pc-flag {
+  padding: 6px 8px;
+}
+
+.pc-unavailable {
+  margin-top: 10px;
+}
+
+@media (max-width: 760px) {
+  .pc-actions-details > summary {
+    min-height: 48px;
+  }
+}
+
+
+/* ═══════════ 7.2 — двухколоночная сетка малых секций и типографика ═══════════ */
+.pc-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 28px;
+  row-gap: 0;
+  align-items: start;
+  padding: 0 8px 8px 0;
+}
+
+.pc-block,
+.pc-unavailable,
+.pc-upsell,
+.pc-disclaimer {
+  grid-column: 1 / -1;
+}
+
+.pc-block--half {
+  grid-column: span 1;
+  min-width: 0;
+}
+
+.pc-block--half .pc-two-col {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pc-block--half .pc-info__row {
+  grid-template-columns: minmax(120px, 0.42fr) minmax(0, 1fr);
+}
+
+/* Значения полей — 17px, подписи — 14–15px, базовый текст — 18px */
+.pc-info dd,
+.pc-kv-grid__item dd,
+.pc-data-table tbody th,
+.pc-data-table tbody td,
+.pc-list,
+.pc-link-list a,
+.pc-kv-grid__item dd.pc-mono,
+.pc-risk__empty,
+.pc-positive-note {
+  font-size: 17px;
+}
+
+.pc-info dt {
+  font-size: 15px;
+}
+
+.pc-kv-grid__item dt,
+.pc-facts dt {
+  font-size: 14px;
+}
+
+.pc-risk__desc,
+.pc-risk-item__message,
+.pc-scoring__summary,
+.pc-flag__title,
+.pc-block__note {
+  font-size: 16px;
+}
+
+.pc-flag__value {
+  font-size: 15px;
+}
+
+.pc-risk-item__title {
+  font-size: 18px;
+}
+
+.pc-facts dd {
+  font-size: 17px;
+}
+
+.pc-summary-card__value {
+  font-size: 18px;
+}
+
+.pc-info__row {
+  padding: 5px 0;
+}
+
+.pc-kv-grid__item {
+  padding: 7px 12px;
+}
+
+.pc-data-table th,
+.pc-data-table td {
+  padding: 6px 10px;
+}
+
+.pc-block {
+  padding: 10px 0;
+}
+
+.pc-graph__svg {
+  height: 280px;
+  max-height: 280px;
+}
+
+.pc-flag {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 8px;
+  padding: 4px 8px;
+}
+
+@media (max-width: 1023px) {
+  .pc-body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 4px 20px 20px;
+  }
+
+  .pc-block--half {
+    grid-column: 1 / -1;
+  }
+
+  .pc-block {
+    padding: 16px 0;
+  }
+
+  .pc-graph__svg {
+    height: 340px;
+    max-height: 340px;
+  }
+}
+
+@media (max-width: 760px) {
+  .pc-body {
+    padding: 4px 14px 18px;
+  }
+
+  .pc-info__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pc-data-table tbody th,
+  .pc-data-table tbody td,
+  .pc-info dd,
+  .pc-kv-grid__item dd {
+    font-size: 17px;
+  }
+
+  .pc-graph__svg {
+    height: 300px;
+    max-height: 300px;
+  }
+}
+
+
+/* ═══════════ 7.2 — финальная полировка ═══════════ */
+.pc-graph__toolbar {
+  align-items: flex-start;
+}
+
+.pc-graph__types-details {
+  margin-top: 0;
+}
+
+.pc-graph__types-details summary {
+  min-height: 44px;
+}
+
+.pc-completeness__missing {
+  margin-top: 0;
+}
+
+.pc-completeness__missing summary {
+  min-height: 36px;
+}
+
+.pc-graph__svg {
+  height: 260px;
+  max-height: 260px;
+}
+
+.pc-overview-grid .pc-kv-grid__item {
+  padding: 6px 12px;
+}
+
+.pc-overview-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 1023px) {
+  .pc-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .pc-overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* ═══════════ 7.2 — читаемый граф ═══════════ */
+.pc-graph__svg {
+  width: 100%;
+  height: auto;
+  max-height: none;
+}
+
+.pc-graph__node-abbr {
+  font-size: 16px;
+}
+
+.pc-graph__node-label {
+  font-size: 13.5px;
+}
+
+.pc-graph__edge-label {
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .pc-graph__svg {
+    width: auto;
+    min-width: 560px;
+    height: auto;
+    max-height: none;
+  }
+}
+
+
+/* ═══════════ 7.2 — фикс приёмки: input 56px/18px, touch-targets ≥44px, sr-only h1 ═══════════ */
+.pc-input {
+  height: 56px;
+  padding: 0 44px 0 18px;
+  font-size: 18px;
+  line-height: 1.4;
+  border-radius: 12px;
+}
+
+.pc--has-result .pc-hero {
+  display: block !important;
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  clip: auto !important;
+  clip-path: none !important;
+  white-space: normal !important;
+  border: 0 !important;
+}
+
+.pc--has-result .pc-hero__eyebrow,
+.pc--has-result .pc-hero__lead {
+  display: none !important;
+}
+
+.pc--has-result .pc-hero__title {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.pc-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  line-height: 1.3;
+  border-radius: 8px;
+}
+
+.pc-more-btn {
+  padding: 0 14px;
+}
+
+.pc-details summary,
+.pc-sources summary,
+.pc-completeness__missing summary,
+.pc-unavailable summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.pc-graph__type {
+  min-height: 44px;
+  padding: 4px 0;
+}
+
+@media (max-width: 1023px) {
+  .pc-nav__link {
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+}
+
+@media (max-width: 760px) {
+  .pc-input {
+    height: 56px;
+    padding: 0 44px 0 16px;
+    font-size: 18px;
+  }
+
+  .pc--has-result .pc-hero {
+    display: block !important;
+  }
+}
+
 </style>
