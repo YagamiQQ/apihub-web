@@ -88,9 +88,9 @@ const rulesVersion = computed(() => data.value.rules_version || props.report.rul
 .prs { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .prs__summary { min-width: 0; }
 .prs__counts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
-.prs__list { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-.prs__item { min-width: 0; padding: 10px 0 10px 12px; border-left: 3px solid var(--line-strong); border-bottom: 1px solid var(--line); }
-.prs__item:last-child { border-bottom: 0; }
+.prs__list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.prs__item { min-width: 0; padding: 11px 12px; border: 1px solid var(--line); border-left: 3px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); }
+
 .prs__item:has(.ds-status--bad) { border-left-color: var(--bad); }
 .prs__item:has(.ds-status--warn) { border-left-color: var(--brass); }
 .prs__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }

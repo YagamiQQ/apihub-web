@@ -187,14 +187,14 @@ input.border-0 {
   width: 100%;
   min-width: 520px;
   border-collapse: collapse;
-  font-size: var(--text-sm);
+  font-size: 13px;
   line-height: 1.45;
   font-variant-numeric: tabular-nums;
 }
 
 .b4-table th,
 .b4-table td {
-  padding: 6px 10px;
+  padding: 7px 10px;
   border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
@@ -344,7 +344,7 @@ input.border-0 {
 .b4-summary-card dd {
   margin: 3px 0 0;
   color: var(--text);
-  font-size: var(--text-sm);
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
   overflow-wrap: anywhere;

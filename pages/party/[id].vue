@@ -276,6 +276,10 @@ const navItems = computed<ReportNavItem[]>(() => {
   return items
 })
 
+const SIDE_GROUP_IDS = ['rnp', 'rosstat', 'registries', 'events']
+const mainGroups = REPORT_GROUPS.filter(group => !SIDE_GROUP_IDS.includes(group.id))
+const sideGroups = REPORT_GROUPS.filter(group => SIDE_GROUP_IDS.includes(group.id))
+
 const sourcesState = computed<SectionState>(() =>
   report.value?.sources?.length ? 'has-data' : 'no-data',
 )
@@ -347,7 +351,7 @@ function sourceShortLabel(source?: string | null): string {
         <div class="rp-layout">
           <div class="rp-content">
             <PartyReportSection
-              v-for="group in REPORT_GROUPS"
+              v-for="group in mainGroups"
               :id="group.id"
               :key="group.id"
               :title="group.title"
@@ -357,7 +361,17 @@ function sourceShortLabel(source?: string | null): string {
             />
           </div>
 
-          <aside class="rp-aside" aria-label="Источники и методология">
+          <aside class="rp-aside" aria-label="Дополнительные разделы и источники">
+            <PartyReportSection
+              v-for="group in sideGroups"
+              :id="group.id"
+              :key="group.id"
+              :title="group.title"
+              :keys="group.keys"
+              :report="report"
+              :dictionaries="dictionaries"
+            />
+
             <section
               id="sources"
               class="rp-card rp-sources-card"
@@ -440,7 +454,7 @@ function sourceShortLabel(source?: string | null): string {
   gap: 12px;
   min-width: 0;
 }
-.rp-aside { min-width: 0; }
+.rp-aside { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 
 .rp-card {
   min-width: 0;
@@ -526,8 +540,10 @@ function sourceShortLabel(source?: string | null): string {
 .rp-btn--secondary:hover { border-color: var(--brand); background: var(--brand-bg); color: var(--brand); }
 .rp :deep(.ds-error__retry) { min-height: 40px; padding: 0 14px; }
 
+.rp-aside :deep(.pr-section) { padding: 12px 14px 14px; }
+.rp-aside :deep(.pr-section__title) { font-size: 15px; }
 @media (max-width: 1024px) {
-  .rp-layout { grid-template-columns: minmax(0, 1fr) 260px; gap: 12px; }
+  .rp-layout { grid-template-columns: minmax(0, 1fr) 270px; gap: 12px; }
 }
 @media (max-width: 960px) {
   .rp { padding: 10px 0 40px; }

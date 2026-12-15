@@ -308,19 +308,19 @@ const conflicts = computed(() => {
   font-variant-numeric: tabular-nums;
 }
 .peg__inn { color: var(--text-mute); font-weight: 400; font-family: var(--font-mono); font-size: 10.5px; }
-.peg__block { min-width: 0; }
+.peg__block { min-width: 0; padding-top: 12px; border-top: 1px solid var(--line); }
 .peg__subtitle {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 8px;
+  gap: 7px;
+  margin: 0 0 9px;
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: 600;
   line-height: 1.3;
 }
-.peg__subtitle::before { content: ""; width: 14px; height: 1px; background: var(--brass); }
+.peg__subtitle::before { content: ""; width: 3px; height: 14px; border-radius: 2px; background: var(--brand); }
 .peg__num { font-variant-numeric: tabular-nums; white-space: nowrap; font-family: var(--font-mono); font-size: 12px; }
 
 .peg__history {
