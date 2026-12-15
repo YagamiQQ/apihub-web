@@ -13,7 +13,7 @@
     "orientationAngle": 0,
     "orientationType": "landscape-primary"
   },
-  "timestamp": "2026-12-15T18:18:33.952Z",
+  "timestamp": "2026-12-15T19:56:03.254Z",
   "url": "http://127.0.0.1:3101/pricing",
   "toolOptions": {
     "runOnly": {
@@ -808,7 +808,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-a9416805=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-ffc2c6bd=\"\" data-v-560a8109=\"\">",
           "target": [
             ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
@@ -848,7 +848,7 @@
             }
           ],
           "impact": null,
-          "html": "<nav class=\"hd__nav\" aria-label=\"Главное меню\" data-v-a9416805=\"\">",
+          "html": "<nav class=\"hd__nav\" aria-label=\"Главное меню\" data-v-ffc2c6bd=\"\">",
           "target": [
             ".hd__nav"
           ]
@@ -888,9 +888,49 @@
             }
           ],
           "impact": null,
-          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active hd__link hd__link--active\" data-v-a9416805=\"\"><span class=\"iconify i-lucide:receipt-text hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span><span data-v-a9416805=\"\">Тарифы</span></a>",
+          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active hd__link hd__link--active\" data-v-ffc2c6bd=\"\"><span class=\"iconify i-lucide:receipt-text hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span><span data-v-ffc2c6bd=\"\">Тарифы</span></a>",
           "target": [
             ".hd__link--active"
+          ]
+        },
+        {
+          "any": [],
+          "all": [
+            {
+              "id": "aria-allowed-attr",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "ARIA attributes are used correctly for the defined role"
+            },
+            {
+              "id": "aria-allowed-attr-elm",
+              "data": null,
+              "relatedNodes": [],
+              "message": "ARIA attributes are allowed for this element",
+              "impact": "critical"
+            },
+            {
+              "id": "aria-no-deprecated-attr",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "No deprecated ARIA attributes are used"
+            }
+          ],
+          "none": [
+            {
+              "id": "aria-unsupported-attr",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "ARIA attribute is supported"
+            }
+          ],
+          "impact": null,
+          "html": "<a href=\"/#ls-title\" class=\"hd__quick\" aria-label=\"Проверить компанию\" data-v-ffc2c6bd=\"\"><span class=\"iconify i-lucide:search\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span><span data-v-ffc2c6bd=\"\">Проверить</span></a>",
+          "target": [
+            ".hd__quick"
           ]
         },
         {
@@ -1404,7 +1444,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-a9416805=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-ffc2c6bd=\"\" data-v-560a8109=\"\">",
           "target": [
             ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
@@ -1422,7 +1462,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<nav class=\"hd__nav\" aria-label=\"Главное меню\" data-v-a9416805=\"\">",
+          "html": "<nav class=\"hd__nav\" aria-label=\"Главное меню\" data-v-ffc2c6bd=\"\">",
           "target": [
             ".hd__nav"
           ]
@@ -1440,9 +1480,27 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active hd__link hd__link--active\" data-v-a9416805=\"\"><span class=\"iconify i-lucide:receipt-text hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span><span data-v-a9416805=\"\">Тарифы</span></a>",
+          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active hd__link hd__link--active\" data-v-ffc2c6bd=\"\"><span class=\"iconify i-lucide:receipt-text hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span><span data-v-ffc2c6bd=\"\">Тарифы</span></a>",
           "target": [
             ".hd__link--active"
+          ]
+        },
+        {
+          "any": [],
+          "all": [
+            {
+              "id": "aria-conditional-attr",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "ARIA attribute is allowed"
+            }
+          ],
+          "none": [],
+          "impact": null,
+          "html": "<a href=\"/#ls-title\" class=\"hd__quick\" aria-label=\"Проверить компанию\" data-v-ffc2c6bd=\"\"><span class=\"iconify i-lucide:search\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span><span data-v-ffc2c6bd=\"\">Проверить</span></a>",
+          "target": [
+            ".hd__quick"
           ]
         },
         {
@@ -1832,7 +1890,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"iconify i-lucide:shield-check hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span>",
+          "html": "<span class=\"iconify i-lucide:shield-check hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span>",
           "target": [
             ".i-lucide\\:shield-check"
           ]
@@ -1864,7 +1922,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"iconify i-lucide:receipt-text hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span>",
+          "html": "<span class=\"iconify i-lucide:receipt-text hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span>",
           "target": [
             ".i-lucide\\:receipt-text"
           ]
@@ -1896,7 +1954,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"iconify i-lucide:book-open hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span>",
+          "html": "<span class=\"iconify i-lucide:book-open hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span>",
           "target": [
             ".i-lucide\\:book-open"
           ]
@@ -1928,7 +1986,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"iconify i-lucide:search\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span>",
+          "html": "<span class=\"iconify i-lucide:search\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span>",
           "target": [
             ".i-lucide\\:search"
           ]
@@ -1960,7 +2018,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"iconify i-lucide:circle-user\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span>",
+          "html": "<span class=\"iconify i-lucide:circle-user\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span>",
           "target": [
             ".i-lucide\\:circle-user"
           ]
@@ -1992,7 +2050,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"hd__burger-icon\" aria-hidden=\"true\" data-v-a9416805=\"\"><span data-v-a9416805=\"\"></span><span data-v-a9416805=\"\"></span><span data-v-a9416805=\"\"></span></span>",
+          "html": "<span class=\"hd__burger-icon\" aria-hidden=\"true\" data-v-ffc2c6bd=\"\"><span data-v-ffc2c6bd=\"\"></span><span data-v-ffc2c6bd=\"\"></span><span data-v-ffc2c6bd=\"\"></span></span>",
           "target": [
             ".hd__burger-icon"
           ]
@@ -2796,7 +2854,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-a9416805=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-ffc2c6bd=\"\" data-v-560a8109=\"\">",
           "target": [
             ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
@@ -2814,7 +2872,7 @@
             }
           ],
           "impact": null,
-          "html": "<nav class=\"hd__nav\" aria-label=\"Главное меню\" data-v-a9416805=\"\">",
+          "html": "<nav class=\"hd__nav\" aria-label=\"Главное меню\" data-v-ffc2c6bd=\"\">",
           "target": [
             ".hd__nav"
           ]
@@ -2832,9 +2890,27 @@
             }
           ],
           "impact": null,
-          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active hd__link hd__link--active\" data-v-a9416805=\"\"><span class=\"iconify i-lucide:receipt-text hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span><span data-v-a9416805=\"\">Тарифы</span></a>",
+          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active hd__link hd__link--active\" data-v-ffc2c6bd=\"\"><span class=\"iconify i-lucide:receipt-text hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span><span data-v-ffc2c6bd=\"\">Тарифы</span></a>",
           "target": [
             ".hd__link--active"
+          ]
+        },
+        {
+          "any": [],
+          "all": [],
+          "none": [
+            {
+              "id": "aria-prohibited-attr",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "ARIA attribute is allowed"
+            }
+          ],
+          "impact": null,
+          "html": "<a href=\"/#ls-title\" class=\"hd__quick\" aria-label=\"Проверить компанию\" data-v-ffc2c6bd=\"\"><span class=\"iconify i-lucide:search\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span><span data-v-ffc2c6bd=\"\">Проверить</span></a>",
+          "target": [
+            ".hd__quick"
           ]
         },
         {
@@ -3234,7 +3310,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-a9416805=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-ffc2c6bd=\"\" data-v-560a8109=\"\">",
           "target": [
             ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
@@ -3266,7 +3342,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<nav class=\"hd__nav\" aria-label=\"Главное меню\" data-v-a9416805=\"\">",
+          "html": "<nav class=\"hd__nav\" aria-label=\"Главное меню\" data-v-ffc2c6bd=\"\">",
           "target": [
             ".hd__nav"
           ]
@@ -3298,9 +3374,41 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active hd__link hd__link--active\" data-v-a9416805=\"\"><span class=\"iconify i-lucide:receipt-text hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span><span data-v-a9416805=\"\">Тарифы</span></a>",
+          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active hd__link hd__link--active\" data-v-ffc2c6bd=\"\"><span class=\"iconify i-lucide:receipt-text hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span><span data-v-ffc2c6bd=\"\">Тарифы</span></a>",
           "target": [
             ".hd__link--active"
+          ]
+        },
+        {
+          "any": [],
+          "all": [
+            {
+              "id": "aria-valid-attr-value",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "ARIA attribute values are valid"
+            },
+            {
+              "id": "aria-errormessage",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "aria-errormessage exists and references elements visible to screen readers that use a supported aria-errormessage technique"
+            },
+            {
+              "id": "aria-level",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "aria-level values are valid"
+            }
+          ],
+          "none": [],
+          "impact": null,
+          "html": "<a href=\"/#ls-title\" class=\"hd__quick\" aria-label=\"Проверить компанию\" data-v-ffc2c6bd=\"\"><span class=\"iconify i-lucide:search\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span><span data-v-ffc2c6bd=\"\">Проверить</span></a>",
+          "target": [
+            ".hd__quick"
           ]
         },
         {
@@ -3718,7 +3826,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-a9416805=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-ffc2c6bd=\"\" data-v-560a8109=\"\">",
           "target": [
             ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
@@ -3736,7 +3844,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<nav class=\"hd__nav\" aria-label=\"Главное меню\" data-v-a9416805=\"\">",
+          "html": "<nav class=\"hd__nav\" aria-label=\"Главное меню\" data-v-ffc2c6bd=\"\">",
           "target": [
             ".hd__nav"
           ]
@@ -3754,9 +3862,27 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active hd__link hd__link--active\" data-v-a9416805=\"\"><span class=\"iconify i-lucide:receipt-text hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span><span data-v-a9416805=\"\">Тарифы</span></a>",
+          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active hd__link hd__link--active\" data-v-ffc2c6bd=\"\"><span class=\"iconify i-lucide:receipt-text hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span><span data-v-ffc2c6bd=\"\">Тарифы</span></a>",
           "target": [
             ".hd__link--active"
+          ]
+        },
+        {
+          "any": [
+            {
+              "id": "aria-valid-attr",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "ARIA attribute name is valid"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": null,
+          "html": "<a href=\"/#ls-title\" class=\"hd__quick\" aria-label=\"Проверить компанию\" data-v-ffc2c6bd=\"\"><span class=\"iconify i-lucide:search\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span><span data-v-ffc2c6bd=\"\">Проверить</span></a>",
+          "target": [
+            ".hd__quick"
           ]
         },
         {
@@ -4060,7 +4186,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"hd__btn hd__btn--login\" data-v-a9416805=\"\"><span class=\"iconify i-lucide:circle-user\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span>Войти</button>",
+          "html": "<button type=\"button\" class=\"hd__btn hd__btn--login\" data-v-ffc2c6bd=\"\"><span class=\"iconify i-lucide:circle-user\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span>Войти</button>",
           "target": [
             ".hd__btn"
           ]
@@ -4359,9 +4485,9 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-a9416805=\"\">Проверка контрагента</span>",
+          "html": "<span data-v-ffc2c6bd=\"\">Проверка контрагента</span>",
           "target": [
-            ".hd__link[href$=\"party-check\"][data-v-a9416805=\"\"] > span[data-v-a9416805=\"\"]:nth-child(2)"
+            ".hd__link[href$=\"party-check\"][data-v-ffc2c6bd=\"\"] > span[data-v-ffc2c6bd=\"\"]:nth-child(2)"
           ]
         },
         {
@@ -4384,9 +4510,9 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-a9416805=\"\">Тарифы</span>",
+          "html": "<span data-v-ffc2c6bd=\"\">Тарифы</span>",
           "target": [
-            ".hd__link--active > span[data-v-a9416805=\"\"]:nth-child(2)"
+            ".hd__link--active > span[data-v-ffc2c6bd=\"\"]:nth-child(2)"
           ]
         },
         {
@@ -4409,9 +4535,9 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-a9416805=\"\">API/Документация</span>",
+          "html": "<span data-v-ffc2c6bd=\"\">API/Документация</span>",
           "target": [
-            ".hd__link[href$=\"find-party\"][data-v-a9416805=\"\"] > span[data-v-a9416805=\"\"]:nth-child(2)"
+            ".hd__link[href$=\"find-party\"][data-v-ffc2c6bd=\"\"] > span[data-v-ffc2c6bd=\"\"]:nth-child(2)"
           ]
         },
         {
@@ -4434,9 +4560,9 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-a9416805=\"\">Проверить</span>",
+          "html": "<span data-v-ffc2c6bd=\"\">Проверить</span>",
           "target": [
-            ".hd__quick > span[data-v-a9416805=\"\"]:nth-child(2)"
+            ".hd__quick > span[data-v-ffc2c6bd=\"\"]:nth-child(2)"
           ]
         },
         {
@@ -4459,7 +4585,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"hd__btn hd__btn--login\" data-v-a9416805=\"\"><span class=\"iconify i-lucide:circle-user\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span>Войти</button>",
+          "html": "<button type=\"button\" class=\"hd__btn hd__btn--login\" data-v-ffc2c6bd=\"\"><span class=\"iconify i-lucide:circle-user\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span>Войти</button>",
           "target": [
             ".hd__btn"
           ]
@@ -7316,9 +7442,27 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-a9416805=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-ffc2c6bd=\"\" data-v-560a8109=\"\">",
           "target": [
             ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
+          ]
+        },
+        {
+          "any": [
+            {
+              "id": "label-content-name-mismatch",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "Element contains visible text as part of its accessible name"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": null,
+          "html": "<a href=\"/#ls-title\" class=\"hd__quick\" aria-label=\"Проверить компанию\" data-v-ffc2c6bd=\"\"><span class=\"iconify i-lucide:search\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span><span data-v-ffc2c6bd=\"\">Проверить</span></a>",
+          "target": [
+            ".hd__quick"
           ]
         },
         {
@@ -7490,7 +7634,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-a9416805=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-ffc2c6bd=\"\" data-v-560a8109=\"\">",
           "target": [
             ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
@@ -7516,9 +7660,9 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/products/party-check\" class=\"hd__link\" data-v-a9416805=\"\"><span class=\"iconify i-lucide:shield-check hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span><span data-v-a9416805=\"\">Проверка контрагента</span></a>",
+          "html": "<a href=\"/products/party-check\" class=\"hd__link\" data-v-ffc2c6bd=\"\"><span class=\"iconify i-lucide:shield-check hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span><span data-v-ffc2c6bd=\"\">Проверка контрагента</span></a>",
           "target": [
-            ".hd__link[href$=\"party-check\"][data-v-a9416805=\"\"]"
+            ".hd__link[href$=\"party-check\"][data-v-ffc2c6bd=\"\"]"
           ]
         },
         {
@@ -7542,7 +7686,7 @@
             }
           ],
           "impact": null,
-          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active hd__link hd__link--active\" data-v-a9416805=\"\"><span class=\"iconify i-lucide:receipt-text hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span><span data-v-a9416805=\"\">Тарифы</span></a>",
+          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active hd__link hd__link--active\" data-v-ffc2c6bd=\"\"><span class=\"iconify i-lucide:receipt-text hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span><span data-v-ffc2c6bd=\"\">Тарифы</span></a>",
           "target": [
             ".hd__link--active"
           ]
@@ -7568,9 +7712,9 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/docs/find-party\" class=\"hd__link\" data-v-a9416805=\"\"><span class=\"iconify i-lucide:book-open hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span><span data-v-a9416805=\"\">API/Документация</span></a>",
+          "html": "<a href=\"/docs/find-party\" class=\"hd__link\" data-v-ffc2c6bd=\"\"><span class=\"iconify i-lucide:book-open hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span><span data-v-ffc2c6bd=\"\">API/Документация</span></a>",
           "target": [
-            ".hd__link[href$=\"find-party\"][data-v-a9416805=\"\"]"
+            ".hd__link[href$=\"find-party\"][data-v-ffc2c6bd=\"\"]"
           ]
         },
         {
@@ -7581,6 +7725,13 @@
               "relatedNodes": [],
               "impact": "serious",
               "message": "Element has text that is visible to screen readers"
+            },
+            {
+              "id": "aria-label",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "aria-label attribute exists and is not empty"
             }
           ],
           "all": [],
@@ -7594,7 +7745,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/#ls-title\" class=\"hd__quick\" data-v-a9416805=\"\"><span class=\"iconify i-lucide:search\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span><span data-v-a9416805=\"\">Проверить</span></a>",
+          "html": "<a href=\"/#ls-title\" class=\"hd__quick\" aria-label=\"Проверить компанию\" data-v-ffc2c6bd=\"\"><span class=\"iconify i-lucide:search\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span><span data-v-ffc2c6bd=\"\">Проверить</span></a>",
           "target": [
             ".hd__quick"
           ]
@@ -8690,7 +8841,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"hd__btn hd__btn--login\" data-v-a9416805=\"\"><span class=\"iconify i-lucide:circle-user\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span>Войти</button>",
+          "html": "<button type=\"button\" class=\"hd__btn hd__btn--login\" data-v-ffc2c6bd=\"\"><span class=\"iconify i-lucide:circle-user\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span>Войти</button>",
           "target": [
             ".hd__btn"
           ]
@@ -8842,7 +8993,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-a9416805=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-ffc2c6bd=\"\" data-v-560a8109=\"\">",
           "target": [
             ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
@@ -8874,9 +9025,9 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/products/party-check\" class=\"hd__link\" data-v-a9416805=\"\"><span class=\"iconify i-lucide:shield-check hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span><span data-v-a9416805=\"\">Проверка контрагента</span></a>",
+          "html": "<a href=\"/products/party-check\" class=\"hd__link\" data-v-ffc2c6bd=\"\"><span class=\"iconify i-lucide:shield-check hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span><span data-v-ffc2c6bd=\"\">Проверка контрагента</span></a>",
           "target": [
-            ".hd__link[href$=\"party-check\"][data-v-a9416805=\"\"]"
+            ".hd__link[href$=\"party-check\"][data-v-ffc2c6bd=\"\"]"
           ]
         },
         {
@@ -8906,7 +9057,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active hd__link hd__link--active\" data-v-a9416805=\"\"><span class=\"iconify i-lucide:receipt-text hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span><span data-v-a9416805=\"\">Тарифы</span></a>",
+          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active hd__link hd__link--active\" data-v-ffc2c6bd=\"\"><span class=\"iconify i-lucide:receipt-text hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span><span data-v-ffc2c6bd=\"\">Тарифы</span></a>",
           "target": [
             ".hd__link--active"
           ]
@@ -8938,9 +9089,9 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/docs/find-party\" class=\"hd__link\" data-v-a9416805=\"\"><span class=\"iconify i-lucide:book-open hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span><span data-v-a9416805=\"\">API/Документация</span></a>",
+          "html": "<a href=\"/docs/find-party\" class=\"hd__link\" data-v-ffc2c6bd=\"\"><span class=\"iconify i-lucide:book-open hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span><span data-v-ffc2c6bd=\"\">API/Документация</span></a>",
           "target": [
-            ".hd__link[href$=\"find-party\"][data-v-a9416805=\"\"]"
+            ".hd__link[href$=\"find-party\"][data-v-ffc2c6bd=\"\"]"
           ]
         },
         {
@@ -8970,7 +9121,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/#ls-title\" class=\"hd__quick\" data-v-a9416805=\"\"><span class=\"iconify i-lucide:search\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span><span data-v-a9416805=\"\">Проверить</span></a>",
+          "html": "<a href=\"/#ls-title\" class=\"hd__quick\" aria-label=\"Проверить компанию\" data-v-ffc2c6bd=\"\"><span class=\"iconify i-lucide:search\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span><span data-v-ffc2c6bd=\"\">Проверить</span></a>",
           "target": [
             ".hd__quick"
           ]
@@ -9002,7 +9153,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"hd__btn hd__btn--login\" data-v-a9416805=\"\"><span class=\"iconify i-lucide:circle-user\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span>Войти</button>",
+          "html": "<button type=\"button\" class=\"hd__btn hd__btn--login\" data-v-ffc2c6bd=\"\"><span class=\"iconify i-lucide:circle-user\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span>Войти</button>",
           "target": [
             ".hd__btn"
           ]

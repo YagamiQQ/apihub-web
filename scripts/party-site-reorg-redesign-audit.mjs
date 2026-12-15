@@ -29,6 +29,8 @@ await mkdir(shotDir, { recursive: true })
 
 const VIEWPORTS = [
   { name: '1440', width: 1440, height: 900 },
+  { name: '1280', width: 1280, height: 900 },
+  { name: '1024', width: 1024, height: 900 },
   { name: '768', width: 768, height: 1024 },
   { name: '375', width: 375, height: 844 },
 ]
@@ -133,7 +135,20 @@ async function collectMetrics(page, slug, vpName) {
         navTop: Math.round(document.querySelector('.pr-nav')?.getBoundingClientRect().top || 0),
         headerHeight: Math.round(document.querySelector('header')?.getBoundingClientRect().height || 0),
         verdictText: (document.querySelector('.pr-verdict')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120),
+        nav: (() => {
+          const nav = document.querySelector('.pr-nav')
+          const list = document.querySelector('.pr-nav__list')
+          if (!nav || !list) return null
+          const r = nav.getBoundingClientRect()
+          return {
+            width: Math.round(r.width),
+            left: Math.round(r.left),
+            listOverflowX: getComputedStyle(list).overflowX,
+            listOverflowY: getComputedStyle(list).overflowY,
+          }
+        })(),
       } : null,
+      paywallSkeletons: document.querySelectorAll('.pc-paywall__skeleton[aria-hidden="true"]').length,
       graph: (() => {
         const scope = document.querySelector('.ls-graph .prg') || document.querySelector('.prg')
         if (!scope) return null
@@ -257,6 +272,7 @@ try {
     paidLeak: /273\s?627\s?000|1\s?790\s?000|А40-123456\/2024/.test(document.body.textContent || ''),
     proStatuses: Array.from(document.querySelectorAll('.ds-status__text')).filter(el => el.textContent?.trim() === 'PRO').length,
     previews: document.querySelectorAll('.pc-paywall__preview').length,
+    skeletons: document.querySelectorAll('.pc-paywall__skeleton[aria-hidden="true"]').length,
     charts: document.querySelectorAll('.pr-section svg[role="img"]').length,
   }))
   await freePage.close()
@@ -293,7 +309,7 @@ try {
   const fontFamiliesOk = summary.metrics.every(m =>
     /IBM Plex Sans/i.test(m.h1Font || '') &&
     /IBM Plex Mono/i.test(m.monoFont || ''))
-  const freeOk = !freeInfo.paidLeak && freeInfo.proStatuses >= 10 && freeInfo.previews >= 10 && freeInfo.charts === 0
+  const freeOk = !freeInfo.paidLeak && freeInfo.proStatuses >= 10 && freeInfo.previews >= 10 && freeInfo.skeletons >= 10 && freeInfo.charts === 0
   const pricingOk = pricingInfo.tiers === 4 && pricingInfo.oldStrike === 0 &&
     pricingInfo.emailCompanyLinks === 0 && !pricingInfo.hasDiscountWords
   const appFrameOk = summary.metrics.filter(m => m.slug === 'home').every(m => m.appFrameVisible === true)
@@ -380,6 +396,14 @@ try {
     motionCheck.live.bar.includes('ls-bar-grow') &&
     motionCheck.reduce.title === 'none' && motionCheck.reduce.appframe === 'none' &&
     motionCheck.reduce.bar === 'none'
+  const navLayoutOk = (() => {
+    const d = summary.metrics.find(m => m.slug === 'report-full' && m.viewport === '1440')?.report?.nav
+    const t = summary.metrics.find(m => m.slug === 'report-full' && m.viewport === '1024')?.report?.nav
+    const m = summary.metrics.find(m => m.slug === 'report-full' && m.viewport === '768')?.report?.nav
+    return !!d && d.width >= 180 && d.width <= 230 && d.listOverflowY === 'auto' &&
+      !!t && t.width >= 170 && t.width <= 220 &&
+      !!m && m.listOverflowX === 'auto'
+  })()
   const exportControls = summary.metrics.reduce((n, m) => n + m.exportControls.length, 0)
 
   summary.checks = {
@@ -396,6 +420,7 @@ try {
     pricingOk,
     drawerOk,
     reportOk,
+    navLayoutOk,
     stickyReport,
     graphOk,
     animCheck,
@@ -420,13 +445,13 @@ const failed = summary.error ||
   c.axeSeriousCritical > 0 || (c.overflowStates && c.overflowStates.length) ||
   c.consoleErrors > 0 || c.externalFontRequests > 0 ||
   !c.tokensOk || !c.fontsOk || !c.fontFamiliesOk || !c.appFrameOk ||
-  !c.freeOk || !c.pricingOk || !c.drawerOk || !c.reportOk || !c.graphOk || !c.motionOk || c.exportControls > 0
+  !c.freeOk || !c.pricingOk || !c.drawerOk || !c.reportOk || !c.navLayoutOk || !c.graphOk || !c.motionOk || c.exportControls > 0
 
 console.log(`Axe checks: ${c.axeChecks}, serious/critical: ${c.axeSeriousCritical}`)
 console.log(`Overflow: ${(c.overflowStates || []).join(', ') || 'none'}`)
 console.log(`Console errors: ${c.consoleErrors}, external font requests: ${c.externalFontRequests}`)
 console.log(`Tokens: ${c.tokensOk}, fonts: ${c.fontsOk}, font families: ${c.fontFamiliesOk}, app-frame: ${c.appFrameOk}`)
-console.log(`Free: ${c.freeOk}, pricing: ${c.pricingOk}, drawer: ${c.drawerOk}, report nav: ${c.reportOk}, graph: ${c.graphOk}, motion: ${c.motionOk}, export controls: ${c.exportControls}`)
+console.log(`Free: ${c.freeOk}, pricing: ${c.pricingOk}, drawer: ${c.drawerOk}, report nav: ${c.reportOk}, nav layout: ${c.navLayoutOk}, graph: ${c.graphOk}, motion: ${c.motionOk}, export controls: ${c.exportControls}`)
 if (summary.error) console.log(`ERROR: ${summary.error}`)
 if (failed) {
   console.error('REDESIGN_AUDIT_FAILED')

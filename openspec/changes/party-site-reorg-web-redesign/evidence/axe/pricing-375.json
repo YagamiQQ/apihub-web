@@ -13,7 +13,7 @@
     "orientationAngle": 0,
     "orientationType": "landscape-primary"
   },
-  "timestamp": "2026-12-15T18:18:53.975Z",
+  "timestamp": "2026-12-15T19:56:44.697Z",
   "url": "http://127.0.0.1:3101/pricing",
   "toolOptions": {
     "runOnly": {
@@ -787,7 +787,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-a9416805=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-ffc2c6bd=\"\" data-v-560a8109=\"\">",
           "target": [
             ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
@@ -827,7 +827,7 @@
             }
           ],
           "impact": null,
-          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-a9416805=\"\">",
+          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-ffc2c6bd=\"\">",
           "target": [
             ".hd__burger"
           ]
@@ -1343,7 +1343,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-a9416805=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-ffc2c6bd=\"\" data-v-560a8109=\"\">",
           "target": [
             ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
@@ -1361,7 +1361,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-a9416805=\"\">",
+          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-ffc2c6bd=\"\">",
           "target": [
             ".hd__burger"
           ]
@@ -1753,7 +1753,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"iconify i-lucide:shield-check hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span>",
+          "html": "<span class=\"iconify i-lucide:shield-check hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span>",
           "target": [
             ".i-lucide\\:shield-check"
           ]
@@ -1785,7 +1785,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"iconify i-lucide:receipt-text hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span>",
+          "html": "<span class=\"iconify i-lucide:receipt-text hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span>",
           "target": [
             ".i-lucide\\:receipt-text"
           ]
@@ -1817,7 +1817,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"iconify i-lucide:book-open hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span>",
+          "html": "<span class=\"iconify i-lucide:book-open hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span>",
           "target": [
             ".i-lucide\\:book-open"
           ]
@@ -1849,7 +1849,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"iconify i-lucide:search\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span>",
+          "html": "<span class=\"iconify i-lucide:search\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span>",
           "target": [
             ".i-lucide\\:search"
           ]
@@ -1881,7 +1881,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"iconify i-lucide:circle-user\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span>",
+          "html": "<span class=\"iconify i-lucide:circle-user\" aria-hidden=\"true\" style=\"\" data-v-ffc2c6bd=\"\"></span>",
           "target": [
             ".i-lucide\\:circle-user"
           ]
@@ -1913,7 +1913,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"hd__burger-icon\" aria-hidden=\"true\" data-v-a9416805=\"\"><span data-v-a9416805=\"\"></span><span data-v-a9416805=\"\"></span><span data-v-a9416805=\"\"></span></span>",
+          "html": "<span class=\"hd__burger-icon\" aria-hidden=\"true\" data-v-ffc2c6bd=\"\"><span data-v-ffc2c6bd=\"\"></span><span data-v-ffc2c6bd=\"\"></span><span data-v-ffc2c6bd=\"\"></span></span>",
           "target": [
             ".hd__burger-icon"
           ]
@@ -2717,7 +2717,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-a9416805=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-ffc2c6bd=\"\" data-v-560a8109=\"\">",
           "target": [
             ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
@@ -2735,7 +2735,7 @@
             }
           ],
           "impact": null,
-          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-a9416805=\"\">",
+          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-ffc2c6bd=\"\">",
           "target": [
             ".hd__burger"
           ]
@@ -3137,7 +3137,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-a9416805=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-ffc2c6bd=\"\" data-v-560a8109=\"\">",
           "target": [
             ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
@@ -3169,7 +3169,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-a9416805=\"\">",
+          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-ffc2c6bd=\"\">",
           "target": [
             ".hd__burger"
           ]
@@ -3589,7 +3589,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-a9416805=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-ffc2c6bd=\"\" data-v-560a8109=\"\">",
           "target": [
             ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
@@ -3607,7 +3607,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-a9416805=\"\">",
+          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-ffc2c6bd=\"\">",
           "target": [
             ".hd__burger"
           ]
@@ -3913,7 +3913,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-a9416805=\"\">",
+          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-ffc2c6bd=\"\">",
           "target": [
             ".hd__burger"
           ]
@@ -7044,7 +7044,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-a9416805=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-ffc2c6bd=\"\" data-v-560a8109=\"\">",
           "target": [
             ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
@@ -7218,7 +7218,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-a9416805=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-ffc2c6bd=\"\" data-v-560a8109=\"\">",
           "target": [
             ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
@@ -8314,7 +8314,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-a9416805=\"\">",
+          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-ffc2c6bd=\"\">",
           "target": [
             ".hd__burger"
           ]
@@ -8506,7 +8506,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-a9416805=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-ffc2c6bd=\"\" data-v-560a8109=\"\">",
           "target": [
             ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
@@ -8538,7 +8538,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-a9416805=\"\">",
+          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-ffc2c6bd=\"\">",
           "target": [
             ".hd__burger"
           ]
