@@ -198,7 +198,7 @@ const apis = [
   align-items: center;
   gap: 8px;
   padding: 16px 20px;
-  color: var(--text-mute, #94a3b8);
+  color: var(--text-mute);
   font-size: 14px;
 }
 
@@ -218,7 +218,7 @@ const apis = [
 
 .party-widget__error {
   padding: 16px 20px;
-  color: #f87171;
+  color: var(--bad);
   font-size: 14px;
 }
 </style>

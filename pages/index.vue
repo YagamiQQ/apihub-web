@@ -583,26 +583,6 @@ const landingProducts = [
     chip: 'Основной продукт',
     main: true,
   },
-  {
-    name: 'Подсказки',
-    desc: 'Автозаполнение адресов, ФИО, банков и компаний прямо в формах.',
-    bullets: ['Адреса по ФИАС и ГАР', 'Компании и банки по ИНН и БИК', 'ФИО, email и телефоны'],
-    to: '/products/suggestions',
-    icon: 'i-lucide-map-pin',
-    tone: 'soft',
-    chip: '',
-    main: false,
-  },
-  {
-    name: 'Компания по email',
-    desc: 'Юрлицо по корпоративному адресу почты для CRM и лидогенерации.',
-    bullets: ['ИНН, ОГРН и юридический адрес', 'Руководитель и численность', '5 ₽ за запрос, без минималки'],
-    to: '/products/email-company',
-    icon: 'i-lucide-mail',
-    tone: 'muted',
-    chip: '',
-    main: false,
-  },
 ]
 
 const infraCards = [
@@ -635,7 +615,7 @@ const pricingPlans = [
     period: 'навсегда',
     limit: '10 000 запросов в день',
     features: [
-      'Подсказки всех типов',
+      'Проверка контрагентов по ИНН',
       'Компания по ИНН: все поля',
       'До 10 запросов в секунду',
     ],
@@ -654,7 +634,7 @@ const pricingPlans = [
     price: '19 900 ₽',
     period: 'в год',
     limit: '100 000 запросов в день',
-    features: ['Все коды ОКВЭД', 'Бухотчётность за последние годы', 'Геокодирование адресов'],
+    features: ['Все коды ОКВЭД', 'Бухотчётность за последние годы', 'История и связи компании'],
     free: false,
   },
 ]
@@ -799,13 +779,7 @@ const codeResponse = `{
 
               <article v-else-if="demoState === 'card' && demoCard" class="home-demo__card">
                 <p class="home-demo__card-name">{{ demoCard.name }}</p>
-                <span
-                  class="home-demo__card-status"
-                  :class="'home-demo__card-status--' + statusTone(demoCard.status)"
-                >
-                  <span class="home-demo__card-status-dot" aria-hidden="true"></span>
-                  {{ statusText(demoCard.status) }}
-                </span>
+                <StatusBadge :label="statusText(demoCard.status)" :tone="statusTone(demoCard.status)" />
 
                 <dl class="home-demo__card-grid">
                   <div v-if="demoCard.inn" class="home-demo__card-cell">
@@ -853,8 +827,7 @@ const codeResponse = `{
                 />
                 <p class="home-demo__state-title">Компания не найдена</p>
                 <p class="home-demo__state-text">
-                  Проверьте ИНН или попробуйте другое название — подсказки помогут выбрать
-                  компанию.
+                  Проверьте ИНН или попробуйте другое название компании.
                 </p>
                 <button
                   type="button"
@@ -941,8 +914,8 @@ const codeResponse = `{
           <span class="eyebrow">Продукты</span>
           <h2 class="section-title">Проверка контрагентов — главный продукт</h2>
           <p class="section-lead">
-            Один ключ на три API: карточка компании по ИНН, подсказки в формах и юрлицо по
-            корпоративному email.
+            Один ключ на проверку контрагентов: карточка компании по ИНН/ОГРН,
+            риски, финансы и API без SDK.
           </p>
         </header>
 

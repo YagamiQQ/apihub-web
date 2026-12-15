@@ -16,23 +16,24 @@
   --font-sans: 'Plus Jakarta Sans', 'Noto Sans', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
 
-  --color-brand-50:  #eff6ff;
-  --color-brand-100: #dbeafe;
-  --color-brand-200: #bfdbfe;
-  --color-brand-300: #93c5fd;
-  --color-brand-400: #60a5fa;
-  --color-brand-500: #3b82f6;
-  --color-brand-600: #2563eb;
-  --color-brand-700: #1d4ed8;
-  --color-brand-800: #1e40af;
-  --color-brand-900: #1e3a8a;
-  --color-brand-950: #172554;
+  --color-brand-50:  #f5f1fa;
+  --color-brand-100: #e7dff1;
+  --color-brand-200: #d3c5e6;
+  --color-brand-300: #b39cd3;
+  --color-brand-400: #8f6fbd;
+  --color-brand-500: #7451a8;
+  --color-brand-600: #5b3e8c;
+  --color-brand-700: #472f70;
+  --color-brand-800: #352355;
+  --color-brand-900: #281a41;
+  --color-brand-950: #1c1230;
 
-  --color-accent-warm-50:  #fffbeb;
-  --color-accent-warm-100: #fef3c7;
-  --color-accent-warm-500: #f59e0b;
-  --color-accent-warm-600: #d97706;
-  --color-accent-warm-700: #b45309;
+  /* Single restrained accent: warm tokens alias the brand scale */
+  --color-accent-warm-50:  #f5f1fa;
+  --color-accent-warm-100: #e7dff1;
+  --color-accent-warm-500: #5b3e8c;
+  --color-accent-warm-600: #472f70;
+  --color-accent-warm-700: #352355;
 }
 
 html { color-scheme: light; }
@@ -40,8 +41,8 @@ html { color-scheme: light; }
 /* ========== @nuxt/ui CSS variable overrides ========== */
 /* Align @nuxt/ui border color tokens with our design system */
 :root {
-  /* ring-accented = border used by UInput outline variant. Align with our --line (#e2e8f0 = slate-200) */
   --ui-border-accented: var(--line-strong);
+  --ui-primary: var(--brand);
 }
 
 /* ========== @nuxt/ui UInput — style to match our design system ========== */

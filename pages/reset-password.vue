@@ -136,15 +136,15 @@ async function submit() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-gray-50, #f9fafb);
+  background: var(--bg-subtle);
   padding: 24px 16px;
 }
 
 .rp-card {
   width: 100%;
   max-width: 420px;
-  background: #fff;
-  border: 1px solid var(--color-gray-200, #e5e7eb);
+  background: var(--bg);
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 40px 36px;
   box-shadow: 0 4px 24px rgba(0,0,0,.06);
@@ -165,13 +165,13 @@ async function submit() {
 .rp-title {
   font-size: 22px;
   font-weight: 700;
-  color: var(--color-gray-900, #111827);
+  color: var(--text);
   margin: 0 0 6px;
   text-align: center;
 }
 .rp-subtitle {
   font-size: 14px;
-  color: var(--color-gray-500, #6b7280);
+  color: var(--text-mute);
   text-align: center;
   margin: 0 0 28px;
 }
@@ -190,7 +190,7 @@ async function submit() {
 .rp-label {
   font-size: 13px;
   font-weight: 600;
-  color: var(--color-gray-700, #374151);
+  color: var(--text-soft);
 }
 .rp-input-wrap {
   position: relative;
@@ -199,17 +199,17 @@ async function submit() {
   width: 100%;
   box-sizing: border-box;
   padding: 10px 40px 10px 14px;
-  border: 1px solid var(--color-gray-300, #d1d5db);
+  border: 1px solid var(--line-strong);
   border-radius: 8px;
   font-size: 14px;
-  color: var(--color-gray-900, #111827);
+  color: var(--text);
   outline: none;
   transition: border-color 0.15s;
-  background: #fff;
+  background: var(--bg);
 }
 .rp-input:focus {
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+  box-shadow: 0 0 0 3px var(--brand-glow);
 }
 .rp-eye {
   position: absolute;
@@ -219,28 +219,28 @@ async function submit() {
   background: none;
   border: none;
   cursor: pointer;
-  color: var(--color-gray-400, #9ca3af);
+  color: var(--text-mute);
   padding: 4px;
   display: flex;
   align-items: center;
 }
-.rp-eye:hover { color: var(--color-gray-600, #4b5563); }
+.rp-eye:hover { color: var(--text-soft); }
 
 .rp-error {
   font-size: 13px;
-  color: #dc2626;
+  color: var(--bad);
   margin: 0;
   padding: 8px 12px;
-  background: #fef2f2;
+  background: var(--bad-bg);
   border-radius: 6px;
-  border: 1px solid #fecaca;
+  border: 1px solid var(--bad-border);
 }
 
 .rp-btn {
   width: 100%;
   padding: 11px 20px;
   background: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
   border: none;
   border-radius: 8px;
   font-size: 15px;
@@ -258,8 +258,8 @@ async function submit() {
 .rp-btn__spinner {
   width: 16px;
   height: 16px;
-  border: 2px solid rgba(255,255,255,0.3);
-  border-top-color: #fff;
+  border: 2px solid var(--brand-soft);
+  border-top-color: var(--on-brand);
   border-radius: 50%;
   animation: rp-spin 0.7s linear infinite;
   flex-shrink: 0;
@@ -272,7 +272,7 @@ async function submit() {
   font-size: 13px;
 }
 .rp-back__link {
-  color: var(--color-gray-500, #6b7280);
+  color: var(--text-mute);
   text-decoration: none;
 }
 .rp-back__link:hover { color: var(--brand); }

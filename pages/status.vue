@@ -95,9 +95,11 @@ const pagedServices = computed(() => {
       }">
         <div>
           <div class="status-head__badge">
-            <span class="pulse" :class="{ 'pulse--green': data?.overallStatus === 'UP' }"
-                  :style="data?.overallStatus === 'DOWN' ? { background: '#f87171' } :
-                           data?.overallStatus === 'DEGRADED' ? { background: '#fbbf24' } : {}"></span>
+            <span class="pulse" :class="{
+              'pulse--green': data?.overallStatus === 'UP',
+              'pulse--yellow': data?.overallStatus === 'DEGRADED',
+              'pulse--red': data?.overallStatus === 'DOWN',
+            }"></span>
             Обновляется каждые 30 секунд
           </div>
           <h1>{{ loading && !data ? 'Загрузка…' : overallLabel }}</h1>
@@ -215,6 +217,17 @@ const pagedServices = computed(() => {
 </template>
 
 <style scoped>
+.pulse {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-mute);
+}
+.pulse--green { background: var(--ok); }
+.pulse--yellow { background: var(--warn); }
+.pulse--red { background: var(--bad); }
+
 .status-card__incident-icon {
   width: 16px;
   height: 16px;

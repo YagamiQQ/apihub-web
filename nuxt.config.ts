@@ -41,11 +41,11 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'ru' },
-      title: 'API Hub — проверка авто, ОСАГО, залогов и штрафов через JSON API',
+      title: 'ApiHub — проверка контрагентов по ИНН и ОГРН',
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1.0' },
-        { name: 'description', content: 'API для интеграции с ГИБДД, НСИС, ФГИС Такси, Реестром залогов и VIN-сервисами. JSON-ответ за 1–3 секунды. Uptime 99.8%. От 0.10 ₽/запрос.' },
+        { name: 'description', content: 'Проверка контрагентов по ИНН и ОГРН: реквизиты ЕГРЮЛ, риски, финансы и суды с указанием источника и даты. JSON API без SDK.' },
       ],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },

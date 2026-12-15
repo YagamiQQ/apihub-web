@@ -1,0 +1,75 @@
+$ git diff --stat -- <B1 files>
+ app.config.ts                    |   2 +-
+ assets/css/legacy.css            | 302 +++++++++++-------
+ assets/css/main.css              |  35 ++-
+ components/AppFooter.vue         |  99 +++---
+ components/AppHeader.vue         | 653 +++++++++++++++++++--------------------
+ components/AppLogo.vue           |   8 +-
+ components/AuthModal.vue         |   4 +-
+ design/TOKENS.md                 | 160 ++++++----
+ layouts/default.vue              |  15 +-
+ nuxt.config.ts                   |   4 +-
+ pages/account.vue                |  14 +-
+ pages/docs/[slug].vue            |  26 +-
+ pages/index.vue                  |  39 +--
+ pages/monitoring.vue             |   4 +-
+ pages/pricing.vue                |  21 +-
+ pages/products/email-company.vue |   4 +-
+ pages/products/find-party.vue    |   1 -
+ pages/products/party-check.vue   |   4 +-
+ pages/products/suggestions.vue   |  46 +--
+ pages/reset-password.vue         |  38 +--
+ pages/status.vue                 |  19 +-
+ 21 files changed, 815 insertions(+), 683 deletions(-)
+
+$ # новые B1-файлы (untracked до коммита)
+components/StatusBadge.vue
+components/RiskBadge.vue
+components/SourceBadge.vue
+components/DateValue.vue
+components/AmountValue.vue
+components/EmptyState.vue
+components/ErrorState.vue
+components/LoadingSkeleton.vue
+pages/design-system.vue
+scripts/party-reorg-b1-audit.mjs
+openspec/changes/party-site-reorg-web/evidence/B1/
+
+$ git status --short
+ M app.config.ts
+ M assets/css/legacy.css
+ M assets/css/main.css
+ M components/AppFooter.vue
+ M components/AppHeader.vue
+ M components/AppLogo.vue
+ M components/AuthModal.vue
+ M design/TOKENS.md
+ M layouts/default.vue
+ M nuxt.config.ts
+ M package.json
+ M pages/account.vue
+ M pages/docs/[slug].vue
+ M pages/index.vue
+ M pages/monitoring.vue
+ M pages/pricing.vue
+ M pages/products/email-company.vue
+ M pages/products/find-party.vue
+ M pages/products/party-check.vue
+ M pages/products/suggestions.vue
+ M pages/reset-password.vue
+ M pages/status.vue
+?? components/AmountValue.vue
+?? components/DateValue.vue
+?? components/EmptyState.vue
+?? components/ErrorState.vue
+?? components/LoadingSkeleton.vue
+?? components/RiskBadge.vue
+?? components/SourceBadge.vue
+?? components/StatusBadge.vue
+?? fixtures/party-site-reorg/
+?? openspec/changes/party-site-reorg-web/
+?? pages/design-system.vue
+?? scripts/party-mock.mjs
+?? scripts/party-reorg-b1-audit.mjs
+?? scripts/validate-party-fixtures.mjs
+?? scripts/verify-party-web-mock.mjs

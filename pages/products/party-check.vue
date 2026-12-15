@@ -7170,7 +7170,7 @@ const GENERIC_SECTIONS = [
 
 .pc-graph__edge-line {
   fill: none;
-  stroke: #94a3b8;
+  stroke: var(--text-mute);
   stroke-width: 1.6;
   pointer-events: none;
 }
@@ -7219,7 +7219,7 @@ const GENERIC_SECTIONS = [
 }
 
 .pc-graph__node--person circle {
-  fill: #ecfdf5;
+  fill: var(--ok-bg);
   stroke: var(--ok);
 }
 

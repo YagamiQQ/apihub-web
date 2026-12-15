@@ -920,8 +920,8 @@ const chartData = computed(() => {
 }
 .accsec__link:hover { color: var(--brand-hover); }
 .accsec__link:disabled { opacity: 0.5; cursor: not-allowed; }
-.accsec__link--danger { color: #dc2626; }
-.accsec__link--danger:hover { color: #b91c1c; }
+.accsec__link--danger { color: var(--bad); }
+.accsec__link--danger:hover { color: var(--bad); text-decoration-thickness: 2px; }
 
 .accsec__key-row {
   display: flex;
@@ -1016,7 +1016,7 @@ const chartData = computed(() => {
   font-size: 13px;
   color: var(--bad);
   background: var(--bad-bg);
-  border: 1px solid #fecaca;
+  border: 1px solid var(--bad-border);
   border-radius: var(--radius-sm);
   padding: 8px 12px;
 }
@@ -1495,8 +1495,8 @@ const chartData = computed(() => {
   font-size: 12px;
   font-weight: 600;
 }
-.acc-status--ok   { background: #ecfdf5; color: #059669; }
-.acc-status--warn { background: #fffbeb; color: #d97706; }
+.acc-status--ok   { background: var(--ok-bg); color: var(--ok); }
+.acc-status--warn { background: var(--warn-bg); color: var(--warn); }
 
 .tx-status {
   display: inline-block;
@@ -1505,8 +1505,8 @@ const chartData = computed(() => {
   font-size: 11px;
   font-weight: 700;
 }
-.tx-status--ok      { background: #ecfdf5; color: #059669; }
-.tx-status--err     { background: #fef2f2; color: #dc2626; }
+.tx-status--ok      { background: var(--ok-bg); color: var(--ok); }
+.tx-status--err     { background: var(--bad-bg); color: var(--bad); }
 .tx-status--neutral { background: var(--bg-muted); color: var(--text-mute); }
 
 /* ══════ INVOICE MODAL ══════ */

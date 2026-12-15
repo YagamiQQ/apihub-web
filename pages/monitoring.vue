@@ -691,7 +691,7 @@ onMounted(async () => {
 }
 
 .mon-btn--primary {
-  color: #fff;
+  color: var(--on-brand);
   background: var(--brand);
   border-color: var(--brand-hover);
 }
@@ -729,7 +729,7 @@ onMounted(async () => {
 }
 
 .mon-btn--danger:hover {
-  background: #fee2e2;
+  background: var(--bad-bg);
 }
 
 .mon-btn:disabled {

@@ -547,7 +547,7 @@ onUnmounted(() => {
   position: relative;
   width: 100%;
   max-width: 420px;
-  background: #fff;
+  background: var(--bg);
   border-radius: 16px;
   box-shadow:
     0 0 0 1px rgba(15, 23, 42, 0.06),
@@ -641,7 +641,7 @@ onUnmounted(() => {
   padding: 10px 12px;
   border-radius: 8px;
   background: var(--bad-bg);
-  border: 1px solid #fecaca;
+  border: 1px solid var(--bad-border);
   color: var(--bad);
   font-size: 13px;
   font-weight: 500;

@@ -317,7 +317,7 @@ var res = client.send(req, BodyHandlers.ofString());</code></pre>
 
 /* ===== HERO ===== */
 .doc-hero {
-  background: linear-gradient(135deg, var(--brand-bg) 0%, #f0f9ff 100%);
+  background: var(--bg-subtle);
   border-bottom: 1px solid var(--border);
   padding: 32px 0 28px;
 }
@@ -349,7 +349,7 @@ var res = client.send(req, BodyHandlers.ofString());</code></pre>
 .doc-hero__price {
   flex-shrink: 0;
   text-align: right;
-  background: white;
+  background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 10px 16px;
@@ -362,7 +362,7 @@ var res = client.send(req, BodyHandlers.ofString());</code></pre>
   display: flex;
   align-items: center;
   gap: 10px;
-  background: white;
+  background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 10px 16px;
@@ -373,7 +373,7 @@ var res = client.send(req, BodyHandlers.ofString());</code></pre>
 }
 .doc-hero__method {
   background: var(--brand);
-  color: white;
+  color: var(--on-brand);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -422,7 +422,7 @@ var res = client.send(req, BodyHandlers.ofString());</code></pre>
 .doc-body__right { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 20px; }
 
 .doc-code {
-  background: #0f172a;
+  background: var(--code-bg);
   border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow: var(--shadow-md);
@@ -432,15 +432,15 @@ var res = client.send(req, BodyHandlers.ofString());</code></pre>
   align-items: center;
   justify-content: space-between;
   padding: 10px 16px;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-  background: rgba(255,255,255,0.04);
+  border-bottom: 1px solid var(--code-border);
+  background: var(--code-surface);
 }
 .doc-code__label {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(255,255,255,0.5);
+  color: var(--code-mute);
 }
 .doc-code__tabs { display: flex; gap: 4px; }
 .tab {
@@ -448,18 +448,18 @@ var res = client.send(req, BodyHandlers.ofString());</code></pre>
   border-radius: 6px;
   font-size: 12px;
   font-weight: 500;
-  color: rgba(255,255,255,0.45);
+  color: var(--code-mute);
   background: transparent;
   border: none;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
-.tab:hover { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.75); }
-.tab.active { background: rgba(255,255,255,0.12); color: white; }
+.tab:hover { background: var(--code-surface); color: var(--code-text); }
+.tab.active { background: var(--code-surface); color: var(--on-brand); }
 .doc-code__status {
   font-size: 12px;
   font-weight: 600;
-  color: #34d399;
+  color: var(--code-ok);
   background: rgba(52,211,153,0.1);
   padding: 3px 8px;
   border-radius: 5px;
@@ -471,7 +471,7 @@ var res = client.send(req, BodyHandlers.ofString());</code></pre>
   font-family: 'JetBrains Mono', Menlo, monospace;
   font-size: 12.5px;
   line-height: 1.6;
-  color: #e2e8f0;
+  color: var(--code-text);
   overflow-x: auto;
   white-space: pre;
 }

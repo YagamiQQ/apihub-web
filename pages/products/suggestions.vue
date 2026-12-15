@@ -1114,7 +1114,7 @@ function formatNumber(n: number): string {
 .sp-chip:hover { color: var(--text); background: var(--bg-muted); transform: translateY(-1px); }
 .sp-chip:active { transform: scale(0.97); }
 .sp-chip--active {
-  color: #fff;
+  color: var(--on-brand);
   background: var(--brand);
   border-color: var(--brand);
 }
@@ -1216,8 +1216,8 @@ function formatNumber(n: number): string {
   font-size: 13px;
   font-weight: 600;
   color: var(--text);
-  background: var(--surface-2, #f1f5f9);
-  border: 1px solid var(--line, #e2e8f0);
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
   border-radius: 8px;
   cursor: pointer;
   transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease;
@@ -1571,7 +1571,7 @@ function formatNumber(n: number): string {
   align-items: center;
   padding: 56px;
   border-radius: 24px;
-  background: #0f172a;
+  background: var(--code-bg);
   animation: sp-up 0.55s var(--ease-out) 0.2s both;
 }
 
@@ -1581,7 +1581,7 @@ function formatNumber(n: number): string {
   line-height: 1.05;
   letter-spacing: -0.03em;
   font-weight: 800;
-  color: #fff;
+  color: var(--on-brand);
 }
 
 .sp-cta__lead {
@@ -1589,7 +1589,7 @@ function formatNumber(n: number): string {
   margin-bottom: 26px;
   font-size: 17px;
   line-height: 1.6;
-  color: #cbd5e1;
+  color: var(--code-text);
 }
 
 .sp-cta__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
@@ -1618,18 +1618,18 @@ function formatNumber(n: number): string {
 .sp-btn--warm:hover { background: var(--accent-warm-hover); border-color: var(--accent-warm-hover); }
 
 .sp-btn--ghost {
-  color: #fff;
+  color: var(--on-brand);
   background: transparent;
-  border: 1px solid #334155;
+  border: 1px solid var(--code-border);
 }
-.sp-btn--ghost:hover { background: #1e293b; border-color: #475569; }
+.sp-btn--ghost:hover { background: var(--code-surface); border-color: var(--code-border); }
 
 .sp-cta__trust {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: #94a3b8;
+  color: var(--code-mute);
 }
 
 /* Terminal */
@@ -1637,8 +1637,8 @@ function formatNumber(n: number): string {
   min-width: 0;
   overflow: hidden;
   font-family: var(--font-mono);
-  background: #1e293b;
-  border: 1px solid #334155;
+  background: var(--code-surface);
+  border: 1px solid var(--code-border);
   border-radius: 16px;
   box-shadow: var(--shadow-lg);
 }
@@ -1649,7 +1649,7 @@ function formatNumber(n: number): string {
   justify-content: space-between;
   padding: 10px 16px;
   background: rgba(15, 23, 42, 0.5);
-  border-bottom: 1px solid #334155;
+  border-bottom: 1px solid var(--code-border);
 }
 
 .sp-term__dots { display: inline-flex; gap: 6px; }
@@ -1657,7 +1657,7 @@ function formatNumber(n: number): string {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #475569;
+  background: var(--code-border);
 }
 
 .sp-term__lang {
@@ -1665,7 +1665,7 @@ function formatNumber(n: number): string {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #94a3b8;
+  color: var(--code-mute);
 }
 
 .sp-term__body { padding: 20px; }
@@ -1682,13 +1682,13 @@ function formatNumber(n: number): string {
   min-width: 28px;
   min-height: 28px;
   padding: 4px;
-  color: #64748b;
+  color: var(--code-mute);
   background: none;
   border: 0;
   cursor: pointer;
   transition: color var(--dur-fast) ease;
 }
-.sp-term__copy:hover { color: #e2e8f0; }
+.sp-term__copy:hover { color: var(--code-text); }
 
 .sp-term pre {
   margin: 0;
@@ -1696,12 +1696,12 @@ function formatNumber(n: number): string {
   overflow-wrap: anywhere;
   font-size: 12.5px;
   line-height: 1.75;
-  color: #cbd5e1;
+  color: var(--code-text);
 }
 .sp-term code { font-family: var(--font-mono); }
 
-.sp-c { color: #34d399; }
-.sp-s { color: #fbbf24; }
+.sp-c { color: var(--code-ok); }
+.sp-s { color: var(--warn-border); }
 
 .sp-cursor {
   display: inline-block;
@@ -1716,7 +1716,7 @@ function formatNumber(n: number): string {
 .sp-term__response {
   margin-top: 16px;
   padding-top: 14px;
-  border-top: 1px solid #334155;
+  border-top: 1px solid var(--code-border);
 }
 
 .sp-term__label {
@@ -1726,10 +1726,10 @@ function formatNumber(n: number): string {
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #94a3b8;
+  color: var(--code-mute);
 }
 
-.sp-term__response pre { color: #6ee7b7; }
+.sp-term__response pre { color: var(--code-ok); }
 
 /* ═══════════════ Motion ═══════════════ */
 @keyframes sp-up {

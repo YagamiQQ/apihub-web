@@ -1,0 +1,66 @@
+$ git branch --show-current
+party-site-reorg-web-B1
+$ grep -rnoE "#[0-9a-fA-F]{3,8}\\b" pages components layouts | wc -l
+       0
+$ grep -rnE "products/suggestions|suggest-address|suggest-bank|suggest-fio" components/AppHeader.vue components/AppFooter.vue pages/index.vue pages/pricing.vue || true
+$ npm run build
+Σ Total size: 8 MB (1.98 MB gzip)
+[nitro] ✔ You can preview this build using node .output/server/index.mjs
+│
+└  ✨ Build complete!
+exit=0
+$ START: PORT=4010 node scripts/party-mock.mjs & PORT=3001 GATEWAY_BASE=http://127.0.0.1:4010 API_BASE=http://127.0.0.1:4010 node .output/server/index.mjs &
+$ WEB_BASE=http://127.0.0.1:3001 OUT_DIR=openspec/changes/party-site-reorg-web/evidence/B1 node scripts/party-reorg-b1-audit.mjs
+Axe checks: 24, serious/critical: 0
+Overflow pages: none
+Hidden product links in nav/footer: 0
+Drawer: {"burgerVisible":true,"present":true,"role":"dialog","ariaModal":"true","ariaExpanded":"true","focusInside":true,"links":[{"text":"ApiHub","href":"/"},{"text":"Проверка контрагента","href":"/products/party-check"},{"text":"Тарифы","href":"/pricing"},{"text":"API/Документация","href":"/docs/find-party"}],"hiddenLinks":[],"closed":{"present":false,"ariaExpanded":"false","focusOnBurger":true}}
+Keyboard: {"firstTab":{"tag":"A","text":"Перейти к содержимому","outlineStyle":"solid","outlineWidth":"2px"},"secondTab":{"tag":"A","text":"ApiHub","href":"/","outlineStyle":"solid","outlineWidth":"3px"}}
+exit=0
+$ node -e "const a=require(\"./openspec/changes/party-site-reorg-web/evidence/B1/audit.json\"); console.log(JSON.stringify(a.shell)); console.log(JSON.stringify(a.metrics.filter(m=>m.path===\"/\"&&m.viewport===\"375\")[0],null,2))"
+{"desktop":{"navItems":[{"text":"Проверка контрагента","href":"/products/party-check"},{"text":"Тарифы","href":"/pricing"},{"text":"API/Документация","href":"/docs/find-party"}],"headerButtons":[{"text":"Войти","visible":true},{"text":"","visible":false}],"burgerVisible":false}}
+{
+  "path": "/",
+  "viewport": "375",
+  "title": "Проверка контрагентов по ИНН — APIHub",
+  "scrollWidth": 375,
+  "innerWidth": 375,
+  "horizontalOverflow": false,
+  "h1Count": 1,
+  "landmarks": {
+    "header": true,
+    "nav": true,
+    "main": true,
+    "footer": true
+  },
+  "headerLinks": [
+    "ApiHub",
+    "Проверка контрагента",
+    "Тарифы",
+    "API/Документация",
+    "Войти"
+  ],
+  "hiddenProductLinks": [],
+  "footerLinks": [
+    "/",
+    "mailto:support@apihub.ru",
+    "https://t.me/apihub_support",
+    "/products/party-check",
+    "/pricing",
+    "/docs/find-party",
+    "/faq",
+    "/monitoring",
+    "https://egrul.nalog.ru/",
+    "https://bo.nalog.ru/",
+    "https://zakupki.gov.ru/",
+    "https://fedresurs.ru/",
+    "https://fssp.gov.ru/",
+    "https://proverki.gov.ru/",
+    "/legal#oferta",
+    "/legal#policy",
+    "/legal#requisites",
+    "/status"
+  ]
+}
+$ npx --no-install openspec validate party-site-reorg-web --strict
+Change 'party-site-reorg-web' is valid

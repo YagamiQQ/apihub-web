@@ -34,9 +34,9 @@ const fixedTiers: FixedTier[] = [
     priceYearNum: 0,
     perDay: '10 000',
     features: [
-      'Подсказки всех типов',
+      'Проверка контрагентов по ИНН',
       'Компания по ИНН: все поля',
-      'Банки, ФИО, ОКВЭД, Метро',
+      'Реквизиты, риски и финансы',
       'До 10 запросов в секунду',
       'Без подписания бумаг',
     ],
@@ -70,7 +70,7 @@ const fixedTiers: FixedTier[] = [
       'Все коды ОКВЭД, численность',
       'Налоговый режим',
       'Бухотчётность за последние годы',
-      'Геокодирование адресов',
+      'Мониторинг изменений',
     ],
   },
 ]
@@ -315,8 +315,8 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
       <header class="pricing-head">
         <h1 class="pricing-head__title">Цены</h1>
         <p class="pricing-head__lead">
-          Подсказки и Компания по ИНН — по подписке с общим лимитом в день.
-          Остальные продукты — за каждый запрос, без минимального платежа.
+          Проверка контрагентов по ИНН и через API — по подписке с лимитом в день.
+          PRO-блоки подключаются отдельно или пакетом.
         </p>
       </header>
 
@@ -324,9 +324,8 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
       <section class="pricing-block">
         <h2 class="block-label">Подписка</h2>
         <p class="block-lead">
-          Включает <NuxtLink to="/products/suggestions">Подсказки</NuxtLink>
-          и <NuxtLink to="/products/find-party">Компанию по ИНН</NuxtLink>.
-          Один общий лимит запросов в день.
+          Включает <NuxtLink to="/products/party-check">проверку контрагентов</NuxtLink>
+          и доступ к API. Один общий лимит запросов в день.
         </p>
 
         <div class="tiers">
@@ -449,9 +448,9 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
       <section id="pro" class="pricing-block pricing-pro">
         <h2 class="block-label">Проверка контрагента</h2>
         <p class="block-lead">
-          Базовые данные входят в любую подписку «Подсказки».
+          Базовые данные доступны бесплатно и без входа (краткая карточка, МСП).
           PRO-блоки — ЕГРЮЛ, связи, суды, ФССП, банкротство, лицензии и контакты —
-          подключаются отдельно или пакетом в «Максимальном».
+          подключаются по подписке PRO.
         </p>
 
         <div class="tiers tiers--pro">
@@ -519,7 +518,7 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
 
         <div class="pro-compare">
           <h3 class="pro-compare__title">Бесплатно или PRO</h3>
-          <div class="pro-compare__scroll">
+          <div class="pro-compare__scroll" tabindex="0" role="region" aria-label="Сравнение бесплатной проверки и PRO">
             <table class="pro-compare__table">
               <caption class="visually-hidden">Сравнение бесплатной проверки и PRO</caption>
               <thead>

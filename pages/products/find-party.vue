@@ -807,7 +807,6 @@ onBeforeUnmount(() => {
           </div>
           <ul class="fp-link-list">
             <li><NuxtLink to="/docs/find-party">Компания по ИНН — документация</NuxtLink></li>
-            <li><NuxtLink to="/docs/suggest-party">Подсказки по компаниям</NuxtLink></li>
             <li><NuxtLink to="/pricing">Тарифы и лимиты</NuxtLink></li>
           </ul>
         </section>

@@ -12,21 +12,24 @@
 .skip-link {
   position: absolute;
   left: 16px;
-  top: -60px;
+  top: -64px;
   z-index: 1000;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 10px 16px;
   font-size: 14px;
   font-weight: 600;
-  color: #fff;
-  background: var(--brand, #1d4ed8);
-  border-radius: 8px;
-  transition: top 120ms ease;
+  color: var(--on-brand);
+  background: var(--brand);
+  border-radius: var(--radius-sm);
+  transition: top var(--dur-fast) ease;
 }
 
 .skip-link:focus,
 .skip-link:focus-visible {
   top: 12px;
-  outline: 2px solid #fff;
+  outline: 2px solid var(--on-brand);
   outline-offset: 2px;
 }
 </style>
