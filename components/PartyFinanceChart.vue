@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { formatCompactRub, formatRubString } from '~/utils/party-report'
 
 export interface FinanceChartPoint {
@@ -14,126 +14,148 @@ const props = defineProps<{
   points: FinanceChartPoint[]
 }>()
 
-const WIDTH = 640
-const HEIGHT = 220
-const PAD = { left: 64, right: 20, top: 24, bottom: 38 }
+const PALETTE = [
+  'var(--brand)',
+  'var(--teal)',
+  'var(--brass-bright)',
+  'var(--violet)',
+  'var(--coral)',
+]
 
-const values = computed(() => props.points.map(p => p.value))
+const SIZE = 220
+const CX = 110
+const CY = 110
+const RADIUS = 76
+const STROKE = 24
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
-const bounds = computed(() => {
-  const vals = [...values.value, 0]
-  const min = Math.min(...vals)
-  const max = Math.max(...vals)
-  if (min === max) return { min: min - 1, max: max + 1 }
-  const pad = (max - min) * 0.08
-  return { min: min - pad, max: max + pad }
-})
+const hoveredIndex = ref<number | null>(null)
 
-const coords = computed(() => {
-  const n = props.points.length
-  const innerW = WIDTH - PAD.left - PAD.right
-  const innerH = HEIGHT - PAD.top - PAD.bottom
-  const { min, max } = bounds.value
-  return props.points.map((p, index) => {
-    const x = n === 1 ? PAD.left + innerW / 2 : PAD.left + (innerW * index) / (n - 1)
-    const y = PAD.top + innerH - ((p.value - min) / (max - min)) * innerH
-    return { ...p, x, y }
+const weights = computed(() => props.points.map(p => Math.abs(p.value)))
+const total = computed(() => weights.value.reduce((sum, v) => sum + v, 0))
+
+const segments = computed(() => {
+  const sum = total.value
+  if (!props.points.length) return []
+  let offset = 0
+  return props.points.map((point, index) => {
+    const weight = Math.abs(point.value)
+    const fraction = sum > 0 ? weight / sum : 0
+    const length = Math.max(0, fraction * CIRCUMFERENCE - 2)
+    const dashOffset = -offset
+    offset += fraction * CIRCUMFERENCE
+    return {
+      ...point,
+      index,
+      weight,
+      fraction,
+      percent: sum > 0 ? (weight / sum) * 100 : 0,
+      length,
+      dashOffset,
+      color: point.value < 0 ? 'var(--coral)' : PALETTE[index % PALETTE.length],
+      compact: formatCompactRub(point.value),
+      full: formatRubString(point.value),
+    }
   })
 })
 
-const polyline = computed(() => coords.value.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' '))
-
-const zeroY = computed(() => {
-  const { min, max } = bounds.value
-  const innerH = HEIGHT - PAD.top - PAD.bottom
-  return PAD.top + innerH - ((0 - min) / (max - min)) * innerH
-})
-
-const hasNegative = computed(() => props.points.some(p => p.value < 0))
-
-const yTicks = computed(() => {
-  const { min, max } = bounds.value
-  const mid = (min + max) / 2
-  const innerH = HEIGHT - PAD.top - PAD.bottom
-  const toY = (v: number) => PAD.top + innerH - ((v - min) / (max - min)) * innerH
-  return [
-    { value: max, y: toY(max) },
-    { value: mid, y: toY(mid) },
-    { value: min, y: toY(min) },
-  ]
-})
+const latestIndex = computed(() => Math.max(0, props.points.length - 1))
+const activeIndex = computed(() => hoveredIndex.value !== null ? hoveredIndex.value : latestIndex.value)
+const activeSegment = computed(() => segments.value[activeIndex.value] || null)
 
 const summary = computed(() => {
   const parts = props.points.map(p => `${p.year}: ${formatRubString(p.value)}`)
-  return `${props.title}. ${parts.join('; ')}`
+  const note = props.points.some(p => p.value < 0) ? ' Доли рассчитаны по модулю значения.' : ''
+  return `${props.title}. ${parts.join('; ')}.${note}`
 })
 
-function compact(v: number): string {
-  return formatCompactRub(v)
+function setActive(index: number | null) {
+  hoveredIndex.value = index
+}
+
+function percentText(value: number): string {
+  if (!Number.isFinite(value)) return '0%'
+  const digits = value > 0 && value < 10 ? 1 : 0
+  return `${value.toFixed(digits).replace('.', ',')}%`
 }
 </script>
 
 <template>
-  <figure class="pfc" :data-chart="props.id">
+  <figure
+    class="pfc"
+    :data-chart="props.id"
+    @mouseleave="setActive(null)"
+  >
     <figcaption class="pfc__title">{{ props.title }}</figcaption>
-    <svg
-      class="pfc__svg"
-      :viewBox="`0 0 ${WIDTH} ${HEIGHT}`"
-      role="img"
-      :aria-labelledby="`${props.id}-title ${props.id}-desc`"
-      tabindex="0"
-      preserveAspectRatio="xMidYMid meet"
-    >
-      <title :id="`${props.id}-title`">{{ props.title }}</title>
-      <desc :id="`${props.id}-desc`">{{ summary }}</desc>
-      <g aria-hidden="true">
-        <line
-          v-for="tick in yTicks"
-          :key="`tick-${tick.value}`"
-          class="pfc__grid"
-          :x1="PAD.left"
-          :x2="WIDTH - PAD.right"
-          :y1="tick.y"
-          :y2="tick.y"
-        />
-        <text
-          v-for="tick in yTicks"
-          :key="`label-${tick.value}`"
-          class="pfc__axis-text"
-          :x="PAD.left - 8"
-          :y="tick.y + 4"
-          text-anchor="end"
-        >{{ compact(tick.value) }}</text>
-        <line
-          v-if="hasNegative"
-          class="pfc__zero"
-          :x1="PAD.left"
-          :x2="WIDTH - PAD.right"
-          :y1="zeroY"
-          :y2="zeroY"
-        />
-        <polyline
-          class="pfc__line"
-          :points="polyline"
-          fill="none"
-        />
-        <g v-for="point in coords" :key="point.year">
-          <circle class="pfc__point" :cx="point.x" :cy="point.y" r="4.5" />
-          <text
-            class="pfc__value"
-            :x="point.x"
-            :y="point.y < PAD.top + 18 ? point.y + 18 : point.y - 10"
-            text-anchor="middle"
-          >{{ compact(point.value) }}</text>
-          <text
-            class="pfc__axis-text"
-            :x="point.x"
-            :y="HEIGHT - 12"
-            text-anchor="middle"
-          >{{ point.year }}</text>
-        </g>
-      </g>
-    </svg>
+    <div class="pfc__body">
+      <div class="pfc__donut">
+        <svg
+          class="pfc__svg"
+          :viewBox="`0 0 ${SIZE} ${SIZE}`"
+          role="img"
+          :aria-labelledby="`${props.id}-title ${props.id}-desc`"
+          tabindex="0"
+          @focus="setActive(latestIndex)"
+          @blur="setActive(null)"
+        >
+          <title :id="`${props.id}-title`">{{ props.title }}</title>
+          <desc :id="`${props.id}-desc`">{{ summary }}</desc>
+          <circle
+            class="pfc__track"
+            :cx="CX"
+            :cy="CY"
+            :r="RADIUS"
+            fill="none"
+          />
+          <g
+            class="pfc__segments"
+            :transform="`rotate(-90 ${CX} ${CY})`"
+            aria-hidden="true"
+          >
+            <circle
+              v-for="segment in segments"
+              :key="`${segment.year}-${segment.index}`"
+              class="pfc__arc pfc__line"
+              :class="{ 'pfc__arc--active': activeIndex === segment.index, 'pfc__arc--dim': hoveredIndex !== null && activeIndex !== segment.index }"
+              :cx="CX"
+              :cy="CY"
+              :r="RADIUS"
+              fill="none"
+              :stroke="segment.color"
+              :stroke-dasharray="`${segment.length} ${Math.max(CIRCUMFERENCE - segment.length, 0)}`"
+              :stroke-dashoffset="segment.dashOffset"
+              :style="{ transitionDelay: `${segment.index * 25}ms` }"
+              @mouseenter="setActive(segment.index)"
+            />
+          </g>
+          <text class="pfc__center-year" :x="CX" :y="CY - 16" text-anchor="middle">
+            {{ activeSegment?.year ?? '—' }}
+          </text>
+          <text class="pfc__center-value" :x="CX" :y="CY + 6" text-anchor="middle">
+            {{ activeSegment?.compact ?? 'Нет данных' }}
+          </text>
+          <text class="pfc__center-caption" :x="CX" :y="CY + 24" text-anchor="middle">
+            {{ hoveredIndex !== null ? percentText(activeSegment?.percent ?? 0) + ' от суммы' : 'последний год' }}
+          </text>
+        </svg>
+      </div>
+
+      <ul class="pfc__legend" aria-label="Значения по годам">
+        <li
+          v-for="segment in segments"
+          :key="`legend-${segment.year}-${segment.index}`"
+          class="pfc__legend-item"
+          :class="{ 'pfc__legend-item--active': activeIndex === segment.index }"
+          @mouseenter="setActive(segment.index)"
+          @mouseleave="setActive(null)"
+        >
+          <span class="pfc__legend-dot" :style="{ background: segment.color }" aria-hidden="true" />
+          <span class="pfc__legend-year">{{ segment.year }}</span>
+          <span class="pfc__legend-value">{{ segment.compact }}</span>
+          <span class="pfc__legend-percent">{{ percentText(segment.percent) }}</span>
+        </li>
+      </ul>
+    </div>
   </figure>
 </template>
 
@@ -141,36 +163,146 @@ function compact(v: number): string {
 .pfc {
   margin: 0;
   min-width: 0;
-  padding: 10px 12px 8px;
+  padding: 10px 12px 10px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
   box-shadow: var(--shadow-xs);
+  transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) ease, border-color var(--dur-base) ease;
+}
+.pfc:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand-200);
+  box-shadow: 0 6px 18px rgba(31, 41, 55, 0.10);
 }
 .pfc__title {
-  margin: 0 0 2px;
+  margin: 0 0 4px;
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 12.5px;
   font-weight: 600;
   line-height: 1.35;
 }
-.pfc__svg { display: block; width: 100%; height: auto; max-height: 185px; }
-.pfc__svg:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.pfc__grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
-.pfc__zero { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 4 3; }
-.pfc__line { stroke: var(--brand); stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 2000; stroke-dashoffset: 0; }
-.pfc__point { fill: var(--surface); stroke: var(--brand); stroke-width: 2.25; }
-.pfc[data-chart="finance-chart-profit"] .pfc__line { stroke: var(--violet); }
-.pfc[data-chart="finance-chart-profit"] .pfc__point { stroke: var(--violet); }
-.pfc[data-chart="finance-chart-debt"] .pfc__line { stroke: var(--coral); }
-.pfc[data-chart="finance-chart-debt"] .pfc__point { stroke: var(--coral); }
-.pfc__axis-text { fill: var(--text-mute); font-family: var(--font-sans); font-size: 9.5px; font-variant-numeric: tabular-nums; }
-.pfc__value { fill: var(--text); font-family: var(--font-sans); font-size: 9.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
-@media (prefers-reduced-motion: no-preference) {
-  .pfc__line { animation: pfc-draw var(--dur-slow) var(--ease-out) both; }
-  .pfc__point { animation: pfc-fade var(--dur-base) ease both; }
+.pfc__body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
-@keyframes pfc-draw { from { stroke-dashoffset: 2000; } to { stroke-dashoffset: 0; } }
-@keyframes pfc-fade { from { opacity: 0; } to { opacity: 1; } }
+.pfc__donut {
+  flex: 0 0 150px;
+  min-width: 0;
+}
+.pfc__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 170px;
+  overflow: visible;
+}
+.pfc__svg:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+.pfc__track {
+  stroke: var(--bg-subtle);
+  stroke-width: 24;
+}
+.pfc__arc {
+  stroke-width: 24;
+  stroke-linecap: butt;
+  cursor: pointer;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: stroke-width var(--dur-base) var(--ease-out), opacity var(--dur-base) ease, transform var(--dur-base) var(--ease-out);
+}
+.pfc__arc--active {
+  stroke-width: 31;
+}
+.pfc__arc--dim {
+  opacity: 0.35;
+}
+.pfc__center-year {
+  fill: var(--text-mute);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+.pfc__center-value {
+  fill: var(--text);
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pfc__center-caption {
+  fill: var(--text-mute);
+  font-family: var(--font-sans);
+  font-size: 9px;
+}
+.pfc__legend {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pfc__legend-item {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px;
+  border-radius: var(--radius-xs);
+  font-variant-numeric: tabular-nums;
+  transition: background var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
+}
+.pfc__legend-item--active {
+  background: var(--bg-subtle);
+  transform: translateX(2px);
+}
+.pfc__legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.pfc__legend-year {
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.pfc__legend-value {
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pfc__legend-percent {
+  color: var(--text-mute);
+  font-size: 10.5px;
+  min-width: 36px;
+  text-align: right;
+}
+
+@keyframes pfc-pop {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pfc__segments { animation: pfc-pop 0.45s var(--ease-out) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pfc, .pfc__arc, .pfc__legend-item { transition: none; }
+  .pfc:hover { transform: none; }
+  .pfc__legend-item--active { transform: none; }
+  .pfc__segments { animation: none; }
+}
+@media (max-width: 520px) {
+  .pfc__body { flex-direction: column; align-items: stretch; }
+  .pfc__donut { flex: none; width: 170px; max-width: 100%; margin: 0 auto; }
+  .pfc__legend-item { grid-template-columns: 10px minmax(0, 1fr) auto auto; }
+}
 </style>
