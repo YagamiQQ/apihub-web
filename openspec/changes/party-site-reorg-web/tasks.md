@@ -57,9 +57,10 @@
   `PartyReportSection.vue`, `pages/party/[id].vue`; якоря/счётчики/
   `aria-current`/фокус, 375/768/1440, prefers-reduced-motion, axe 0 critical/
   serious, CLS 0.)
-- [ ] B3-A Приёмка B3. **Агент:** acceptance-agent. **Критерии:** вердикт/
+- [x] B3-A Приёмка B3. **Агент:** acceptance-agent. **Критерии:** вердикт/
   факты/дата/источники на первом экране; все состояния; axe 0 critical/
-  serious; CLS ≤0,1.
+  serious; CLS ≤0,1. **Статус:** ACCEPTED — см.
+  `apihub-platform/openspec/changes/party-site-reorg/acceptance-B3.md`.
 
 ## B4 — секции отчёта
 
