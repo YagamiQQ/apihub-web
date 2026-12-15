@@ -89,7 +89,6 @@ const headcount = computed(() => {
         <dd><AmountValue :value="data.avg_salary ?? null" currency="RUB" empty-label="Нет данных" /></dd>
       </div>
     </dl>
-    <p class="ptx__note">Численность и средняя заработная плата показаны раздельно за {{ data.year || 'отчётный год' }} год.</p>
   </div>
 
   <div v-else class="ptx">
