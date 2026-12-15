@@ -64,16 +64,32 @@
 
 ## B4 — секции отчёта
 
-- [ ] B4.1 Реквизиты/ЕГРЮЛ, учредители, филиалы, история; без дублей/склеек,
-  коды декодированы. **Агент:** section-egrul-agent.
-- [ ] B4.2 Финансы/БФО все годы с явными годами/источниками и предупреждением
+- [x] B4.1 Реквизиты/ЕГРЮЛ, учредители, филиалы, история; без дублей/склеек,
+  коды декодированы. **Агент:** section-egrul-agent. (Evidence: `evidence/B4/`;
+  `PartyEgrulSection.vue`, проверка конфликтов/источников, история без дублей,
+  ОПФ/ОКВЭД декодированы, ссылка на официальный источник.)
+- [x] B4.2 Финансы/БФО все годы с явными годами/источниками и предупреждением
   об устаревании; «нет отчётности» ≠ 0. **Агент:** section-finance-agent.
-- [ ] B4.3 Риски/надёжность: severity/evidence/источник/дата; без AI-текста.
-  **Агент:** section-risk-agent.
-- [ ] B4.4 Суды, ФССП, банкротство, проверки: компактные сводки, фильтры/
+  (Evidence: `evidence/B4/`; `PartyFinanceSection.vue`,
+  `PartyFinanceChart.vue`: графики выручки/прибыли/долгов с клавиатурой,
+  aria/title/desc, обязательная таблица-альтернатива, reduced-motion, плашка
+  актуальности.)
+- [x] B4.3 Риски/надёжность: severity/evidence/источник/дата; без AI-текста.
+  **Агент:** section-risk-agent. (Evidence: `evidence/B4/`;
+  `PartyRisksSection.vue`: сводка по уровням, evidence, источник/дата, явное
+  «Рисков не выявлено».)
+- [x] B4.4 Суды, ФССП, банкротство, проверки: компактные сводки, фильтры/
   пагинация, без дублей таблиц по ролям. **Агент:** section-courts-agent.
-- [ ] B4.5 ЕИС, РНП, ЦБ/лицензии, Росстат, реестры, связи, история.
-  **Агент:** section-registries-agent.
+  (Evidence: `evidence/B4/`; `PartyCourtsSection.vue`, `PartyFsspSection.vue`,
+  `PartyBankruptcySection.vue`, `PartyInspectionsSection.vue`: одна таблица,
+  фильтры, пагинация, ссылки на дела/источники, пустые/недоступные состояния.)
+- [x] B4.5 ЕИС, РНП, ЦБ/лицензии, Росстат, реестры, связи, история.
+  **Агент:** section-registries-agent. (Evidence: `evidence/B4/`;
+  `PartyContractsSection.vue`, `PartyRnpSection.vue`,
+  `PartyCbrLicensesSection.vue`, `PartyRosstatSection.vue`,
+  `PartyRegistriesSection.vue`, `PartyRelationsSection.vue`,
+  `PartyEventsSection.vue`, `PartyTaxesSection.vue`: фильтры/пагинация,
+  провенанс, декодирование кодов, пустые состояния.)
 - [ ] B4-A Приёмка B4. **Агент:** acceptance-agent. **Критерии:** все секции
   v1 из контракта; нет дублей/сырых кодов/AI-текста; состояния корректны;
   axe 0 critical/serious; мобильная вёрстка.
