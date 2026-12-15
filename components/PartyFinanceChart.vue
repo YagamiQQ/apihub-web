@@ -63,10 +63,24 @@ const latestIndex = computed(() => Math.max(0, props.points.length - 1))
 const activeIndex = computed(() => hoveredIndex.value !== null ? hoveredIndex.value : latestIndex.value)
 const activeSegment = computed(() => segments.value[activeIndex.value] || null)
 
+const hasNegative = computed(() => props.points.some(p => p.value < 0))
+const totalCompact = computed(() => formatCompactRub(total.value))
+const yearsRange = computed(() => {
+  if (!props.points.length) return ''
+  const years = props.points.map(p => p.year).sort((a, b) => a - b)
+  return years.length === 1 ? String(years[0]) : `${years[0]}–${years[years.length - 1]}`
+})
+const explanation = computed(() => {
+  if (!props.points.length || total.value === 0) return 'Нет данных для расчёта долей'
+  const base = `Сумма за ${yearsRange.value}: ${totalCompact.value}`
+  return hasNegative.value
+    ? `${base}. Доли считаются по модулю значения; отрицательные значения показаны красным.`
+    : `${base}. Доля года — какую часть этой суммы он составил.`
+})
+
 const summary = computed(() => {
   const parts = props.points.map(p => `${p.year}: ${formatRubString(p.value)}`)
-  const note = props.points.some(p => p.value < 0) ? ' Доли рассчитаны по модулю значения.' : ''
-  return `${props.title}. ${parts.join('; ')}.${note}`
+  return `${props.title}. ${parts.join('; ')}. ${explanation.value}`
 })
 
 function setActive(index: number | null) {
@@ -87,6 +101,7 @@ function percentText(value: number): string {
     @mouseleave="setActive(null)"
   >
     <figcaption class="pfc__title">{{ props.title }}</figcaption>
+    <p class="pfc__hint">{{ explanation }}</p>
     <div class="pfc__body">
       <div class="pfc__donut">
         <svg
@@ -135,13 +150,19 @@ function percentText(value: number): string {
             {{ activeSegment?.compact ?? 'Нет данных' }}
           </text>
           <text class="pfc__center-caption" :x="CX" :y="CY + 24" text-anchor="middle">
-            {{ hoveredIndex !== null ? percentText(activeSegment?.percent ?? 0) + ' от суммы' : 'последний год' }}
+            {{ activeSegment ? `${percentText(activeSegment.percent)} от суммы` : '—' }}
           </text>
         </svg>
       </div>
 
-      <ul class="pfc__legend" aria-label="Значения по годам">
-        <li
+      <div class="pfc__legend-wrap">
+        <div class="pfc__legend-head" aria-hidden="true">
+          <span>Год</span>
+          <span>Значение</span>
+          <span>Доля в сумме</span>
+        </div>
+        <ul class="pfc__legend" aria-label="Значения по годам и их доля в сумме за выбранный период">
+          <li
           v-for="segment in segments"
           :key="`legend-${segment.year}-${segment.index}`"
           class="pfc__legend-item"
@@ -153,8 +174,9 @@ function percentText(value: number): string {
           <span class="pfc__legend-year">{{ segment.year }}</span>
           <span class="pfc__legend-value">{{ segment.compact }}</span>
           <span class="pfc__legend-percent">{{ percentText(segment.percent) }}</span>
-        </li>
-      </ul>
+          </li>
+        </ul>
+      </div>
     </div>
   </figure>
 </template>
@@ -176,12 +198,18 @@ function percentText(value: number): string {
   box-shadow: 0 6px 18px rgba(31, 41, 55, 0.10);
 }
 .pfc__title {
-  margin: 0 0 4px;
+  margin: 0 0 2px;
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 12.5px;
   font-weight: 600;
   line-height: 1.35;
+}
+.pfc__hint {
+  margin: 0 0 4px;
+  color: var(--text-mute);
+  font-size: 10.5px;
+  line-height: 1.4;
 }
 .pfc__body {
   display: flex;
@@ -238,14 +266,27 @@ function percentText(value: number): string {
 .pfc__center-caption {
   fill: var(--text-mute);
   font-family: var(--font-sans);
-  font-size: 9px;
+  font-size: 9.5px;
 }
+.pfc__legend-wrap {
+  flex: 1;
+  min-width: 0;
+}
+.pfc__legend-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 6px;
+  padding: 0 6px 3px 22px;
+  color: var(--text-mute);
+  font-size: 9.5px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 3px;
+}
+.pfc__legend-head span:last-child { text-align: right; }
 .pfc__legend {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  flex: 1;
-  min-width: 0;
   margin: 0;
   padding: 0;
   list-style: none;
