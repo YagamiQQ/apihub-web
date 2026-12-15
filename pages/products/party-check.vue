@@ -170,6 +170,7 @@ type DemoKey = 'clean' | 'medium' | 'high' | 'pro'
 
 const route = useRoute()
 const { accessToken } = useAuth()
+const { openLogin } = useAuthModal()
 
 const query = ref('')
 const result = ref<PartyCheck | null>(null)
@@ -194,6 +195,158 @@ let searchController: AbortController | null = null
 let searchTimer: ReturnType<typeof setTimeout> | null = null
 let searchSeq = 0
 let blurTimer: ReturnType<typeof setTimeout> | null = null
+
+// ── Граф связей (PRO) ──
+interface GraphNode {
+  id: string
+  type?: string
+  inn?: string | null
+  ogrn?: string | null
+  innfl?: string | null
+  name?: string | null
+  shortName?: string | null
+  region?: string | null
+  address?: string | null
+  manualReview?: boolean | null
+  manualReviewReason?: string | null
+}
+
+interface GraphEdge {
+  type?: string
+  from?: string
+  to?: string
+  source?: string | null
+  confidence?: number | null
+  evidence?: Record<string, unknown> | null
+  validFrom?: string | null
+  validTo?: string | null
+  manualReview?: boolean | null
+  manualReviewReason?: string | null
+}
+
+interface GraphRisk {
+  code?: string
+  severity?: string
+  message?: string
+  source?: string
+  evidence?: Record<string, unknown> | null
+}
+
+interface GraphMetaGroup {
+  id?: string
+  type?: string
+  label?: string
+  companies?: string[]
+  inns?: string[]
+  confidence?: number | null
+  evidence?: Record<string, unknown> | null
+  depth?: number | null
+}
+
+interface GraphManualReview {
+  id?: string
+  kind?: string
+  reason?: string
+  nodeType?: string
+  edgeType?: string
+  from?: string
+  to?: string
+  confidence?: number | null
+  source?: string | null
+}
+
+interface GraphResponse {
+  inn?: string
+  depth?: number
+  available?: boolean
+  locked?: boolean | null
+  source?: string
+  nodes?: GraphNode[]
+  edges?: GraphEdge[]
+  groups?: Record<string, string[]>
+  manualReview?: GraphManualReview[]
+  metaGroups?: GraphMetaGroup[]
+  holdings?: GraphMetaGroup[]
+  risks?: GraphRisk[]
+  graphRulesVersion?: string
+  truncated?: boolean
+  error?: string | null
+}
+
+type GraphState = 'idle' | 'loading' | 'ready' | 'locked' | 'unavailable' | 'error'
+
+const graphState = ref<GraphState>('idle')
+const graphApi = ref<GraphResponse | null>(null)
+const graphError = ref('')
+const graphDepth = ref(2)
+const selectedGraphNodeId = ref<string | null>(null)
+const selectedGraphEdgeKey = ref<string | null>(null)
+let graphController: AbortController | null = null
+let graphSeq = 0
+
+const GRAPH_EDGE_TYPES = [
+  'FOUNDER_OF',
+  'MANAGER_OF',
+  'BRANCH_OF',
+  'PREDECESSOR_OF',
+  'SUCCESSOR_OF',
+  'SAME_ADDRESS',
+  'AFFILIATED_WITH',
+] as const
+
+const GRAPH_EDGE_LABELS: Record<string, string> = {
+  FOUNDER_OF: 'Учредитель',
+  MANAGER_OF: 'Руководитель',
+  BRANCH_OF: 'Филиал',
+  PREDECESSOR_OF: 'Предшественник',
+  SUCCESSOR_OF: 'Правопреемник',
+  SAME_ADDRESS: 'Общий адрес',
+  AFFILIATED_WITH: 'Аффилированность',
+}
+
+const GRAPH_EDGE_FULL_LABELS: Record<string, string> = {
+  FOUNDER_OF: 'FOUNDER_OF — учредитель',
+  MANAGER_OF: 'MANAGER_OF — руководитель',
+  BRANCH_OF: 'BRANCH_OF — филиал',
+  PREDECESSOR_OF: 'PREDECESSOR_OF — правопредшественник',
+  SUCCESSOR_OF: 'SUCCESSOR_OF — правопреемник',
+  SAME_ADDRESS: 'SAME_ADDRESS — общий адрес',
+  AFFILIATED_WITH: 'AFFILIATED_WITH — аффилированность',
+}
+
+const GRAPH_NODE_LABELS: Record<string, string> = {
+  company: 'Компания',
+  person: 'Физлицо',
+  address: 'Адрес',
+  contact: 'Контакт',
+}
+
+const GRAPH_NODE_SHORT: Record<string, string> = {
+  company: 'ЮЛ',
+  person: 'ФЛ',
+  address: 'АД',
+  contact: 'КТ',
+}
+
+const graphTypes = ref<string[]>([...GRAPH_EDGE_TYPES])
+
+// ── Выгрузки и отчёт ──
+type ExportKind = 'export' | 'report'
+type ExportFormat = 'csv' | 'xlsx' | 'pdf'
+const EXPORT_FORMATS: ExportFormat[] = ['csv', 'xlsx', 'pdf']
+const exportBusy = ref<string | null>(null)
+const exportError = ref('')
+const exportSuccess = ref('')
+
+// ── Мониторинг в карточке ──
+type MonitoringUiState = 'idle' | 'loading' | 'subscribed' | 'unsubscribed' | 'unauth' | 'forbidden' | 'error'
+const monitoringState = ref<MonitoringUiState>('idle')
+const monitoringBusy = ref(false)
+const monitoringMessage = ref('')
+const monitoringIsSubscribed = ref(false)
+const monitoringTouched = ref(false)
+let monitoringController: AbortController | null = null
+let monitoringSeq = 0
 
 class RequestError extends Error {
   constructor(
@@ -1008,6 +1161,11 @@ async function runCheck(raw: string) {
   errorHint.value = ''
   errorAction.value = null
   responseMs.value = null
+  exportError.value = ''
+  exportSuccess.value = ''
+  exportBusy.value = null
+  resetGraph()
+  resetMonitoring()
   pageStatus.value = 'loading'
 
   try {
@@ -1048,6 +1206,8 @@ async function runCheck(raw: string) {
     isDemo.value = false
     responseMs.value = Math.max(1, Math.round(performance.now() - started))
     pageStatus.value = 'success'
+    void fetchGraph(2)
+    void loadMonitoringStatus()
   } catch (error) {
     if (localController.signal.aborted) return
     if (error instanceof RequestError) {
@@ -1143,6 +1303,11 @@ function applyDemo(key: DemoKey) {
   suggestionsLoading.value = false
   closeSuggestions()
   const fixture = DEMO_FIXTURES[key]
+  resetGraph()
+  resetMonitoring()
+  exportError.value = ''
+  exportSuccess.value = ''
+  exportBusy.value = null
   result.value = fixture
   query.value = fixture.inn
   isDemo.value = true
@@ -1171,6 +1336,8 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   controller?.abort()
+  graphController?.abort()
+  monitoringController?.abort()
   searchController?.abort()
   if (searchTimer) clearTimeout(searchTimer)
   if (blurTimer) clearTimeout(blurTimer)
@@ -2259,6 +2426,529 @@ const graphView = computed(() => {
   }
 })
 
+// ───────────────────────────── Граф связей ─────────────────────────────
+
+function graphNodeLabel(node: GraphNode): string {
+  const raw = node.shortName || node.name || node.inn || node.address || node.id || ''
+  return String(raw).trim() || 'Без названия'
+}
+
+function graphNodeType(type?: string): string {
+  const key = String(type || '').toLowerCase()
+  return key || 'company'
+}
+
+function graphNodeTypeLabel(type?: string): string {
+  const key = graphNodeType(type)
+  return GRAPH_NODE_LABELS[key] || key
+}
+
+function graphEdgeLabel(type?: string): string {
+  const key = String(type || '').toUpperCase()
+  return GRAPH_EDGE_LABELS[key] || key
+}
+
+function graphEdgeFullLabel(type?: string): string {
+  const key = String(type || '').toUpperCase()
+  return GRAPH_EDGE_FULL_LABELS[key] || key
+}
+
+function graphEdgeKey(edge: GraphEdge): string {
+  return `${edge.type || ''}|${edge.from || ''}|${edge.to || ''}`
+}
+
+function truncateText(value: string, max = 20): string {
+  const text = value.trim()
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text
+}
+
+function graphEvidenceText(evidence?: Record<string, unknown> | null): string {
+  const rec = asRecord(evidence)
+  if (!rec) return '—'
+  const rows = evidenceRows(rec)
+  if (!rows.length) return '—'
+  return rows.map(row => `${row.label}: ${row.value}`).join('; ')
+}
+
+const graphAllNodes = computed<GraphNode[]>(() => {
+  const raw = arrayOfAny(graphApi.value?.nodes)
+  return raw
+    .map(item => asRecord(item))
+    .filter((item): item is Record<string, unknown> => !!item && typeof item.id === 'string' && !!item.id)
+    .map(item => item as unknown as GraphNode)
+})
+
+const graphAllEdges = computed<GraphEdge[]>(() => {
+  const raw = arrayOfAny(graphApi.value?.edges)
+  return raw
+    .map(item => asRecord(item))
+    .filter((item): item is Record<string, unknown> => !!item && typeof item.from === 'string' && typeof item.to === 'string')
+    .map(item => item as unknown as GraphEdge)
+})
+
+const graphFilteredEdges = computed(() => {
+  const selected = new Set(graphTypes.value.map(t => t.toUpperCase()))
+  return graphAllEdges.value.filter(edge => {
+    const type = String(edge.type || '').toUpperCase()
+    return selected.has(type)
+  })
+})
+
+const GRAPH_VIEW_W = 860
+const GRAPH_VIEW_H = 540
+const GRAPH_NODE_LIMIT = 80
+
+const graphVisibleNodes = computed(() => graphAllNodes.value.slice(0, GRAPH_NODE_LIMIT))
+
+const graphLayout = computed(() => {
+  const nodes = graphVisibleNodes.value
+  const positions = new Map<string, { x: number; y: number }>()
+  const order = ['company', 'person', 'address', 'contact']
+  const present = order.filter(type => nodes.some(node => graphNodeType(node.type) === type))
+  for (const node of nodes) {
+    const type = graphNodeType(node.type)
+    if (!present.includes(type)) present.push(type)
+  }
+  const cols = Math.max(1, present.length)
+  const colX = (idx: number) => {
+    if (cols === 1) return GRAPH_VIEW_W / 2
+    const pad = 110
+    return pad + (idx * (GRAPH_VIEW_W - pad * 2)) / (cols - 1)
+  }
+  present.forEach((type, colIdx) => {
+    const columnNodes = nodes.filter(node => graphNodeType(node.type) === type)
+    const count = columnNodes.length
+    columnNodes.forEach((node, rowIdx) => {
+      const y = count === 1
+        ? GRAPH_VIEW_H / 2
+        : 70 + (rowIdx * (GRAPH_VIEW_H - 140)) / (count - 1)
+      positions.set(node.id, { x: colX(colIdx), y })
+    })
+  })
+
+  const visualNodes = nodes.map(node => ({
+    node,
+    key: node.id,
+    x: positions.get(node.id)?.x ?? GRAPH_VIEW_W / 2,
+    y: positions.get(node.id)?.y ?? GRAPH_VIEW_H / 2,
+    label: graphNodeLabel(node),
+    type: graphNodeType(node.type),
+  }))
+
+  const visualEdges = graphFilteredEdges.value
+    .map(edge => {
+      const from = positions.get(String(edge.from))
+      const to = positions.get(String(edge.to))
+      if (!from || !to) return null
+      const key = graphEdgeKey(edge)
+      return {
+        edge,
+        key,
+        x1: from.x,
+        y1: from.y,
+        x2: to.x,
+        y2: to.y,
+        mx: (from.x + to.x) / 2,
+        my: (from.y + to.y) / 2,
+        label: graphEdgeLabel(edge.type),
+      }
+    })
+    .filter((item): item is NonNullable<typeof item> => item !== null)
+
+  return { nodes: visualNodes, edges: visualEdges }
+})
+
+const graphShowEdgeLabels = computed(() => graphLayout.value.edges.length <= 24)
+
+const selectedGraphNode = computed(() => {
+  if (!selectedGraphNodeId.value) return null
+  return graphVisibleNodes.value.find(node => node.id === selectedGraphNodeId.value) || null
+})
+
+const selectedGraphEdge = computed(() => {
+  if (!selectedGraphEdgeKey.value) return null
+  return graphAllEdges.value.find(edge => graphEdgeKey(edge) === selectedGraphEdgeKey.value) || null
+})
+
+const graphRisks = computed<GraphRisk[]>(() => arrayOfAny(graphApi.value?.risks) as unknown as GraphRisk[])
+const graphHoldings = computed<GraphMetaGroup[]>(() => {
+  const items = [
+    ...arrayOfAny(graphApi.value?.holdings),
+    ...arrayOfAny(graphApi.value?.metaGroups),
+  ]
+  const seen = new Set<string>()
+  return items
+    .map(item => item as unknown as GraphMetaGroup)
+    .filter(item => {
+      const key = `${item.id || ''}|${item.label || ''}|${(item.inns || []).join(',')}`
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+})
+const graphManualReview = computed<GraphManualReview[]>(() => arrayOfAny(graphApi.value?.manualReview) as unknown as GraphManualReview[])
+const graphAvailable = computed(() => graphState.value === 'ready' && graphApi.value?.available !== false)
+const graphShowPaywall = computed(() => graphState.value === 'locked' || (isSectionLocked('graph') && graphState.value !== 'ready'))
+
+function graphSelectionLabel(): string {
+  if (selectedGraphNode.value) return graphNodeLabel(selectedGraphNode.value)
+  if (selectedGraphEdge.value) return graphEdgeFullLabel(selectedGraphEdge.value.type)
+  return ''
+}
+
+function selectGraphNode(node: GraphNode) {
+  selectedGraphEdgeKey.value = null
+  selectedGraphNodeId.value = node.id
+}
+
+function selectGraphEdge(edge: GraphEdge) {
+  selectedGraphNodeId.value = null
+  selectedGraphEdgeKey.value = graphEdgeKey(edge)
+}
+
+function clearGraphSelection() {
+  selectedGraphNodeId.value = null
+  selectedGraphEdgeKey.value = null
+}
+
+function resetGraph() {
+  graphController?.abort()
+  graphController = null
+  graphSeq += 1
+  graphState.value = 'idle'
+  graphApi.value = null
+  graphError.value = ''
+  graphDepth.value = 2
+  graphTypes.value = [...GRAPH_EDGE_TYPES]
+  clearGraphSelection()
+}
+
+function graphTargetId(): string {
+  return result.value?.inn || lastRequest.value?.value || ''
+}
+
+async function fetchGraph(depth = graphDepth.value) {
+  const target = graphTargetId()
+  if (!target || isDemo.value) {
+    graphState.value = 'idle'
+    return
+  }
+  graphController?.abort()
+  const localController = new AbortController()
+  graphController = localController
+  const seq = ++graphSeq
+  graphState.value = 'loading'
+  graphApi.value = null
+  graphError.value = ''
+  clearGraphSelection()
+
+  const headers: Record<string, string> = { Accept: 'application/json' }
+  if (accessToken.value) headers.Authorization = `Bearer ${accessToken.value}`
+  const safeDepth = Math.min(4, Math.max(1, Number(depth) || 2))
+
+  let payload: GraphResponse | null = null
+  try {
+    let response = await fetch(`/api/v1/party/${encodeURIComponent(target)}/graph?depth=${safeDepth}`, {
+      signal: localController.signal,
+      headers,
+    })
+    if (seq !== graphSeq) return
+
+    if (response.status === 401 || response.status === 403) {
+      graphState.value = 'locked'
+      return
+    }
+
+    if (!response.ok) {
+      // Fallback на /links, если /graph недоступен на текущем контуре.
+      try {
+        const linksResponse = await fetch(`/api/v1/party/${encodeURIComponent(target)}/links?depth=${safeDepth}`, {
+          signal: localController.signal,
+          headers,
+        })
+        if (linksResponse.status === 401 || linksResponse.status === 403) {
+          graphState.value = 'locked'
+          return
+        }
+        if (linksResponse.ok) {
+          const json = await linksResponse.json().catch(() => null)
+          payload = (json?.data ?? json) as GraphResponse | null
+        }
+      } catch {
+        // ignore fallback error, обработаем как недоступность
+      }
+      if (!payload) {
+        graphState.value = 'unavailable'
+        graphError.value = `HTTP ${response.status}`
+        return
+      }
+    } else {
+      const json = await response.json().catch(() => null)
+      payload = (json?.data ?? json) as GraphResponse | null
+    }
+
+    if (seq !== graphSeq || localController.signal.aborted) return
+    if (!payload) {
+      graphState.value = 'error'
+      graphError.value = 'Не удалось разобрать ответ графа.'
+      return
+    }
+    if (payload.locked === true) {
+      graphState.value = 'locked'
+      return
+    }
+    graphApi.value = payload
+    if (payload.available === false) {
+      graphState.value = 'unavailable'
+      graphError.value = typeof payload.error === 'string' ? payload.error : ''
+    } else {
+      graphState.value = 'ready'
+    }
+  } catch (error: any) {
+    if (localController.signal.aborted || seq !== graphSeq) return
+    graphState.value = 'error'
+    graphError.value = 'Не удалось загрузить граф связей. Показаны связи из карточки.'
+  }
+}
+
+// ─────────────────────────── Выгрузки и отчёт ───────────────────────────
+
+function filenameFromDisposition(header: string | null, fallback: string): string {
+  if (!header) return fallback
+  const utfMatch = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(header)
+  if (utfMatch?.[1]) {
+    try {
+      return decodeURIComponent(utfMatch[1].trim())
+    } catch {
+      return utfMatch[1].trim()
+    }
+  }
+  const match = /filename\s*=\s*"?([^";]+)"?/i.exec(header)
+  if (match?.[1]) {
+    const value = match[1].trim()
+    return value || fallback
+  }
+  return fallback
+}
+
+async function extractResponseMessage(response: Response): Promise<string> {
+  try {
+    const json = await response.json()
+    const err = json?.error
+    if (err && typeof err === 'object') {
+      if (typeof err.message === 'string' && err.message.trim()) return err.message.trim()
+      if (typeof err.code === 'string') return err.code
+    }
+    if (typeof json?.message === 'string') return json.message
+  } catch {
+    // ignore non-json
+  }
+  return ''
+}
+
+function exportErrorText(status: number, serverMessage: string): string {
+  const detail = serverMessage ? ` (${serverMessage})` : ''
+  if (status === 400) return `Некорректный запрос на выгрузку: проверьте ИНН/ОГРН и формат файла${detail}.`
+  if (status === 401) return 'Требуется вход в аккаунт — войдите и повторите выгрузку.'
+  if (status === 402) return 'Недостаточно средств или исчерпан лимит PRO-проверок — пополните баланс или выберите тариф PRO.'
+  if (status === 403) return `Выгрузка с PRO-полями доступна в PRO. Бесплатная выгрузка должна быть доступна без PRO${detail}.`
+  if (status === 404) return 'Контрагент не найден в доступных источниках — файл не сформирован.'
+  if (status === 413) return 'Файл превышает допустимый лимит размера — выберите другой формат или уменьшите объём данных.'
+  if (status === 503) return 'Сервис выгрузок временно недоступен — попробуйте ещё раз через минуту.'
+  return `Не удалось скачать файл: сервис вернул ошибку ${status}${detail}.`
+}
+
+async function downloadPartyFile(kind: ExportKind, format: ExportFormat) {
+  const target = graphTargetId()
+  if (!target) return
+  const key = `${kind}:${format}`
+  if (exportBusy.value) return
+  exportBusy.value = key
+  exportError.value = ''
+  exportSuccess.value = ''
+
+  const headers: Record<string, string> = { Accept: '*/*' }
+  if (accessToken.value) headers.Authorization = `Bearer ${accessToken.value}`
+
+  try {
+    const response = await fetch(
+      `/api/v1/party/${encodeURIComponent(target)}/${kind}?format=${encodeURIComponent(format)}`,
+      { headers },
+    )
+    if (!response.ok) {
+      const serverMessage = await extractResponseMessage(response)
+      exportError.value = exportErrorText(response.status, serverMessage)
+      return
+    }
+    const blob = await response.blob()
+    const fallback = `party-${target}.${format}`
+    const filename = filenameFromDisposition(response.headers.get('Content-Disposition'), fallback)
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = filename
+    link.rel = 'noopener'
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    exportSuccess.value = `${kind === 'report' ? 'Отчёт' : 'Выгрузка'} скачан${kind === 'report' ? '' : 'а'}: ${filename}`
+  } catch {
+    exportError.value = 'Не удалось скачать файл. Проверьте подключение к интернету и повторите попытку.'
+  } finally {
+    exportBusy.value = null
+  }
+}
+
+// ─────────────────────────────── Мониторинг ───────────────────────────────
+
+function resetMonitoring() {
+  monitoringController?.abort()
+  monitoringController = null
+  monitoringSeq += 1
+  monitoringState.value = 'idle'
+  monitoringBusy.value = false
+  monitoringMessage.value = ''
+  monitoringIsSubscribed.value = false
+  monitoringTouched.value = false
+}
+
+function monitoringErrorMessage(status: number): MonitoringUiState {
+  if (status === 401) {
+    monitoringMessage.value = 'Требуется вход в аккаунт, чтобы управлять мониторингом.'
+    return 'unauth'
+  }
+  if (status === 403) {
+    monitoringMessage.value = 'Мониторинг доступен в PRO. Откройте тариф PRO, чтобы подписаться на изменения.'
+    return 'forbidden'
+  }
+  if (status === 409) {
+    monitoringMessage.value = 'Достигнут лимит подписок на мониторинг.'
+    return 'error'
+  }
+  if (status === 400) {
+    monitoringMessage.value = 'Проверьте ИНН или ОГРН организации.'
+    return 'error'
+  }
+  if (status === 503) {
+    monitoringMessage.value = 'Сервис мониторинга временно недоступен. Попробуйте позже.'
+    return 'error'
+  }
+  monitoringMessage.value = `Не удалось выполнить операцию мониторинга (ошибка ${status}).`
+  return 'error'
+}
+
+async function loadMonitoringStatus() {
+  if (isDemo.value || !result.value) return
+  const target = graphTargetId()
+  if (!target) return
+  monitoringController?.abort()
+  const localController = new AbortController()
+  monitoringController = localController
+  const seq = ++monitoringSeq
+  monitoringMessage.value = ''
+
+  if (!accessToken.value) {
+    monitoringIsSubscribed.value = false
+    monitoringState.value = 'unauth'
+    monitoringMessage.value = 'Войдите в аккаунт, чтобы управлять мониторингом.'
+    return
+  }
+  monitoringState.value = 'loading'
+  try {
+    const response = await fetch('/api/v1/party/monitoring', {
+      signal: localController.signal,
+      headers: { Accept: 'application/json', Authorization: `Bearer ${accessToken.value}` },
+    })
+    if (seq !== monitoringSeq || localController.signal.aborted) return
+    if (response.status === 401) {
+      monitoringState.value = 'unauth'
+      monitoringMessage.value = 'Требуется вход в аккаунт, чтобы управлять мониторингом.'
+      return
+    }
+    if (response.status === 403) {
+      monitoringState.value = 'forbidden'
+      monitoringMessage.value = 'Мониторинг доступен в PRO. Откройте тариф PRO, чтобы подписаться на изменения.'
+      return
+    }
+    if (!response.ok) {
+      monitoringState.value = 'error'
+      monitoringMessage.value = 'Не удалось проверить статус подписки на мониторинг.'
+      return
+    }
+    const json = await response.json().catch(() => null)
+    const payload = json?.data ?? json
+    const list = Array.isArray(payload) ? payload : arrayOfAny(payload?.subscriptions)
+    const found = list.some((item: any) => {
+      if (!item || item.active === false) return false
+      return String(item.inn || '') === target || String(item.ogrn || '') === target
+    })
+    monitoringIsSubscribed.value = found
+    monitoringState.value = found ? 'subscribed' : 'unsubscribed'
+  } catch {
+    if (localController.signal.aborted || seq !== monitoringSeq) return
+    monitoringState.value = 'error'
+    monitoringMessage.value = 'Не удалось проверить статус подписки на мониторинг.'
+  }
+}
+
+async function toggleMonitoring() {
+  if (monitoringBusy.value) return
+  const target = graphTargetId()
+  if (!target) return
+  monitoringTouched.value = true
+  monitoringMessage.value = ''
+  if (!accessToken.value) {
+    monitoringState.value = 'unauth'
+    monitoringMessage.value = 'Войдите в аккаунт, чтобы подписаться на мониторинг.'
+    return
+  }
+  monitoringBusy.value = true
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    Authorization: `Bearer ${accessToken.value}`,
+  }
+  try {
+    if (monitoringIsSubscribed.value) {
+      const response = await fetch(`/api/v1/party/monitoring/${encodeURIComponent(target)}`, {
+        method: 'DELETE',
+        headers,
+      })
+      if (!response.ok) {
+        monitoringState.value = monitoringErrorMessage(response.status)
+        return
+      }
+      monitoringIsSubscribed.value = false
+      monitoringState.value = 'unsubscribed'
+      monitoringMessage.value = 'Подписка на мониторинг отключена.'
+      return
+    }
+
+    headers['Content-Type'] = 'application/json'
+    const body: Record<string, string> = { name: result.value?.identity.name.short_with_opf || result.value?.identity.name.full_with_opf || '' }
+    if (result.value?.inn) body.inn = result.value.inn
+    else if (lastRequest.value?.kind === 'ogrn') body.ogrn = lastRequest.value.value
+    else body.inn = target
+    const response = await fetch('/api/v1/party/monitoring', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+    })
+    if (!response.ok) {
+      monitoringState.value = monitoringErrorMessage(response.status)
+      return
+    }
+    monitoringIsSubscribed.value = true
+    monitoringState.value = 'subscribed'
+    monitoringMessage.value = 'Вы подписаны на мониторинг изменений. Уведомления придут на email аккаунта.'
+  } catch {
+    monitoringState.value = 'error'
+    monitoringMessage.value = 'Не удалось выполнить операцию мониторинга. Проверьте подключение и повторите.'
+  } finally {
+    monitoringBusy.value = false
+  }
+}
+
 // ── Риск-флаги ФНС ──
 
 const NEGATIVE_FLAG_CODES = new Set([
@@ -3028,6 +3718,69 @@ const GENERIC_SECTIONS = [
                 <span class="pc-control__value">{{ item.value }}</span>
               </li>
             </ul>
+
+            <div v-if="!isDemo" class="pc-actions" aria-label="Действия с карточкой">
+              <div class="pc-actions__group">
+                <span class="pc-actions__label">Выгрузка</span>
+                <div class="pc-actions__buttons">
+                  <button
+                    v-for="fmt in EXPORT_FORMATS"
+                    :key="`export-${fmt}`"
+                    type="button"
+                    class="pc-btn pc-btn--secondary pc-btn--sm"
+                    :disabled="!!exportBusy"
+                    @click="downloadPartyFile('export', fmt)"
+                  >
+                    {{ exportBusy === `export:${fmt}` ? 'Готовим…' : `Скачать ${fmt.toUpperCase()}` }}
+                  </button>
+                </div>
+                <span class="pc-actions__label">Отчёт о должной осмотрительности</span>
+                <div class="pc-actions__buttons">
+                  <button
+                    v-for="fmt in EXPORT_FORMATS"
+                    :key="`report-${fmt}`"
+                    type="button"
+                    class="pc-btn pc-btn--secondary pc-btn--sm"
+                    :disabled="!!exportBusy"
+                    @click="downloadPartyFile('report', fmt)"
+                  >
+                    {{ exportBusy === `report:${fmt}` ? 'Готовим…' : `Отчёт ${fmt.toUpperCase()}` }}
+                  </button>
+                </div>
+                <p v-if="exportError" class="pc-actions__error" role="alert">{{ exportError }}</p>
+                <p v-else-if="exportSuccess" class="pc-actions__ok" role="status">{{ exportSuccess }}</p>
+              </div>
+
+              <div class="pc-actions__group pc-actions__group--monitor">
+                <span class="pc-actions__label">Мониторинг</span>
+                <div class="pc-actions__buttons">
+                  <button
+                    type="button"
+                    class="pc-btn pc-btn--secondary pc-btn--sm"
+                    :disabled="monitoringBusy || monitoringState === 'loading'"
+                    @click="toggleMonitoring"
+                  >
+                    {{ monitoringBusy ? 'Сохраняем…' : monitoringIsSubscribed ? 'Отписаться от мониторинга' : 'Подписаться на мониторинг' }}
+                  </button>
+                  <NuxtLink to="/monitoring" class="pc-btn pc-btn--secondary pc-btn--sm">Все подписки</NuxtLink>
+                </div>
+                <p
+                  v-if="monitoringMessage || monitoringState === 'subscribed' || monitoringState === 'loading'"
+                  class="pc-actions__note"
+                  :class="{
+                    'pc-actions__note--error': monitoringState === 'error' || monitoringState === 'forbidden' || monitoringState === 'unauth',
+                    'pc-actions__note--ok': monitoringState === 'subscribed' || monitoringState === 'unsubscribed',
+                  }"
+                  role="status"
+                >
+                  <template v-if="monitoringState === 'loading'">Проверяем подписку…</template>
+                  <template v-else-if="monitoringState === 'subscribed' && !monitoringMessage">Подписан на мониторинг.</template>
+                  <template v-else>{{ monitoringMessage }}</template>
+                  <button v-if="monitoringState === 'unauth'" type="button" class="pc-link-btn" @click="openLogin">Войти</button>
+                  <NuxtLink v-else-if="monitoringState === 'forbidden'" :to="upgradeUrl" class="pc-link-btn">Открыть PRO</NuxtLink>
+                </p>
+              </div>
+            </div>
           </header>
 
           <!-- Навигация по разделам -->
@@ -3705,51 +4458,321 @@ const GENERIC_SECTIONS = [
             >
               <div class="pc-block__head">
                 <h3 id="pc-h-graph" class="pc-block__title">Связи</h3>
-                <span v-if="graphView?.total" class="pc-count">{{ graphView.total }}</span>
+                <span v-if="graphAvailable && graphApi" class="pc-count">{{ graphAllEdges.length }}</span>
+                <span v-else-if="graphView?.total" class="pc-count">{{ graphView.total }}</span>
               </div>
-              <template v-if="graphView">
-                <dl class="pc-info">
-                  <div v-if="graphView.manager" class="pc-info__row">
-                    <dt>Руководитель</dt>
-                    <dd>{{ graphView.manager }}</dd>
+
+              <template v-if="!graphShowPaywall">
+                <div v-if="graphState === 'loading'" class="pc-graph-status" role="status">
+                  <span class="pc-spinner" aria-hidden="true"></span>
+                  Загружаем граф связей…
+                </div>
+
+                <div v-else-if="graphAvailable && graphApi" class="pc-graph">
+                  <div class="pc-graph__toolbar">
+                    <label class="pc-graph__depth" for="pc-graph-depth">
+                      <span>Глубина графа</span>
+                      <select
+                        id="pc-graph-depth"
+                        v-model.number="graphDepth"
+                        class="pc-select"
+                        @change="fetchGraph(graphDepth)"
+                      >
+                        <option v-for="d in [1, 2, 3, 4]" :key="d" :value="d">{{ d }} {{ d === 1 ? 'шаг' : d < 5 ? 'шага' : 'шагов' }}</option>
+                      </select>
+                    </label>
+                    <fieldset class="pc-graph__types">
+                      <legend>Типы связей</legend>
+                      <label v-for="type in GRAPH_EDGE_TYPES" :key="type" class="pc-graph__type">
+                        <input v-model="graphTypes" type="checkbox" :value="type" />
+                        <span>{{ GRAPH_EDGE_LABELS[type] }}</span>
+                      </label>
+                    </fieldset>
                   </div>
-                  <div v-if="graphView.founders.length" class="pc-info__row">
-                    <dt>Учредители ({{ graphView.founders.length }})</dt>
-                    <dd>
-                      <ul class="pc-list">
-                        <li v-for="(item, idx) in graphView.founders" :key="`gf-${idx}`">{{ personLabel(item) }}</li>
+
+                  <p v-if="graphApi.truncated" class="pc-graph__notice" role="status">
+                    Граф показан частично: достигнут лимит узлов или глубины. Увеличьте фильтр или уменьшите глубину.
+                  </p>
+                  <p v-if="graphApi.error" class="pc-graph__notice pc-graph__notice--warn" role="status">
+                    Сервер вернул предупреждение: {{ graphApi.error }}
+                  </p>
+                  <p v-if="graphAllNodes.length > GRAPH_NODE_LIMIT" class="pc-graph__notice" role="status">
+                    На схеме показаны первые {{ GRAPH_NODE_LIMIT }} из {{ graphAllNodes.length }} узлов — полный список связей ниже.
+                  </p>
+
+                  <div class="pc-graph__meta">
+                    <span>Узлов: {{ graphAllNodes.length }}</span>
+                    <span>Связей: {{ graphFilteredEdges.length }} из {{ graphAllEdges.length }}</span>
+                    <span v-if="graphApi.graphRulesVersion">Правила графа: {{ graphApi.graphRulesVersion }}</span>
+                    <span v-if="graphApi.source">Источник: {{ graphApi.source }}</span>
+                  </div>
+
+                  <PartyNoDataNote
+                    v-if="!graphAllNodes.length && !graphAllEdges.length"
+                    text="Граф связей пуст"
+                    reason="в источнике нет связей для этой организации"
+                  />
+
+                  <template v-else>
+                    <div class="pc-graph__canvas-wrap" tabindex="0" role="group" aria-label="Область визуализации графа связей">
+                      <svg
+                        class="pc-graph__svg"
+                        :viewBox="`0 0 ${GRAPH_VIEW_W} ${GRAPH_VIEW_H}`"
+                        role="img"
+                        :aria-label="`Визуализация графа связей: ${graphVisibleNodes.length} узлов, ${graphFilteredEdges.length} связей`"
+                      >
+                        <defs>
+                          <marker id="pc-graph-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                            <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
+                          </marker>
+                        </defs>
+
+                        <g
+                          v-for="item in graphLayout.edges"
+                          :key="`edge-${item.key}`"
+                          class="pc-graph__edge"
+                          :class="{
+                            'pc-graph__edge--selected': selectedGraphEdgeKey === item.key,
+                            'pc-graph__edge--muted': !!selectedGraphEdgeKey && selectedGraphEdgeKey !== item.key,
+                          }"
+                          @click="selectGraphEdge(item.edge)"
+                        >
+                          <title>{{ graphEdgeFullLabel(item.edge.type) }} · {{ item.edge.source || '—' }} · уверенность {{ confidenceLabel(item.edge.confidence) }}</title>
+                          <line
+                            class="pc-graph__edge-line"
+                            :x1="item.x1"
+                            :y1="item.y1"
+                            :x2="item.x2"
+                            :y2="item.y2"
+                            marker-end="url(#pc-graph-arrow)"
+                          />
+                          <line
+                            class="pc-graph__edge-hit"
+                            :x1="item.x1"
+                            :y1="item.y1"
+                            :x2="item.x2"
+                            :y2="item.y2"
+                          />
+                          <text
+                            v-if="graphShowEdgeLabels"
+                            class="pc-graph__edge-label"
+                            :x="item.mx"
+                            :y="item.my - 6"
+                            text-anchor="middle"
+                          >{{ item.label }}</text>
+                        </g>
+
+                        <g
+                          v-for="item in graphLayout.nodes"
+                          :key="`node-${item.key}`"
+                          class="pc-graph__node"
+                          :class="[
+                            `pc-graph__node--${item.type}`,
+                            {
+                              'pc-graph__node--selected': selectedGraphNodeId === item.key,
+                              'pc-graph__node--muted': !!selectedGraphNodeId && selectedGraphNodeId !== item.key,
+                            },
+                          ]"
+                          :transform="`translate(${item.x}, ${item.y})`"
+                          @click="selectGraphNode(item.node)"
+                        >
+                          <title>{{ item.label }} — {{ graphNodeTypeLabel(item.type) }}</title>
+                          <circle r="22" />
+                          <text class="pc-graph__node-abbr" text-anchor="middle" y="4">{{ GRAPH_NODE_SHORT[item.type] || 'У' }}</text>
+                          <text class="pc-graph__node-label" text-anchor="middle" y="38">{{ truncateText(item.label, 22) }}</text>
+                        </g>
+                      </svg>
+                    </div>
+
+                    <ul class="pc-graph__node-list" aria-label="Узлы графа">
+                      <li v-for="item in graphLayout.nodes" :key="`node-btn-${item.key}`">
+                        <button
+                          type="button"
+                          class="pc-link-btn"
+                          :class="{ 'pc-graph__node-btn--active': selectedGraphNodeId === item.key }"
+                          @click="selectGraphNode(item.node)"
+                        >{{ item.label }} <span class="pc-graph__node-btn-type">— {{ graphNodeTypeLabel(item.type) }}</span></button>
+                      </li>
+                    </ul>
+
+                    <div v-if="selectedGraphNode || selectedGraphEdge" class="pc-graph__details" aria-live="polite">
+                      <div class="pc-graph__details-head">
+                        <h4>
+                          {{ selectedGraphNode ? `Узел: ${graphNodeLabel(selectedGraphNode)}` : `Связь: ${graphEdgeFullLabel(selectedGraphEdge?.type)}` }}
+                        </h4>
+                        <button type="button" class="pc-link-btn" @click="clearGraphSelection">Закрыть</button>
+                      </div>
+                      <dl v-if="selectedGraphNode" class="pc-graph__dl">
+                        <div><dt>Тип</dt><dd>{{ graphNodeTypeLabel(selectedGraphNode.type) }}</dd></div>
+                        <div><dt>ID</dt><dd>{{ selectedGraphNode.id }}</dd></div>
+                        <div v-if="selectedGraphNode.inn"><dt>ИНН</dt><dd>{{ selectedGraphNode.inn }}</dd></div>
+                        <div v-if="selectedGraphNode.ogrn"><dt>ОГРН</dt><dd>{{ selectedGraphNode.ogrn }}</dd></div>
+                        <div v-if="selectedGraphNode.innfl"><dt>ИННФЛ</dt><dd>{{ selectedGraphNode.innfl }}</dd></div>
+                        <div v-if="selectedGraphNode.region"><dt>Регион</dt><dd>{{ selectedGraphNode.region }}</dd></div>
+                        <div v-if="selectedGraphNode.address"><dt>Адрес</dt><dd>{{ selectedGraphNode.address }}</dd></div>
+                        <div v-if="selectedGraphNode.manualReview"><dt>Ручная проверка</dt><dd>{{ selectedGraphNode.manualReviewReason || 'требуется подтверждение' }}</dd></div>
+                      </dl>
+                      <dl v-else-if="selectedGraphEdge" class="pc-graph__dl">
+                        <div><dt>Тип</dt><dd>{{ graphEdgeFullLabel(selectedGraphEdge.type) }}</dd></div>
+                        <div><dt>Откуда</dt><dd>{{ graphNodeLabel(graphAllNodes.find(n => n.id === selectedGraphEdge.from) || { id: selectedGraphEdge.from || '—' }) }}</dd></div>
+                        <div><dt>Куда</dt><dd>{{ graphNodeLabel(graphAllNodes.find(n => n.id === selectedGraphEdge.to) || { id: selectedGraphEdge.to || '—' }) }}</dd></div>
+                        <div><dt>Источник</dt><dd>{{ selectedGraphEdge.source || '—' }}</dd></div>
+                        <div><dt>Уверенность</dt><dd>{{ confidenceLabel(selectedGraphEdge.confidence) }}{{ typeof selectedGraphEdge.confidence === 'number' ? ` (${selectedGraphEdge.confidence.toFixed(2)})` : '' }}</dd></div>
+                        <div><dt>Evidence</dt><dd>{{ graphEvidenceText(selectedGraphEdge.evidence) }}</dd></div>
+                        <div v-if="selectedGraphEdge.validFrom"><dt>Действует с</dt><dd>{{ selectedGraphEdge.validFrom }}</dd></div>
+                        <div v-if="selectedGraphEdge.validTo"><dt>Действует по</dt><dd>{{ selectedGraphEdge.validTo }}</dd></div>
+                        <div v-if="selectedGraphEdge.manualReview"><dt>Ручная проверка</dt><dd>{{ selectedGraphEdge.manualReviewReason || 'требуется подтверждение' }}</dd></div>
+                      </dl>
+                    </div>
+
+                    <div v-if="graphFilteredEdges.length" class="pc-table-wrap" tabindex="0">
+                      <table class="pc-data-table">
+                        <thead>
+                          <tr>
+                            <th scope="col">Тип связи</th>
+                            <th scope="col">Откуда</th>
+                            <th scope="col">Куда</th>
+                            <th scope="col">Источник</th>
+                            <th scope="col">Уверенность</th>
+                            <th scope="col">Evidence</th>
+                            <th scope="col">С даты</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr
+                            v-for="item in graphFilteredEdges"
+                            :key="`row-${graphEdgeKey(item)}`"
+                            :class="{ 'pc-graph__row--selected': selectedGraphEdgeKey === graphEdgeKey(item) }"
+                          >
+                            <td>
+                              <button type="button" class="pc-link-btn" @click="selectGraphEdge(item)">
+                                {{ graphEdgeLabel(item.type) }}
+                              </button>
+                            </td>
+                            <td>{{ graphNodeLabel(graphAllNodes.find(n => n.id === item.from) || { id: item.from || '—' }) }}</td>
+                            <td>{{ graphNodeLabel(graphAllNodes.find(n => n.id === item.to) || { id: item.to || '—' }) }}</td>
+                            <td>{{ item.source || '—' }}</td>
+                            <td>{{ confidenceLabel(item.confidence) }}</td>
+                            <td>{{ truncateText(graphEvidenceText(item.evidence), 80) }}</td>
+                            <td>{{ item.validFrom || '—' }}</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <PartyNoDataNote v-else-if="graphAllEdges.length" text="Нет связей выбранных типов" reason="измените фильтр типов связей" />
+
+                    <div v-if="graphRisks.length" class="pc-graph__section">
+                      <h4 class="pc-graph__subtitle">Графовые риски ({{ graphRisks.length }})</h4>
+                      <div class="pc-table-wrap" tabindex="0">
+                        <table class="pc-data-table">
+                          <thead>
+                            <tr>
+                              <th scope="col">Код</th>
+                              <th scope="col">Риск</th>
+                              <th scope="col">Severity</th>
+                              <th scope="col">Источник</th>
+                              <th scope="col">Evidence</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr v-for="(risk, idx) in graphRisks" :key="`risk-${risk.code || idx}`">
+                              <th scope="row">{{ risk.code || '—' }}</th>
+                              <td>{{ risk.message || '—' }}</td>
+                              <td>
+                                <span
+                                  class="pc-badge"
+                                  :class="`pc-badge--${String(risk.severity || '').toUpperCase() === 'HIGH' ? 'bad' : String(risk.severity || '').toUpperCase() === 'MEDIUM' ? 'warn' : String(risk.severity || '').toUpperCase() === 'LOW' ? 'ok' : 'neutral'}`"
+                                >{{ risk.severity || '—' }}</span>
+                              </td>
+                              <td>{{ risk.source || '—' }}</td>
+                              <td>{{ truncateText(graphEvidenceText(risk.evidence), 100) }}</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
+                    <div v-if="graphHoldings.length" class="pc-graph__section">
+                      <h4 class="pc-graph__subtitle">Холдинги и метагруппы ({{ graphHoldings.length }})</h4>
+                      <ul class="pc-graph__groups">
+                        <li v-for="(group, idx) in graphHoldings" :key="`group-${group.id || idx}`">
+                          <strong>{{ group.label || group.id || 'Группа' }}</strong>
+                          <span v-if="group.type" class="pc-badge pc-badge--muted">{{ group.type === 'holding' ? 'холдинг' : group.type === 'affiliated_group' ? 'аффилированная группа' : group.type }}</span>
+                          <span v-if="typeof group.confidence === 'number'" class="pc-graph__group-conf">уверенность {{ confidenceLabel(group.confidence) }}</span>
+                          <span v-if="group.inns?.length" class="pc-graph__group-list">ИНН: {{ group.inns.join(', ') }}</span>
+                          <span v-else-if="group.companies?.length" class="pc-graph__group-list">{{ group.companies.join('; ') }}</span>
+                        </li>
                       </ul>
-                    </dd>
-                  </div>
-                  <div v-if="graphView.predecessors.length" class="pc-info__row">
-                    <dt>Правопредшественники ({{ graphView.predecessors.length }})</dt>
-                    <dd>
-                      <ul class="pc-list">
-                        <li v-for="(item, idx) in graphView.predecessors" :key="`gp-${idx}`">{{ objectSummary(item) }}</li>
+                    </div>
+
+                    <div v-if="graphManualReview.length" class="pc-graph__section">
+                      <h4 class="pc-graph__subtitle">Ручная проверка ({{ graphManualReview.length }})</h4>
+                      <ul class="pc-graph__manual">
+                        <li v-for="(item, idx) in graphManualReview" :key="`mr-${item.id || idx}`">
+                          <span class="pc-badge pc-badge--warn">{{ item.kind === 'edge' ? 'связь' : 'узел' }}</span>
+                          <span>{{ item.reason || 'спорная склейка' }}</span>
+                          <span v-if="item.source" class="pc-graph__group-conf">источник: {{ item.source }}</span>
+                          <span v-if="typeof item.confidence === 'number'" class="pc-graph__group-conf">уверенность {{ confidenceLabel(item.confidence) }}</span>
+                          <code v-if="item.id" class="pc-graph__code">{{ item.id }}</code>
+                        </li>
                       </ul>
-                    </dd>
+                    </div>
+                  </template>
+                </div>
+
+                <template v-if="!graphAvailable">
+                  <div v-if="graphState === 'unavailable' || graphState === 'error'" class="pc-graph-status pc-graph-status--warn" role="status">
+                    <template v-if="graphState === 'error'">{{ graphError || 'Не удалось загрузить граф связей.' }}</template>
+                    <template v-else>Граф связей недоступен{{ graphError ? ` (${graphError})` : '' }} — показаны данные из карточки.</template>
                   </div>
-                  <div v-if="graphView.successors.length" class="pc-info__row">
-                    <dt>Правопреемники ({{ graphView.successors.length }})</dt>
-                    <dd>
-                      <ul class="pc-list">
-                        <li v-for="(item, idx) in graphView.successors" :key="`gs-${idx}`">{{ objectSummary(item) }}</li>
-                      </ul>
-                    </dd>
-                  </div>
-                </dl>
-                <p v-if="graphView.updatedAt" class="pc-block__note">
-                  Обновлено {{ formatDate(graphView.updatedAt) }}
-                </p>
-                <PartyNoDataNote v-if="!graphView.total" text="Связи не найдены" />
+                  <template v-if="graphView">
+                    <dl class="pc-info">
+                      <div v-if="graphView.manager" class="pc-info__row">
+                        <dt>Руководитель</dt>
+                        <dd>{{ graphView.manager }}</dd>
+                      </div>
+                      <div v-if="graphView.founders.length" class="pc-info__row">
+                        <dt>Учредители ({{ graphView.founders.length }})</dt>
+                        <dd>
+                          <ul class="pc-list">
+                            <li v-for="(item, idx) in graphView.founders" :key="`gf-${idx}`">{{ personLabel(item) }}</li>
+                          </ul>
+                        </dd>
+                      </div>
+                      <div v-if="graphView.predecessors.length" class="pc-info__row">
+                        <dt>Правопредшественники ({{ graphView.predecessors.length }})</dt>
+                        <dd>
+                          <ul class="pc-list">
+                            <li v-for="(item, idx) in graphView.predecessors" :key="`gp-${idx}`">{{ objectSummary(item) }}</li>
+                          </ul>
+                        </dd>
+                      </div>
+                      <div v-if="graphView.successors.length" class="pc-info__row">
+                        <dt>Правопреемники ({{ graphView.successors.length }})</dt>
+                        <dd>
+                          <ul class="pc-list">
+                            <li v-for="(item, idx) in graphView.successors" :key="`gs-${idx}`">{{ objectSummary(item) }}</li>
+                          </ul>
+                        </dd>
+                      </div>
+                    </dl>
+                    <p v-if="graphView.updatedAt" class="pc-block__note">
+                      Обновлено {{ formatDate(graphView.updatedAt) }}
+                    </p>
+                    <PartyNoDataNote v-if="!graphView.total" text="Связи не найдены" />
+                  </template>
+                  <PartyNoDataNote
+                    v-else-if="graphState !== 'loading' && graphState !== 'unavailable' && graphState !== 'error'"
+                    :reason="sectionReason('graph')"
+                  />
+                </template>
               </template>
               <PartyPaywallCard
-                v-else-if="isSectionLocked('graph')"
+                v-else
                 :title="paywallReasonTitle('graph')"
                 :preview="sectionPreview('graph')"
                 :upgrade-url="upgradeUrl"
               />
-              <PartyNoDataNote v-else :reason="sectionReason('graph')" />
             </section>
 
             <!-- Лицензии -->
@@ -4060,6 +5083,43 @@ const GENERIC_SECTIONS = [
                 <h3 id="pc-h-monitoring" class="pc-block__title">Мониторинг</h3>
                 <span v-if="monitoringView?.count" class="pc-count">{{ monitoringView.count }}</span>
               </div>
+
+              <div v-if="!isDemo" class="pc-monitor">
+                <div class="pc-monitor__text">
+                  <p class="pc-monitor__title">Следить за изменениями организации</p>
+                  <p class="pc-monitor__hint">
+                    Подписка на diff ЕГРЮЛ и рисков: новые руководители, адреса, учредители и другие события.
+                    Уведомления приходят на email аккаунта.
+                  </p>
+                  <p
+                    v-if="monitoringMessage || monitoringState === 'subscribed' || monitoringState === 'loading'"
+                    class="pc-actions__note"
+                    :class="{
+                      'pc-actions__note--error': monitoringState === 'error' || monitoringState === 'forbidden' || monitoringState === 'unauth',
+                      'pc-actions__note--ok': monitoringState === 'subscribed' || monitoringState === 'unsubscribed',
+                    }"
+                    role="status"
+                  >
+                    <template v-if="monitoringState === 'loading'">Проверяем подписку…</template>
+                    <template v-else-if="monitoringState === 'subscribed' && !monitoringMessage">Подписан на мониторинг.</template>
+                    <template v-else>{{ monitoringMessage }}</template>
+                    <button v-if="monitoringState === 'unauth'" type="button" class="pc-link-btn" @click="openLogin">Войти</button>
+                    <NuxtLink v-else-if="monitoringState === 'forbidden'" :to="upgradeUrl" class="pc-link-btn">Открыть PRO</NuxtLink>
+                  </p>
+                </div>
+                <div class="pc-monitor__actions">
+                  <button
+                    type="button"
+                    class="pc-btn pc-btn--primary pc-btn--sm"
+                    :disabled="monitoringBusy || monitoringState === 'loading'"
+                    @click="toggleMonitoring"
+                  >
+                    {{ monitoringBusy ? 'Сохраняем…' : monitoringIsSubscribed ? 'Отписаться от мониторинга' : 'Подписаться на мониторинг' }}
+                  </button>
+                  <NuxtLink to="/monitoring" class="pc-btn pc-btn--secondary pc-btn--sm">Все подписки и события</NuxtLink>
+                </div>
+              </div>
+
               <template v-if="monitoringView">
                 <div v-if="monitoringView.events.length" class="pc-table-wrap" tabindex="0">
                   <table class="pc-data-table">
@@ -5643,6 +6703,514 @@ const GENERIC_SECTIONS = [
   }
 }
 
+
+/* ═══════════ Действия: выгрузки, отчёт, мониторинг ═══════════ */
+.pc-btn--sm {
+  min-height: 34px;
+  padding: 0 11px;
+  font-size: 12.5px;
+  border-radius: 8px;
+}
+
+.pc-link-btn {
+  display: inline;
+  padding: 0;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.pc-link-btn:hover {
+  color: var(--brand-hover);
+}
+
+.pc-actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.pc-actions__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-width: 0;
+}
+
+.pc-actions__label {
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+}
+
+.pc-actions__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pc-actions__error,
+.pc-actions__ok,
+.pc-actions__note {
+  flex: 1 1 100%;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+.pc-actions__error {
+  padding: 8px 10px;
+  font-weight: 600;
+  color: var(--bad);
+  background: var(--bad-bg);
+  border: 1px solid var(--bad);
+  border-radius: 8px;
+}
+
+.pc-actions__ok {
+  padding: 8px 10px;
+  font-weight: 600;
+  color: var(--ok);
+  background: var(--ok-bg);
+  border: 1px solid var(--ok);
+  border-radius: 8px;
+}
+
+.pc-actions__note {
+  padding: 6px 9px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.pc-actions__note--error {
+  color: var(--bad);
+  background: var(--bad-bg);
+  border-color: var(--bad);
+}
+
+.pc-actions__note--ok {
+  color: var(--ok);
+  background: var(--ok-bg);
+  border-color: var(--ok);
+}
+
+.pc-actions__group--monitor .pc-actions__note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+/* ═══════════ Граф связей ═══════════ */
+.pc-select {
+  height: 36px;
+  padding: 0 30px 0 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+}
+
+.pc-graph-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--text-soft);
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.pc-graph-status--warn {
+  margin-bottom: 10px;
+  color: var(--warn);
+  background: var(--warn-bg);
+  border-color: var(--warn);
+}
+
+.pc-graph-status .pc-spinner {
+  width: 18px;
+  height: 18px;
+  border-width: 2px;
+}
+
+.pc-graph {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.pc-graph__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 20px;
+}
+
+.pc-graph__depth {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-soft);
+}
+
+.pc-graph__types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.pc-graph__types legend {
+  width: 100%;
+  margin-bottom: 2px;
+  padding: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-soft);
+}
+
+.pc-graph__type {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.pc-graph__type input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--brand);
+}
+
+.pc-graph__notice {
+  padding: 8px 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--warn);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn);
+  border-radius: 8px;
+}
+
+.pc-graph__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12px;
+  color: var(--text-mute);
+}
+
+.pc-graph__canvas-wrap {
+  overflow-x: auto;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.pc-graph__svg {
+  display: block;
+  width: 100%;
+  min-width: 560px;
+  height: auto;
+  max-height: 620px;
+}
+
+.pc-graph__edge {
+  color: var(--text-mute);
+  cursor: pointer;
+}
+
+.pc-graph__edge-line {
+  fill: none;
+  stroke: #94a3b8;
+  stroke-width: 1.6;
+  pointer-events: none;
+}
+
+.pc-graph__edge-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16;
+}
+
+.pc-graph__edge:hover .pc-graph__edge-line,
+.pc-graph__edge:focus-visible .pc-graph__edge-line,
+.pc-graph__edge--selected .pc-graph__edge-line {
+  stroke: var(--brand);
+  stroke-width: 2.6;
+}
+
+.pc-graph__edge--muted .pc-graph__edge-line {
+  opacity: 0.35;
+}
+
+.pc-graph__edge--selected .pc-graph__edge-label {
+  fill: var(--brand-hover);
+}
+
+.pc-graph__edge-label {
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--text-soft);
+  paint-order: stroke;
+  stroke: var(--bg-subtle);
+  stroke-width: 4px;
+  pointer-events: none;
+}
+
+.pc-graph__node {
+  cursor: pointer;
+  outline: none;
+}
+
+.pc-graph__node circle {
+  fill: var(--brand-bg);
+  stroke: var(--brand);
+  stroke-width: 2;
+  transition: stroke-width var(--dur-fast) ease;
+}
+
+.pc-graph__node--person circle {
+  fill: #ecfdf5;
+  stroke: var(--ok);
+}
+
+.pc-graph__node--address circle {
+  fill: var(--warn-bg);
+  stroke: var(--warn);
+}
+
+.pc-graph__node--contact circle {
+  fill: var(--bg-muted);
+  stroke: var(--text-mute);
+}
+
+.pc-graph__node:hover circle,
+.pc-graph__node:focus-visible circle,
+.pc-graph__node--selected circle {
+  stroke-width: 4;
+}
+
+.pc-graph__node--selected circle {
+  stroke: var(--brand-hover);
+}
+
+.pc-graph__node--muted {
+  opacity: 0.55;
+}
+
+.pc-graph__node-abbr {
+  font-size: 12px;
+  font-weight: 800;
+  fill: var(--text);
+  pointer-events: none;
+}
+
+.pc-graph__node-label {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--text);
+  paint-order: stroke;
+  stroke: var(--bg-subtle);
+  stroke-width: 4px;
+  pointer-events: none;
+}
+
+
+.pc-graph__node-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.pc-graph__node-btn-type {
+  font-weight: 500;
+  color: var(--text-mute);
+}
+
+.pc-graph__node-btn--active {
+  color: var(--brand-hover);
+}
+
+.pc-graph__details {
+  padding: 12px 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+
+.pc-graph__details-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 8px;
+}
+
+.pc-graph__details-head h4 {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.pc-graph__dl {
+  display: grid;
+  gap: 5px;
+}
+
+.pc-graph__dl > div {
+  display: grid;
+  grid-template-columns: minmax(110px, 170px) minmax(0, 1fr);
+  gap: 4px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.pc-graph__dl dt {
+  font-weight: 700;
+  color: var(--text-mute);
+}
+
+.pc-graph__dl dd {
+  min-width: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.pc-graph__row--selected {
+  background: var(--brand-bg);
+}
+
+.pc-graph__section {
+  display: grid;
+  gap: 8px;
+}
+
+.pc-graph__subtitle {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.pc-graph__groups,
+.pc-graph__manual {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pc-graph__groups li,
+.pc-graph__manual li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-soft);
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.pc-graph__group-conf {
+  font-size: 12px;
+  color: var(--text-mute);
+}
+
+.pc-graph__group-list {
+  flex: 1 1 100%;
+  font-size: 12.5px;
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+}
+
+.pc-graph__code {
+  flex: 1 1 100%;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-mute);
+  overflow-wrap: anywhere;
+}
+
+/* ═══════════ Мониторинг в карточке ═══════════ */
+.pc-monitor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.pc-monitor__text {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.pc-monitor__title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.pc-monitor__hint {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+.pc-monitor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pc-monitor .pc-actions__note {
+  margin-top: 8px;
+}
+
 @media (max-width: 760px) {
   .pc {
     padding: 20px 0 48px;
@@ -5738,6 +7306,26 @@ const GENERIC_SECTIONS = [
 
   .pc-cta h2 {
     font-size: 21px;
+  }
+}
+
+
+@media (max-width: 760px) {
+  .pc-actions__group {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pc-graph__dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pc-monitor {
+    padding: 12px;
+  }
+
+  .pc-monitor__actions {
+    width: 100%;
   }
 }
 

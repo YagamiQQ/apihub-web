@@ -213,6 +213,7 @@ const statusTitle = computed(() => {
 
         <NuxtLink to="/pricing" :aria-current="route.path === '/pricing' ? 'page' : undefined" :class="{ active: route.path === '/pricing' }">Цены</NuxtLink>
         <NuxtLink to="/faq" :aria-current="route.path === '/faq' ? 'page' : undefined" :class="{ active: route.path === '/faq' }">FAQ</NuxtLink>
+        <NuxtLink to="/monitoring" :aria-current="route.path === '/monitoring' ? 'page' : undefined" :class="{ active: route.path === '/monitoring' }">Мониторинг</NuxtLink>
         <NuxtLink v-if="isAdmin" to="/status" class="nav__status" :title="statusTitle">
           <span :class="statusDotClass" aria-hidden="true"></span>
           <span class="visually-hidden">{{ statusTitle }}.</span>
@@ -303,6 +304,7 @@ const statusTitle = computed(() => {
 
             <NuxtLink to="/pricing" class="drawer__link drawer__link--top" @click="menuOpen = false">Цены</NuxtLink>
             <NuxtLink to="/faq" class="drawer__link drawer__link--top" @click="menuOpen = false">FAQ</NuxtLink>
+            <NuxtLink to="/monitoring" class="drawer__link drawer__link--top" @click="menuOpen = false">Мониторинг</NuxtLink>
             <NuxtLink v-if="isAdmin" to="/status" class="drawer__link drawer__link--top" @click="menuOpen = false">Статус сервисов</NuxtLink>
 
             <div class="drawer__actions">

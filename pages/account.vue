@@ -306,7 +306,10 @@ const chartData = computed(() => {
 <template>
   <section class="account">
     <div class="container">
-      <h1 class="account__title">Личный кабинет</h1>
+      <div class="account__head">
+        <h1 class="account__title">Личный кабинет</h1>
+        <NuxtLink to="/monitoring" class="btn btn--ghost btn--sm-cta">Мониторинг организаций</NuxtLink>
+      </div>
 
       <!-- ══════════ TAB NAVIGATION ══════════ -->
       <div class="acctabs">
@@ -782,6 +785,14 @@ const chartData = computed(() => {
 /* ══════ ACCOUNT SHELL ══════ */
 .account {
   padding: 40px 0 80px;
+}
+
+.account__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 /* ══════ TAB NAVIGATION ══════ */
