@@ -338,7 +338,7 @@ onMounted(async () => {
         </p>
         <div class="mon-state__actions">
           <button type="button" class="mon-btn mon-btn--primary" @click="openLogin">Войти</button>
-          <NuxtLink to="/products/party-check" class="mon-btn mon-btn--secondary">Проверить контрагента</NuxtLink>
+          <NuxtLink to="/#ls-title" class="mon-btn mon-btn--secondary">Проверить контрагента</NuxtLink>
         </div>
       </div>
 
@@ -359,7 +359,7 @@ onMounted(async () => {
         </p>
         <div class="mon-state__actions">
           <NuxtLink to="/pricing#pro" class="mon-btn mon-btn--primary">Открыть тарифы PRO</NuxtLink>
-          <NuxtLink to="/products/party-check" class="mon-btn mon-btn--secondary">К проверке контрагента</NuxtLink>
+          <NuxtLink to="/#ls-title" class="mon-btn mon-btn--secondary">К проверке контрагента</NuxtLink>
         </div>
       </div>
 
@@ -403,7 +403,7 @@ onMounted(async () => {
             мы будем отслеживать изменения организации.
           </p>
           <div class="mon-state__actions">
-            <NuxtLink to="/products/party-check" class="mon-btn mon-btn--primary">Проверить контрагента</NuxtLink>
+            <NuxtLink to="/#ls-title" class="mon-btn mon-btn--primary">Проверить контрагента</NuxtLink>
           </div>
         </div>
 
@@ -458,7 +458,7 @@ onMounted(async () => {
               </button>
               <NuxtLink
                 v-if="sub.inn"
-                :to="`/products/party-check?inn=${encodeURIComponent(sub.inn)}`"
+                :to="`/party/${encodeURIComponent(sub.inn)}`"
                 class="mon-btn mon-btn--ghost mon-btn--sm"
               >Открыть карточку</NuxtLink>
               <button

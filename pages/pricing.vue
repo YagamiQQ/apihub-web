@@ -269,13 +269,13 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
             <div class="tier__cta">
               <NuxtLink
                 v-if="t.kind === 'free'"
-                to="/products/party-check"
+                to="/#ls-title"
                 class="tier__btn tier__btn--secondary"
               >Проверить бесплатно</NuxtLink>
 
               <NuxtLink
                 v-else-if="t.kind === 'payg'"
-                to="/products/party-check"
+                to="/#ls-title"
                 class="tier__btn tier__btn--primary"
               >Проверить за 15 ₽</NuxtLink>
 

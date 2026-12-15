@@ -4,7 +4,7 @@ const { openLogin, openSignup } = useAuthModal()
 const route = useRoute()
 
 const navItems = [
-  { label: 'Проверка контрагента', to: '/products/party-check', icon: 'i-lucide-shield-check', match: ['/products/party-check', '/products/find-party', '/party'] },
+  { label: 'Проверка контрагента', to: '/#ls-title', icon: 'i-lucide-shield-check', match: ['/', '/products/party-check', '/products/find-party', '/party'] },
   { label: 'Тарифы', to: '/pricing', icon: 'i-lucide-receipt-text', match: ['/pricing'] },
   { label: 'API/Документация', to: '/docs/find-party', icon: 'i-lucide-book-open', match: ['/docs'] },
 ]
@@ -13,7 +13,6 @@ const drawerItems = [
   { ...navItems[0], num: '01' },
   { ...navItems[1], num: '02' },
   { ...navItems[2], num: '03' },
-  { label: 'Проверить компанию', to: '/#ls-title', icon: 'i-lucide-search', num: '04' },
 ]
 
 function isActive(item: { match?: string[] }) {

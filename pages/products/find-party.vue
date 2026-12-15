@@ -152,10 +152,9 @@ function formatEmployees(value: number | null): string {
   return value === null ? '—' : value.toLocaleString('ru-RU')
 }
 
-/** Ссылка на проверку контрагента; для демо-карточки открывает демо-профиль. */
+/** Ссылка на карточку/отчёт проверки контрагента. */
 function checkUrl(company: CompanyCard): string {
-  const base = `/products/party-check?inn=${encodeURIComponent(company.inn)}`
-  return isDemo.value ? `${base}&demo=clean` : base
+  return `/party/${encodeURIComponent(company.inn)}`
 }
 
 function isRegistryId(value: string): boolean {
