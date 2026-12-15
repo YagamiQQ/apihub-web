@@ -108,7 +108,7 @@ const overallState = computed(() =>
             {{ block.label }}
           </h3>
           <StatusBadge
-            v-if="blocks.length > 1"
+            v-if="blocks.length > 1 && block.state !== overallState"
             :label="stateBadgeLabel(block.state)"
             :tone="stateTone(block.state)"
           />
