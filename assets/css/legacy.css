@@ -774,7 +774,7 @@ section {
 
 /* ====================== FORM INPUTS ====================== */
 /* Applies to plain <input> elements ONLY — UInput (.border-0) and auth modal (.auth-input) are excluded */
-input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=reset]):not([type=range]):not([type=file]):not(.border-0):not(.auth-input):not(.sg-input):not(.sg-bar__input):not(.sp-field__input),
+input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=reset]):not([type=range]):not([type=file]):not(.border-0):not(.auth-input):not(.sg-input):not(.sg-bar__input):not(.sp-field__input):not(.pc-input),
 select,
 textarea {
   width: 100%;
@@ -794,7 +794,7 @@ textarea {
   box-sizing: border-box;
 }
 
-input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=reset]):not([type=range]):not([type=file]):not(.border-0):not(.auth-input):not(.sg-input):not(.sg-bar__input):not(.sp-field__input):focus,
+input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=reset]):not([type=range]):not([type=file]):not(.border-0):not(.auth-input):not(.sg-input):not(.sg-bar__input):not(.sp-field__input):not(.pc-input):focus,
 select:focus,
 textarea:focus {
   border-color: var(--brand);

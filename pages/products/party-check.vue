@@ -9735,4 +9735,94 @@ const GENERIC_SECTIONS = [
   }
 }
 
+
+/* ═══════════ 7.2 — фикс приёмки: input 56px/18px, touch-targets ≥44px, sr-only h1 ═══════════ */
+.pc-input {
+  height: 56px;
+  padding: 0 44px 0 18px;
+  font-size: 18px;
+  line-height: 1.4;
+  border-radius: 12px;
+}
+
+.pc--has-result .pc-hero {
+  display: block !important;
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  clip: auto !important;
+  clip-path: none !important;
+  white-space: normal !important;
+  border: 0 !important;
+}
+
+.pc--has-result .pc-hero__eyebrow,
+.pc--has-result .pc-hero__lead {
+  display: none !important;
+}
+
+.pc--has-result .pc-hero__title {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.pc-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  line-height: 1.3;
+  border-radius: 8px;
+}
+
+.pc-more-btn {
+  padding: 0 14px;
+}
+
+.pc-details summary,
+.pc-sources summary,
+.pc-completeness__missing summary,
+.pc-unavailable summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.pc-graph__type {
+  min-height: 44px;
+  padding: 4px 0;
+}
+
+@media (max-width: 1023px) {
+  .pc-nav__link {
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+}
+
+@media (max-width: 760px) {
+  .pc-input {
+    height: 56px;
+    padding: 0 44px 0 16px;
+    font-size: 18px;
+  }
+
+  .pc--has-result .pc-hero {
+    display: block !important;
+  }
+}
+
 </style>
