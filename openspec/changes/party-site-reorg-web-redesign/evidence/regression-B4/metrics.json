@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T17:26:27.356Z",
+  "generatedAt": "2026-12-15T17:47:32.325Z",
   "base": "http://127.0.0.1:3101",
   "metrics": [
     {
@@ -120,7 +120,7 @@
           "id": "relations",
           "state": "Нет данных",
           "tables": 0,
-          "charts": 0,
+          "charts": 1,
           "sourceLinks": 0,
           "sources": 1
         },
@@ -142,7 +142,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0.00023,
-      "bodyTextLength": 9862
+      "bodyTextLength": 9901
     },
     {
       "state": "loss-finance",
@@ -262,7 +262,7 @@
           "id": "relations",
           "state": "Нет данных",
           "tables": 0,
-          "charts": 0,
+          "charts": 1,
           "sourceLinks": 0,
           "sources": 1
         },
@@ -284,7 +284,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0.00023,
-      "bodyTextLength": 9638
+      "bodyTextLength": 9658
     },
     {
       "state": "free-locked",
@@ -425,8 +425,8 @@
       },
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00022,
-      "bodyTextLength": 8313
+      "cls": 0.00023,
+      "bodyTextLength": 8072
     },
     {
       "state": "source-unavailable",
@@ -546,7 +546,7 @@
           "id": "relations",
           "state": "Нет данных",
           "tables": 0,
-          "charts": 0,
+          "charts": 1,
           "sourceLinks": 0,
           "sources": 1
         },
@@ -567,8 +567,8 @@
       },
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00021,
-      "bodyTextLength": 8604
+      "cls": 0.00023,
+      "bodyTextLength": 8699
     },
     {
       "state": "no-data",
@@ -688,7 +688,7 @@
           "id": "relations",
           "state": "Нет данных",
           "tables": 0,
-          "charts": 0,
+          "charts": 1,
           "sourceLinks": 0,
           "sources": 1
         },
@@ -710,7 +710,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0.00023,
-      "bodyTextLength": 8396
+      "bodyTextLength": 8493
     },
     {
       "state": "high-risk",
@@ -830,7 +830,7 @@
           "id": "relations",
           "state": "Нет данных",
           "tables": 0,
-          "charts": 0,
+          "charts": 1,
           "sourceLinks": 0,
           "sources": 1
         },
@@ -852,7 +852,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0.00023,
-      "bodyTextLength": 9632
+      "bodyTextLength": 9681
     },
     {
       "state": "full-pro",
@@ -972,7 +972,7 @@
           "id": "relations",
           "state": "Нет данных",
           "tables": 0,
-          "charts": 0,
+          "charts": 1,
           "sourceLinks": 0,
           "sources": 1
         },
@@ -994,7 +994,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 9862
+      "bodyTextLength": 9901
     },
     {
       "state": "loss-finance",
@@ -1114,7 +1114,7 @@
           "id": "relations",
           "state": "Нет данных",
           "tables": 0,
-          "charts": 0,
+          "charts": 1,
           "sourceLinks": 0,
           "sources": 1
         },
@@ -1136,7 +1136,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 9638
+      "bodyTextLength": 9658
     },
     {
       "state": "free-locked",
@@ -1278,7 +1278,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 8313
+      "bodyTextLength": 8072
     },
     {
       "state": "source-unavailable",
@@ -1398,7 +1398,7 @@
           "id": "relations",
           "state": "Нет данных",
           "tables": 0,
-          "charts": 0,
+          "charts": 1,
           "sourceLinks": 0,
           "sources": 1
         },
@@ -1420,7 +1420,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 8604
+      "bodyTextLength": 8699
     },
     {
       "state": "no-data",
@@ -1540,7 +1540,7 @@
           "id": "relations",
           "state": "Нет данных",
           "tables": 0,
-          "charts": 0,
+          "charts": 1,
           "sourceLinks": 0,
           "sources": 1
         },
@@ -1562,7 +1562,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 8396
+      "bodyTextLength": 8493
     },
     {
       "state": "high-risk",
@@ -1682,7 +1682,7 @@
           "id": "relations",
           "state": "Нет данных",
           "tables": 0,
-          "charts": 0,
+          "charts": 1,
           "sourceLinks": 0,
           "sources": 1
         },
@@ -1704,7 +1704,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 9632
+      "bodyTextLength": 9681
     },
     {
       "state": "full-pro",
@@ -1824,7 +1824,7 @@
           "id": "relations",
           "state": "Нет данных",
           "tables": 0,
-          "charts": 0,
+          "charts": 1,
           "sourceLinks": 0,
           "sources": 1
         },
@@ -1846,7 +1846,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 9862
+      "bodyTextLength": 9901
     },
     {
       "state": "loss-finance",
@@ -1966,7 +1966,7 @@
           "id": "relations",
           "state": "Нет данных",
           "tables": 0,
-          "charts": 0,
+          "charts": 1,
           "sourceLinks": 0,
           "sources": 1
         },
@@ -1988,7 +1988,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 9638
+      "bodyTextLength": 9658
     },
     {
       "state": "free-locked",
@@ -2130,7 +2130,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 8313
+      "bodyTextLength": 8072
     },
     {
       "state": "source-unavailable",
@@ -2250,7 +2250,7 @@
           "id": "relations",
           "state": "Нет данных",
           "tables": 0,
-          "charts": 0,
+          "charts": 1,
           "sourceLinks": 0,
           "sources": 1
         },
@@ -2272,7 +2272,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 8604
+      "bodyTextLength": 8699
     },
     {
       "state": "no-data",
@@ -2392,7 +2392,7 @@
           "id": "relations",
           "state": "Нет данных",
           "tables": 0,
-          "charts": 0,
+          "charts": 1,
           "sourceLinks": 0,
           "sources": 1
         },
@@ -2414,7 +2414,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 8396
+      "bodyTextLength": 8493
     },
     {
       "state": "high-risk",
@@ -2534,7 +2534,7 @@
           "id": "relations",
           "state": "Нет данных",
           "tables": 0,
-          "charts": 0,
+          "charts": 1,
           "sourceLinks": 0,
           "sources": 1
         },
@@ -2556,7 +2556,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 9632
+      "bodyTextLength": 9681
     }
   ],
   "checks": {

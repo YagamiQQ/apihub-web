@@ -315,8 +315,16 @@ const keyFacts = computed<KeyFact[]>(() => {
     } else if (state === 'no-data') {
       fact.value = 'Нет данных'
     } else {
-      fact.value = mspLabel.value
-      fact.caption = props.report.identity.is_msp ? 'Признак субъекта МСП' : 'Организация не включена в реестр МСП'
+      if (props.report.identity.is_msp) {
+        fact.value = 'В реестре МСП'
+        const category = props.report.identity.msp_category
+          ? MSP_CATEGORY_LABELS[props.report.identity.msp_category] ?? props.report.identity.msp_category
+          : ''
+        fact.caption = category || 'Признак субъекта МСП'
+      } else {
+        fact.value = 'Не входит в МСП'
+        fact.caption = 'Организация не включена в реестр МСП'
+      }
     }
     facts.push(fact)
   }
@@ -326,6 +334,31 @@ const keyFacts = computed<KeyFact[]>(() => {
 
 function sourceLabelOrEmpty(source?: string | null): string {
   return source ? sourceLabel(source) : ''
+}
+
+const FACT_SOURCE_LABELS: Record<string, string> = {
+  egrul: 'ЕГРЮЛ',
+  bfo: 'ГИР БО',
+  kad: 'КАД',
+  msp: 'МСП',
+  fssp: 'ФССП',
+  fedresurs: 'Федресурс',
+  rules: 'Правила',
+  erp: 'ЕРП',
+  eis: 'ЕИС',
+  rnp: 'РНП',
+  cbr: 'ЦБ РФ',
+  licenses: 'Лицензии',
+  rosstat: 'Росстат',
+  registries: 'Реестры',
+  paytax: 'ФНС',
+  sshr: 'Росстат',
+  debtam: 'ФНС',
+}
+
+function factSourceLabel(source?: string | null): string {
+  if (!source) return ''
+  return FACT_SOURCE_LABELS[source.toLowerCase()] || sourceLabel(source)
 }
 
 function evidenceText(evidence: unknown): string {
@@ -470,7 +503,7 @@ function evidenceText(evidence: unknown): string {
             />
             <SourceBadge
               v-if="fact.section?.source"
-              :source="sourceLabelOrEmpty(fact.section.source)"
+              :source="factSourceLabel(fact.section.source)"
               :updated-at="fact.section.updated_at"
               :as-of="fact.section.as_of"
               :available="fact.section.available !== false"
@@ -673,7 +706,10 @@ function evidenceText(evidence: unknown): string {
 .pr-fact--unavailable .pr-fact__value { color: var(--bad); }
 .pr-fact--pro .pr-fact__value { color: var(--brass); }
 .pr-fact__caption { margin: 0; color: var(--text-soft); font-size: 11px; line-height: 1.4; }
-.pr-fact__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-top: auto; padding-top: 5px; }
+.pr-fact__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-top: auto; padding-top: 5px; }
+.pr-fact :deep(.ds-source) { font-size: 9px; line-height: 1.4; gap: 1px 4px; }
+.pr-fact :deep(.ds-source__name) { gap: 3px; }
+.pr-fact :deep(.ds-source__dot) { width: 3px; height: 3px; }
 
 .pr-hero__actions { grid-area: actions; display: flex; flex-direction: column; gap: 5px; padding: 8px 20px 14px; }
 .pr-hero__action-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

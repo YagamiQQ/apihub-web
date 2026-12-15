@@ -134,19 +134,19 @@ async function collectMetrics(page, slug, vpName) {
         headerHeight: Math.round(document.querySelector('header')?.getBoundingClientRect().height || 0),
         verdictText: (document.querySelector('.pr-verdict')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120),
       } : null,
-      graph: document.querySelector('.prg') ? {
-        nodes: document.querySelectorAll('.prg__node').length,
-        edges: document.querySelectorAll('.prg__edge').length,
-        legend: document.querySelectorAll('.prg__legend li').length,
-        edgeAnimation: getComputedStyle(document.querySelector('.prg__edge')).animationName,
-        pulseAnimation: getComputedStyle(document.querySelector('.prg__node-pulse')).animationName,
-      } : (document.querySelector('.ls-graph .prg') ? {
-        nodes: document.querySelectorAll('.ls-graph .prg__node').length,
-        edges: document.querySelectorAll('.ls-graph .prg__edge').length,
-        legend: document.querySelectorAll('.ls-graph .prg__legend li').length,
-        edgeAnimation: getComputedStyle(document.querySelector('.ls-graph .prg__edge')).animationName,
-        pulseAnimation: getComputedStyle(document.querySelector('.ls-graph .prg__node-pulse')).animationName,
-      } : null),
+      graph: (() => {
+        const scope = document.querySelector('.ls-graph .prg') || document.querySelector('.prg')
+        if (!scope) return null
+        const edge = scope.querySelector('.prg__edge')
+        const pulse = scope.querySelector('.prg__node-pulse')
+        return {
+          nodes: scope.querySelectorAll('.prg__node').length,
+          edges: scope.querySelectorAll('.prg__edge').length,
+          legend: scope.querySelectorAll('.prg__legend li').length,
+          edgeAnimation: edge ? getComputedStyle(edge).animationName : 'none',
+          pulseAnimation: pulse ? getComputedStyle(pulse).animationName : 'none',
+        }
+      })(),
     }
   }, { slug, vpName })
 }

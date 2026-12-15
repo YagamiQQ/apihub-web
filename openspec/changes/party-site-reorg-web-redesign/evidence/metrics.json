@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:3101",
-  "generatedAt": "2026-12-15T17:27:28.214Z",
+  "generatedAt": "2026-12-15T17:46:00.953Z",
   "axe": [
     {
       "slug": "home",
@@ -262,11 +262,17 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 584,
+        "navTop": 576,
         "headerHeight": 64,
         "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
       },
-      "graph": null
+      "graph": {
+        "nodes": 0,
+        "edges": 0,
+        "legend": 0,
+        "edgeAnimation": "none",
+        "pulseAnimation": "none"
+      }
     },
     {
       "slug": "report-free",
@@ -294,7 +300,7 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 609,
+        "navTop": 601,
         "headerHeight": 64,
         "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
       },
@@ -326,11 +332,17 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 622,
+        "navTop": 600,
         "headerHeight": 64,
         "verdictText": "Вердикт рискаНизкий риск · 72 Факторов риска: 1 · оценка LOWНизкийБухгалтерская отчётность в ГИР БО не найденаБухгалтерс"
       },
-      "graph": null
+      "graph": {
+        "nodes": 0,
+        "edges": 0,
+        "legend": 0,
+        "edgeAnimation": "none",
+        "pulseAnimation": "none"
+      }
     },
     {
       "slug": "report-unavailable",
@@ -358,11 +370,17 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 654,
+        "navTop": 602,
         "headerHeight": 64,
         "verdictText": "Вердикт рискаНедостаточно данных Факторов риска: 1 · оценка UNKNOWNНизкийИсточник БФО временно недоступен; данные о фина"
       },
-      "graph": null
+      "graph": {
+        "nodes": 0,
+        "edges": 0,
+        "legend": 0,
+        "edgeAnimation": "none",
+        "pulseAnimation": "none"
+      }
     },
     {
       "slug": "report-relations",
@@ -390,7 +408,7 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 584,
+        "navTop": 576,
         "headerHeight": 64,
         "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
       },
@@ -492,11 +510,17 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 898,
+        "navTop": 826,
         "headerHeight": 64,
         "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
       },
-      "graph": null
+      "graph": {
+        "nodes": 0,
+        "edges": 0,
+        "legend": 0,
+        "edgeAnimation": "none",
+        "pulseAnimation": "none"
+      }
     },
     {
       "slug": "report-free",
@@ -524,7 +548,7 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 925,
+        "navTop": 859,
         "headerHeight": 64,
         "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
       },
@@ -556,11 +580,17 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 939,
+        "navTop": 866,
         "headerHeight": 64,
         "verdictText": "Вердикт рискаНизкий риск · 72 Факторов риска: 1 · оценка LOWНизкийБухгалтерская отчётность в ГИР БО не найденаБухгалтерс"
       },
-      "graph": null
+      "graph": {
+        "nodes": 0,
+        "edges": 0,
+        "legend": 0,
+        "edgeAnimation": "none",
+        "pulseAnimation": "none"
+      }
     },
     {
       "slug": "report-unavailable",
@@ -588,11 +618,17 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 955,
+        "navTop": 855,
         "headerHeight": 64,
         "verdictText": "Вердикт рискаНедостаточно данных Факторов риска: 1 · оценка UNKNOWNНизкийИсточник БФО временно недоступен; данные о фина"
       },
-      "graph": null
+      "graph": {
+        "nodes": 0,
+        "edges": 0,
+        "legend": 0,
+        "edgeAnimation": "none",
+        "pulseAnimation": "none"
+      }
     },
     {
       "slug": "report-relations",
@@ -620,7 +656,7 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 898,
+        "navTop": 826,
         "headerHeight": 64,
         "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
       },
@@ -722,11 +758,17 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 1321,
+        "navTop": 1283,
         "headerHeight": 64,
         "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
       },
-      "graph": null
+      "graph": {
+        "nodes": 0,
+        "edges": 0,
+        "legend": 0,
+        "edgeAnimation": "none",
+        "pulseAnimation": "none"
+      }
     },
     {
       "slug": "report-free",
@@ -754,7 +796,7 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 1360,
+        "navTop": 1247,
         "headerHeight": 64,
         "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
       },
@@ -786,11 +828,17 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 1346,
+        "navTop": 1284,
         "headerHeight": 64,
         "verdictText": "Вердикт рискаНизкий риск · 72 Факторов риска: 1 · оценка LOWНизкийБухгалтерская отчётность в ГИР БО не найденаБухгалтерс"
       },
-      "graph": null
+      "graph": {
+        "nodes": 0,
+        "edges": 0,
+        "legend": 0,
+        "edgeAnimation": "none",
+        "pulseAnimation": "none"
+      }
     },
     {
       "slug": "report-unavailable",
@@ -818,11 +866,17 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 1400,
+        "navTop": 1350,
         "headerHeight": 64,
         "verdictText": "Вердикт рискаНедостаточно данных Факторов риска: 1 · оценка UNKNOWNНизкийИсточник БФО временно недоступен; данные о фина"
       },
-      "graph": null
+      "graph": {
+        "nodes": 0,
+        "edges": 0,
+        "legend": 0,
+        "edgeAnimation": "none",
+        "pulseAnimation": "none"
+      }
     },
     {
       "slug": "report-relations",
@@ -850,7 +904,7 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 1321,
+        "navTop": 1283,
         "headerHeight": 64,
         "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
       },
@@ -907,7 +961,7 @@
         "edgeAnimation": "prg-flow-c8e18998",
         "pulseAnimation": "prg-pulse-c8e18998",
         "nodeAnimation": "prg-bob-c8e18998",
-        "edgeDashOffset": "-2.65546px"
+        "edgeDashOffset": "-2.34371px"
       },
       "reduce": {
         "nodes": 5,

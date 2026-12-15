@@ -132,15 +132,11 @@ onBeforeUnmount(() => {
 .pr-nav__list {
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
   gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
 }
 .pr-nav__item { flex: none; min-width: 0; }
 .pr-nav__link {
@@ -192,6 +188,7 @@ onBeforeUnmount(() => {
 
 @media (max-width: 960px) {
   .pr-nav { margin: 0; padding: 5px 6px; border-radius: var(--radius-md); }
+  .pr-nav__list { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
   .pr-nav__link { min-height: 44px; padding: 0 10px; }
   .pr-nav__label { font-size: 12px; }
 }

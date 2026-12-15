@@ -73,7 +73,10 @@ const revenuePoints = computed(() => chartPoints('revenue'))
 const profitPoints = computed(() => chartPoints('profit'))
 const debtPoints = computed(() => chartPoints('debt'))
 
-const sourceText = computed(() => sourceLabel(props.section.source || 'bfo'))
+const sourceText = computed(() => {
+  const raw = props.section.source || 'bfo'
+  return raw.toLowerCase() === 'bfo' ? 'ГИР БО' : sourceLabel(raw)
+})
 const sourceDate = computed(() => {
   if (props.section.as_of) return `на дату ${formatDateRu(props.section.as_of)}`
   if (props.section.updated_at) return `обновлено ${formatDateRu(props.section.updated_at)}`
@@ -168,6 +171,8 @@ const sourceDate = computed(() => {
 .pfs__charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; min-width: 0; }
 .pfs__note { margin: 0; color: var(--text-mute); font-size: 11.5px; line-height: 1.5; max-width: 92ch; }
 .pfs :deep(th[scope="row"]) { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pfs :deep(.b4-table) { min-width: 620px; }
+.pfs :deep(.b4-table) { min-width: 680px; }
+.pfs :deep(.b4-table td:last-child) { white-space: nowrap; }
+.pfs :deep(.b4-table th[scope="row"]) { white-space: nowrap; }
 @media (max-width: 720px) { .pfs__charts { grid-template-columns: minmax(0, 1fr); } }
 </style>

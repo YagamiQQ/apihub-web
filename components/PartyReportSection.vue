@@ -126,6 +126,13 @@ const overallState = computed(() =>
           />
         </template>
 
+        <template v-else-if="block.key === 'relations' && block.section">
+          <PartyRelationsSection
+            :section="block.section"
+            :report="props.report"
+          />
+        </template>
+
         <template v-else-if="block.state === 'no-data'">
           <PartyNoDataNote
             text="Нет данных"
