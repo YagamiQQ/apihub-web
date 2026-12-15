@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 490 500" fill="none">
+  <!-- тень -->
+  <ellipse cx="310" cy="430" rx="170" ry="28" fill="#1F2937" opacity="0.08"/>
+  <!-- ноутбук (наклон) -->
+  <g transform="rotate(-8 310 240)">
+    <rect x="128" y="46" width="340" height="248" rx="16" fill="#1F2937" opacity="0.10"/>
+    <rect x="120" y="34" width="340" height="248" rx="16" fill="#1F2937"/>
+    <rect x="132" y="46" width="316" height="224" rx="8" fill="#FFFFFF"/>
+    <!-- сайдбар -->
+    <rect x="132" y="46" width="62" height="224" rx="8" fill="#143B8F"/>
+    <rect x="146" y="64" width="34" height="7" rx="3.5" fill="#FFFFFF" opacity="0.9"/>
+    <rect x="146" y="90" width="28" height="5" rx="2.5" fill="#86AEFF"/>
+    <rect x="146" y="106" width="34" height="5" rx="2.5" fill="#86AEFF" opacity="0.65"/>
+    <rect x="146" y="122" width="24" height="5" rx="2.5" fill="#86AEFF" opacity="0.65"/>
+    <rect x="146" y="138" width="30" height="5" rx="2.5" fill="#86AEFF" opacity="0.65"/>
+    <rect x="146" y="240" width="34" height="16" rx="4" fill="#245FD8"/>
+    <!-- верхняя панель -->
+    <rect x="208" y="60" width="104" height="8" rx="4" fill="#1F2937"/>
+    <rect x="376" y="56" width="56" height="18" rx="9" fill="#EAF1FF"/>
+    <rect x="388" y="62" width="32" height="5" rx="2.5" fill="#245FD8"/>
+    <!-- KPI -->
+    <rect x="208" y="84" width="68" height="42" rx="6" fill="#F5F8FB" stroke="#E4EAF2"/>
+    <rect x="218" y="94" width="26" height="4" rx="2" fill="#7B8A9E"/>
+    <rect x="218" y="105" width="40" height="7" rx="3" fill="#245FD8"/>
+    <rect x="286" y="84" width="68" height="42" rx="6" fill="#F5F8FB" stroke="#E4EAF2"/>
+    <rect x="296" y="94" width="26" height="4" rx="2" fill="#7B8A9E"/>
+    <rect x="296" y="105" width="34" height="7" rx="3" fill="#0E7C86"/>
+    <rect x="364" y="84" width="68" height="42" rx="6" fill="#F5F8FB" stroke="#E4EAF2"/>
+    <rect x="374" y="94" width="26" height="4" rx="2" fill="#7B8A9E"/>
+    <rect x="374" y="105" width="38" height="7" rx="3" fill="#143B8F"/>
+    <!-- график -->
+    <rect x="208" y="138" width="146" height="112" rx="8" fill="#F5F8FB" stroke="#E4EAF2"/>
+    <path d="M224 222 L250 196 L276 204 L302 170 L330 182 L342 156" stroke="#245FD8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="302" cy="170" r="4" fill="#FFFFFF" stroke="#245FD8" stroke-width="2.5"/>
+    <path d="M224 236 H338" stroke="#DCE4EF" stroke-width="1.5"/>
+    <rect x="226" y="208" width="10" height="22" rx="2" fill="#B9D0FF"/>
+    <rect x="248" y="196" width="10" height="34" rx="2" fill="#86AEFF"/>
+    <rect x="270" y="202" width="10" height="28" rx="2" fill="#B9D0FF"/>
+    <rect x="292" y="180" width="10" height="50" rx="2" fill="#245FD8"/>
+    <rect x="314" y="190" width="10" height="40" rx="2" fill="#86AEFF"/>
+    <!-- круговая диаграмма -->
+    <rect x="364" y="138" width="72" height="112" rx="8" fill="#F5F8FB" stroke="#E4EAF2"/>
+    <circle cx="400" cy="186" r="28" stroke="#E4EAF2" stroke-width="12"/>
+    <path d="M400 158 A28 28 0 0 1 426 196" stroke="#245FD8" stroke-width="12" stroke-linecap="round"/>
+    <path d="M426 196 A28 28 0 0 1 378 202" stroke="#F59E0B" stroke-width="12" stroke-linecap="round"/>
+    <rect x="384" y="228" width="34" height="5" rx="2.5" fill="#7B8A9E"/>
+  </g>
+  <!-- клавиатура/основание -->
+  <path d="M128 300 L420 266 L462 392 L108 434 Z" fill="#1F2937" opacity="0.10"/>
+  <path d="M120 292 L418 258 L458 382 L104 422 Z" fill="#E8EDF3" stroke="#D5DDE8" stroke-width="1.5"/>
+  <g fill="#F8FAFC" stroke="#D5DDE8" stroke-width="1">
+    <rect x="154" y="312" width="34" height="15" rx="3" transform="rotate(-6 154 312)"/>
+    <rect x="194" y="308" width="34" height="15" rx="3" transform="rotate(-6 194 308)"/>
+    <rect x="234" y="304" width="34" height="15" rx="3" transform="rotate(-6 234 304)"/>
+    <rect x="274" y="300" width="34" height="15" rx="3" transform="rotate(-6 274 300)"/>
+    <rect x="314" y="296" width="34" height="15" rx="3" transform="rotate(-6 314 296)"/>
+    <rect x="354" y="292" width="34" height="15" rx="3" transform="rotate(-6 354 292)"/>
+    <rect x="160" y="336" width="34" height="15" rx="3" transform="rotate(-6 160 336)"/>
+    <rect x="200" y="332" width="34" height="15" rx="3" transform="rotate(-6 200 332)"/>
+    <rect x="240" y="328" width="34" height="15" rx="3" transform="rotate(-6 240 328)"/>
+    <rect x="280" y="324" width="34" height="15" rx="3" transform="rotate(-6 280 324)"/>
+    <rect x="320" y="320" width="34" height="15" rx="3" transform="rotate(-6 320 320)"/>
+    <rect x="360" y="316" width="34" height="15" rx="3" transform="rotate(-6 360 316)"/>
+    <rect x="190" y="362" width="170" height="15" rx="3" transform="rotate(-6 190 362)"/>
+  </g>
+  <!-- блокнот -->
+  <g transform="rotate(6 400 430)">
+    <rect x="340" y="386" width="130" height="92" rx="8" fill="#1F2937" opacity="0.10"/>
+    <rect x="334" y="378" width="130" height="92" rx="8" fill="#FFFFFF" stroke="#D5DDE8" stroke-width="1.5"/>
+    <rect x="334" y="378" width="18" height="92" rx="6" fill="#245FD8"/>
+    <g fill="#C9D3E0">
+      <circle cx="343" cy="392" r="3"/>
+      <circle cx="343" cy="408" r="3"/>
+      <circle cx="343" cy="424" r="3"/>
+      <circle cx="343" cy="440" r="3"/>
+      <circle cx="343" cy="456" r="3"/>
+    </g>
+    <rect x="364" y="398" width="64" height="5" rx="2.5" fill="#7B8A9E"/>
+    <rect x="364" y="412" width="82" height="4" rx="2" fill="#DCE4EF"/>
+    <rect x="364" y="424" width="72" height="4" rx="2" fill="#DCE4EF"/>
+    <rect x="364" y="436" width="80" height="4" rx="2" fill="#DCE4EF"/>
+    <circle cx="438" cy="446" r="10" fill="#FFF3D9" stroke="#F0D08A"/>
+  </g>
+  <!-- кофе -->
+  <g>
+    <ellipse cx="72" cy="386" rx="42" ry="9" fill="#1F2937" opacity="0.10"/>
+    <path d="M32 328 H112 L104 384 H40 Z" fill="#FFFFFF" stroke="#D5DDE8" stroke-width="1.5"/>
+    <path d="M32 340 H112 L110 356 H34 Z" fill="#245FD8"/>
+    <path d="M110 344 C136 344 136 374 108 374" stroke="#D5DDE8" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="72" cy="328" rx="40" ry="8" fill="#8A4B00" opacity="0.85"/>
+    <ellipse cx="72" cy="327" rx="33" ry="6" fill="#B07A2A"/>
+  </g>
+  <!-- документ с графиком слева -->
+  <g transform="rotate(-12 80 190)">
+    <rect x="18" y="120" width="128" height="160" rx="8" fill="#1F2937" opacity="0.08"/>
+    <rect x="12" y="112" width="128" height="160" rx="8" fill="#FFFFFF" stroke="#D5DDE8" stroke-width="1.5"/>
+    <rect x="28" y="130" width="60" height="6" rx="3" fill="#245FD8"/>
+    <rect x="28" y="148" width="94" height="4" rx="2" fill="#DCE4EF"/>
+    <rect x="28" y="159" width="82" height="4" rx="2" fill="#DCE4EF"/>
+    <rect x="28" y="180" width="94" height="58" rx="5" fill="#F5F8FB"/>
+    <rect x="40" y="212" width="12" height="18" rx="2" fill="#B9D0FF"/>
+    <rect x="60" y="200" width="12" height="30" rx="2" fill="#86AEFF"/>
+    <rect x="80" y="190" width="12" height="40" rx="2" fill="#245FD8"/>
+    <rect x="28" y="250" width="64" height="5" rx="2.5" fill="#DCE4EF"/>
+  </g>
+</svg>
