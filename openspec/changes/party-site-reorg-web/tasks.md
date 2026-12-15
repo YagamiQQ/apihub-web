@@ -41,7 +41,7 @@
   источники. **Агент:** search-page-agent.
 - [x] B2.2 Интеграция с `/api/v1/party/search`, переход на отчёт, обработка
   медленного/пустого/ошибочного ответа. **Агент:** search-integration-agent.
-- [ ] B2-A Приёмка B2. **Агент:** acceptance-agent. **Критерии:** 8 e2e;
+- [x] B2-A Приёмка B2. **Агент:** acceptance-agent. **Критерии:** 8 e2e;
   axe 0 critical/serious; LCP ≤2,5 с; состояния корректны.
 
 ## B3 — обзор и каркас отчёта
