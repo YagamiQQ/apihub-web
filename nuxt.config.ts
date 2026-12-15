@@ -6,7 +6,6 @@ export default defineNuxtConfig({
 
   modules: [
     '@nuxt/ui',
-    '@nuxtjs/google-fonts',
   ],
 
   colorMode: {
@@ -29,23 +28,17 @@ export default defineNuxtConfig({
     },
   },
 
-  googleFonts: {
-    families: {
-      'Plus Jakarta Sans': [400, 500, 600, 700, 800],
-      'JetBrains Mono': [400, 500],
-    },
-    subsets: ['latin', 'latin-ext', 'cyrillic', 'cyrillic-ext'],
-    display: 'swap',
-  },
-
   app: {
     head: {
       htmlAttrs: { lang: 'ru' },
       title: 'ApiHub — проверка контрагентов по ИНН и ОГРН',
       meta: [
         { charset: 'utf-8' },
-        { name: 'viewport', content: 'width=device-width, initial-scale=1.0' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1.0, viewport-fit=cover' },
         { name: 'description', content: 'Проверка контрагентов по ИНН и ОГРН: реквизиты ЕГРЮЛ, риски, финансы и суды с указанием источника и даты. JSON API без SDK.' },
+        { name: 'theme-color', content: '#F5F7F3' },
+        { name: 'page-type', content: 'software' },
+        { name: 'site-kind', content: 'software' },
       ],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },

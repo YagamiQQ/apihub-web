@@ -1,0 +1,50 @@
+# Evidence: party-site-reorg-web-redesign
+# Worktree: /Users/bogdan/IdeaProjects/apihub-worktrees/web-redesign
+# Base: 8a18cc0 (B1–B4), branch party-site-reorg-web-redesign
+# Note: :3000 не использовался; мок на :4010, web на :3101.
+
+## Research скилами
+python3 /Users/bogdan/.agents/skills/ui-ux-pro-max/scripts/search.py "counterparty due diligence company registry report B2B legal data" --design-system -p "ApiHub" --density 6 --variance 4
+# -> Trust & Authority + Accessible & Ethical; navy #0F172A + blue #0369A1; EB Garamond/Lato
+# -> отклонено как generic/синий конкурентов; взяты только accessibility/прозрачные цены
+python3 /Users/bogdan/.agents/skills/ui-ux-pro-max/scripts/search.py "editorial dossier serif technical data table" --domain typography
+python3 /Users/bogdan/.agents/skills/ui-ux-pro-max/scripts/search.py "accessible data table filters pagination" --domain ux
+python3 /Users/bogdan/.agents/skills/ui-ux-pro-max/scripts/search.py "finance revenue trend accessible chart" --domain chart
+python3 /Users/bogdan/.agents/skills/ui-ux-pro-max/scripts/search.py "forest green graphite brass light neutral legal" --domain color
+# -> решения зафиксированы в ../design.md §1–2
+
+## Сборка и контракт
+GATEWAY_BASE=http://127.0.0.1:4010 API_BASE=http://127.0.0.1:4010 npm run build
+# -> Build complete!, exit 0
+PORT=4010 node scripts/party-mock.mjs
+PORT=3101 HOST=127.0.0.1 GATEWAY_BASE=http://127.0.0.1:4010 API_BASE=http://127.0.0.1:4010 node .output/server/index.mjs
+npm run validate:party-fixtures
+# -> OK: 43 checks passed (10 INN manifest, fixtures, free/PRO/limit/400/404/503, export, dictionaries, live mock)
+WEB_BASE=http://127.0.0.1:3101 npm run verify:party-web-mock
+# -> OK: 25 scenario checks passed via web proxy (contract fields strictly validated, 2915 assertions)
+
+## Собственный аудит редизайна (скриншоты/axe/overflow/консоль/шрифты/граф)
+WEB_BASE=http://127.0.0.1:3101 OUT_DIR=openspec/changes/party-site-reorg-web-redesign/evidence node scripts/party-site-reorg-redesign-audit.mjs
+# -> Axe checks: 21, serious/critical: 0
+# -> Overflow: none; Console errors: 0; external font requests: 0
+# -> Tokens: true, fonts: true, font families: true, app-frame: true
+# -> Free: true, pricing: true, drawer: true, report nav: true, graph: true, export controls: 0
+# -> REDESIGN_AUDIT_OK
+
+## Регресс B1–B4 (старые evidence не перезаписывались; вывод в regression-*)
+WEB_BASE=http://127.0.0.1:3101 OUT_DIR=openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1 node scripts/party-reorg-b1-audit.mjs
+# -> Axe checks: 24, serious/critical: 0; Overflow pages: none; Hidden product links: 0; drawer/keyboard ok
+WEB_BASE=http://127.0.0.1:3101 OUT_DIR=openspec/changes/party-site-reorg-web-redesign/evidence/regression-B2 node scripts/party-reorg-b2-audit.mjs
+# -> Axe checks: 27, serious/critical: 0; Overflow: none; E2E: 11/11 passed
+WEB_BASE=http://127.0.0.1:3101 OUT_DIR=openspec/changes/party-site-reorg-web-redesign/evidence/regression-B3 node scripts/party-reorg-b3-audit.mjs
+# -> Axe checks: 15, serious/critical: 0; Overflow: none; Export controls: 0, requests: 0; Max CLS: 0.00025; E2E: 9/9 passed
+WEB_BASE=http://127.0.0.1:3101 OUT_DIR=openspec/changes/party-site-reorg-web-redesign/evidence/regression-B4 node scripts/party-reorg-b4-audit.mjs
+# -> E2E: 8/8 passed; Axe checks: 18, serious/critical: 0; Overflow: none; Export controls: 0; Max CLS: 0.00025; AUDIT_OK
+
+## OpenSpec и гигиена
+openspec validate party-site-reorg-web-redesign --strict
+# -> Change 'party-site-reorg-web-redesign' is valid
+grep -rnE "#[0-9a-fA-F]{3,8}\b" pages components layouts utils
+# -> совпадений нет (exit 1)
+grep -rniE "#5b3e8c|#472f70|#352355|#e7dff1|#f5f1fa" assets/css pages components layouts
+# -> совпадений нет (старая plum-палитра удалена)

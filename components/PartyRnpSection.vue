@@ -85,10 +85,5 @@ const paged = computed(() => paginate(records.value, page.value, PAGE_SIZE))
 </template>
 
 <style scoped>
-.prp {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
+.prp { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 </style>

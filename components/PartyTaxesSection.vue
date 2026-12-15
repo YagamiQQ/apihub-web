@@ -131,17 +131,6 @@ const headcount = computed(() => {
 </template>
 
 <style scoped>
-.ptx {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-
-.ptx__note {
-  margin: 0;
-  color: var(--text-mute);
-  font-size: var(--text-xs);
-  line-height: 1.5;
-}
+.ptx { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ptx__note { margin: 0; color: var(--text-mute); font-size: 12px; line-height: 1.55; }
 </style>

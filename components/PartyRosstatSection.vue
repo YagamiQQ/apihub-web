@@ -55,52 +55,18 @@ const rows = computed(() => ROWS
 </template>
 
 <style scoped>
-.prs2 {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-
+.prs2 { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .prs2__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 0 20px;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0 22px;
   margin: 0;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
-
-.prs2__row {
-  min-width: 0;
-  padding: 7px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.prs2__row dt {
-  color: var(--text-mute);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-}
-
-.prs2__row dd {
-  margin: 2px 0 0;
-  color: var(--text);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
-}
-
-.prs2__name {
-  color: var(--text);
-}
-
-.prs2__note {
-  margin: 0;
-  color: var(--text-mute);
-  font-size: var(--text-xs);
-  line-height: 1.5;
-}
+.prs2__row { min-width: 0; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.prs2__row dt { color: var(--text-mute); font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.03em;  }
+.prs2__row dd { margin: 3px 0 0; color: var(--text); font-size: var(--text-sm); font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.prs2__name { color: var(--text); }
+.prs2__note { margin: 0; color: var(--text-mute); font-size: 12px; line-height: 1.55; }
 </style>

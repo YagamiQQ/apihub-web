@@ -1,109 +1,19 @@
 <script setup lang="ts">
-useHead({ title: 'Цены — APIHub' })
+useHead({
+  title: 'Тарифы на проверку контрагентов — ApiHub',
+  meta: [
+    {
+      name: 'description',
+      content: 'Тарифы ApiHub: бесплатная проверка компании, PRO Start и PRO Business с прозрачной ценой за месяц или год, разовая проверка за 15 ₽.',
+    },
+  ],
+})
 
 const { isAuth } = useAuth()
-const { openSignup } = useAuthModal()
-const { api }    = useApi()
-const toast      = useToast()
-const router     = useRouter()
+const { api } = useApi()
+const toast = useToast()
+const router = useRouter()
 
-// ─── Tier data ────────────────────────────────────────────────
-type FixedTier = {
-  kind: 'fixed'
-  name: string
-  priceYear: string
-  priceYearNum: number
-  priceMonth?: string
-  priceMonthNum?: number
-  highlight?: boolean
-  perDay: string
-  features: string[]
-}
-type SelectTier = {
-  kind: 'select'
-  name: string
-  features: string[]
-  options: { perDay: string; priceYear: string; priceYearNum: number }[]
-}
-
-const fixedTiers: FixedTier[] = [
-  {
-    kind: 'fixed',
-    name: 'Бесплатный',
-    priceYear: '0 ₽',
-    priceYearNum: 0,
-    perDay: '10 000',
-    features: [
-      'Проверка контрагентов по ИНН',
-      'Компания по ИНН: все поля',
-      'Реквизиты, риски и финансы',
-      'До 10 запросов в секунду',
-      'Без подписания бумаг',
-    ],
-  },
-  {
-    kind: 'fixed',
-    name: 'Лёгкий',
-    priceYear: '9 900 ₽',
-    priceYearNum: 9900,
-    priceMonth: '1 100 ₽',
-    priceMonthNum: 1100,
-    perDay: '50 000',
-    features: [
-      'Всё из «Бесплатного»',
-      'Без ограничения скорости',
-      'Расширенные поля компании',
-      'Приоритет поддержки',
-    ],
-  },
-  {
-    kind: 'fixed',
-    name: 'Расширенный',
-    priceYear: '19 900 ₽',
-    priceYearNum: 19900,
-    priceMonth: '1 990 ₽',
-    priceMonthNum: 1990,
-    highlight: true,
-    perDay: '100 000',
-    features: [
-      'Всё из «Лёгкого»',
-      'Все коды ОКВЭД, численность',
-      'Налоговый режим',
-      'Бухотчётность за последние годы',
-      'Мониторинг изменений',
-    ],
-  },
-]
-
-const maxTier: SelectTier = {
-  kind: 'select',
-  name: 'Максимальный',
-  features: [
-    'Всё из «Расширенного»',
-    '100 проверок PRO в месяц включено',
-    'Учредители и доли',
-    'Лицензии и реестр МСП',
-    'Аффилированные компании',
-    'Реестр банкротств',
-    'Приоритет в очереди',
-  ],
-  options: [
-    { perDay: '200 000',   priceYear: '39 900 ₽',  priceYearNum: 39900  },
-    { perDay: '300 000',   priceYear: '59 900 ₽',  priceYearNum: 59900  },
-    { perDay: '400 000',   priceYear: '79 900 ₽',  priceYearNum: 79900  },
-    { perDay: '500 000',   priceYear: '99 900 ₽',  priceYearNum: 99900  },
-    { perDay: '600 000',   priceYear: '119 900 ₽', priceYearNum: 119900 },
-    { perDay: '700 000',   priceYear: '139 900 ₽', priceYearNum: 139900 },
-    { perDay: '1 000 000', priceYear: '199 900 ₽', priceYearNum: 199900 },
-    { perDay: '2 000 000', priceYear: '399 900 ₽', priceYearNum: 399900 },
-    { perDay: '3 000 000', priceYear: '599 900 ₽', priceYearNum: 599900 },
-  ],
-}
-
-const selectedMaxIdx = ref(0)
-const selectedMax    = computed(() => maxTier.options[selectedMaxIdx.value])
-
-// ─── Проверка контрагента: free / PRO / PAYG ────────────────
 type ProTier = {
   kind: 'free' | 'paid' | 'payg'
   name: string
@@ -168,13 +78,13 @@ const proTiers: ProTier[] = [
       '500 PRO-проверок в месяц',
       'Overage 10 ₽ за проверку',
       'Приоритет в очереди',
-      'Выгрузки и мониторинг',
+      'Мониторинг и API',
     ],
   },
   {
     kind: 'payg',
-    name: 'Pay-as-you-go',
-    tagline: 'Разовая проверка без подписки',
+    name: 'Разовая проверка',
+    tagline: 'Одна проверка без подписки',
     price: '15 ₽',
     priceNote: '/ проверка',
     quota: 'Без минимального платежа',
@@ -194,23 +104,23 @@ const proCompare: Array<{ label: string; free: string; pro: string }> = [
   { label: 'Граф связей и аффилированность', free: '—', pro: 'Да' },
   { label: 'Суды, ФССП, банкротство', free: '—', pro: 'Да' },
   { label: 'Лицензии и контакты', free: '—', pro: 'Да' },
-  { label: 'Мониторинг изменений и выгрузки', free: '—', pro: 'Да' },
+  { label: 'Мониторинг изменений и API', free: '—', pro: 'Да' },
 ]
 
 // ─── Email-to-payment modal (не авторизован) ─────────────────
-const emailModal     = ref(false)
-const emailInput     = ref('')
-const emailSending   = ref(false)
-const emailError     = ref('')
+const emailModal = ref(false)
+const emailInput = ref('')
+const emailSending = ref(false)
+const emailError = ref('')
 
 interface PlanSelection { name: string; label: string; amount: number; period: 'year' | 'month' }
-const selectedPlan   = ref<PlanSelection | null>(null)
+const selectedPlan = ref<PlanSelection | null>(null)
 
 function openEmailModal(plan: PlanSelection) {
   selectedPlan.value = plan
-  emailInput.value   = ''
-  emailError.value   = ''
-  emailModal.value   = true
+  emailInput.value = ''
+  emailError.value = ''
+  emailModal.value = true
 }
 
 async function submitEmailModal() {
@@ -243,14 +153,13 @@ async function submitEmailModal() {
 }
 
 // ─── Invoice modal (авторизован, по счёту) ───────────────────
-const invoiceModal   = ref(false)
-const invoiceAmount  = ref(9900)
-const invoiceForm    = reactive({ orgName: '', inn: '', kpp: '', contact: '', phone: '', address: '' })
+const invoiceModal = ref(false)
+const invoiceAmount = ref(9900)
+const invoiceForm = reactive({ orgName: '', inn: '', kpp: '', contact: '', phone: '', address: '' })
 const invoiceSending = ref(false)
 
 function openInvoice(amount: number) {
   invoiceAmount.value = amount
-  // Предзаполнить из localStorage если есть
   const saved = localStorage.getItem('apihub:billing')
   if (saved) { try { Object.assign(invoiceForm, JSON.parse(saved)) } catch {} }
   invoiceModal.value = true
@@ -277,12 +186,10 @@ async function submitInvoice() {
   }
 }
 
-// ─── CTA handler ─────────────────────────────────────────────
 function buyPlan(name: string, period: 'year' | 'month', amount: number, label: string) {
   if (!isAuth.value) {
     openEmailModal({ name, label, amount, period })
   } else {
-    // Авторизован — в будущем настоящая оплата, пока уведомление
     toast.add({
       title: 'Оплата картой',
       description: 'Эквайринг в разработке. Вы можете оплатить по счёту.',
@@ -290,15 +197,6 @@ function buyPlan(name: string, period: 'year' | 'month', amount: number, label: 
       icon: 'i-lucide-credit-card',
     })
   }
-}
-
-function onPriceCta(tier: FixedTier | null, period: 'year' | 'month', amount: number) {
-  const tierName = tier?.name ?? 'Максимальный'
-  const label    = period === 'year'
-    ? (tier?.priceYear ?? selectedMax.value.priceYear) + ' / год'
-    : (tier?.priceMonth ?? '') + ' / мес'
-
-  buyPlan(tierName, period, amount, label)
 }
 
 function onProCta(tier: ProTier, period: 'year' | 'month') {
@@ -313,155 +211,36 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
   <section class="pricing-page">
     <div class="container">
       <header class="pricing-head">
-        <h1 class="pricing-head__title">Цены</h1>
+        <p class="pricing-kicker"><span aria-hidden="true" />Доступ к досье</p>
+        <h1 class="pricing-head__title">Тарифы</h1>
         <p class="pricing-head__lead">
-          Проверка контрагентов по ИНН и через API — по подписке с лимитом в день.
-          PRO-блоки подключаются отдельно или пакетом.
+          Одна понятная сетка: бесплатная базовая проверка, PRO для полного отчёта
+          и разовая проверка без подписки. Цена указана за период и единицу
+          измерения — без перечёркнутых скидок.
         </p>
       </header>
 
-      <!-- ══════ ПОДПИСКА ══════ -->
-      <section class="pricing-block">
-        <h2 class="block-label">Подписка</h2>
-        <p class="block-lead">
-          Включает <NuxtLink to="/products/party-check">проверку контрагентов</NuxtLink>
-          и доступ к API. Один общий лимит запросов в день.
-        </p>
-
-        <div class="tiers">
-          <!-- Фиксированные тарифы -->
-          <article
-            v-for="t in fixedTiers" :key="t.name"
-            class="tier"
-            :class="{ 'tier--highlight': t.highlight }"
-          >
-            <div class="tier__badges">
-              <span v-if="t.highlight" class="tier__badge tier__badge--rec">Рекомендуем</span>
-              <span v-else-if="isAuth && t.priceYearNum === 0" class="tier__badge tier__badge--own">Ваш тариф</span>
-            </div>
-
-            <div class="tier__head">
-              <h3 class="tier__name">{{ t.name }}</h3>
-              <p class="tier__price">
-                <span class="tier__price-num">{{ t.priceYear }}</span>
-                <span class="tier__price-period">{{ t.priceYearNum > 0 ? '/ год' : 'навсегда' }}</span>
-              </p>
-              <p class="tier__limit">
-                <strong>{{ t.perDay }}</strong>
-                <span>запросов в день</span>
-              </p>
-            </div>
-
-            <ul class="tier__features">
-              <li v-for="f in t.features" :key="f">
-                <span class="tier__check" aria-hidden="true">✓</span>
-                <span>{{ f }}</span>
-              </li>
-            </ul>
-
-            <div class="tier__cta">
-              <!-- Бесплатный: одна янтарная кнопка на странице -->
-              <template v-if="t.priceYearNum === 0">
-                <button
-                  v-if="!isAuth"
-                  type="button"
-                  class="tier__btn tier__btn--warm"
-                  @click="openSignup"
-                >Начать бесплатно</button>
-                <NuxtLink v-else to="/account" class="tier__btn tier__btn--ghost">
-                  Личный кабинет
-                </NuxtLink>
-              </template>
-
-              <!-- Платные: год — primary, месяц — вторичная -->
-              <template v-else>
-                <button
-                  type="button"
-                  class="tier__btn tier__btn--primary"
-                  :aria-label="'Оформить за год — тариф «' + t.name + '», ' + t.priceYear"
-                  @click="onPriceCta(t, 'year', t.priceYearNum)"
-                >Оформить за год</button>
-                <button
-                  v-if="t.priceMonth"
-                  type="button"
-                  class="tier__btn tier__btn--secondary"
-                  :aria-label="t.priceMonth + ' / мес — тариф «' + t.name + '», помесячная оплата'"
-                  @click="onPriceCta(t, 'month', t.priceMonthNum!)"
-                >{{ t.priceMonth }} / мес</button>
-                <button
-                  v-if="isAuth"
-                  type="button"
-                  class="tier__btn tier__btn--ghost"
-                  @click="openInvoice(t.priceYearNum)"
-                >По счёту</button>
-              </template>
-            </div>
-          </article>
-
-          <!-- Максимальный с селектором лимита -->
-          <article class="tier">
-            <div class="tier__badges">
-              <span class="tier__badge tier__badge--pro">100 проверок PRO включено</span>
-            </div>
-            <div class="tier__head">
-              <h3 class="tier__name">{{ maxTier.name }}</h3>
-              <p class="tier__price">
-                <span class="tier__price-num">{{ selectedMax.priceYear }}</span>
-                <span class="tier__price-period">/ год</span>
-              </p>
-              <div class="tier__control">
-                <label class="tier__control-label" for="max-quota">Лимит запросов в день</label>
-                <select id="max-quota" v-model="selectedMaxIdx" class="tier__select">
-                  <option v-for="(opt, i) in maxTier.options" :key="opt.perDay" :value="i">
-                    {{ opt.perDay }} — {{ opt.priceYear }} / год
-                  </option>
-                </select>
-              </div>
-            </div>
-
-            <ul class="tier__features">
-              <li v-for="f in maxTier.features" :key="f">
-                <span class="tier__check" aria-hidden="true">✓</span>
-                <span>{{ f }}</span>
-              </li>
-            </ul>
-
-            <div class="tier__cta">
-              <button
-                type="button"
-                class="tier__btn tier__btn--primary"
-                :aria-label="'Оформить за год — тариф «' + maxTier.name + '», ' + selectedMax.priceYear + ', ' + selectedMax.perDay + ' запросов в день'"
-                @click="onPriceCta(null, 'year', selectedMax.priceYearNum)"
-              >Оформить за год</button>
-              <button
-                v-if="isAuth"
-                type="button"
-                class="tier__btn tier__btn--ghost"
-                @click="openInvoice(selectedMax.priceYearNum)"
-              >По счёту</button>
-            </div>
-          </article>
+      <section id="pro" class="pricing-block pricing-pro" aria-labelledby="pricing-pro-title">
+        <div class="pricing-block__head">
+          <h2 id="pricing-pro-title" class="block-label">Проверка контрагента</h2>
+          <p class="block-lead">
+            Базовые данные доступны бесплатно и без входа. PRO-разделы — ЕГРЮЛ,
+            связи, суды, ФССП, банкротство, лицензии и контакты — открываются по
+            подписке PRO или разовой оплатой.
+          </p>
         </div>
-      </section>
-
-      <!-- ══════ ПРОВЕРКА КОНТРАГЕНТА ══════ -->
-      <section id="pro" class="pricing-block pricing-pro">
-        <h2 class="block-label">Проверка контрагента</h2>
-        <p class="block-lead">
-          Базовые данные доступны бесплатно и без входа (краткая карточка, МСП).
-          PRO-блоки — ЕГРЮЛ, связи, суды, ФССП, банкротство, лицензии и контакты —
-          подключаются по подписке PRO.
-        </p>
 
         <div class="tiers tiers--pro">
           <article
-            v-for="t in proTiers" :key="t.name"
+            v-for="t in proTiers"
+            :key="t.name"
             class="tier"
-            :class="{ 'tier--highlight': t.highlight }"
+            :class="{ 'tier--highlight': t.highlight, 'tier--free': t.kind === 'free' }"
           >
             <div class="tier__badges">
               <span v-if="t.highlight" class="tier__badge tier__badge--rec">Рекомендуем</span>
               <span v-else-if="t.kind === 'free'" class="tier__badge">Free</span>
+              <span v-else-if="t.kind === 'payg'" class="tier__badge tier__badge--payg">Без подписки</span>
               <span v-else class="tier__badge tier__badge--pro">PRO</span>
             </div>
 
@@ -472,14 +251,17 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
                 <span class="tier__price-num">{{ t.price }}</span>
                 <span class="tier__price-period">{{ t.priceNote }}</span>
               </p>
-              <p class="tier__limit">
-                <strong>{{ t.quota }}</strong>
+              <p v-if="t.kind === 'paid' && t.priceMonth" class="tier__price-alt">
+                Или {{ t.priceMonth }} при помесячной оплате
               </p>
+              <p class="tier__limit">{{ t.quota }}</p>
             </div>
 
             <ul class="tier__features">
               <li v-for="f in t.features" :key="f">
-                <span class="tier__check" aria-hidden="true">✓</span>
+                <span class="tier__check" aria-hidden="true">
+                  <svg viewBox="0 0 14 14" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5 5.5 10.5 11.5 3.5"/></svg>
+                </span>
                 <span>{{ f }}</span>
               </li>
             </ul>
@@ -501,6 +283,7 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
                 <button
                   type="button"
                   class="tier__btn tier__btn--primary"
+                  :class="{ 'tier__btn--highlight': t.highlight }"
                   :aria-label="'Оформить за год — тариф «' + t.name + '», ' + t.price"
                   @click="onProCta(t, 'year')"
                 >Оформить за год</button>
@@ -511,6 +294,12 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
                   :aria-label="t.priceMonth + ' — тариф «' + t.name + '», помесячная оплата'"
                   @click="onProCta(t, 'month')"
                 >{{ t.priceMonth }}</button>
+                <button
+                  v-if="isAuth"
+                  type="button"
+                  class="tier__btn tier__btn--ghost"
+                  @click="openInvoice(t.priceYearNum!)"
+                >По счёту</button>
               </template>
             </div>
           </article>
@@ -540,40 +329,12 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
         </div>
       </section>
 
-      <!-- ══════ PAY-AS-YOU-GO ══════ -->
-      <section class="pricing-block">
-        <h2 class="block-label">Pay-as-you-go</h2>
-        <p class="block-lead">
-          Не входят в подписку. Платите только за успешные запросы, без минимального платежа.
-        </p>
-
-        <div class="payg-grid">
-          <article id="email-company" class="payg-card">
-            <div class="payg-card__tile" aria-hidden="true">EM</div>
-            <div class="payg-card__body">
-              <h3 class="payg-card__name">Компания по email</h3>
-              <p class="payg-card__desc">Найти юрлицо по корпоративному адресу почты сотрудника</p>
-              <p class="payg-card__price">
-                <span class="payg-card__amount">5 ₽</span>
-                <span class="payg-card__unit">/ запрос</span>
-              </p>
-              <p class="payg-card__endpoint"><code>GET /v1/find-by-email</code></p>
-            </div>
-            <NuxtLink to="/products/email-company" class="payg-card__link">
-              Подробнее
-              <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h8M6 2l4 4-4 4"/></svg>
-            </NuxtLink>
-          </article>
-        </div>
-      </section>
-
-      <!-- Enterprise -->
-      <section class="enterprise">
+      <section class="enterprise" aria-labelledby="enterprise-title">
         <div class="enterprise__text">
-          <h2 class="enterprise__title">Корпоративный тариф</h2>
+          <p class="pricing-kicker"><span aria-hidden="true" />Для команд</p>
+          <h2 id="enterprise-title" class="enterprise__title">Корпоративный тариф</h2>
           <p class="enterprise__desc">
-            Свыше 3 млн запросов в сутки, SLA, on-premise, выделенный менеджер.
-            NDA подписываем по запросу.
+            Большие объёмы, SLA, on-premise, выделенный менеджер. NDA подписываем по запросу.
           </p>
         </div>
         <a href="mailto:support@apihub.ru" class="enterprise__link">Связаться</a>
@@ -589,13 +350,15 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
   <!-- ══════ EMAIL MODAL (не авторизован) ══════ -->
   <Teleport to="body">
     <div v-if="emailModal" class="pr-overlay" @click.self="emailModal = false">
-      <div class="pr-modal">
+      <div class="pr-modal" role="dialog" aria-modal="true" aria-labelledby="email-modal-title">
         <div class="pr-modal__head">
           <div>
             <p class="pr-modal__plan">{{ selectedPlan?.name }}</p>
-            <h2 class="pr-modal__title">{{ selectedPlan?.label }}</h2>
+            <h2 id="email-modal-title" class="pr-modal__title">{{ selectedPlan?.label }}</h2>
           </div>
-          <button type="button" class="pr-modal__close" aria-label="Закрыть" @click="emailModal = false">✕</button>
+          <button type="button" class="pr-modal__close" aria-label="Закрыть" @click="emailModal = false">
+            <UIcon name="i-lucide-x" aria-hidden="true" />
+          </button>
         </div>
 
         <div class="pr-modal__body">
@@ -615,7 +378,7 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
               autofocus
               @keydown.enter="submitEmailModal"
             />
-            <p v-if="emailError" class="pr-modal__error">{{ emailError }}</p>
+            <p v-if="emailError" class="pr-modal__error" role="alert">{{ emailError }}</p>
           </div>
 
           <button
@@ -637,10 +400,12 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
   <!-- ══════ INVOICE MODAL (авторизован, по счёту) ══════ -->
   <Teleport to="body">
     <div v-if="invoiceModal" class="pr-overlay" @click.self="invoiceModal = false">
-      <div class="pr-modal">
+      <div class="pr-modal" role="dialog" aria-modal="true" aria-labelledby="invoice-modal-title">
         <div class="pr-modal__head">
-          <h2 class="pr-modal__title">Счёт на оплату</h2>
-          <button type="button" class="pr-modal__close" aria-label="Закрыть" @click="invoiceModal = false">✕</button>
+          <h2 id="invoice-modal-title" class="pr-modal__title">Счёт на оплату</h2>
+          <button type="button" class="pr-modal__close" aria-label="Закрыть" @click="invoiceModal = false">
+            <UIcon name="i-lucide-x" aria-hidden="true" />
+          </button>
         </div>
 
         <div class="pr-modal__body">
@@ -690,175 +455,142 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
 </template>
 
 <style scoped>
-.pricing-page { padding: 48px 0 72px; }
-
-/* ── Шапка страницы ── */
-.pricing-head { max-width: 760px; margin: 0 auto 40px; text-align: center; }
-.pricing-head__title {
+.pricing-page {
+  padding: 44px 0 72px;
+  background: var(--bg);
+}
+.pricing-head {
+  max-width: 900px;
+  margin: 0 0 36px;
+  padding: 26px 28px 24px;
+  background: var(--bg-tint);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--brand);
+  border-bottom: 3px solid var(--brass-bright);
+}
+.pricing-kicker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   margin: 0 0 12px;
-  font-size: clamp(2rem, 4vw, 2.75rem);
-  line-height: 1.08;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  color: var(--brand);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+
+}
+.pricing-kicker span { width: 20px; height: 1px; background: var(--brass); }
+.pricing-head__title {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+  line-height: 1.04;
+  font-weight: 600;
+  letter-spacing: -0.025em;
   color: var(--text);
   text-wrap: balance;
 }
 .pricing-head__lead {
   margin: 0;
-  font-size: 18px;
-  line-height: 1.55;
+  font-size: 17px;
+  line-height: 1.58;
   color: var(--text-soft);
   text-wrap: pretty;
 }
 
-/* ── Секции ── */
-.pricing-block { margin-bottom: 48px; }
+.pricing-block { margin-top: 0; padding: 0; }
+.pricing-block__head { max-width: 760px; margin-bottom: 22px; }
 .block-label {
   margin: 0 0 8px;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-mute);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--text);
 }
-.block-lead { max-width: 760px; margin: 0 0 20px; font-size: 16px; line-height: 1.6; color: var(--text-soft); }
-.block-lead a { color: var(--brand); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
-.block-lead a:hover { color: var(--brand-hover); }
+.block-lead { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text-soft); }
 
-/* ── Сетка тарифов ── */
-.tiers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
-
+.tiers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  align-items: stretch;
+  border-top: 2px solid var(--text);
+  border-bottom: 1px solid var(--line);
+}
 .tier {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px 20px 22px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--bg);
-  box-shadow: var(--shadow-sm);
+  gap: 14px;
+  min-width: 0;
+  padding: 20px 20px 24px;
+  border-right: 1px solid var(--line);
+  background: var(--surface);
   font-variant-numeric: tabular-nums;
 }
-
-/* Рекомендуемый: рамка 2px + tint + чип — читается и в градациях серого */
+.tier:first-child { padding-left: 0; }
+.tier:last-child { border-right: 0; padding-right: 0; }
+.tier:nth-child(1) { box-shadow: inset 0 4px 0 var(--teal); }
+.tier:nth-child(2) { box-shadow: inset 0 4px 0 var(--brand); }
+.tier:nth-child(4) { box-shadow: inset 0 4px 0 var(--coral); }
 .tier--highlight {
-  padding: 15px 19px 21px;
-  border: 2px solid var(--brand);
   background: var(--brand-bg);
+  box-shadow: inset 0 4px 0 var(--brand);
+  padding-left: 20px;
+  padding-right: 20px;
 }
-
 .tier__badges { display: flex; align-items: center; min-height: 24px; }
-
 .tier__badge {
   display: inline-flex;
   align-items: center;
-  height: 24px;
-  padding: 0 10px;
+  min-height: 22px;
+  padding: 2px 7px;
   border: 1px solid var(--line);
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1;
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  line-height: 1.3;
   background: var(--bg-muted);
   color: var(--text-soft);
 }
-.tier__badge--rec {
-  background: var(--brand-soft);
-  color: var(--brand-hover);
-  border-color: var(--brand);
-}
-.tier__badge--own {
-  background: var(--bg-subtle);
-  color: var(--text-soft);
-  border-color: var(--line-strong);
-}
-.tier__badge--pro {
-  background: var(--brand-bg);
-  color: var(--brand-hover);
-  border-color: var(--brand-soft);
-}
-
-.tier__tagline {
-  margin: -2px 0 0;
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--text-mute);
-}
-
-.tiers--pro .tier__limit {
-  align-self: stretch;
-  flex-wrap: wrap;
-}
-
-.tier__head { display: flex; flex-direction: column; gap: 8px; }
-
-.tier__name {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 800;
-  line-height: 1.25;
-  color: var(--text);
-}
-
-.tier__price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; margin: 0; }
-.tier__price-num { font-size: 32px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; color: var(--text); }
-.tier__price-period { font-size: 14px; font-weight: 600; color: var(--text-mute); }
-
+.tier__badge--rec { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+.tier__badge--pro { background: var(--brand-bg); color: var(--brand); border-color: var(--brand-200); }
+.tier__badge--payg { background: var(--brass-bg); color: var(--brass); border-color: var(--brass-border); }
+.tier__badge--rec { background: var(--coral); border-color: var(--coral); color: var(--on-brand); }
+.tier__head { display: flex; flex-direction: column; gap: 7px; }
+.tier__name { margin: 0; font-family: var(--font-display); font-size: 21px; font-weight: 600; line-height: 1.2; color: var(--text); }
+.tier__tagline { margin: 0; font-size: 13px; line-height: 1.45; color: var(--text-mute); }
+.tier__price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; }
+.tier__price-num { font-family: var(--font-display); font-size: clamp(1.8rem, 2.6vw, 2.3rem); font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; color: var(--text); }
+.tier__price-period { font-size: 13px; font-weight: 500; color: var(--text-mute); }
+.tier__price-alt { margin: 0; color: var(--text-mute); font-family: var(--font-mono); font-size: 10.5px; }
 .tier__limit {
-  display: inline-flex;
-  align-items: baseline;
-  align-self: flex-start;
-  gap: 6px;
-  margin: 0;
-  padding: 5px 10px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-muted);
+  margin: 2px 0 0;
   color: var(--text-soft);
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: 12.5px;
+  line-height: 1.45;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
 }
-.tier__limit strong { font-weight: 800; color: var(--text); }
 
-.tier__control { display: flex; flex-direction: column; gap: 6px; }
-.tier__control-label { font-size: 14px; font-weight: 600; color: var(--text-soft); }
-.tier__select {
-  width: 100%;
-  height: 44px;
-  padding: 0 10px;
-  font-family: inherit;
-  font-size: 14px;
-  color: var(--text);
-  background: var(--bg);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-}
-.tier__select:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.tier__features { flex: 1; display: flex; flex-direction: column; gap: 9px; margin: 0; padding: 0; list-style: none; }
+.tier__features li { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; line-height: 1.5; color: var(--text-soft); }
+.tier__check { flex: none; width: 14px; color: var(--brand); margin-top: 3px; }
 
-.tier__features {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.tier__features li { display: flex; align-items: flex-start; gap: 8px; font-size: 15px; line-height: 1.5; color: var(--text-soft); }
-.tier__check { flex: none; width: 14px; color: var(--ok); font-weight: 800; }
-
-/* ── CTA ── */
 .tier__cta { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
-
 .tier__btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 0 16px;
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 700;
+  padding: 0 14px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
@@ -866,340 +598,162 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
+  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
 }
-
-/* --bg в роли белого текста: 6.7:1 на --brand, 8.7:1 на --brand-hover */
-.tier__btn--primary { color: var(--bg); background: var(--brand); border-color: var(--brand); }
+.tier__btn:active { transform: translateY(1px); }
+.tier__btn--primary { color: var(--on-brand); background: var(--brand); border-color: var(--brand); }
 .tier__btn--primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
-
-/* Единственная янтарная кнопка на странице — только «Начать бесплатно» */
-.tier__btn--warm { color: var(--on-accent-warm); background: var(--accent-warm); border-color: var(--accent-warm); }
-.tier__btn--warm:hover { background: var(--accent-warm-hover); border-color: var(--accent-warm-hover); }
-
-.tier__btn--secondary { color: var(--text); background: var(--bg); border-color: var(--line-strong); }
+.tier__btn--highlight { background: var(--brand-dark); border-color: var(--brand-dark); }
+.tier__btn--secondary { color: var(--text); background: var(--surface); border-color: var(--line-strong); }
 .tier__btn--secondary:hover { background: var(--bg-subtle); border-color: var(--text); }
-
-.tier__btn--ghost { min-height: 40px; font-size: 14px; color: var(--text-soft); background: transparent; border-color: var(--line); }
+.tier__btn--ghost { min-height: 40px; font-size: 13px; color: var(--text-soft); background: transparent; border-color: var(--line); }
 .tier__btn--ghost:hover { background: var(--bg-subtle); border-color: var(--line-strong); color: var(--text); }
 
-/* ── Проверка контрагента: PRO ── */
-.pricing-pro { scroll-margin-top: 88px; }
-
-.pro-compare { margin-top: 26px; }
-
-.pro-compare__title {
-  margin: 0 0 10px;
-  font-size: 18px;
-  font-weight: 800;
-  line-height: 1.3;
-  color: var(--text);
-}
-
-.pro-compare__scroll {
-  overflow-x: auto;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-}
-
-.pro-compare__table {
-  width: 100%;
-  min-width: 560px;
-  border-collapse: collapse;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
-
-.pro-compare__table th,
-.pro-compare__table td {
-  padding: 11px 14px;
-  text-align: left;
-  border-bottom: 1px solid var(--line);
-}
-
+.pricing-pro { scroll-margin-top: calc(var(--header-h) + 16px); }
+.pro-compare { margin-top: 34px; }
+.pro-compare__title { margin: 0 0 12px; font-family: var(--font-display); font-size: var(--text-xl); font-weight: 600; line-height: 1.25; color: var(--text); }
+.pro-compare__scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--teal); border-radius: 0; }
+.pro-compare__table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.pro-compare__table th, .pro-compare__table td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--line); }
 .pro-compare__table thead th {
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+
   color: var(--text-mute);
   background: var(--bg-subtle);
 }
+.pro-compare__table thead th:not(:first-child), .pro-compare__table td { width: 120px; text-align: center; white-space: nowrap; }
+.pro-compare__table tbody th { font-weight: 500; line-height: 1.45; color: var(--text); }
+.pro-compare__table tbody td { font-weight: 500; color: var(--text-soft); }
+.pro-compare__table tbody tr:last-child th, .pro-compare__table tbody tr:last-child td { border-bottom: none; }
 
-.pro-compare__table thead th:not(:first-child),
-.pro-compare__table td {
-  width: 120px;
-  text-align: center;
-  white-space: nowrap;
-}
-
-.pro-compare__table tbody th {
-  font-weight: 600;
-  line-height: 1.45;
-  color: var(--text);
-}
-
-.pro-compare__table tbody td {
-  font-weight: 700;
-  color: var(--text-soft);
-}
-
-.pro-compare__table tbody tr:last-child th,
-.pro-compare__table tbody tr:last-child td {
-  border-bottom: none;
-}
-
-/* ── Pay-as-you-go ── */
-.payg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
-.payg-card {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--bg);
-  box-shadow: var(--shadow-sm);
-}
-.payg-card__tile {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg-muted);
-  color: var(--text-soft);
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-}
-.payg-card__body { flex: 1; display: flex; flex-direction: column; gap: 8px; }
-.payg-card__name { margin: 0; font-size: 18px; font-weight: 800; line-height: 1.3; color: var(--text); }
-.payg-card__desc { margin: 0; font-size: 15px; line-height: 1.55; color: var(--text-soft); }
-.payg-card__price { display: flex; align-items: baseline; gap: 6px; margin: 0; font-variant-numeric: tabular-nums; }
-.payg-card__amount { font-size: 28px; font-weight: 800; color: var(--text); }
-.payg-card__unit { font-size: 14px; color: var(--text-mute); }
-.payg-card__endpoint { margin: 0; }
-.payg-card__endpoint code {
-  display: inline-block;
-  padding: 4px 8px;
-  font-family: var(--font-mono);
-  font-size: 14px;
-  line-height: 1.4;
-  color: var(--text-soft);
-  background: var(--bg-muted);
-  border-radius: var(--radius-xs);
-}
-.payg-card__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--brand);
-  text-decoration: none;
-  transition: color var(--dur-fast) ease;
-}
-.payg-card__link:hover { color: var(--brand-hover); text-decoration: underline; text-underline-offset: 2px; }
-
-/* ── Enterprise ── */
 .enterprise {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 20px;
-  padding: 28px 32px;
+  gap: 20px 32px;
+  margin-top: 56px;
+  padding: 24px 26px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-xl);
-  background: var(--bg-subtle);
+  border-top: 3px solid var(--brass-bright);
+  background: var(--bg-warm);
 }
 .enterprise__text { flex: 1 1 480px; min-width: 0; }
-.enterprise__title { margin: 0 0 8px; font-size: 22px; font-weight: 800; line-height: 1.25; color: var(--text); }
-.enterprise__desc { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text-soft); }
+.enterprise__title { margin: 0 0 6px; font-family: var(--font-display); font-size: var(--text-xl); font-weight: 600; line-height: 1.2; color: var(--text); }
+.enterprise__desc { margin: 0; font-size: 14px; line-height: 1.6; color: var(--text-soft); max-width: 62ch; }
 .enterprise__link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 44px;
   padding: 0 20px;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--text);
-  background: var(--bg);
+  background: var(--surface);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   text-decoration: none;
   transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease;
 }
-.enterprise__link:hover { background: var(--bg-muted); border-color: var(--text); }
-
-.pricing-foot {
-  max-width: 760px;
-  margin: 40px auto 0;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--text-mute);
-  text-align: center;
-}
+.enterprise__link:hover { background: var(--bg-subtle); border-color: var(--text); }
+.pricing-foot { max-width: 760px; margin: 26px 0 0; font-size: 13px; line-height: 1.6; color: var(--text-mute); }
 
 /* ── Модальные окна оплаты ── */
-.pr-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-/* Затемнение без сырых цветов: текстовый токен + прозрачность */
-.pr-overlay::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--text);
-  opacity: 0.45;
-}
+.pr-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.pr-overlay::before { content: ""; position: absolute; inset: 0; background: var(--text); opacity: 0.55; }
 .pr-modal {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 460px;
+  max-width: 480px;
   max-height: 90vh;
   overflow-y: auto;
-  background: var(--bg);
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-xl);
+  border-top: 3px solid var(--text);
+  border-radius: var(--radius-sm);
   box-shadow: var(--shadow-lg);
 }
-.pr-modal__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 22px 24px 16px;
-  border-bottom: 1px solid var(--line);
-}
-.pr-modal__plan {
-  margin: 0 0 4px;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--text-mute);
-}
-/* Глобальный section{ padding: 80px 0 } на этой странице не нужен: блоки идут подряд */
-.pricing-block {
-  padding: 0;
-  margin-top: 56px;
-}
-
-.pr-modal__title { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.25; color: var(--text); font-variant-numeric: tabular-nums; }
+.pr-modal__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 22px 14px; border-bottom: 1px solid var(--line); }
+.pr-modal__plan { margin: 0 0 4px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.05em;  color: var(--text-mute); }
+.pr-modal__title { margin: 0; font-family: var(--font-display); font-size: 22px; font-weight: 600; line-height: 1.25; color: var(--text); font-variant-numeric: tabular-nums; }
 .pr-modal__close {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   font-size: 16px;
-  line-height: 1;
   color: var(--text-soft);
   background: transparent;
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
   cursor: pointer;
-  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
+  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease;
 }
-.pr-modal__close:hover { background: var(--bg-muted); border-color: var(--line-strong); color: var(--text); }
-.pr-modal__body { display: flex; flex-direction: column; gap: 14px; padding: 20px 24px 24px; }
-.pr-modal__desc { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text-soft); }
-.pr-modal__error { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--bad); }
+.pr-modal__close:hover { background: var(--bg-subtle); border-color: var(--line-strong); color: var(--text); }
+.pr-modal__body { display: flex; flex-direction: column; gap: 14px; padding: 18px 22px 22px; }
+.pr-modal__desc { margin: 0; font-size: 14px; line-height: 1.6; color: var(--text-soft); }
+.pr-modal__error { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--bad); }
 .pr-modal__submit {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 48px;
-  padding: 12px 16px;
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--bg);
-  background: var(--brand);
-  border: 1px solid var(--brand);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; width: 100%;
+  min-height: 46px; padding: 12px 16px;
+  font-family: var(--font-sans); font-size: 14px; font-weight: 600;
+  color: var(--on-brand); background: var(--brand); border: 1px solid var(--brand);
+  border-radius: var(--radius-sm); cursor: pointer;
   transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease;
 }
 .pr-modal__submit:hover:not(:disabled) { background: var(--brand-hover); border-color: var(--brand-hover); }
 .pr-modal__submit:disabled { color: var(--text-soft); background: var(--bg-muted); border-color: var(--line); cursor: progress; }
-.pr-modal__legal { margin: 0; font-size: 14px; line-height: 1.6; color: var(--text-mute); }
+.pr-modal__legal { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--text-mute); }
 
-/* Поля счёта и быстрой регистрации */
 .billing-field { display: flex; flex-direction: column; gap: 6px; }
-.billing-label { font-size: 14px; font-weight: 600; color: var(--text-soft); }
+.billing-label { font-size: 13px; font-weight: 500; color: var(--text-soft); }
 .billing-input {
-  width: 100%;
-  box-sizing: border-box;
-  height: 44px;
-  padding: 0 12px;
-  font-family: inherit;
-  font-size: 16px;
-  color: var(--text);
-  background: var(--bg);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  outline: none;
-  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+  width: 100%; box-sizing: border-box; height: 44px; padding: 0 12px;
+  font-family: var(--font-sans); font-size: 16px; color: var(--text);
+  background: var(--bg); border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  outline: none; transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
-.billing-input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+.billing-input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-glow); }
 .billing-input::placeholder { color: var(--text-mute); }
 .billing-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-
-.inv-amount-display {
-  padding: 12px 16px;
-  font-size: 15px;
-  color: var(--text-soft);
-  background: var(--bg-subtle);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  font-variant-numeric: tabular-nums;
-}
+.inv-amount-display { padding: 10px 14px; font-size: 14px; color: var(--text-soft); background: var(--bg-subtle); border: 1px solid var(--line); border-left: 3px solid var(--brass); font-variant-numeric: tabular-nums; }
 .inv-amount-display strong { color: var(--text); font-size: 18px; }
 
-/* ── Адаптив ── */
-@media (max-width: 1024px) {
+@media (max-width: 1100px) {
   .tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tier:nth-child(2) { border-right: 0; }
+  .tier:nth-child(1), .tier:nth-child(3) { padding-left: 0; }
+  .tier:nth-child(3), .tier:nth-child(4) { border-top: 1px solid var(--line); }
+  .tier--highlight { padding-left: 20px; padding-right: 20px; }
 }
-
 @media (max-width: 640px) {
-  .pricing-page { padding: 32px 0 56px; }
-  .pricing-head { margin-bottom: 28px; text-align: left; }
-  .pricing-head__lead { font-size: 16px; }
-  .tiers, .payg-grid { grid-template-columns: minmax(0, 1fr); }
-  .tier { gap: 14px; }
-
-  /* На узком экране CTA идёт до списка признаков */
-  .tier__head { order: 1; }
-  .tier__cta { order: 2; margin-top: 0; }
-  .tier__features { order: 3; flex: 0 0 auto; }
-
-  .enterprise { padding: 22px 20px; }
+  .pricing-page { padding: 26px 0 56px; }
+  .pricing-head { margin-bottom: 24px; padding-bottom: 18px; }
+  .pricing-head__title { font-size: clamp(2rem, 9vw, 2.6rem); }
+  .pricing-head__lead { font-size: 15px; }
+  .tiers { grid-template-columns: minmax(0, 1fr); }
+  .tier, .tier:first-child, .tier:last-child, .tier:nth-child(1), .tier:nth-child(3), .tier--highlight {
+    padding: 18px 0 20px;
+    border-right: 0;
+    border-top: 1px solid var(--line);
+  }
+  .tier:first-child { border-top: 0; }
+  .tier--highlight { padding-left: 14px; padding-right: 14px; }
+  .enterprise { padding: 20px 16px; margin-top: 40px; }
   .enterprise__link { width: 100%; }
-  .pricing-foot { margin-top: 32px; text-align: left; }
-}
-
-@media (max-width: 480px) {
+  .pricing-foot { margin-top: 24px; }
   .billing-row { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tier__btn, .pr-modal__submit, .enterprise__link, .pr-modal__close { transition: none; }
+  .tier__btn:active { transform: none; }
 }
 </style>

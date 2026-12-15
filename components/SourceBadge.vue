@@ -56,54 +56,46 @@ const title = computed(() => {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 8px;
+  gap: 3px 7px;
   max-width: 100%;
-  padding: 3px 9px;
-  border: 1px solid var(--source-border);
-  border-radius: var(--radius-sm);
-  background: var(--source-bg);
-  color: var(--source-fg);
-  font-size: var(--text-xs);
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-mute);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
   line-height: 1.5;
+  letter-spacing: 0.01em;
 }
-
 .ds-source__name {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-weight: var(--weight-semibold);
+  font-weight: 500;
   color: var(--text-soft);
 }
-
 .ds-source__dot {
-  width: 6px;
-  height: 6px;
+  width: 4px;
+  height: 4px;
   flex: none;
-  border-radius: 50%;
   background: currentColor;
-  opacity: 0.65;
+  opacity: 0.75;
 }
-
-.ds-source__state {
-  font-weight: var(--weight-bold);
-  color: inherit;
-}
-
-.ds-source__reason {
-  color: var(--text-soft);
-  font-weight: var(--weight-regular);
-  overflow-wrap: anywhere;
-}
-
+.ds-source__state { font-weight: 500; color: inherit; }
+.ds-source__reason { color: var(--text-soft); font-weight: 400; overflow-wrap: anywhere; }
 .ds-source--unavailable {
-  border-color: var(--bad-border);
+  padding: 2px 7px;
+  border: 1px solid var(--bad-border);
+  border-radius: var(--radius-xs);
   background: var(--bad-bg);
   color: var(--bad);
 }
-
 .ds-source--stale {
-  border-color: var(--warn-border);
-  background: var(--warn-bg);
-  color: var(--warn);
+  padding: 2px 7px;
+  border: 1px solid var(--brass-border);
+  border-radius: var(--radius-xs);
+  background: var(--brass-bg);
+  color: var(--brass);
 }
 </style>

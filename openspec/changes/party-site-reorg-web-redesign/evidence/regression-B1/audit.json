@@ -1,0 +1,1308 @@
+{
+  "base": "http://127.0.0.1:3101",
+  "generatedAt": "2026-12-15T16:51:26.340Z",
+  "axe": [
+    {
+      "path": "/",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1/axe/home-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "path": "/products/party-check",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1/axe/party-check-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "path": "/products/find-party",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1/axe/find-party-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "path": "/pricing",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1/axe/pricing-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "path": "/design-system",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1/axe/design-system-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "path": "/docs/find-party",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1/axe/docs-find-party-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "path": "/faq",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1/axe/faq-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "path": "/legal",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1/axe/legal-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "path": "/",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1/axe/home-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "path": "/products/party-check",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1/axe/party-check-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "path": "/products/find-party",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1/axe/find-party-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "path": "/pricing",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1/axe/pricing-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "path": "/design-system",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1/axe/design-system-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "path": "/docs/find-party",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1/axe/docs-find-party-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "path": "/faq",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1/axe/faq-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "path": "/legal",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1/axe/legal-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "path": "/",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1/axe/home-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "path": "/products/party-check",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1/axe/party-check-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "path": "/products/find-party",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1/axe/find-party-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "path": "/pricing",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1/axe/pricing-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "path": "/design-system",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1/axe/design-system-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "path": "/docs/find-party",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1/axe/docs-find-party-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "path": "/faq",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1/axe/faq-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "path": "/legal",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1/axe/legal-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    }
+  ],
+  "metrics": [
+    {
+      "path": "/",
+      "viewport": "1440",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "headerLinks": [
+        "ApiHub",
+        "Проверка контрагента",
+        "Тарифы",
+        "API/Документация",
+        "Войти"
+      ],
+      "hiddenProductLinks": [],
+      "footerLinks": [
+        "/",
+        "mailto:support@apihub.ru",
+        "https://t.me/apihub_support",
+        "/products/party-check",
+        "/pricing",
+        "/docs/find-party",
+        "/faq",
+        "/monitoring",
+        "https://egrul.nalog.ru/",
+        "https://bo.nalog.ru/",
+        "https://zakupki.gov.ru/",
+        "https://fedresurs.ru/",
+        "https://fssp.gov.ru/",
+        "https://proverki.gov.ru/",
+        "/legal#oferta",
+        "/legal#policy",
+        "/legal#requisites",
+        "/status"
+      ]
+    },
+    {
+      "path": "/products/party-check",
+      "viewport": "1440",
+      "title": "Проверка контрагента по ИНН — APIHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "headerLinks": [
+        "ApiHub",
+        "Проверка контрагента",
+        "Тарифы",
+        "API/Документация",
+        "Войти"
+      ],
+      "hiddenProductLinks": [],
+      "footerLinks": [
+        "/",
+        "mailto:support@apihub.ru",
+        "https://t.me/apihub_support",
+        "/products/party-check",
+        "/pricing",
+        "/docs/find-party",
+        "/faq",
+        "/monitoring",
+        "https://egrul.nalog.ru/",
+        "https://bo.nalog.ru/",
+        "https://zakupki.gov.ru/",
+        "https://fedresurs.ru/",
+        "https://fssp.gov.ru/",
+        "https://proverki.gov.ru/",
+        "/legal#oferta",
+        "/legal#policy",
+        "/legal#requisites",
+        "/status"
+      ]
+    },
+    {
+      "path": "/products/find-party",
+      "viewport": "1440",
+      "title": "Контрагенты одним запросом — APIHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "headerLinks": [
+        "ApiHub",
+        "Проверка контрагента",
+        "Тарифы",
+        "API/Документация",
+        "Войти"
+      ],
+      "hiddenProductLinks": [],
+      "footerLinks": [
+        "/",
+        "mailto:support@apihub.ru",
+        "https://t.me/apihub_support",
+        "/products/party-check",
+        "/pricing",
+        "/docs/find-party",
+        "/faq",
+        "/monitoring",
+        "https://egrul.nalog.ru/",
+        "https://bo.nalog.ru/",
+        "https://zakupki.gov.ru/",
+        "https://fedresurs.ru/",
+        "https://fssp.gov.ru/",
+        "https://proverki.gov.ru/",
+        "/legal#oferta",
+        "/legal#policy",
+        "/legal#requisites",
+        "/status"
+      ]
+    },
+    {
+      "path": "/pricing",
+      "viewport": "1440",
+      "title": "Тарифы на проверку контрагентов — ApiHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "headerLinks": [
+        "ApiHub",
+        "Проверка контрагента",
+        "Тарифы",
+        "API/Документация",
+        "Войти"
+      ],
+      "hiddenProductLinks": [],
+      "footerLinks": [
+        "/",
+        "mailto:support@apihub.ru",
+        "https://t.me/apihub_support",
+        "/products/party-check",
+        "/pricing",
+        "/docs/find-party",
+        "/faq",
+        "/monitoring",
+        "https://egrul.nalog.ru/",
+        "https://bo.nalog.ru/",
+        "https://zakupki.gov.ru/",
+        "https://fedresurs.ru/",
+        "https://fssp.gov.ru/",
+        "https://proverki.gov.ru/",
+        "/legal#oferta",
+        "/legal#policy",
+        "/legal#requisites",
+        "/status"
+      ]
+    },
+    {
+      "path": "/design-system",
+      "viewport": "1440",
+      "title": "Дизайн-система — ApiHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "headerLinks": [
+        "ApiHub",
+        "Проверка контрагента",
+        "Тарифы",
+        "API/Документация",
+        "Войти"
+      ],
+      "hiddenProductLinks": [],
+      "footerLinks": [
+        "/",
+        "mailto:support@apihub.ru",
+        "https://t.me/apihub_support",
+        "/products/party-check",
+        "/pricing",
+        "/docs/find-party",
+        "/faq",
+        "/monitoring",
+        "https://egrul.nalog.ru/",
+        "https://bo.nalog.ru/",
+        "https://zakupki.gov.ru/",
+        "https://fedresurs.ru/",
+        "https://fssp.gov.ru/",
+        "https://proverki.gov.ru/",
+        "/legal#oferta",
+        "/legal#policy",
+        "/legal#requisites",
+        "/status"
+      ]
+    },
+    {
+      "path": "/docs/find-party",
+      "viewport": "1440",
+      "title": "Документация API",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "headerLinks": [
+        "ApiHub",
+        "Проверка контрагента",
+        "Тарифы",
+        "API/Документация",
+        "Войти"
+      ],
+      "hiddenProductLinks": [],
+      "footerLinks": [
+        "/",
+        "mailto:support@apihub.ru",
+        "https://t.me/apihub_support",
+        "/products/party-check",
+        "/pricing",
+        "/docs/find-party",
+        "/faq",
+        "/monitoring",
+        "https://egrul.nalog.ru/",
+        "https://bo.nalog.ru/",
+        "https://zakupki.gov.ru/",
+        "https://fedresurs.ru/",
+        "https://fssp.gov.ru/",
+        "https://proverki.gov.ru/",
+        "/legal#oferta",
+        "/legal#policy",
+        "/legal#requisites",
+        "/status"
+      ]
+    },
+    {
+      "path": "/faq",
+      "viewport": "1440",
+      "title": "Частые вопросы — APIHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "headerLinks": [
+        "ApiHub",
+        "Проверка контрагента",
+        "Тарифы",
+        "API/Документация",
+        "Войти"
+      ],
+      "hiddenProductLinks": [],
+      "footerLinks": [
+        "/",
+        "mailto:support@apihub.ru",
+        "https://t.me/apihub_support",
+        "/products/party-check",
+        "/pricing",
+        "/docs/find-party",
+        "/faq",
+        "/monitoring",
+        "https://egrul.nalog.ru/",
+        "https://bo.nalog.ru/",
+        "https://zakupki.gov.ru/",
+        "https://fedresurs.ru/",
+        "https://fssp.gov.ru/",
+        "https://proverki.gov.ru/",
+        "/legal#oferta",
+        "/legal#policy",
+        "/legal#requisites",
+        "/status"
+      ]
+    },
+    {
+      "path": "/legal",
+      "viewport": "1440",
+      "title": "Правовая информация — APIHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "headerLinks": [
+        "ApiHub",
+        "Проверка контрагента",
+        "Тарифы",
+        "API/Документация",
+        "Войти"
+      ],
+      "hiddenProductLinks": [],
+      "footerLinks": [
+        "/",
+        "mailto:support@apihub.ru",
+        "https://t.me/apihub_support",
+        "/products/party-check",
+        "/pricing",
+        "/docs/find-party",
+        "/faq",
+        "/monitoring",
+        "https://egrul.nalog.ru/",
+        "https://bo.nalog.ru/",
+        "https://zakupki.gov.ru/",
+        "https://fedresurs.ru/",
+        "https://fssp.gov.ru/",
+        "https://proverki.gov.ru/",
+        "/legal#oferta",
+        "/legal#policy",
+        "/legal#requisites",
+        "/status"
+      ]
+    },
+    {
+      "path": "/",
+      "viewport": "768",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "headerLinks": [
+        "ApiHub",
+        "Проверка контрагента",
+        "Тарифы",
+        "API/Документация",
+        "Войти"
+      ],
+      "hiddenProductLinks": [],
+      "footerLinks": [
+        "/",
+        "mailto:support@apihub.ru",
+        "https://t.me/apihub_support",
+        "/products/party-check",
+        "/pricing",
+        "/docs/find-party",
+        "/faq",
+        "/monitoring",
+        "https://egrul.nalog.ru/",
+        "https://bo.nalog.ru/",
+        "https://zakupki.gov.ru/",
+        "https://fedresurs.ru/",
+        "https://fssp.gov.ru/",
+        "https://proverki.gov.ru/",
+        "/legal#oferta",
+        "/legal#policy",
+        "/legal#requisites",
+        "/status"
+      ]
+    },
+    {
+      "path": "/products/party-check",
+      "viewport": "768",
+      "title": "Проверка контрагента по ИНН — APIHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "headerLinks": [
+        "ApiHub",
+        "Проверка контрагента",
+        "Тарифы",
+        "API/Документация",
+        "Войти"
+      ],
+      "hiddenProductLinks": [],
+      "footerLinks": [
+        "/",
+        "mailto:support@apihub.ru",
+        "https://t.me/apihub_support",
+        "/products/party-check",
+        "/pricing",
+        "/docs/find-party",
+        "/faq",
+        "/monitoring",
+        "https://egrul.nalog.ru/",
+        "https://bo.nalog.ru/",
+        "https://zakupki.gov.ru/",
+        "https://fedresurs.ru/",
+        "https://fssp.gov.ru/",
+        "https://proverki.gov.ru/",
+        "/legal#oferta",
+        "/legal#policy",
+        "/legal#requisites",
+        "/status"
+      ]
+    },
+    {
+      "path": "/products/find-party",
+      "viewport": "768",
+      "title": "Контрагенты одним запросом — APIHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "headerLinks": [
+        "ApiHub",
+        "Проверка контрагента",
+        "Тарифы",
+        "API/Документация",
+        "Войти"
+      ],
+      "hiddenProductLinks": [],
+      "footerLinks": [
+        "/",
+        "mailto:support@apihub.ru",
+        "https://t.me/apihub_support",
+        "/products/party-check",
+        "/pricing",
+        "/docs/find-party",
+        "/faq",
+        "/monitoring",
+        "https://egrul.nalog.ru/",
+        "https://bo.nalog.ru/",
+        "https://zakupki.gov.ru/",
+        "https://fedresurs.ru/",
+        "https://fssp.gov.ru/",
+        "https://proverki.gov.ru/",
+        "/legal#oferta",
+        "/legal#policy",
+        "/legal#requisites",
+        "/status"
+      ]
+    },
+    {
+      "path": "/pricing",
+      "viewport": "768",
+      "title": "Тарифы на проверку контрагентов — ApiHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "headerLinks": [
+        "ApiHub",
+        "Проверка контрагента",
+        "Тарифы",
+        "API/Документация",
+        "Войти"
+      ],
+      "hiddenProductLinks": [],
+      "footerLinks": [
+        "/",
+        "mailto:support@apihub.ru",
+        "https://t.me/apihub_support",
+        "/products/party-check",
+        "/pricing",
+        "/docs/find-party",
+        "/faq",
+        "/monitoring",
+        "https://egrul.nalog.ru/",
+        "https://bo.nalog.ru/",
+        "https://zakupki.gov.ru/",
+        "https://fedresurs.ru/",
+        "https://fssp.gov.ru/",
+        "https://proverki.gov.ru/",
+        "/legal#oferta",
+        "/legal#policy",
+        "/legal#requisites",
+        "/status"
+      ]
+    },
+    {
+      "path": "/design-system",
+      "viewport": "768",
+      "title": "Дизайн-система — ApiHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "headerLinks": [
+        "ApiHub",
+        "Проверка контрагента",
+        "Тарифы",
+        "API/Документация",
+        "Войти"
+      ],
+      "hiddenProductLinks": [],
+      "footerLinks": [
+        "/",
+        "mailto:support@apihub.ru",
+        "https://t.me/apihub_support",
+        "/products/party-check",
+        "/pricing",
+        "/docs/find-party",
+        "/faq",
+        "/monitoring",
+        "https://egrul.nalog.ru/",
+        "https://bo.nalog.ru/",
+        "https://zakupki.gov.ru/",
+        "https://fedresurs.ru/",
+        "https://fssp.gov.ru/",
+        "https://proverki.gov.ru/",
+        "/legal#oferta",
+        "/legal#policy",
+        "/legal#requisites",
+        "/status"
+      ]
+    },
+    {
+      "path": "/docs/find-party",
+      "viewport": "768",
+      "title": "Документация API",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "headerLinks": [
+        "ApiHub",
+        "Проверка контрагента",
+        "Тарифы",
+        "API/Документация",
+        "Войти"
+      ],
+      "hiddenProductLinks": [],
+      "footerLinks": [
+        "/",
+        "mailto:support@apihub.ru",
+        "https://t.me/apihub_support",
+        "/products/party-check",
+        "/pricing",
+        "/docs/find-party",
+        "/faq",
+        "/monitoring",
+        "https://egrul.nalog.ru/",
+        "https://bo.nalog.ru/",
+        "https://zakupki.gov.ru/",
+        "https://fedresurs.ru/",
+        "https://fssp.gov.ru/",
+        "https://proverki.gov.ru/",
+        "/legal#oferta",
+        "/legal#policy",
+        "/legal#requisites",
+        "/status"
+      ]
+    },
+    {
+      "path": "/faq",
+      "viewport": "768",
+      "title": "Частые вопросы — APIHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "headerLinks": [
+        "ApiHub",
+        "Проверка контрагента",
+        "Тарифы",
+        "API/Документация",
+        "Войти"
+      ],
+      "hiddenProductLinks": [],
+      "footerLinks": [
+        "/",
+        "mailto:support@apihub.ru",
+        "https://t.me/apihub_support",
+        "/products/party-check",
+        "/pricing",
+        "/docs/find-party",
+        "/faq",
+        "/monitoring",
+        "https://egrul.nalog.ru/",
+        "https://bo.nalog.ru/",
+        "https://zakupki.gov.ru/",
+        "https://fedresurs.ru/",
+        "https://fssp.gov.ru/",
+        "https://proverki.gov.ru/",
+        "/legal#oferta",
+        "/legal#policy",
+        "/legal#requisites",
+        "/status"
+      ]
+    },
+    {
+      "path": "/legal",
+      "viewport": "768",
+      "title": "Правовая информация — APIHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "headerLinks": [
+        "ApiHub",
+        "Проверка контрагента",
+        "Тарифы",
+        "API/Документация",
+        "Войти"
+      ],
+      "hiddenProductLinks": [],
+      "footerLinks": [
+        "/",
+        "mailto:support@apihub.ru",
+        "https://t.me/apihub_support",
+        "/products/party-check",
+        "/pricing",
+        "/docs/find-party",
+        "/faq",
+        "/monitoring",
+        "https://egrul.nalog.ru/",
+        "https://bo.nalog.ru/",
+        "https://zakupki.gov.ru/",
+        "https://fedresurs.ru/",
+        "https://fssp.gov.ru/",
+        "https://proverki.gov.ru/",
+        "/legal#oferta",
+        "/legal#policy",
+        "/legal#requisites",
+        "/status"
+      ]
+    },
+    {
+      "path": "/",
+      "viewport": "375",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "headerLinks": [
+        "ApiHub",
+        "Проверка контрагента",
+        "Тарифы",
+        "API/Документация",
+        "Войти"
+      ],
+      "hiddenProductLinks": [],
+      "footerLinks": [
+        "/",
+        "mailto:support@apihub.ru",
+        "https://t.me/apihub_support",
+        "/products/party-check",
+        "/pricing",
+        "/docs/find-party",
+        "/faq",
+        "/monitoring",
+        "https://egrul.nalog.ru/",
+        "https://bo.nalog.ru/",
+        "https://zakupki.gov.ru/",
+        "https://fedresurs.ru/",
+        "https://fssp.gov.ru/",
+        "https://proverki.gov.ru/",
+        "/legal#oferta",
+        "/legal#policy",
+        "/legal#requisites",
+        "/status"
+      ]
+    },
+    {
+      "path": "/products/party-check",
+      "viewport": "375",
+      "title": "Проверка контрагента по ИНН — APIHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "headerLinks": [
+        "ApiHub",
+        "Проверка контрагента",
+        "Тарифы",
+        "API/Документация",
+        "Войти"
+      ],
+      "hiddenProductLinks": [],
+      "footerLinks": [
+        "/",
+        "mailto:support@apihub.ru",
+        "https://t.me/apihub_support",
+        "/products/party-check",
+        "/pricing",
+        "/docs/find-party",
+        "/faq",
+        "/monitoring",
+        "https://egrul.nalog.ru/",
+        "https://bo.nalog.ru/",
+        "https://zakupki.gov.ru/",
+        "https://fedresurs.ru/",
+        "https://fssp.gov.ru/",
+        "https://proverki.gov.ru/",
+        "/legal#oferta",
+        "/legal#policy",
+        "/legal#requisites",
+        "/status"
+      ]
+    },
+    {
+      "path": "/products/find-party",
+      "viewport": "375",
+      "title": "Контрагенты одним запросом — APIHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "headerLinks": [
+        "ApiHub",
+        "Проверка контрагента",
+        "Тарифы",
+        "API/Документация",
+        "Войти"
+      ],
+      "hiddenProductLinks": [],
+      "footerLinks": [
+        "/",
+        "mailto:support@apihub.ru",
+        "https://t.me/apihub_support",
+        "/products/party-check",
+        "/pricing",
+        "/docs/find-party",
+        "/faq",
+        "/monitoring",
+        "https://egrul.nalog.ru/",
+        "https://bo.nalog.ru/",
+        "https://zakupki.gov.ru/",
+        "https://fedresurs.ru/",
+        "https://fssp.gov.ru/",
+        "https://proverki.gov.ru/",
+        "/legal#oferta",
+        "/legal#policy",
+        "/legal#requisites",
+        "/status"
+      ]
+    },
+    {
+      "path": "/pricing",
+      "viewport": "375",
+      "title": "Тарифы на проверку контрагентов — ApiHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "headerLinks": [
+        "ApiHub",
+        "Проверка контрагента",
+        "Тарифы",
+        "API/Документация",
+        "Войти"
+      ],
+      "hiddenProductLinks": [],
+      "footerLinks": [
+        "/",
+        "mailto:support@apihub.ru",
+        "https://t.me/apihub_support",
+        "/products/party-check",
+        "/pricing",
+        "/docs/find-party",
+        "/faq",
+        "/monitoring",
+        "https://egrul.nalog.ru/",
+        "https://bo.nalog.ru/",
+        "https://zakupki.gov.ru/",
+        "https://fedresurs.ru/",
+        "https://fssp.gov.ru/",
+        "https://proverki.gov.ru/",
+        "/legal#oferta",
+        "/legal#policy",
+        "/legal#requisites",
+        "/status"
+      ]
+    },
+    {
+      "path": "/design-system",
+      "viewport": "375",
+      "title": "Дизайн-система — ApiHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "headerLinks": [
+        "ApiHub",
+        "Проверка контрагента",
+        "Тарифы",
+        "API/Документация",
+        "Войти"
+      ],
+      "hiddenProductLinks": [],
+      "footerLinks": [
+        "/",
+        "mailto:support@apihub.ru",
+        "https://t.me/apihub_support",
+        "/products/party-check",
+        "/pricing",
+        "/docs/find-party",
+        "/faq",
+        "/monitoring",
+        "https://egrul.nalog.ru/",
+        "https://bo.nalog.ru/",
+        "https://zakupki.gov.ru/",
+        "https://fedresurs.ru/",
+        "https://fssp.gov.ru/",
+        "https://proverki.gov.ru/",
+        "/legal#oferta",
+        "/legal#policy",
+        "/legal#requisites",
+        "/status"
+      ]
+    },
+    {
+      "path": "/docs/find-party",
+      "viewport": "375",
+      "title": "Документация API",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "headerLinks": [
+        "ApiHub",
+        "Проверка контрагента",
+        "Тарифы",
+        "API/Документация",
+        "Войти"
+      ],
+      "hiddenProductLinks": [],
+      "footerLinks": [
+        "/",
+        "mailto:support@apihub.ru",
+        "https://t.me/apihub_support",
+        "/products/party-check",
+        "/pricing",
+        "/docs/find-party",
+        "/faq",
+        "/monitoring",
+        "https://egrul.nalog.ru/",
+        "https://bo.nalog.ru/",
+        "https://zakupki.gov.ru/",
+        "https://fedresurs.ru/",
+        "https://fssp.gov.ru/",
+        "https://proverki.gov.ru/",
+        "/legal#oferta",
+        "/legal#policy",
+        "/legal#requisites",
+        "/status"
+      ]
+    },
+    {
+      "path": "/faq",
+      "viewport": "375",
+      "title": "Частые вопросы — APIHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "headerLinks": [
+        "ApiHub",
+        "Проверка контрагента",
+        "Тарифы",
+        "API/Документация",
+        "Войти"
+      ],
+      "hiddenProductLinks": [],
+      "footerLinks": [
+        "/",
+        "mailto:support@apihub.ru",
+        "https://t.me/apihub_support",
+        "/products/party-check",
+        "/pricing",
+        "/docs/find-party",
+        "/faq",
+        "/monitoring",
+        "https://egrul.nalog.ru/",
+        "https://bo.nalog.ru/",
+        "https://zakupki.gov.ru/",
+        "https://fedresurs.ru/",
+        "https://fssp.gov.ru/",
+        "https://proverki.gov.ru/",
+        "/legal#oferta",
+        "/legal#policy",
+        "/legal#requisites",
+        "/status"
+      ]
+    },
+    {
+      "path": "/legal",
+      "viewport": "375",
+      "title": "Правовая информация — APIHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "headerLinks": [
+        "ApiHub",
+        "Проверка контрагента",
+        "Тарифы",
+        "API/Документация",
+        "Войти"
+      ],
+      "hiddenProductLinks": [],
+      "footerLinks": [
+        "/",
+        "mailto:support@apihub.ru",
+        "https://t.me/apihub_support",
+        "/products/party-check",
+        "/pricing",
+        "/docs/find-party",
+        "/faq",
+        "/monitoring",
+        "https://egrul.nalog.ru/",
+        "https://bo.nalog.ru/",
+        "https://zakupki.gov.ru/",
+        "https://fedresurs.ru/",
+        "https://fssp.gov.ru/",
+        "https://proverki.gov.ru/",
+        "/legal#oferta",
+        "/legal#policy",
+        "/legal#requisites",
+        "/status"
+      ]
+    }
+  ],
+  "shell": {
+    "desktop": {
+      "navItems": [
+        {
+          "text": "Проверка контрагента",
+          "href": "/products/party-check"
+        },
+        {
+          "text": "Тарифы",
+          "href": "/pricing"
+        },
+        {
+          "text": "API/Документация",
+          "href": "/docs/find-party"
+        }
+      ],
+      "headerButtons": [
+        {
+          "text": "Войти",
+          "visible": true
+        },
+        {
+          "text": "",
+          "visible": false
+        }
+      ],
+      "burgerVisible": false
+    }
+  },
+  "drawer": {
+    "burgerVisible": true,
+    "present": true,
+    "role": "dialog",
+    "ariaModal": "true",
+    "ariaExpanded": "true",
+    "focusInside": true,
+    "links": [
+      {
+        "text": "ApiHub",
+        "href": "/"
+      },
+      {
+        "text": "01Проверка контрагента",
+        "href": "/products/party-check"
+      },
+      {
+        "text": "02Тарифы",
+        "href": "/pricing"
+      },
+      {
+        "text": "03API/Документация",
+        "href": "/docs/find-party"
+      }
+    ],
+    "hiddenLinks": [],
+    "closed": {
+      "present": false,
+      "ariaExpanded": "false",
+      "focusOnBurger": true
+    }
+  },
+  "keyboard": {
+    "firstTab": {
+      "tag": "A",
+      "text": "Перейти к содержимому",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px"
+    },
+    "secondTab": {
+      "tag": "A",
+      "text": "ApiHub",
+      "href": "/",
+      "outlineStyle": "solid",
+      "outlineWidth": "3px"
+    }
+  }
+}

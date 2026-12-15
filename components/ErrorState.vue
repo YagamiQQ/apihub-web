@@ -44,78 +44,36 @@ const emit = defineEmits<{ retry: [] }>()
 .ds-error {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 14px 16px;
+  gap: 14px;
+  padding: 18px 20px;
   border: 1px solid var(--bad-border);
-  border-radius: var(--radius-lg);
-  background: var(--bad-bg);
+  border-left: 4px solid var(--bad);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
   color: var(--bad);
 }
-
-.ds-error__icon {
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  font-size: 18px;
-}
-
-.ds-error__body {
-  min-width: 0;
-  flex: 1;
-}
-
-.ds-error__title {
-  margin: 0;
-  color: var(--bad);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-  line-height: var(--leading-snug);
-}
-
-.ds-error__message {
-  margin: 4px 0 0;
-  color: var(--text-soft);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.ds-error__hint {
-  margin: 4px 0 0;
-  color: var(--text-mute);
-  font-size: var(--text-xs);
-  line-height: 1.5;
-}
-
-.ds-error__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 10px;
-}
-
+.ds-error__icon { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; font-size: 20px; }
+.ds-error__body { min-width: 0; flex: 1; }
+.ds-error__title { margin: 0; color: var(--bad); font-family: var(--font-display); font-size: 19px; font-weight: 600; line-height: 1.3; }
+.ds-error__message { margin: 6px 0 0; color: var(--text-soft); font-size: var(--text-sm); line-height: 1.55; overflow-wrap: anywhere; }
+.ds-error__hint { margin: 5px 0 0; color: var(--text-mute); font-size: var(--text-xs); line-height: 1.55; }
+.ds-error__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
 .ds-error__retry {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 36px;
-  padding: 0 14px;
+  min-height: 44px;
+  padding: 0 16px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
-  background: var(--bg);
+  background: var(--surface);
   color: var(--text);
   font-family: var(--font-sans);
   font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
+  font-weight: 600;
   cursor: pointer;
-  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease;
+  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
 }
-
-.ds-error__retry:hover {
-  background: var(--bg-muted);
-  border-color: var(--text);
-}
+.ds-error__retry:hover { background: var(--bg-subtle); border-color: var(--text); }
+.ds-error__retry:active { transform: translateY(1px); }
 </style>

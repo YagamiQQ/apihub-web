@@ -14,12 +14,13 @@ const year = new Date().getFullYear()
 <template>
   <footer class="footer">
     <div class="container">
-      <div class="footer__grid">
+      <div class="footer__top">
         <div class="footer__brand">
           <AppLogo />
           <p>
-            ApiHub — проверка контрагентов по данным официальных реестров и открытых
-            источников. JSON API без SDK, с указанием источника и даты у каждого факта.
+            ApiHub — проверка контрагентов по данным официальных реестров и
+            открытых источников. JSON API без SDK, с указанием источника и даты
+            у каждого факта.
           </p>
           <div class="footer__contacts">
             <a href="mailto:support@apihub.ru">support@apihub.ru</a>
@@ -28,17 +29,17 @@ const year = new Date().getFullYear()
           </div>
         </div>
 
-        <div class="footer__col">
-          <h2 class="footer__col-title">Сервис</h2>
+        <nav class="footer__col" aria-label="Сервис">
+          <h3 class="footer__col-title">Сервис</h3>
           <NuxtLink to="/products/party-check">Проверка контрагента</NuxtLink>
           <NuxtLink to="/pricing">Тарифы</NuxtLink>
           <NuxtLink to="/docs/find-party">API/Документация</NuxtLink>
           <NuxtLink to="/faq">Вопросы и ответы</NuxtLink>
           <NuxtLink to="/monitoring">Мониторинг</NuxtLink>
-        </div>
+        </nav>
 
         <div class="footer__col">
-          <h2 class="footer__col-title">Источники</h2>
+          <h3 class="footer__col-title">Источники</h3>
           <a
             v-for="item in sourceLinks"
             :key="item.href"
@@ -48,13 +49,13 @@ const year = new Date().getFullYear()
           >{{ item.label }}</a>
         </div>
 
-        <div class="footer__col">
-          <h2 class="footer__col-title">Документы</h2>
+        <nav class="footer__col" aria-label="Документы">
+          <h3 class="footer__col-title">Документы</h3>
           <NuxtLink to="/legal#oferta">Публичная оферта</NuxtLink>
           <NuxtLink to="/legal#policy">Политика обработки ПД (152-ФЗ)</NuxtLink>
           <NuxtLink to="/legal#requisites">Реквизиты</NuxtLink>
           <NuxtLink to="/status">Статус сервиса</NuxtLink>
-        </div>
+        </nav>
       </div>
 
       <div class="footer__bottom">
@@ -64,37 +65,149 @@ const year = new Date().getFullYear()
           указанием источника и даты; проверяйте актуальность данных в первоисточниках.
           Обработка персональных данных — в соответствии с 152-ФЗ.
         </p>
-        <p>© {{ year }} ИП Бобков Б. · ИНН 0000000000 · ОГРНИП 000000000000000</p>
+        <p class="footer__legal">© {{ year }} ИП Бобков Б. · ИНН 0000000000 · ОГРНИП 000000000000000</p>
       </div>
     </div>
   </footer>
 </template>
 
 <style scoped>
+.footer {
+  background: var(--code-bg);
+  color: var(--code-mute);
+  border-top: 3px solid var(--brass-bright);
+  padding: 56px 0 28px;
+}
+
+.footer__top {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr 1.1fr 1fr;
+  gap: 36px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--code-border);
+}
+
+.footer__brand :deep(.logo),
+.footer__brand :deep(.logo__text) {
+  color: var(--code-text);
+}
+
+.footer__brand :deep(.logo__mark) {
+  color: var(--code-ok);
+}
+
+.footer__brand p {
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--code-mute);
+  max-width: 34ch;
+}
+
 .footer__contacts {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-top: 14px;
+  gap: 2px;
+  margin-top: 16px;
   font-size: 14px;
 }
 
 .footer__contacts a {
   display: inline-flex;
   align-items: center;
-  min-height: 28px;
-  color: var(--text-soft);
+  min-height: 30px;
+  color: var(--code-text);
   overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--dur-fast) ease;
 }
 
 .footer__contacts a:hover {
-  color: var(--text);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration-color: var(--code-ok);
 }
 
 .footer__contacts .footer__hours {
-  color: var(--text-mute);
+  color: var(--code-mute);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  margin-top: 4px;
+}
+
+.footer__col-title {
+  margin: 0 0 14px;
+  color: var(--brass-border);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+
+}
+
+.footer__col a {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+  color: var(--code-mute);
+  font-size: 14px;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: color var(--dur-fast) ease, text-decoration-color var(--dur-fast) ease;
+}
+
+.footer__col a:hover {
+  color: var(--code-text);
+  text-decoration-color: var(--code-ok);
+}
+
+.footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 32px;
+  padding-top: 24px;
+}
+
+.footer__disclaimer {
+  margin: 0;
+  max-width: 86ch;
+  color: var(--code-mute);
   font-size: 12px;
+  line-height: 1.65;
+}
+
+.footer__legal {
+  margin: 0;
+  color: var(--code-mute);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+@media (max-width: 1024px) {
+  .footer__top {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .footer {
+    padding: 40px 0 24px;
+  }
+
+  .footer__top {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .footer__col a,
+  .footer__contacts a {
+    min-height: 44px;
+  }
 }
 </style>

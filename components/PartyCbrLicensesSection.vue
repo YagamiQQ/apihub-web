@@ -132,30 +132,8 @@ const paged = computed(() => paginate(filtered.value, page.value, PAGE_SIZE))
 </template>
 
 <style scoped>
-.pcl {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-
-.pcl__sub {
-  display: block;
-  color: var(--text-mute);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-regular);
-  font-variant-numeric: tabular-nums;
-}
-
-.pcl__note,
-.pcl__found {
-  margin: 0;
-  color: var(--text-mute);
-  font-size: var(--text-xs);
-  line-height: 1.5;
-}
-
-.pcl__found {
-  font-variant-numeric: tabular-nums;
-}
+.pcl { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.pcl__sub { display: block; color: var(--text-mute); font-family: var(--font-mono); font-size: 10.5px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.pcl__note, .pcl__found { margin: 0; color: var(--text-mute); font-size: 12px; line-height: 1.55; }
+.pcl__found { font-family: var(--font-mono); font-size: 10.5px; font-variant-numeric: tabular-nums; }
 </style>

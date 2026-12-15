@@ -97,10 +97,5 @@ watch(kind, () => { page.value = 1 })
 </template>
 
 <style scoped>
-.pbs {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
+.pbs { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 </style>

@@ -1,0 +1,91 @@
+ README.md                              |   22 +
+ assets/css/legacy.css                  |  212 +++--
+ assets/css/main.css                    |  224 +++--
+ components/AmountValue.vue             |   33 +-
+ components/AppFooter.vue               |  151 +++-
+ components/AppHeader.vue               |  134 ++-
+ components/AppLogo.vue                 |   56 +-
+ components/DateValue.vue               |   26 +-
+ components/EmptyState.vue              |   50 +-
+ components/ErrorState.vue              |   78 +-
+ components/LoadingSkeleton.vue         |   67 +-
+ components/PartyBankruptcySection.vue  |    7 +-
+ components/PartyCbrLicensesSection.vue |   30 +-
+ components/PartyContractsSection.vue   |   23 +-
+ components/PartyCourtsSection.vue      |   15 +-
+ components/PartyEgrulSection.vue       |  147 +---
+ components/PartyEventsSection.vue      |   15 +-
+ components/PartyFinanceChart.vue       |   88 +-
+ components/PartyFinanceSection.vue     |   27 +-
+ components/PartyFsspSection.vue        |    7 +-
+ components/PartyInspectionsSection.vue |   15 +-
+ components/PartyNoDataNote.vue         |   27 +-
+ components/PartyPager.vue              |   61 +-
+ components/PartyPaywallCard.vue        |   85 +-
+ components/PartyRegistriesSection.vue  |   15 +-
+ components/PartyRelationsSection.vue   |   24 +-
+ components/PartyReportHero.vue         |  448 ++++------
+ components/PartyReportNav.vue          |  147 ++--
+ components/PartyReportSection.vue      |  153 ++--
+ components/PartyRisksSection.vue       |  110 +--
+ components/PartyRnpSection.vue         |    7 +-
+ components/PartyRosstatSection.vue     |   50 +-
+ components/PartyTaxesSection.vue       |   15 +-
+ components/RiskBadge.vue               |   54 +-
+ components/SourceBadge.vue             |   54 +-
+ components/StatusBadge.vue             |   27 +-
+ design/TOKENS.md                       |  157 ++--
+ layouts/default.vue                    |   14 +-
+ nuxt.config.ts                         |   15 +-
+ pages/index.vue                        | 1486 +++++++++++++++++---------------
+ pages/party/[id].vue                   |  227 ++---
+ pages/pricing.vue                      |  954 ++++++--------------
+ public/favicon.svg                     |   15 +-
+ 43 files changed, 2408 insertions(+), 3164 deletions(-)
+ M README.md
+ M assets/css/legacy.css
+ M assets/css/main.css
+ M components/AmountValue.vue
+ M components/AppFooter.vue
+ M components/AppHeader.vue
+ M components/AppLogo.vue
+ M components/DateValue.vue
+ M components/EmptyState.vue
+ M components/ErrorState.vue
+ M components/LoadingSkeleton.vue
+ M components/PartyBankruptcySection.vue
+ M components/PartyCbrLicensesSection.vue
+ M components/PartyContractsSection.vue
+ M components/PartyCourtsSection.vue
+ M components/PartyEgrulSection.vue
+ M components/PartyEventsSection.vue
+ M components/PartyFinanceChart.vue
+ M components/PartyFinanceSection.vue
+ M components/PartyFsspSection.vue
+ M components/PartyInspectionsSection.vue
+ M components/PartyNoDataNote.vue
+ M components/PartyPager.vue
+ M components/PartyPaywallCard.vue
+ M components/PartyRegistriesSection.vue
+ M components/PartyRelationsSection.vue
+ M components/PartyReportHero.vue
+ M components/PartyReportNav.vue
+ M components/PartyReportSection.vue
+ M components/PartyRisksSection.vue
+ M components/PartyRnpSection.vue
+ M components/PartyRosstatSection.vue
+ M components/PartyTaxesSection.vue
+ M components/RiskBadge.vue
+ M components/SourceBadge.vue
+ M components/StatusBadge.vue
+ M design/TOKENS.md
+ M layouts/default.vue
+ M nuxt.config.ts
+ M pages/index.vue
+ M pages/party/[id].vue
+ M pages/pricing.vue
+ M public/favicon.svg
+?? components/PartyRelationsGraph.vue
+?? openspec/changes/party-site-reorg-web-redesign/
+?? public/fonts/
+?? scripts/party-site-reorg-redesign-audit.mjs

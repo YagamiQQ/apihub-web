@@ -1,0 +1,405 @@
+#!/usr/bin/env node
+/**
+ * Redesign audit for party-site-reorg-web-redesign:
+ * - скриншоты 1440/768/375 ключевых страниц и состояний;
+ * - axe-core WCAG 2.0/2.1/2.2 A+AA;
+ * - консольные ошибки, внешние запросы шрифтов, overflow;
+ * - метрики дизайна: новые токены, локальные шрифты, app-frame в hero,
+ *   отсутствие экспорта/платных данных во free, единая тарифная сетка.
+ *
+ * Usage:
+ *   WEB_BASE=http://127.0.0.1:3101 \
+ *   OUT_DIR=openspec/changes/party-site-reorg-web-redesign/evidence \
+ *   node scripts/party-site-reorg-redesign-audit.mjs
+ */
+import { chromium } from 'playwright'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import path from 'node:path'
+import { createRequire } from 'node:module'
+
+const require = createRequire(import.meta.url)
+const axeSource = await readFile(require.resolve('axe-core/axe.min.js'), 'utf8')
+
+const base = (process.env.WEB_BASE || 'http://127.0.0.1:3101').replace(/\/$/, '')
+const outDir = process.env.OUT_DIR || 'openspec/changes/party-site-reorg-web-redesign/evidence'
+const axeDir = path.join(outDir, 'axe')
+const shotDir = path.join(outDir, 'screenshots')
+await mkdir(axeDir, { recursive: true })
+await mkdir(shotDir, { recursive: true })
+
+const VIEWPORTS = [
+  { name: '1440', width: 1440, height: 900 },
+  { name: '768', width: 768, height: 1024 },
+  { name: '375', width: 375, height: 844 },
+]
+
+const PAGES = [
+  { slug: 'home', path: '/', fullPage: true, heroShot: true },
+  { slug: 'pricing', path: '/pricing', fullPage: true },
+  { slug: 'report-full', path: '/party/7721581040', fullPage: true, heroShot: true },
+  { slug: 'report-free', path: '/party/7721581040', plan: 'free', fullPage: true },
+  { slug: 'report-no-data', path: '/party/7017100260', fullPage: true },
+  { slug: 'report-unavailable', path: '/party/7017097836', fullPage: true },
+  { slug: 'report-relations', path: '/party/7721581040', relationsDemo: true, fullPage: true },
+]
+
+const DEMO_RELATIONS = [
+  { name: 'ООО «Вектор Плюс»', kind: 'Дочерняя компания', role: 'доля 100%', inn: '7721581041', share_percent: 100, date_from: '2022-04-01' },
+  { name: 'Петров Пётр Петрович', kind: 'Учредитель', role: 'доля 60%', inn: '772101234567', share_percent: 60 },
+  { name: 'Сидорова Анна Сергеевна', kind: 'Руководитель', role: 'генеральный директор', inn: '772101234568' },
+  { name: 'ООО «Связь-Трейд»', kind: 'Связанная компания', role: 'общий директор', inn: '7721581042' },
+  { name: 'ООО «Северный Поток»', kind: 'Совладелец', role: 'доля 40%', inn: '7721581043', share_percent: 40 },
+]
+
+async function injectRelations(page) {
+  await page.route('**/api/v1/party/check*', async (route) => {
+    const response = await route.fetch()
+    const json = await response.json()
+    if (json?.data?.sections?.relations) {
+      json.data.sections.relations.available = true
+      json.data.sections.relations.locked = false
+      json.data.sections.relations.data = { total: DEMO_RELATIONS.length, items: DEMO_RELATIONS }
+    }
+    await route.fulfill({ response, json })
+  })
+}
+
+function isExternal(url) {
+  try {
+    const u = new URL(url)
+    return !['127.0.0.1', 'localhost'].includes(u.hostname)
+  } catch { return false }
+}
+
+async function runAxe(page) {
+  await page.addScriptTag({ content: axeSource })
+  return await page.evaluate(async () => window.axe.run(document, {
+    runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+  }))
+}
+
+async function preparePlan(page, plan) {
+  if (!plan) return
+  await page.route('**/api/v1/party/check*', async (route) => {
+    const url = new URL(route.request().url())
+    url.searchParams.set('plan', plan)
+    await route.continue({ url: url.toString() })
+  })
+}
+
+async function collectMetrics(page, slug, vpName) {
+  return await page.evaluate(({ slug, vpName }) => {
+    const cs = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el) : null }
+    const body = cs('body')
+    const h1 = cs('h1')
+    const mono = cs('.pr-idents dd, .ls-appframe__id, .pr-eyebrow, .ls-eyebrow, .pricing-kicker')
+    const exportControls = Array.from(document.querySelectorAll('button, a'))
+      .map(el => (el.textContent || '').replace(/\s+/g, ' ').trim())
+      .filter(text => /экспорт|скачать|печать|pdf/i.test(text))
+    return {
+      slug, viewport: vpName,
+      path: location.pathname + location.search,
+      title: document.title,
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+      horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      h1Count: document.querySelectorAll('h1').length,
+      h1Text: (document.querySelector('h1')?.textContent || '').replace(/\s+/g, ' ').trim(),
+      bodyBg: body?.backgroundColor || '',
+      bodyColor: body?.color || '',
+      h1Font: h1?.fontFamily || '',
+      monoFont: mono?.fontFamily || '',
+      fontsReady: document.fonts?.status || 'unknown',
+      fontChecks: {
+        lora: document.fonts?.check('600 24px Lora') ?? null,
+        plexSans: document.fonts?.check('400 16px "IBM Plex Sans"') ?? null,
+        plexMono: document.fonts?.check('500 12px "IBM Plex Mono"') ?? null,
+      },
+      appFrameVisible: (() => {
+        const el = document.querySelector('.ls-appframe')
+        if (!el) return null
+        const r = el.getBoundingClientRect()
+        return r.width > 200 && r.height > 200
+      })(),
+      exportControls,
+      paidDataInFree: /273\s?627\s?000|1\s?790\s?000|А40-123456\/2024/.test(document.body.textContent || ''),
+      pricing: slug === 'pricing' ? {
+        tiers: document.querySelectorAll('.tier').length,
+        hasStrike: !!document.querySelector('s, del, .tier__price-old'),
+        emailCompanyLinks: document.querySelectorAll('a[href*="email-company"]').length,
+      } : null,
+      report: slug.startsWith('report-') ? {
+        navPosition: cs('.pr-nav')?.position || null,
+        navTop: Math.round(document.querySelector('.pr-nav')?.getBoundingClientRect().top || 0),
+        headerHeight: Math.round(document.querySelector('header')?.getBoundingClientRect().height || 0),
+        verdictText: (document.querySelector('.pr-verdict')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120),
+      } : null,
+      graph: document.querySelector('.prg') ? {
+        nodes: document.querySelectorAll('.prg__node').length,
+        edges: document.querySelectorAll('.prg__edge').length,
+        legend: document.querySelectorAll('.prg__legend li').length,
+        edgeAnimation: getComputedStyle(document.querySelector('.prg__edge')).animationName,
+        pulseAnimation: getComputedStyle(document.querySelector('.prg__node-pulse')).animationName,
+      } : (document.querySelector('.ls-graph .prg') ? {
+        nodes: document.querySelectorAll('.ls-graph .prg__node').length,
+        edges: document.querySelectorAll('.ls-graph .prg__edge').length,
+        legend: document.querySelectorAll('.ls-graph .prg__legend li').length,
+        edgeAnimation: getComputedStyle(document.querySelector('.ls-graph .prg__edge')).animationName,
+        pulseAnimation: getComputedStyle(document.querySelector('.ls-graph .prg__node-pulse')).animationName,
+      } : null),
+    }
+  }, { slug, vpName })
+}
+
+const browser = await chromium.launch()
+const summary = {
+  base,
+  generatedAt: new Date().toISOString(),
+  axe: [],
+  metrics: [],
+  console: [],
+  externalFontRequests: [],
+  checks: {},
+}
+
+try {
+  for (const vp of VIEWPORTS) {
+    const context = await browser.newContext({
+      viewport: { width: vp.width, height: vp.height },
+      reducedMotion: 'reduce',
+    })
+    await context.route('**/*', (route) => {
+      if (isExternal(route.request().url())) return route.abort()
+      return route.continue()
+    })
+
+    for (const p of PAGES) {
+      const page = await context.newPage()
+      const consoleErrors = []
+      const externalFontReqs = []
+      page.on('console', (msg) => {
+        if (msg.type() === 'error') consoleErrors.push(msg.text())
+      })
+      page.on('pageerror', (err) => consoleErrors.push(`pageerror: ${err.message}`))
+      page.on('request', (req) => {
+        const u = req.url()
+        if (/fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr\.net|unpkg\.com/i.test(u)) externalFontReqs.push(u)
+      })
+      await preparePlan(page, p.plan)
+      if (p.relationsDemo) await injectRelations(page)
+      await page.goto(`${base}${p.path}`, { waitUntil: 'domcontentloaded', timeout: 30000 })
+      if (p.slug === 'home') {
+        await page.waitForSelector('#ls-query', { timeout: 15000 })
+        await page.waitForFunction(() => !!document.querySelector('#__nuxt')?.__vue_app__, { timeout: 10000 }).catch(() => {})
+      } else if (p.slug.startsWith('report-')) {
+        await page.waitForSelector('.pr-hero', { timeout: 15000 })
+        await page.waitForFunction(() => !!document.querySelector('#__nuxt')?.__vue_app__, { timeout: 10000 }).catch(() => {})
+      } else {
+        await page.waitForSelector('h1', { timeout: 15000 })
+      }
+      await page.waitForTimeout(350)
+      await page.evaluate(() => document.fonts?.ready)
+      await page.waitForTimeout(150)
+
+      const axe = await runAxe(page)
+      const blocking = axe.violations.filter(v => v.impact === 'serious' || v.impact === 'critical')
+      const axeFile = path.join(axeDir, `${p.slug}-${vp.name}.json`)
+      await writeFile(axeFile, JSON.stringify(axe, null, 2))
+
+      const metrics = await collectMetrics(page, p.slug, vp.name)
+      summary.metrics.push(metrics)
+      summary.axe.push({
+        slug: p.slug, viewport: vp.name,
+        file: path.relative('.', axeFile),
+        violations: axe.violations.length,
+        seriousCritical: blocking.length,
+        blocking: blocking.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.length })),
+      })
+      if (consoleErrors.length) summary.console.push({ slug: p.slug, viewport: vp.name, errors: consoleErrors })
+      if (externalFontReqs.length) summary.externalFontRequests.push({ slug: p.slug, viewport: vp.name, urls: externalFontReqs })
+
+      const shotFile = path.join(shotDir, `${p.slug}-${vp.name}.png`)
+      await page.screenshot({ path: shotFile, fullPage: p.fullPage })
+      if (p.heroShot) {
+        await page.screenshot({ path: path.join(shotDir, `${p.slug}-hero-${vp.name}.png`), fullPage: false })
+      }
+      if (p.relationsDemo && vp.name === '1440') {
+        await page.locator('#relations').screenshot({ path: path.join(shotDir, 'report-relations-section-1440.png') })
+      }
+      await page.close()
+    }
+    await context.close()
+  }
+
+  // ── Дополнительные проверки ──
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
+  const page = await context.newPage()
+  const mobileDrawer = {}
+  await page.goto(`${base}/`, { waitUntil: 'domcontentloaded' })
+  await page.waitForSelector('#ls-query')
+  // pricing assertions
+  await page.goto(`${base}/pricing`, { waitUntil: 'domcontentloaded' })
+  await page.waitForSelector('.tier')
+  const pricingInfo = await page.evaluate(() => ({
+    tiers: document.querySelectorAll('.tier').length,
+    oldStrike: document.querySelectorAll('s, del, .tier__price-old').length,
+    emailCompanyLinks: document.querySelectorAll('a[href*="email-company"]').length,
+    priceTexts: Array.from(document.querySelectorAll('.tier__price')).map(el => (el.textContent || '').replace(/\s+/g, ' ').trim()),
+    hasDiscountWords: /скидк|−50%|-50%|первый месяц/i.test(document.body.textContent || ''),
+  }))
+  // report free leak
+  await page.close()
+  const freePage = await context.newPage()
+  await preparePlan(freePage, 'free')
+  await freePage.goto(`${base}/party/7721581040`, { waitUntil: 'domcontentloaded' })
+  await freePage.waitForSelector('.pr-hero')
+  const freeInfo = await freePage.evaluate(() => ({
+    paidLeak: /273\s?627\s?000|1\s?790\s?000|А40-123456\/2024/.test(document.body.textContent || ''),
+    proStatuses: Array.from(document.querySelectorAll('.ds-status__text')).filter(el => el.textContent?.trim() === 'PRO').length,
+    previews: document.querySelectorAll('.pc-paywall__preview').length,
+    charts: document.querySelectorAll('.pr-section svg[role="img"]').length,
+  }))
+  await freePage.close()
+  // mobile drawer
+  const mctx = await browser.newContext({ viewport: { width: 375, height: 844 }, reducedMotion: 'reduce' })
+  const mp = await mctx.newPage()
+  await mp.goto(`${base}/`, { waitUntil: 'domcontentloaded' })
+  await mp.waitForSelector('#ls-query')
+  await mp.waitForFunction(() => !!document.querySelector('#__nuxt')?.__vue_app__, { timeout: 10000 }).catch(() => {})
+  await mp.waitForTimeout(200)
+  await mp.locator('.hd__burger').click()
+  await mp.waitForSelector('#mobile-menu', { timeout: 3000 })
+  mobileDrawer.open = await mp.evaluate(() => ({
+    present: !!document.querySelector('#mobile-menu'),
+    focusInside: !!document.querySelector('#mobile-menu')?.contains(document.activeElement),
+    ariaExpanded: document.querySelector('.hd__burger')?.getAttribute('aria-expanded'),
+  }))
+  await mp.keyboard.press('Escape')
+  await mp.waitForTimeout(150)
+  mobileDrawer.closed = await mp.evaluate(() => ({
+    present: !!document.querySelector('#mobile-menu'),
+    focusOnBurger: document.activeElement === document.querySelector('.hd__burger'),
+  }))
+  await mp.close()
+  await mctx.close()
+  await context.close()
+
+  const serious = summary.axe.filter(a => a.seriousCritical > 0)
+  const overflow = summary.metrics.filter(m => m.horizontalOverflow)
+  const externalFonts = summary.externalFontRequests.length
+  const consoleErrors = summary.console.length
+  const tokensOk = summary.metrics.every(m => m.bodyBg === 'rgb(245, 247, 243)' && m.bodyColor === 'rgb(18, 32, 27)')
+  const fontsOk = summary.metrics.every(m => m.fontChecks.lora && m.fontChecks.plexSans && m.fontChecks.plexMono)
+  const fontFamiliesOk = summary.metrics.every(m =>
+    /Lora/i.test(m.h1Font || '') && /IBM Plex Mono/i.test(m.monoFont || ''))
+  const freeOk = !freeInfo.paidLeak && freeInfo.proStatuses >= 10 && freeInfo.previews >= 10 && freeInfo.charts === 0
+  const pricingOk = pricingInfo.tiers === 4 && pricingInfo.oldStrike === 0 &&
+    pricingInfo.emailCompanyLinks === 0 && !pricingInfo.hasDiscountWords
+  const appFrameOk = summary.metrics.filter(m => m.slug === 'home').every(m => m.appFrameVisible === true)
+  const drawerOk = mobileDrawer.open?.present && mobileDrawer.open?.focusInside &&
+    mobileDrawer.open?.ariaExpanded === 'true' && !mobileDrawer.closed?.present && mobileDrawer.closed?.focusOnBurger
+  const stickyReport = []
+  for (const vp of VIEWPORTS) {
+    const sctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, reducedMotion: 'reduce' })
+    const sp = await sctx.newPage()
+    await sp.goto(`${base}/party/7721581040`, { waitUntil: 'domcontentloaded' })
+    await sp.waitForSelector('.pr-hero')
+    await sp.waitForFunction(() => !!document.querySelector('#__nuxt')?.__vue_app__, { timeout: 10000 }).catch(() => {})
+    await sp.waitForTimeout(200)
+    const navInfo = await sp.evaluate(() => {
+      const nav = document.querySelector('.pr-nav')
+      const top = Math.round(nav.getBoundingClientRect().top + window.scrollY)
+      window.scrollTo(0, Math.max(0, top + 400))
+      return top
+    })
+    await sp.waitForTimeout(150)
+    const sticky = await sp.evaluate(() => {
+      const nav = document.querySelector('.pr-nav')
+      const header = document.querySelector('header')
+      return {
+        position: getComputedStyle(nav).position,
+        navTop: Math.round(nav.getBoundingClientRect().top),
+        headerHeight: Math.round(header.getBoundingClientRect().height),
+      }
+    })
+    stickyReport.push({ viewport: vp.name, ...sticky })
+    await sctx.close()
+  }
+  const reportOk = stickyReport.every(x => x.position === 'sticky' && Math.abs(x.navTop - x.headerHeight) <= 2)
+
+  // Проверка анимации графа: live (no-preference) vs reduced-motion
+  const animCheck = {}
+  for (const mode of ['live', 'reduce']) {
+    const actx = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      reducedMotion: mode === 'live' ? 'no-preference' : 'reduce',
+    })
+    const ap = await actx.newPage()
+    await injectRelations(ap)
+    await ap.goto(`${base}/party/7721581040`, { waitUntil: 'domcontentloaded' })
+    await ap.waitForSelector('.prg__node', { timeout: 10000 })
+    await ap.waitForTimeout(250)
+    animCheck[mode] = await ap.evaluate(() => ({
+      nodes: document.querySelectorAll('.prg__node').length,
+      edges: document.querySelectorAll('.prg__edge').length,
+      edgeAnimation: getComputedStyle(document.querySelector('.prg__edge')).animationName,
+      pulseAnimation: getComputedStyle(document.querySelector('.prg__node-pulse')).animationName,
+      edgeDashOffset: getComputedStyle(document.querySelector('.prg__edge')).strokeDashoffset,
+    }))
+    await actx.close()
+  }
+  const graphOk = animCheck.live.nodes === 5 && animCheck.live.edges === 5 &&
+    animCheck.live.edgeAnimation !== 'none' && animCheck.live.pulseAnimation !== 'none' &&
+    animCheck.reduce.edgeAnimation === 'none' && animCheck.reduce.pulseAnimation === 'none'
+  const exportControls = summary.metrics.reduce((n, m) => n + m.exportControls.length, 0)
+
+  summary.checks = {
+    axeChecks: summary.axe.length,
+    axeSeriousCritical: serious.length,
+    overflowStates: overflow.map(m => `${m.slug}@${m.viewport}`),
+    consoleErrors,
+    externalFontRequests: externalFonts,
+    tokensOk,
+    fontsOk,
+    fontFamiliesOk,
+    appFrameOk,
+    freeOk,
+    pricingOk,
+    drawerOk,
+    reportOk,
+    stickyReport,
+    graphOk,
+    animCheck,
+    exportControls,
+    pricingInfo,
+    freeInfo,
+    mobileDrawer,
+  }
+} catch (error) {
+  summary.error = error?.message || String(error)
+  process.exitCode = 1
+} finally {
+  await browser.close()
+}
+
+await writeFile(path.join(outDir, 'metrics.json'), JSON.stringify(summary, null, 2))
+
+const c = summary.checks || {}
+const failed = summary.error ||
+  c.axeSeriousCritical > 0 || (c.overflowStates && c.overflowStates.length) ||
+  c.consoleErrors > 0 || c.externalFontRequests > 0 ||
+  !c.tokensOk || !c.fontsOk || !c.fontFamiliesOk || !c.appFrameOk ||
+  !c.freeOk || !c.pricingOk || !c.drawerOk || !c.reportOk || !c.graphOk || c.exportControls > 0
+
+console.log(`Axe checks: ${c.axeChecks}, serious/critical: ${c.axeSeriousCritical}`)
+console.log(`Overflow: ${(c.overflowStates || []).join(', ') || 'none'}`)
+console.log(`Console errors: ${c.consoleErrors}, external font requests: ${c.externalFontRequests}`)
+console.log(`Tokens: ${c.tokensOk}, fonts: ${c.fontsOk}, font families: ${c.fontFamiliesOk}, app-frame: ${c.appFrameOk}`)
+console.log(`Free: ${c.freeOk}, pricing: ${c.pricingOk}, drawer: ${c.drawerOk}, report nav: ${c.reportOk}, graph: ${c.graphOk}, export controls: ${c.exportControls}`)
+if (summary.error) console.log(`ERROR: ${summary.error}`)
+if (failed) {
+  console.error('REDESIGN_AUDIT_FAILED')
+  process.exitCode = 1
+} else {
+  console.log('REDESIGN_AUDIT_OK')
+}
