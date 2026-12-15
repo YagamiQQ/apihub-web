@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T18:17:09.903Z",
+  "generatedAt": "2026-12-15T19:56:46.732Z",
   "base": "http://127.0.0.1:3101",
   "metrics": [
     {
@@ -14,7 +14,7 @@
       "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
       "nav": {
         "position": "sticky",
-        "top": 568,
+        "top": 553,
         "links": 17,
         "counterTexts": [
           {
@@ -86,7 +86,7 @@
             "text": "Источники и методология15"
           }
         ],
-        "listOverflowX": "visible"
+        "listOverflowX": "hidden"
       },
       "headerHeight": 56,
       "facts": [
@@ -190,20 +190,28 @@
           "sources": 1
         },
         {
-          "id": "rnp",
-          "state": "Есть данные",
-          "badges": [
-            "Есть данные"
-          ],
-          "sources": 1
-        },
-        {
           "id": "licenses",
           "state": "Есть данные",
           "badges": [
             "Есть данные"
           ],
           "sources": 2
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
         },
         {
           "id": "rosstat",
@@ -215,14 +223,6 @@
         },
         {
           "id": "registries",
-          "state": "Нет данных",
-          "badges": [
-            "Нет данных"
-          ],
-          "sources": 1
-        },
-        {
-          "id": "relations",
           "state": "Нет данных",
           "badges": [
             "Нет данных"
@@ -250,7 +250,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0.00018,
-      "bodyTextLength": 9925
+      "bodyTextLength": 10153
     },
     {
       "state": "free-locked",
@@ -264,7 +264,7 @@
       "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
       "nav": {
         "position": "sticky",
-        "top": 593,
+        "top": 579,
         "links": 17,
         "counterTexts": [
           {
@@ -336,7 +336,7 @@
             "text": "Источники и методология15"
           }
         ],
-        "listOverflowX": "visible"
+        "listOverflowX": "hidden"
       },
       "headerHeight": 56,
       "facts": [
@@ -440,7 +440,15 @@
           "sources": 1
         },
         {
-          "id": "rnp",
+          "id": "licenses",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 2
+        },
+        {
+          "id": "relations",
           "state": "PRO",
           "badges": [
             "PRO"
@@ -448,12 +456,12 @@
           "sources": 1
         },
         {
-          "id": "licenses",
+          "id": "rnp",
           "state": "PRO",
           "badges": [
             "PRO"
           ],
-          "sources": 2
+          "sources": 1
         },
         {
           "id": "rosstat",
@@ -465,14 +473,6 @@
         },
         {
           "id": "registries",
-          "state": "PRO",
-          "badges": [
-            "PRO"
-          ],
-          "sources": 1
-        },
-        {
-          "id": "relations",
           "state": "PRO",
           "badges": [
             "PRO"
@@ -501,7 +501,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0.00018,
-      "bodyTextLength": 8096
+      "bodyTextLength": 8059
     },
     {
       "state": "source-unavailable",
@@ -515,7 +515,7 @@
       "h1Text": "ООО \"Тихий Двор\"",
       "nav": {
         "position": "sticky",
-        "top": 594,
+        "top": 580,
         "links": 17,
         "counterTexts": [
           {
@@ -587,7 +587,7 @@
             "text": "Источники и методология15"
           }
         ],
-        "listOverflowX": "visible"
+        "listOverflowX": "hidden"
       },
       "headerHeight": 56,
       "facts": [
@@ -691,20 +691,28 @@
           "sources": 1
         },
         {
-          "id": "rnp",
-          "state": "Есть данные",
-          "badges": [
-            "Есть данные"
-          ],
-          "sources": 1
-        },
-        {
           "id": "licenses",
           "state": "Есть данные",
           "badges": [
             "Есть данные"
           ],
           "sources": 2
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
         },
         {
           "id": "rosstat",
@@ -716,14 +724,6 @@
         },
         {
           "id": "registries",
-          "state": "Нет данных",
-          "badges": [
-            "Нет данных"
-          ],
-          "sources": 1
-        },
-        {
-          "id": "relations",
           "state": "Нет данных",
           "badges": [
             "Нет данных"
@@ -751,7 +751,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0.00017,
-      "bodyTextLength": 8723
+      "bodyTextLength": 8587
     },
     {
       "state": "no-data",
@@ -837,7 +837,7 @@
             "text": "Источники и методология15"
           }
         ],
-        "listOverflowX": "visible"
+        "listOverflowX": "hidden"
       },
       "headerHeight": 56,
       "facts": [
@@ -941,20 +941,28 @@
           "sources": 1
         },
         {
-          "id": "rnp",
-          "state": "Есть данные",
-          "badges": [
-            "Есть данные"
-          ],
-          "sources": 1
-        },
-        {
           "id": "licenses",
           "state": "Есть данные",
           "badges": [
             "Есть данные"
           ],
           "sources": 2
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
         },
         {
           "id": "rosstat",
@@ -966,14 +974,6 @@
         },
         {
           "id": "registries",
-          "state": "Нет данных",
-          "badges": [
-            "Нет данных"
-          ],
-          "sources": 1
-        },
-        {
-          "id": "relations",
           "state": "Нет данных",
           "badges": [
             "Нет данных"
@@ -1000,8 +1000,8 @@
       ],
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00018,
-      "bodyTextLength": 8517
+      "cls": 0.00017,
+      "bodyTextLength": 8381
     },
     {
       "state": "high-risk",
@@ -1087,7 +1087,7 @@
             "text": "Источники и методология15"
           }
         ],
-        "listOverflowX": "visible"
+        "listOverflowX": "hidden"
       },
       "headerHeight": 56,
       "facts": [
@@ -1191,20 +1191,28 @@
           "sources": 1
         },
         {
-          "id": "rnp",
-          "state": "Есть данные",
-          "badges": [
-            "Есть данные"
-          ],
-          "sources": 1
-        },
-        {
           "id": "licenses",
           "state": "Есть данные",
           "badges": [
             "Есть данные"
           ],
           "sources": 2
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
         },
         {
           "id": "rosstat",
@@ -1216,14 +1224,6 @@
         },
         {
           "id": "registries",
-          "state": "Нет данных",
-          "badges": [
-            "Нет данных"
-          ],
-          "sources": 1
-        },
-        {
-          "id": "relations",
           "state": "Нет данных",
           "badges": [
             "Нет данных"
@@ -1250,8 +1250,8 @@
       ],
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00017,
-      "bodyTextLength": 9705
+      "cls": 0.00018,
+      "bodyTextLength": 9988
     },
     {
       "state": "full-pro",
@@ -1441,20 +1441,28 @@
           "sources": 1
         },
         {
-          "id": "rnp",
-          "state": "Есть данные",
-          "badges": [
-            "Есть данные"
-          ],
-          "sources": 1
-        },
-        {
           "id": "licenses",
           "state": "Есть данные",
           "badges": [
             "Есть данные"
           ],
           "sources": 2
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
         },
         {
           "id": "rosstat",
@@ -1466,14 +1474,6 @@
         },
         {
           "id": "registries",
-          "state": "Нет данных",
-          "badges": [
-            "Нет данных"
-          ],
-          "sources": 1
-        },
-        {
-          "id": "relations",
           "state": "Нет данных",
           "badges": [
             "Нет данных"
@@ -1501,7 +1501,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 9925
+      "bodyTextLength": 10153
     },
     {
       "state": "free-locked",
@@ -1691,7 +1691,15 @@
           "sources": 1
         },
         {
-          "id": "rnp",
+          "id": "licenses",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 2
+        },
+        {
+          "id": "relations",
           "state": "PRO",
           "badges": [
             "PRO"
@@ -1699,12 +1707,12 @@
           "sources": 1
         },
         {
-          "id": "licenses",
+          "id": "rnp",
           "state": "PRO",
           "badges": [
             "PRO"
           ],
-          "sources": 2
+          "sources": 1
         },
         {
           "id": "rosstat",
@@ -1716,14 +1724,6 @@
         },
         {
           "id": "registries",
-          "state": "PRO",
-          "badges": [
-            "PRO"
-          ],
-          "sources": 1
-        },
-        {
-          "id": "relations",
           "state": "PRO",
           "badges": [
             "PRO"
@@ -1752,7 +1752,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 8096
+      "bodyTextLength": 8059
     },
     {
       "state": "source-unavailable",
@@ -1942,20 +1942,28 @@
           "sources": 1
         },
         {
-          "id": "rnp",
-          "state": "Есть данные",
-          "badges": [
-            "Есть данные"
-          ],
-          "sources": 1
-        },
-        {
           "id": "licenses",
           "state": "Есть данные",
           "badges": [
             "Есть данные"
           ],
           "sources": 2
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
         },
         {
           "id": "rosstat",
@@ -1967,14 +1975,6 @@
         },
         {
           "id": "registries",
-          "state": "Нет данных",
-          "badges": [
-            "Нет данных"
-          ],
-          "sources": 1
-        },
-        {
-          "id": "relations",
           "state": "Нет данных",
           "badges": [
             "Нет данных"
@@ -2002,7 +2002,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 8723
+      "bodyTextLength": 8587
     },
     {
       "state": "no-data",
@@ -2192,20 +2192,28 @@
           "sources": 1
         },
         {
-          "id": "rnp",
-          "state": "Есть данные",
-          "badges": [
-            "Есть данные"
-          ],
-          "sources": 1
-        },
-        {
           "id": "licenses",
           "state": "Есть данные",
           "badges": [
             "Есть данные"
           ],
           "sources": 2
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
         },
         {
           "id": "rosstat",
@@ -2217,14 +2225,6 @@
         },
         {
           "id": "registries",
-          "state": "Нет данных",
-          "badges": [
-            "Нет данных"
-          ],
-          "sources": 1
-        },
-        {
-          "id": "relations",
           "state": "Нет данных",
           "badges": [
             "Нет данных"
@@ -2252,7 +2252,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 8517
+      "bodyTextLength": 8381
     },
     {
       "state": "high-risk",
@@ -2442,20 +2442,28 @@
           "sources": 1
         },
         {
-          "id": "rnp",
-          "state": "Есть данные",
-          "badges": [
-            "Есть данные"
-          ],
-          "sources": 1
-        },
-        {
           "id": "licenses",
           "state": "Есть данные",
           "badges": [
             "Есть данные"
           ],
           "sources": 2
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
         },
         {
           "id": "rosstat",
@@ -2467,14 +2475,6 @@
         },
         {
           "id": "registries",
-          "state": "Нет данных",
-          "badges": [
-            "Нет данных"
-          ],
-          "sources": 1
-        },
-        {
-          "id": "relations",
           "state": "Нет данных",
           "badges": [
             "Нет данных"
@@ -2502,7 +2502,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 9705
+      "bodyTextLength": 9988
     },
     {
       "state": "full-pro",
@@ -2692,20 +2692,28 @@
           "sources": 1
         },
         {
-          "id": "rnp",
-          "state": "Есть данные",
-          "badges": [
-            "Есть данные"
-          ],
-          "sources": 1
-        },
-        {
           "id": "licenses",
           "state": "Есть данные",
           "badges": [
             "Есть данные"
           ],
           "sources": 2
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
         },
         {
           "id": "rosstat",
@@ -2717,14 +2725,6 @@
         },
         {
           "id": "registries",
-          "state": "Нет данных",
-          "badges": [
-            "Нет данных"
-          ],
-          "sources": 1
-        },
-        {
-          "id": "relations",
           "state": "Нет данных",
           "badges": [
             "Нет данных"
@@ -2752,7 +2752,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 9925
+      "bodyTextLength": 10153
     },
     {
       "state": "free-locked",
@@ -2942,7 +2942,15 @@
           "sources": 1
         },
         {
-          "id": "rnp",
+          "id": "licenses",
+          "state": "PRO",
+          "badges": [
+            "PRO"
+          ],
+          "sources": 2
+        },
+        {
+          "id": "relations",
           "state": "PRO",
           "badges": [
             "PRO"
@@ -2950,12 +2958,12 @@
           "sources": 1
         },
         {
-          "id": "licenses",
+          "id": "rnp",
           "state": "PRO",
           "badges": [
             "PRO"
           ],
-          "sources": 2
+          "sources": 1
         },
         {
           "id": "rosstat",
@@ -2967,14 +2975,6 @@
         },
         {
           "id": "registries",
-          "state": "PRO",
-          "badges": [
-            "PRO"
-          ],
-          "sources": 1
-        },
-        {
-          "id": "relations",
           "state": "PRO",
           "badges": [
             "PRO"
@@ -3003,7 +3003,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 8096
+      "bodyTextLength": 8059
     },
     {
       "state": "source-unavailable",
@@ -3193,20 +3193,28 @@
           "sources": 1
         },
         {
-          "id": "rnp",
-          "state": "Есть данные",
-          "badges": [
-            "Есть данные"
-          ],
-          "sources": 1
-        },
-        {
           "id": "licenses",
           "state": "Есть данные",
           "badges": [
             "Есть данные"
           ],
           "sources": 2
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
         },
         {
           "id": "rosstat",
@@ -3218,14 +3226,6 @@
         },
         {
           "id": "registries",
-          "state": "Нет данных",
-          "badges": [
-            "Нет данных"
-          ],
-          "sources": 1
-        },
-        {
-          "id": "relations",
           "state": "Нет данных",
           "badges": [
             "Нет данных"
@@ -3253,7 +3253,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 8723
+      "bodyTextLength": 8587
     },
     {
       "state": "no-data",
@@ -3443,20 +3443,28 @@
           "sources": 1
         },
         {
-          "id": "rnp",
-          "state": "Есть данные",
-          "badges": [
-            "Есть данные"
-          ],
-          "sources": 1
-        },
-        {
           "id": "licenses",
           "state": "Есть данные",
           "badges": [
             "Есть данные"
           ],
           "sources": 2
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
         },
         {
           "id": "rosstat",
@@ -3468,14 +3476,6 @@
         },
         {
           "id": "registries",
-          "state": "Нет данных",
-          "badges": [
-            "Нет данных"
-          ],
-          "sources": 1
-        },
-        {
-          "id": "relations",
           "state": "Нет данных",
           "badges": [
             "Нет данных"
@@ -3503,7 +3503,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 8517
+      "bodyTextLength": 8381
     },
     {
       "state": "high-risk",
@@ -3693,20 +3693,28 @@
           "sources": 1
         },
         {
-          "id": "rnp",
-          "state": "Есть данные",
-          "badges": [
-            "Есть данные"
-          ],
-          "sources": 1
-        },
-        {
           "id": "licenses",
           "state": "Есть данные",
           "badges": [
             "Есть данные"
           ],
           "sources": 2
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "badges": [
+            "Нет данных"
+          ],
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "badges": [
+            "Есть данные"
+          ],
+          "sources": 1
         },
         {
           "id": "rosstat",
@@ -3718,14 +3726,6 @@
         },
         {
           "id": "registries",
-          "state": "Нет данных",
-          "badges": [
-            "Нет данных"
-          ],
-          "sources": 1
-        },
-        {
-          "id": "relations",
           "state": "Нет данных",
           "badges": [
             "Нет данных"
@@ -3753,7 +3753,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 9705
+      "bodyTextLength": 9988
     }
   ],
   "checks": {

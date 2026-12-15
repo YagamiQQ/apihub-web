@@ -119,6 +119,7 @@ onBeforeUnmount(() => {
           class="pr-nav__link"
           :class="{ 'pr-nav__link--active': activeId === item.id }"
           :aria-current="activeId === item.id ? 'location' : undefined"
+          :title="item.label"
           @click="onNavClick($event, item.id)"
         >
           <UIcon :name="iconFor(item.id)" class="pr-nav__icon" aria-hidden="true" />
@@ -135,65 +136,74 @@ onBeforeUnmount(() => {
   position: sticky;
   top: var(--header-h);
   z-index: 40;
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 6px 8px;
+  min-width: 0;
+  max-height: calc(100vh - var(--header-h) - 16px);
+  overflow: hidden;
+  padding: 8px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
-  min-width: 0;
 }
 .pr-nav__title {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  border: 0;
+  margin: 0 0 6px;
+  padding: 0 6px;
+  color: var(--text-mute);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
 }
 .pr-nav__list {
   display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
+  flex-direction: column;
   gap: 2px;
+  flex: 1;
+  min-height: 0;
   margin: 0;
-  padding: 0 0 2px;
+  padding: 0 2px 0 0;
   list-style: none;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  -webkit-overflow-scrolling: touch;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
 }
-.pr-nav__item { flex: none; min-width: 0; }
+.pr-nav__list::-webkit-scrollbar { width: 6px; }
+.pr-nav__list::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 3px; }
+.pr-nav__item { min-width: 0; }
 .pr-nav__link {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 10px;
-  border: 1px solid transparent;
+  gap: 7px;
+  min-height: 34px;
+  padding: 6px 8px;
   border-radius: var(--radius-sm);
   color: var(--text-soft);
   font-size: 12.5px;
   font-weight: 500;
-  line-height: 1.3;
-  white-space: nowrap;
-  transition: background var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
+  line-height: 1.25;
+  text-decoration: none;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
 }
-.pr-nav__link:hover { background: var(--bg-subtle); color: var(--brand); transform: translateY(-1px); }
+.pr-nav__link:hover { background: var(--bg-subtle); color: var(--brand); }
+.pr-nav__link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .pr-nav__link--active {
   background: var(--brand-bg);
   color: var(--brand);
   font-weight: 600;
-  box-shadow: inset 0 -2px 0 var(--brand);
+  box-shadow: inset 2px 0 0 var(--brand);
 }
-.pr-nav__icon { width: 13px; height: 13px; flex: none; opacity: 0.8; }
-.pr-nav__label { overflow-wrap: normal; }
+.pr-nav__icon { width: 13px; height: 13px; flex: none; opacity: 0.85; }
+.pr-nav__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .pr-nav__count {
   flex: none;
   display: inline-flex;
@@ -201,6 +211,7 @@ onBeforeUnmount(() => {
   justify-content: center;
   min-width: 20px;
   min-height: 18px;
+  margin-left: auto;
   padding: 0 5px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -217,13 +228,54 @@ onBeforeUnmount(() => {
 .pr-nav__count--pro { border-color: var(--brand-200); background: var(--brand-bg); color: var(--brand); }
 .pr-nav__count--no-data { border-color: var(--line); background: var(--bg-subtle); color: var(--text-soft); }
 
-@media (max-width: 960px) {
-  .pr-nav { margin: 0; padding: 5px 6px; border-radius: var(--radius-md); }
-  .pr-nav__link { min-height: 44px; padding: 0 10px; }
-  .pr-nav__label { font-size: 12px; }
+@media (max-width: 1023px) {
+  .pr-nav {
+    display: block;
+    max-height: none;
+    margin: 0;
+    padding: 6px 8px;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+  }
+  .pr-nav__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+  .pr-nav__list {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+    scrollbar-width: thin;
+  }
+  .pr-nav__item { flex: none; }
+  .pr-nav__link {
+    min-height: 44px;
+    padding: 0 10px;
+    white-space: nowrap;
+  }
+  .pr-nav__label { overflow: visible; text-overflow: clip; }
+  .pr-nav::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 28px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--surface));
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .pr-nav__link { transition: none; }
-  .pr-nav__link:hover { transform: none; }
 }
 </style>

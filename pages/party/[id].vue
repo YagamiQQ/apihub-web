@@ -346,9 +346,11 @@ function sourceShortLabel(source?: string | null): string {
       <div v-else-if="state === 'success' && report" class="rp-report">
         <PartyReportHero :report="report" />
 
-        <PartyReportNav :items="navItems" />
-
         <div class="rp-layout">
+          <div class="rp-nav-col">
+            <PartyReportNav :items="navItems" />
+          </div>
+
           <div class="rp-content">
             <PartyReportSection
               v-for="group in mainGroups"
@@ -418,6 +420,7 @@ function sourceShortLabel(source?: string | null): string {
   padding: 14px 0 48px;
   background: var(--bg);
 }
+.rp .container { max-width: 1408px; }
 .rp-crumbs { margin-bottom: 8px; }
 .rp-back {
   display: inline-flex;
@@ -439,14 +442,18 @@ function sourceShortLabel(source?: string | null): string {
   flex-direction: column;
   gap: 12px;
   width: 100%;
-  max-width: 1200px;
+  max-width: 1360px;
   margin: 0 auto;
 }
 .rp-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 290px;
+  grid-template-columns: 210px minmax(0, 1fr) 290px;
   gap: 16px;
   align-items: start;
+}
+.rp-nav-col {
+  align-self: stretch;
+  min-width: 0;
 }
 .rp-content {
   display: flex;
@@ -454,7 +461,7 @@ function sourceShortLabel(source?: string | null): string {
   gap: 12px;
   min-width: 0;
 }
-.rp-aside { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.rp-aside { min-width: 0; display: flex; flex-direction: column; gap: 12px; align-self: start; }
 
 .rp-card {
   min-width: 0;
@@ -464,7 +471,7 @@ function sourceShortLabel(source?: string | null): string {
   background: var(--surface);
   box-shadow: var(--shadow-sm);
 }
-.rp-sources-card { scroll-margin-top: calc(var(--header-h) + 66px); }
+.rp-sources-card { scroll-margin-top: calc(var(--header-h) + 16px); }
 .rp-sources-card:focus { outline: none; }
 .rp-sources-card:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .rp-card__head {
@@ -542,14 +549,28 @@ function sourceShortLabel(source?: string | null): string {
 
 .rp-aside :deep(.pr-section) { padding: 12px 14px 14px; }
 .rp-aside :deep(.pr-section__title) { font-size: 15px; }
-@media (max-width: 1024px) {
-  .rp-layout { grid-template-columns: minmax(0, 1fr) 270px; gap: 12px; }
+
+@media (min-width: 1280px) and (max-width: 1399px) {
+  .rp-layout { grid-template-columns: 190px minmax(0, 1fr) 260px; gap: 12px; }
 }
-@media (max-width: 960px) {
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .rp-report { max-width: 1120px; }
+  .rp-layout {
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .rp-nav-col { grid-column: 1; grid-row: 1 / span 2; }
+  .rp-content { grid-column: 2; grid-row: 1; }
+  .rp-aside { grid-column: 2; grid-row: 2; }
+}
+@media (max-width: 1023px) {
   .rp { padding: 10px 0 40px; }
-  .rp-report { gap: 10px; }
-  .rp-layout { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .rp-content { gap: 10px; }
+  .rp .container { max-width: 1280px; }
+  .rp-report { gap: 10px; max-width: none; }
+  .rp-layout { display: block; }
+  .rp-nav-col { display: contents; }
+  .rp-content { gap: 10px; margin-top: 10px; }
+  .rp-aside { margin-top: 10px; }
   .rp-sources-card { scroll-margin-top: calc(var(--header-h) + 72px); }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -66,6 +66,12 @@ const blocks = computed<Block[]>(() =>
   }),
 )
 
+function paywallVariant(key: string): 'rows' | 'table' | 'chart' {
+  if (key === 'finance') return 'chart'
+  if (['courts', 'fssp', 'contracts', 'inspections', 'licenses', 'cbr', 'rnp', 'registries', 'events', 'rosstat'].includes(key)) return 'table'
+  return 'rows'
+}
+
 const overallState = computed(() =>
   groupState(props.keys.map(key => ({
     key,
@@ -118,7 +124,7 @@ const overallState = computed(() =>
               :source="sourceLabel(block.section.source)"
               :updated-at="block.section.updated_at"
               :as-of="block.section.as_of"
-              :available="block.section.available !== false && !block.section.locked"
+              :available="block.section.available !== false"
               :reason="block.section.error || ''"
             />
             <a
@@ -136,6 +142,7 @@ const overallState = computed(() =>
             :title="block.label"
             :preview="block.section?.preview || 'Раздел доступен в тарифе PRO.'"
             upgrade-url="/pricing"
+            :variant="paywallVariant(block.key)"
             compact
           />
         </template>
@@ -261,7 +268,7 @@ const overallState = computed(() =>
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
-  scroll-margin-top: calc(var(--header-h) + 66px);
+  scroll-margin-top: calc(var(--header-h) + 16px);
 }
 .pr-section:focus { outline: none; }
 .pr-section:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
@@ -332,7 +339,7 @@ const overallState = computed(() =>
   .pr-kv__row, .pr-kv__row:nth-child(odd) { border-right: 0; padding: 7px 9px; }
   .pr-block__provenance { margin-left: 0; }
 }
-@media (max-width: 960px) {
-  .pr-section { scroll-margin-top: calc(var(--header-h) + 76px); }
+@media (max-width: 1023px) {
+  .pr-section { scroll-margin-top: calc(var(--header-h) + 74px); }
 }
 </style>

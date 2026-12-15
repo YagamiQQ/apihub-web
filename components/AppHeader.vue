@@ -102,7 +102,7 @@ onUnmounted(() => {
       </nav>
 
       <div class="hd__actions">
-        <NuxtLink to="/#ls-title" class="hd__quick">
+        <NuxtLink to="/#ls-title" class="hd__quick" aria-label="Проверить компанию">
           <UIcon name="i-lucide-search" aria-hidden="true" />
           <span>Проверить</span>
         </NuxtLink>

@@ -49,3 +49,14 @@ WEB_BASE=http://127.0.0.1:3101 npm run verify:party-web-mock   # -> 25/25, 2915 
 npm run validate:party-fixtures                               # -> 43 checks
 # Регресс: B1 axe 0/drawer ok; B2 11/11 axe 27/0; B3 9/9 axe 15/0 CLS 0.00018; B4 8/8 axe 18/0 CLS 0.00018
 openspec validate party-site-reorg-web-redesign --strict      # -> valid
+
+## Итерация: blur-превью locked-секций и адаптивная навигация отчёта
+GATEWAY_BASE=http://127.0.0.1:4010 API_BASE=http://127.0.0.1:4010 npm run build   # Build complete, exit 0
+WEB_BASE=http://127.0.0.1:3101 OUT_DIR=openspec/changes/party-site-reorg-web-redesign/evidence node scripts/party-site-reorg-redesign-audit.mjs
+# -> Axe checks: 35, serious/critical: 0; Overflow: none; Console errors: 0; external fonts: 0
+# -> Tokens/fonts/families/app-frame/free(18 skeleton-превью, 0 платных данных)/pricing/drawer/report nav/nav layout/graph/motion: true; export: 0
+# -> REDESIGN_AUDIT_OK
+WEB_BASE=http://127.0.0.1:3101 npm run verify:party-web-mock   # 25/25, 2915 assertions
+npm run validate:party-fixtures                               # 43 checks
+# Регресс: B1 exit 0; B2 11/11 axe 27/0; B3 9/9 axe 15/0 CLS 0.00018; B4 8/8 axe 18/0 CLS 0.00018
+openspec validate party-site-reorg-web-redesign --strict      # valid

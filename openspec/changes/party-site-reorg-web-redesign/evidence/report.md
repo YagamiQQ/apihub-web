@@ -135,6 +135,33 @@ nodeAnimation=prg-bob`; reduce — все `none`.
   указанию пользователя; перед production желательно заменить на собственные
   лицензированные ассеты (пути `/img/rusprofile-like/*`).
 
+## Locked-секции с blur-превью и адаптивная навигация отчёта
+
+- **Locked/PRO:** `PartyPaywallCard` показывает нейтральные размытые
+  плейсхолдеры (`rows/table/chart`, `aria-hidden="true"`) — только серые
+  полосы/ячейки/кольцо, без реальных платных значений; поверх — карточка с
+  замком, preview из API и CTA «Открыть в PRO» → `/pricing`. Исправлено:
+  locked-источник больше не помечается как «недоступен».
+- **Навигация (по ui-ux-pro-max: active state, sticky не перекрывает
+  контент, smooth scroll, focus ≥2px):**
+  - ≥1280px — липкий левый сайдбар 210px (190px на 1280–1399) с иконками,
+    названиями, счётчиками, активной синей подсветкой/`aria-current`,
+    собственным скроллом `max-height: calc(100vh - header)`, тонким
+    скроллбаром и обрезкой длинных названий с `title`; сетка
+    `left + main + right` (контейнер отчёта 1408/1360px, main ~828px на 1440);
+  - 1024–1279px — сайдбар 190px слева, правая колонка уходит вниз;
+  - <1024px — компактная липкая строка чипов с overflow-x auto, fade-
+    подсказкой и тач-целями ≥44px; offset якорей учитывает шапку.
+- **Аудит обновлён:** 5 viewport (1440/1280/1024/768/375), 35 проверок axe,
+  проверка `.pc-paywall__skeleton[aria-hidden]`, nav layout (сайдбар 210px
+  и overflow-y auto на 1440, overflow-x auto на 768), free без платных
+  данных и с 18 skeleton-превью.
+- **Результаты:** redesign audit — 35 axe, serious/critical `0`, overflow
+  `none`, console `0`, external fonts `0`, tokens/fonts/families/app-frame/
+  free/pricing/drawer/report nav/nav layout/graph/motion true, export `0`;
+  B1 exit 0; B2 11/11 axe 27/0; B3 9/9 axe 15/0 CLS 0.00018; B4 8/8 axe 18/0
+  CLS 0.00018; verify 25/25; fixtures 43/43; openspec strict valid.
+
 ## Риски / что осталось
 
 - В фикстурах `relations.items=[]` у всех 10 ИНН; граф проверен инъекцией

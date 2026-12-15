@@ -739,7 +739,7 @@ function evidenceText(evidence: unknown): string {
 .pr-hero__action-note, .pr-hero__track-note { margin: 0; color: var(--text-mute); font-size: 11px; line-height: 1.4; }
 .pr-hero__track-note:empty { display: none; }
 
-@media (max-width: 1000px) {
+@media (max-width: 1100px) {
   .pr-hero {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
