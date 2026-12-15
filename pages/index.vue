@@ -66,6 +66,14 @@ const SOURCE_LINKS = [
   { label: 'ЕРП / ЕРКНМ — Генпрокуратура', href: 'https://proverki.gov.ru/' },
 ]
 
+const SAMPLE_RELATIONS = [
+  { name: 'Учредитель · 60%', kind: 'Учредитель', role: 'доля 60%' },
+  { name: 'Дочерняя компания', kind: 'Дочерняя', role: 'доля 100%' },
+  { name: 'Руководитель', kind: 'Руководитель', role: 'генеральный директор' },
+  { name: 'Совладелец', kind: 'Учредитель', role: 'доля 40%' },
+  { name: 'Связанная компания', kind: 'Связь', role: 'общий директор' },
+]
+
 const { accessToken } = useAuth()
 const router = useRouter()
 
@@ -684,132 +692,216 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="ls">
-    <div class="container">
-      <!-- Hero: только компании (ЮЛ), поиск ИНН/ОГРН/название -->
-      <section class="ls-hero" aria-labelledby="ls-title">
-        <p class="ls-eyebrow">Проверка контрагентов</p>
-        <h1 id="ls-title" class="ls-title">Проверка контрагента по ИНН, ОГРН или названию</h1>
-        <p class="ls-lead">
-          Только компании (ЮЛ): реквизиты ЕГРЮЛ, риски, финансы, суды и проверки —
-          с источником и датой у каждого факта. Базовые сведения доступны бесплатно.
-        </p>
+    <!-- 1. Hero: живой поиск + app-frame реального отчёта -->
+    <section class="ls-hero" aria-labelledby="ls-title">
+      <div class="container ls-hero__grid">
+        <div class="ls-hero__copy">
+          <p class="ls-eyebrow"><span class="ls-eyebrow__rule" aria-hidden="true" />Реестровое досье</p>
+          <h1 id="ls-title" class="ls-title">Проверка контрагента по ИНН, ОГРН или названию</h1>
+          <p class="ls-lead">
+            Только компании (ЮЛ): реквизиты ЕГРЮЛ, риски, финансы, суды и проверки —
+            с источником и датой у каждого факта. Базовые сведения доступны бесплатно.
+          </p>
 
-        <form ref="formRef" class="ls-form" role="search" novalidate @submit.prevent="submit">
-          <label class="ls-label" for="ls-query">ИНН, ОГРН или название компании</label>
-          <div class="ls-row">
-            <div class="ls-field">
-              <UIcon name="i-lucide-search" class="ls-field__icon" aria-hidden="true" />
-              <input
-                id="ls-query"
-                ref="inputRef"
-                :value="query"
-                class="ls-input"
-                type="text"
-                name="q"
-                autocomplete="off"
-                autocapitalize="off"
-                spellcheck="false"
-                maxlength="100"
-                placeholder="Например, 7017097811, 5077746329876 или «Агро»"
-                role="combobox"
-                aria-autocomplete="list"
-                aria-haspopup="listbox"
-                aria-controls="ls-suggestions"
-                :aria-expanded="suggestionsOpen && !suggestionsLoading"
-                :aria-activedescendant="activeOptionId"
-                :aria-invalid="fieldError ? 'true' : undefined"
-                :aria-describedby="describedBy"
-                :disabled="false"
-                @input="onInput"
-                @keydown="onInputKeydown"
-                @focus="onInputFocus"
-                @blur="onInputBlur"
-              />
-              <span v-if="suggestionsLoading" class="ls-spinner" aria-hidden="true"></span>
-              <button
-                v-else-if="query"
-                type="button"
-                class="ls-clear"
-                aria-label="Очистить запрос"
-                @mousedown.prevent
-                @click="clearQuery"
-              >
-                <UIcon name="i-lucide-x" aria-hidden="true" />
-              </button>
-
-              <div
-                v-show="suggestionsOpen && !suggestionsLoading"
-                id="ls-suggestions"
-                class="ls-suggest"
-              >
-                <ul
-                  v-if="suggestionsOpen && !suggestionsLoading && suggestions.length"
-                  class="ls-suggest__list"
-                  role="listbox"
-                  aria-label="Найденные компании"
+          <form ref="formRef" class="ls-form" role="search" novalidate @submit.prevent="submit">
+            <label class="ls-label" for="ls-query">ИНН, ОГРН или название компании</label>
+            <div class="ls-row">
+              <div class="ls-field">
+                <UIcon name="i-lucide-search" class="ls-field__icon" aria-hidden="true" />
+                <input
+                  id="ls-query"
+                  ref="inputRef"
+                  :value="query"
+                  class="ls-input"
+                  type="text"
+                  name="q"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  maxlength="100"
+                  placeholder="Например, 7017097811 или «Агро»"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-haspopup="listbox"
+                  aria-controls="ls-suggestions"
+                  :aria-expanded="suggestionsOpen && !suggestionsLoading"
+                  :aria-activedescendant="activeOptionId"
+                  :aria-invalid="fieldError ? 'true' : undefined"
+                  :aria-describedby="describedBy"
+                  :disabled="false"
+                  @input="onInput"
+                  @keydown="onInputKeydown"
+                  @focus="onInputFocus"
+                  @blur="onInputBlur"
+                />
+                <span v-if="suggestionsLoading" class="ls-spinner" aria-hidden="true"></span>
+                <button
+                  v-else-if="query"
+                  type="button"
+                  class="ls-clear"
+                  aria-label="Очистить запрос"
+                  @mousedown.prevent
+                  @click="clearQuery"
                 >
-                  <li
-                    v-for="(item, index) in suggestions"
-                    :id="`ls-opt-${index}`"
-                    :key="`${item.inn}-${index}`"
-                    class="ls-suggest__item"
-                    :class="{ 'ls-suggest__item--active': activeIndex === index }"
-                    role="option"
-                    :aria-selected="activeIndex === index"
-                    @mousedown.prevent
-                    @click="selectSuggestion(item)"
-                    @mouseenter="activeIndex = index"
+                  <UIcon name="i-lucide-x" aria-hidden="true" />
+                </button>
+
+                <div
+                  v-show="suggestionsOpen && !suggestionsLoading"
+                  id="ls-suggestions"
+                  class="ls-suggest"
+                >
+                  <ul
+                    v-if="suggestionsOpen && !suggestionsLoading && suggestions.length"
+                    class="ls-suggest__list"
+                    role="listbox"
+                    aria-label="Найденные компании"
                   >
-                    <span class="ls-suggest__name">{{ item.name }}</span>
-                    <span class="ls-suggest__meta">
-                      <span>ИНН {{ item.inn }}</span>
-                      <template v-if="item.ogrn"><span>ОГРН {{ item.ogrn }}</span></template>
-                      <template v-if="item.region"><span>{{ item.region }}</span></template>
-                    </span>
-                  </li>
-                </ul>
-                <p
-                  v-else-if="suggestionsOpen && !suggestionsLoading"
-                  class="ls-suggest__note"
-                  role="status"
-                >
-                  {{ suggestionsError || 'Ничего не найдено — уточните запрос или введите ИНН/ОГРН.' }}
-                </p>
+                    <li
+                      v-for="(item, index) in suggestions"
+                      :id="`ls-opt-${index}`"
+                      :key="`${item.inn}-${index}`"
+                      class="ls-suggest__item"
+                      :class="{ 'ls-suggest__item--active': activeIndex === index }"
+                      role="option"
+                      :aria-selected="activeIndex === index"
+                      @mousedown.prevent
+                      @click="selectSuggestion(item)"
+                      @mouseenter="activeIndex = index"
+                    >
+                      <span class="ls-suggest__name">{{ item.name }}</span>
+                      <span class="ls-suggest__meta">
+                        <span>ИНН {{ item.inn }}</span>
+                        <template v-if="item.ogrn"><span>ОГРН {{ item.ogrn }}</span></template>
+                        <template v-if="item.region"><span>{{ item.region }}</span></template>
+                      </span>
+                    </li>
+                  </ul>
+                  <p
+                    v-else-if="suggestionsOpen && !suggestionsLoading"
+                    class="ls-suggest__note"
+                    role="status"
+                  >
+                    {{ suggestionsError || 'Ничего не найдено — уточните запрос или введите ИНН/ОГРН.' }}
+                  </p>
+                </div>
               </div>
+
+              <button type="submit" class="ls-btn ls-btn--primary ls-submit" :disabled="isSubmitting">
+                <span v-if="isSubmitting" class="ls-btn__spinner" aria-hidden="true"></span>
+                {{ isSubmitting ? 'Ищем…' : 'Проверить' }}
+              </button>
             </div>
 
-            <button type="submit" class="ls-btn ls-btn--primary ls-submit" :disabled="isSubmitting">
-              <span v-if="isSubmitting" class="ls-btn__spinner" aria-hidden="true"></span>
-              {{ isSubmitting ? 'Ищем…' : 'Проверить' }}
+            <p v-if="fieldError" id="ls-field-error" class="ls-field-error" role="alert">
+              <UIcon name="i-lucide-circle-alert" aria-hidden="true" />
+              {{ fieldError }}
+            </p>
+            <p v-else id="ls-hint" class="ls-hint">
+              ИНН компании — 10 цифр, ОГРН — 13 цифр. Для поиска по названию начните
+              вводить — покажем подсказки из реестра.
+            </p>
+          </form>
+
+          <div class="ls-examples" aria-label="Примеры запросов">
+            <span class="ls-examples__label">Примеры:</span>
+            <button
+              v-for="example in EXAMPLES"
+              :key="example.query"
+              type="button"
+              class="ls-example"
+              :title="example.hint"
+              @click="applyExample(example)"
+            >
+              {{ example.label }}
             </button>
           </div>
 
-          <p v-if="fieldError" id="ls-field-error" class="ls-field-error" role="alert">
-            <UIcon name="i-lucide-circle-alert" aria-hidden="true" />
-            {{ fieldError }}
-          </p>
-          <p v-else id="ls-hint" class="ls-hint">
-            ИНН компании — 10 цифр, ОГРН — 13 цифр. Для поиска по названию начните
-            вводить — покажем подсказки из реестра.
-          </p>
-        </form>
-
-        <div class="ls-examples" aria-label="Примеры запросов">
-          <span class="ls-examples__label">Примеры:</span>
-          <button
-            v-for="example in EXAMPLES"
-            :key="example.query"
-            type="button"
-            class="ls-example"
-            :title="example.hint"
-            @click="applyExample(example)"
-          >
-            {{ example.label }}
-          </button>
+          <dl class="ls-hero__facts">
+            <div>
+              <dt>Источники</dt>
+              <dd>Только официальные реестры</dd>
+            </div>
+            <div>
+              <dt>Провенанс</dt>
+              <dd>Источник и дата у каждого факта</dd>
+            </div>
+            <div>
+              <dt>Формат</dt>
+              <dd>Отчёт и JSON API без SDK</dd>
+            </div>
+          </dl>
         </div>
-      </section>
 
-      <div class="ls-layout">
+        <!-- app-frame: реальный фрагмент отчёта по фикстуре 7017097811 -->
+        <aside class="ls-appframe" aria-label="Пример отчёта: ООО «Северный Ветер»">
+          <div class="ls-appframe__bar">
+            <span class="ls-appframe__path">
+              <UIcon name="i-lucide-file-text" aria-hidden="true" />
+              Досье компании
+            </span>
+            <span class="ls-appframe__id">ИНН 7017097811</span>
+          </div>
+          <div class="ls-appframe__body">
+            <div class="ls-appframe__head">
+              <div>
+                <p class="ls-appframe__kicker">Сводка · ЕГРЮЛ</p>
+                <p class="ls-appframe__name">ООО «Северный Ветер»</p>
+                <p class="ls-appframe__meta">Томская область · ОГРН 1187017000001</p>
+              </div>
+              <div class="ls-appframe__badges">
+                <StatusBadge label="Действующая" tone="ok" />
+                <RiskBadge level="low" label="Низкий риск" :score="78" />
+              </div>
+            </div>
+
+            <div class="ls-appframe__verdict">
+              <span class="ls-appframe__verdict-label">Вердикт риска</span>
+              <span class="ls-appframe__verdict-value">Рисков не выявлено</span>
+              <span class="ls-appframe__verdict-meta">Правил: 2026.12 · 15 источников · 15.12.2026</span>
+            </div>
+
+            <dl class="ls-appframe__facts">
+              <div>
+                <dt>Выручка · 2025</dt>
+                <dd>185 000 000 ₽</dd>
+              </div>
+              <div>
+                <dt>Суды</dt>
+                <dd>0 дел</dd>
+              </div>
+              <div>
+                <dt>Реестр МСП</dt>
+                <dd>Микропредприятие</dd>
+              </div>
+            </dl>
+
+            <figure class="ls-appframe__chart">
+              <figcaption>Выручка, 2023–2025</figcaption>
+              <svg viewBox="0 0 360 108" role="img" aria-label="Выручка: 2023 — 140 млн ₽, 2024 — 162 млн ₽, 2025 — 185 млн ₽">
+                <line x1="16" y1="88" x2="344" y2="88" stroke="var(--line)" stroke-width="1" />
+                <rect x="46" y="49" width="58" height="39" fill="var(--teal)" />
+                <rect x="151" y="36" width="58" height="52" fill="var(--brass-bright)" />
+                <rect x="256" y="19" width="58" height="69" fill="var(--brand)" />
+                <text x="75" y="103" text-anchor="middle">2023</text>
+                <text x="180" y="103" text-anchor="middle">2024</text>
+                <text x="285" y="103" text-anchor="middle">2025</text>
+                <text x="75" y="42" text-anchor="middle">140</text>
+                <text x="180" y="29" text-anchor="middle">162</text>
+                <text x="285" y="12" text-anchor="middle">185 млн ₽</text>
+              </svg>
+            </figure>
+
+            <div class="ls-appframe__sources">
+              <SourceBadge source="ЕГРЮЛ / ЕГРИП" updated-at="2026-12-14T18:00:00Z" />
+              <SourceBadge source="ГИР БО" as-of="2026-12-15" />
+              <SourceBadge source="Реестр МСП" updated-at="2026-12-12T23:00:00Z" />
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="container ls-layout">
         <section class="ls-result" aria-label="Результаты проверки" :aria-busy="isSubmitting">
           <p class="visually-hidden" role="status" aria-live="polite">
             <template v-if="resultState === 'loading'">Ищем компанию…</template>
@@ -897,19 +989,19 @@ onBeforeUnmount(() => {
             <h2 class="ls-idle__title">Что показывает проверка</h2>
             <dl class="ls-idle__grid">
               <div class="ls-idle__item">
-                <dt>Реквизиты и статус</dt>
+                <dt><span aria-hidden="true">01</span> Реквизиты и статус</dt>
                 <dd>ЕГРЮЛ/ЕГРИП, ИНН, ОГРН, КПП, ОКВЭД, адрес, руководитель и учредители.</dd>
               </div>
               <div class="ls-idle__item">
-                <dt>Финансы и налоги</dt>
+                <dt><span aria-hidden="true">02</span> Финансы и налоги</dt>
                 <dd>Бухгалтерская отчётность по годам, налоги, численность и задолженность.</dd>
               </div>
               <div class="ls-idle__item">
-                <dt>Риски и надёжность</dt>
+                <dt><span aria-hidden="true">03</span> Риски и надёжность</dt>
                 <dd>Машинные факторы риска с severity, источником и evidence — без ИИ-оценок.</dd>
               </div>
               <div class="ls-idle__item">
-                <dt>Суды и реестры</dt>
+                <dt><span aria-hidden="true">04</span> Суды и реестры</dt>
                 <dd>Арбитраж, ФССП, банкротство, проверки, госзакупки, РНП и лицензии.</dd>
               </div>
             </dl>
@@ -939,107 +1031,256 @@ onBeforeUnmount(() => {
           </div>
         </aside>
       </div>
+    </section>
 
-      <section id="methodology" class="ls-info" aria-labelledby="ls-method-title">
-        <div class="ls-info__copy">
-          <h2 id="ls-method-title" class="ls-info__title">Источники и методология</h2>
-          <p class="ls-info__text">
+    <!-- 2. Состав отчёта: редакционный указатель разделов -->
+    <section class="ls-sections" aria-labelledby="ls-sections-title">
+      <div class="container ls-sections__grid">
+        <div class="ls-sections__intro">
+          <p class="ls-kicker">Структура досье</p>
+          <h2 id="ls-sections-title" class="ls-h2">Что входит в отчёт</h2>
+          <p class="ls-body">
+            Один отчёт — 16 разделов в привычной последовательности: от реквизитов
+            и вердикта риска до судов, закупок, связей и истории. Детали
+            фильтруются и разбиваются на страницы, а не вываливаются простынёй.
+          </p>
+          <NuxtLink to="/products/party-check" class="ls-text-link">
+            Подробнее о проверке контрагента
+            <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
+          </NuxtLink>
+        </div>
+        <ol class="ls-index">
+          <li v-for="(item, index) in [
+            ['Реквизиты', 'ЕГРЮЛ, ОПФ, ОКВЭД, руководитель'],
+            ['Риски и надёжность', 'факторы с evidence и источником'],
+            ['Финансы', 'все годы БФО, графики и таблица'],
+            ['Налоги', 'режимы, ССЧР, недоимка'],
+            ['Суды', 'роли, суммы, карточки дел'],
+            ['Исполнительные производства', 'ФССП, суммы, предмет'],
+            ['Банкротство', 'Федресурс, сообщения и даты'],
+            ['Проверки', 'ЕРП / ЕРКНМ, органы и результаты'],
+            ['Госзакупки', 'ЕИС, роли, контрагенты'],
+            ['РНП', 'реестр недобросовестных поставщиков'],
+            ['Лицензии', 'ведомства, сроки, ЦБ РФ'],
+            ['Коды статистики', 'Росстат, ОКПО, ОКТМО'],
+            ['Прочие реестры', 'Минцифры, Росаккредитация и др.'],
+            ['Связи', 'учредители, руководители, аффилированные'],
+            ['История', 'изменения ЕГРЮЛ и события'],
+            ['Источники', 'методология, даты, дисклеймер'],
+          ]" :key="item[0]" class="ls-index__item">
+            <span class="ls-index__num" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
+            <span class="ls-index__body">
+              <span class="ls-index__name">{{ item[0] }}</span>
+              <span class="ls-index__desc">{{ item[1] }}</span>
+            </span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 2b. Граф связей и аффилированных компаний -->
+    <section class="ls-graph" aria-labelledby="ls-graph-title">
+      <div class="container ls-graph__grid">
+        <div class="ls-graph__copy">
+          <p class="ls-kicker">Связи и аффилированность</p>
+          <h2 id="ls-graph-title" class="ls-h2">Граф связей компаний</h2>
+          <p class="ls-body">
+            Учредители, руководители, дочерние и связанные компании — на одной
+            схеме. Узлы раскрашены по типу связи, доли и роли подписаны рядом,
+            а полный перечень с периодами и ИНН дублируется таблицей.
+          </p>
+          <ul class="ls-graph__list">
+            <li><span class="ls-graph__dot ls-graph__dot--brand" aria-hidden="true" />Учредители и доли в капитале</li>
+            <li><span class="ls-graph__dot ls-graph__dot--teal" aria-hidden="true" />Руководители и органы управления</li>
+            <li><span class="ls-graph__dot ls-graph__dot--brass" aria-hidden="true" />Дочерние и зависимые компании</li>
+            <li><span class="ls-graph__dot ls-graph__dot--coral" aria-hidden="true" />Связи через общих лиц и директоров</li>
+          </ul>
+          <NuxtLink to="/products/party-check" class="ls-text-link">
+            Посмотреть пример отчёта
+            <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
+          </NuxtLink>
+        </div>
+        <div class="ls-graph__visual">
+          <PartyRelationsGraph
+            title="Схема: как читается граф связей"
+            company-name="Карточка компании"
+            :items="SAMPLE_RELATIONS"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Источники и методология: тёмная полоса с официальными источниками -->
+    <section id="methodology" class="ls-method" aria-labelledby="ls-method-title">
+      <div class="container ls-method__grid">
+        <div class="ls-method__copy">
+          <p class="ls-kicker ls-kicker--dark">Провенанс</p>
+          <h2 id="ls-method-title" class="ls-h2 ls-h2--light">Источники и методология</h2>
+          <p class="ls-method__lead">
             Сервис использует только официальные реестры и открытые данные. У каждого
             факта в отчёте указаны источник и дата актуальности; недоступный источник
             помечается как «источник недоступен», а «нет данных» не приравнивается к нулю.
-            Сервис не является официальной выпиской из ЕГРЮЛ/ЕГРИП.
           </p>
-          <p class="ls-info__text">
-            Проверяются только компании (ЮЛ). ИИ-аналитика и оценочные пересказы не
-            используются: риски строятся по версионируемым правилам с evidence.
-          </p>
-          <p class="ls-info__links">
+          <dl class="ls-principles">
+            <div>
+              <dt>Провенанс</dt>
+              <dd>source, updated_at / as_of у каждого значения и блока.</dd>
+            </div>
+            <div>
+              <dt>Честные пустоты</dt>
+              <dd>«Нет данных» и «источник недоступен» — разные состояния, а не 0.</dd>
+            </div>
+            <div>
+              <dt>Без ИИ-пересказов</dt>
+              <dd>Только факты и версионируемые правила с evidence.</dd>
+            </div>
+          </dl>
+          <p class="ls-method__links">
             <NuxtLink to="/docs/find-party">Документация API</NuxtLink>
             <NuxtLink to="/faq">Вопросы и ответы</NuxtLink>
             <NuxtLink to="/legal#policy">Политика обработки ПД (152-ФЗ)</NuxtLink>
             <NuxtLink to="/pricing">Тарифы и доступ</NuxtLink>
           </p>
         </div>
-        <div class="ls-info__sources">
-          <h3 class="ls-info__subtitle">Официальные источники</h3>
+        <div class="ls-method__sources">
+          <h3 class="ls-method__subtitle">Официальные источники</h3>
           <ul class="ls-sources">
             <li v-for="source in SOURCE_LINKS" :key="source.href">
               <a :href="source.href" target="_blank" rel="noopener noreferrer">
-                {{ source.label }}
+                <span>{{ source.label }}</span>
                 <UIcon name="i-lucide-external-link" aria-hidden="true" />
               </a>
             </li>
           </ul>
+          <p class="ls-method__disclaimer">
+            Сервис не является официальной выпиской из ЕГРЮЛ/ЕГРИП и не заменяет
+            первоисточники. Проверяйте актуальность данных в реестрах.
+          </p>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
+
+    <!-- 4. Тарифы -->
+    <section class="ls-pricing" aria-labelledby="ls-pricing-title">
+      <div class="container">
+        <div class="ls-pricing__head">
+          <div>
+            <p class="ls-kicker">Доступ</p>
+            <h2 id="ls-pricing-title" class="ls-h2">Тарифы без скидочных сносок</h2>
+          </div>
+          <NuxtLink to="/pricing" class="ls-text-link">
+            Сравнить тарифы
+            <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
+          </NuxtLink>
+        </div>
+        <div class="ls-plans">
+          <article class="ls-plan">
+            <p class="ls-plan__label">Бесплатно</p>
+            <p class="ls-plan__price">0 ₽</p>
+            <p class="ls-plan__note">без карты и регистрации</p>
+            <p class="ls-plan__desc">Краткая карточка, МСП, базовые риски и реквизиты с провенансом.</p>
+            <NuxtLink to="/products/party-check" class="ls-plan__link">Проверить компанию</NuxtLink>
+          </article>
+          <article class="ls-plan ls-plan--accent">
+            <p class="ls-plan__label">PRO Start</p>
+            <p class="ls-plan__price">990 ₽ <span>/ мес</span></p>
+            <p class="ls-plan__note">или 9 900 ₽ за год</p>
+            <p class="ls-plan__desc">Полные разделы: финансы, суды, ФССП, банкротство, связи, лицензии.</p>
+            <NuxtLink to="/pricing#pro" class="ls-plan__link">Открыть PRO</NuxtLink>
+          </article>
+          <article class="ls-plan">
+            <p class="ls-plan__label">Разовая проверка</p>
+            <p class="ls-plan__price">15 ₽ <span>/ проверка</span></p>
+            <p class="ls-plan__note">без подписки</p>
+            <p class="ls-plan__desc">Все PRO-блоки в одной проверке, оплата за успешный запрос.</p>
+            <NuxtLink to="/pricing" class="ls-plan__link">Условия оплаты</NuxtLink>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Close -->
+    <section class="ls-close" aria-labelledby="ls-close-title">
+      <div class="container ls-close__inner">
+        <div>
+          <p class="ls-kicker">Начать проверку</p>
+          <h2 id="ls-close-title" class="ls-h2 ls-close__title">Начните с ИНН или названия компании</h2>
+        </div>
+        <a href="#ls-title" class="ls-btn ls-btn--primary ls-close__btn">
+          Перейти к поиску
+          <UIcon name="i-lucide-arrow-up-right" aria-hidden="true" />
+        </a>
+      </div>
+    </section>
   </div>
 </template>
 
 <style scoped>
-.ls {
-  padding: 36px 0 64px;
-}
+.ls { background: var(--bg); }
 
+.container { width: 100%; max-width: 1328px; margin: 0 auto; padding: 0 24px; }
+
+/* ===== Hero ===== */
 .ls-hero {
-  max-width: 880px;
-  margin: 0 auto 32px;
-  padding: 0;
-  text-align: center;
+  padding: 48px 0 44px;
+  background: var(--bg-tint);
+  border-bottom: 2px solid var(--brand);
 }
+.ls-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  gap: 56px;
+  align-items: center;
+}
+.ls-hero__copy { min-width: 0; }
 
 .ls-eyebrow {
-  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
   color: var(--brand);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-heavy);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+
 }
+.ls-eyebrow__rule { width: 26px; height: 1px; background: var(--brass); }
 
 .ls-title {
   margin: 0;
   color: var(--text);
-  font-size: clamp(2rem, 4.4vw, 3rem);
-  font-weight: var(--weight-heavy);
-  line-height: 1.08;
-  letter-spacing: -0.03em;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 4.6vw, 3.7rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
   text-wrap: balance;
+  max-width: 15ch;
 }
 
 .ls-lead {
-  max-width: 64ch;
-  margin: 16px auto 0;
+  max-width: 52ch;
+  margin: 20px 0 0;
   color: var(--text-soft);
-  font-size: var(--text-lg);
-  line-height: 1.55;
+  font-size: 17px;
+  line-height: 1.58;
 }
 
-.ls-form {
-  margin-top: 28px;
-  text-align: left;
-}
-
+.ls-form { margin-top: 28px; }
 .ls-label {
   display: block;
   margin-bottom: 8px;
   color: var(--text);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-}
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
 
-.ls-row {
-  display: flex;
-  align-items: stretch;
-  gap: 10px;
 }
-
-.ls-field {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-}
-
+.ls-row { display: flex; align-items: stretch; gap: 0; }
+.ls-field { position: relative; flex: 1; min-width: 0; }
 .ls-field__icon {
   position: absolute;
   top: 50%;
@@ -1051,39 +1292,28 @@ onBeforeUnmount(() => {
   transform: translateY(-50%);
   pointer-events: none;
 }
-
 .ls-input {
   width: 100%;
-  min-height: 56px;
+  min-height: 58px;
   padding: 0 52px 0 46px;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-lg);
+  border-right: 0;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
   background: var(--surface);
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: var(--text-lg);
+  font-size: 17px;
   line-height: 1.4;
   transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
-
-.ls-input::placeholder {
-  color: var(--text-mute);
-  opacity: 1;
-}
-
-.ls-input:hover {
-  border-color: var(--text);
-}
-
+.ls-input::placeholder { color: var(--text-mute); opacity: 1; }
+.ls-input:hover { border-color: var(--text); }
 .ls-input:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
   border-color: var(--brand);
 }
-
-.ls-input[aria-invalid='true'] {
-  border-color: var(--bad);
-}
+.ls-input[aria-invalid='true'] { border-color: var(--bad); }
 
 .ls-spinner {
   position: absolute;
@@ -1097,19 +1327,17 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   animation: ls-spin 0.8s linear infinite;
 }
-
 .ls-btn__spinner {
   display: inline-block;
   width: 16px;
   height: 16px;
   margin-right: 8px;
   vertical-align: -2px;
-  border: 2px solid rgba(255, 255, 255, 0.5);
+  border: 2px solid rgba(255, 255, 255, 0.45);
   border-top-color: var(--on-brand);
   border-radius: 50%;
   animation: ls-spin 0.8s linear infinite;
 }
-
 .ls-clear {
   position: absolute;
   top: 50%;
@@ -1119,17 +1347,13 @@ onBeforeUnmount(() => {
   width: 44px;
   height: 44px;
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-xs);
   background: transparent;
   color: var(--text-mute);
   cursor: pointer;
   transform: translateY(-50%);
 }
-
-.ls-clear:hover {
-  background: var(--bg-subtle);
-  color: var(--text);
-}
+.ls-clear:hover { background: var(--bg-subtle); color: var(--text); }
 
 .ls-suggest {
   position: absolute;
@@ -1138,227 +1362,233 @@ onBeforeUnmount(() => {
   right: 0;
   z-index: 20;
   overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
   background: var(--surface);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-md);
 }
-
-.ls-suggest__list {
-  margin: 0;
-  padding: 6px;
-  list-style: none;
-}
-
+.ls-suggest__list { margin: 0; padding: 4px; list-style: none; }
 .ls-suggest__item {
   display: flex;
   flex-direction: column;
   gap: 2px;
   padding: 10px 12px;
-  border-radius: var(--radius-md);
+  border-left: 2px solid transparent;
   cursor: pointer;
 }
-
-.ls-suggest__item--active,
-.ls-suggest__item:hover {
+.ls-suggest__item--active, .ls-suggest__item:hover {
   background: var(--brand-bg);
+  border-left-color: var(--brand);
 }
-
-.ls-suggest__name {
-  color: var(--text);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-
+.ls-suggest__name { color: var(--text); font-size: var(--text-sm); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
 .ls-suggest__meta {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 10px;
   color: var(--text-mute);
-  font-size: var(--text-xs);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
 }
+.ls-suggest__note { margin: 0; padding: 14px 16px; color: var(--text-soft); font-size: var(--text-sm); line-height: 1.5; }
 
-.ls-suggest__note {
-  margin: 0;
-  padding: 14px 16px;
-  color: var(--text-soft);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-}
-
-.ls-submit {
-  flex: none;
-}
-
+.ls-submit { flex: none; }
 .ls-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 7px;
   min-height: 48px;
   padding: 0 22px;
   border: 1px solid transparent;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm);
   font-family: var(--font-sans);
   font-size: var(--text-md);
-  font-weight: var(--weight-bold);
+  font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
-  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease,
-    color var(--dur-fast) ease;
+  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
+}
+.ls-btn:active { transform: translateY(1px); }
+.ls-btn:disabled { cursor: wait; opacity: 0.72; }
+.ls-btn--primary { border-color: var(--brand); background: var(--brand); color: var(--on-brand); }
+.ls-btn--primary:hover:not(:disabled) { border-color: var(--brand-hover); background: var(--brand-hover); }
+.ls-btn--secondary { border-color: var(--line-strong); background: var(--surface); color: var(--text); }
+.ls-btn--secondary:hover { border-color: var(--brand); background: var(--brand-bg); color: var(--brand); }
+.ls-btn--ghost { border-color: var(--line); background: transparent; color: var(--text-soft); }
+.ls-btn--ghost:hover { border-color: var(--line-strong); background: var(--bg-subtle); color: var(--text); }
+
+.ls-submit {
+  min-height: 58px;
+  padding: 0 26px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  border-left: 0;
 }
 
-.ls-btn:disabled {
-  cursor: wait;
-  opacity: 0.72;
-}
-
-.ls-btn--primary {
-  border-color: var(--brand);
-  background: var(--brand);
-  color: var(--on-brand);
-}
-
-.ls-btn--primary:hover:not(:disabled) {
-  border-color: var(--brand-hover);
-  background: var(--brand-hover);
-}
-
-.ls-btn--secondary {
-  border-color: var(--line-strong);
-  background: var(--surface);
-  color: var(--text);
-}
-
-.ls-btn--secondary:hover {
-  border-color: var(--brand);
-  background: var(--bg-subtle);
-  color: var(--brand);
-}
-
-.ls-btn--ghost {
-  border-color: var(--line);
-  background: transparent;
-  color: var(--text-soft);
-}
-
-.ls-btn--ghost:hover {
-  border-color: var(--line-strong);
-  background: var(--bg-subtle);
-  color: var(--text);
-}
-
-.ls-hint,
-.ls-field-error {
+.ls-hint, .ls-field-error {
   display: flex;
   align-items: flex-start;
   gap: 6px;
   margin: 10px 0 0;
-  font-size: var(--text-sm);
+  font-size: 13px;
   line-height: 1.5;
 }
+.ls-hint { color: var(--text-mute); }
+.ls-field-error { color: var(--bad); font-weight: 500; }
+.ls-field-error :deep(svg), .ls-field-error .iconify { flex: none; margin-top: 2px; }
 
-.ls-hint {
-  color: var(--text-mute);
-}
-
-.ls-field-error {
-  color: var(--bad);
-  font-weight: var(--weight-semibold);
-}
-
-.ls-field-error :deep(svg),
-.ls-field-error .iconify {
-  flex: none;
-  margin-top: 2px;
-}
-
-.ls-examples {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 18px;
-}
-
-.ls-examples__label {
-  color: var(--text-mute);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-}
-
+.ls-examples { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 16px; }
+.ls-examples__label { color: var(--text-mute); font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.03em; }
 .ls-example {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding: 6px 14px;
+  min-height: 36px;
+  padding: 4px 10px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  background: var(--bg-subtle);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
   color: var(--text-soft);
   font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
+  font-size: 12.5px;
+  font-weight: 500;
   line-height: 1.3;
   cursor: pointer;
-  transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease,
-    color var(--dur-fast) ease;
+  transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease, color var(--dur-fast) ease;
 }
+.ls-example:hover { border-color: var(--brand); background: var(--brand-bg); color: var(--brand); }
 
-.ls-example:hover {
-  border-color: var(--brand);
-  background: var(--brand-bg);
-  color: var(--brand);
+.ls-hero__facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 26px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
+.ls-hero__facts > div { padding-right: 14px; }
+.ls-hero__facts > div + div { padding-left: 14px; border-left: 1px solid var(--line); }
+.ls-hero__facts dt {
+  color: var(--text-mute);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
 
+}
+.ls-hero__facts dd { margin: 4px 0 0; color: var(--text); font-size: 13px; font-weight: 500; line-height: 1.4; }
+
+/* app-frame */
+.ls-appframe {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-top: 3px solid var(--text);
+  box-shadow: 10px 10px 0 var(--brass-bright);
+}
+.ls-appframe__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 16px;
+  background: var(--text);
+  color: var(--code-text);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
+}
+.ls-appframe__path { display: inline-flex; align-items: center; gap: 6px; color: var(--code-text); }
+.ls-appframe__id { color: var(--brass-border); }
+.ls-appframe__body { padding: 18px 20px 20px; }
+.ls-appframe__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.ls-appframe__kicker {
+  margin: 0 0 5px;
+  color: var(--text-mute);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+
+}
+.ls-appframe__name {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.1vw, 26px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.ls-appframe__meta { margin: 6px 0 0; color: var(--text-mute); font-family: var(--font-mono); font-size: 10px; line-height: 1.5; }
+.ls-appframe__badges { display: flex; flex-wrap: wrap; gap: 5px; }
+
+.ls-appframe__verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: var(--ok-bg);
+  border-left: 4px solid var(--ok);
+}
+.ls-appframe__verdict-label { color: var(--text-mute); font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.05em;  }
+.ls-appframe__verdict-value { color: var(--ok); font-family: var(--font-display); font-size: 17px; font-weight: 600; }
+.ls-appframe__verdict-meta { flex-basis: 100%; color: var(--text-mute); font-family: var(--font-mono); font-size: 10px; }
+
+.ls-appframe__facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 16px 0 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.ls-appframe__facts > div { padding: 10px 10px 10px 0; }
+.ls-appframe__facts > div + div { padding-left: 10px; border-left: 1px solid var(--line); }
+.ls-appframe__facts dt { color: var(--text-mute); font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.04em;  }
+.ls-appframe__facts dd { margin: 3px 0 0; color: var(--text); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.35; }
+
+.ls-appframe__chart { margin: 14px 0 0; }
+.ls-appframe__chart figcaption {
+  margin-bottom: 4px;
+  color: var(--text-mute);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+
+}
+.ls-appframe__chart svg { display: block; width: 100%; height: auto; }
+.ls-appframe__chart text {
+  fill: var(--text-mute);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+.ls-appframe__sources { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 10px; }
+
+/* ===== Result / recent ===== */
 .ls-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   align-items: start;
+  margin-top: 32px;
 }
-
-.ls-layout:has(.ls-side) {
-  grid-template-columns: minmax(0, 1fr) 300px;
-}
-
-.ls-result {
-  min-width: 0;
-}
-
-.ls-state {
-  min-width: 0;
-}
-
-.ls-loading {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.ls-loading__text {
-  margin: 0;
-  color: var(--text-soft);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-}
-
-.ls-result :deep(.ds-error__retry) {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0 16px;
-  border-radius: var(--radius-md);
-}
-
-.ls-result :deep(.ds-error),
-.ls-result :deep(.ds-empty) {
-  border-radius: var(--radius-lg);
-}
+.ls-layout:has(.ls-side) { grid-template-columns: minmax(0, 1fr) 300px; }
+.ls-result { min-width: 0; }
+.ls-state { min-width: 0; }
+.ls-loading { display: flex; flex-direction: column; gap: 12px; }
+.ls-loading__text { margin: 0; color: var(--text-soft); font-size: var(--text-sm); line-height: 1.5; }
+.ls-result :deep(.ds-error__retry) { min-height: 44px; min-width: 44px; padding: 0 16px; border-radius: var(--radius-sm); }
 
 .ls-results__head {
   display: flex;
@@ -1366,178 +1596,55 @@ onBeforeUnmount(() => {
   align-items: baseline;
   justify-content: space-between;
   gap: 8px 16px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
-
-.ls-results__title {
-  margin: 0;
-  color: var(--text);
-  font-size: var(--text-xl);
-  font-weight: var(--weight-bold);
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-}
-
-.ls-results__count {
-  margin: 0;
-  color: var(--text-mute);
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
-}
-
-.ls-results__list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
+.ls-results__title { margin: 0; color: var(--text); font-family: var(--font-display); font-size: var(--text-xl); font-weight: 600; line-height: 1.25; }
+.ls-results__count { margin: 0; color: var(--text-mute); font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; }
+.ls-results__list { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--text); }
 .ls-card {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 16px 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  padding: 16px 14px;
+  border-bottom: 1px solid var(--line);
   background: var(--surface);
-  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+  transition: background var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
 }
-
-.ls-card:hover {
-  border-color: var(--brand);
-  box-shadow: var(--shadow-sm);
-}
-
-.ls-card__top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.ls-card__name {
-  color: var(--text);
-  font-size: var(--text-md);
-  font-weight: var(--weight-bold);
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-
-.ls-card__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  color: var(--text-soft);
-  font-size: var(--text-sm);
-  line-height: 1.45;
-  font-variant-numeric: tabular-nums;
-}
-
-.ls-card__badges {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-
+.ls-card:hover { background: var(--brand-bg); transform: translateY(-1px); }
+.ls-card__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.ls-card__name { color: var(--text); font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.ls-card__meta { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--text-soft); font-family: var(--font-mono); font-size: 10.5px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.ls-card__badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .ls-chip {
   display: inline-flex;
   align-items: center;
   min-height: 22px;
-  padding: 2px 9px;
+  padding: 2px 8px;
   border: 1px solid var(--ok-border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
   background: var(--ok-bg);
   color: var(--ok);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
   line-height: 1.4;
 }
+.ls-chip--muted { border-color: var(--line); background: var(--bg-muted); color: var(--text-soft); }
+.ls-card__go { display: inline-flex; align-items: center; gap: 4px; color: var(--brand); font-size: 13px; font-weight: 600; }
 
-.ls-chip--muted {
-  border-color: var(--line);
-  background: var(--bg-muted);
-  color: var(--text-soft);
-}
+.ls-idle { padding: 18px 20px; border: 1px solid var(--line); border-top: 2px solid var(--text); background: var(--surface); }
+.ls-idle__title { margin: 0 0 12px; color: var(--text); font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; line-height: 1.3; }
+.ls-idle__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0; }
+.ls-idle__item { min-width: 0; padding: 0 16px; border-left: 1px solid var(--line); }
+.ls-idle__item:first-child { padding-left: 0; border-left: 0; }
+.ls-idle__item dt { color: var(--text); font-size: var(--text-sm); font-weight: 600; line-height: 1.35; }
+.ls-idle__item dt span { display: block; margin-bottom: 5px; color: var(--brass); font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.04em; }
+.ls-idle__item dd { margin: 3px 0 0; color: var(--text-soft); font-size: 12.5px; line-height: 1.5; }
 
-.ls-card__go {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--brand);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-}
-
-.ls-idle {
-  padding: 18px 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--bg-subtle);
-}
-
-.ls-idle__title {
-  margin: 0 0 12px;
-  color: var(--text);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-bold);
-  line-height: 1.3;
-}
-
-.ls-idle__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 20px;
-  margin: 0;
-}
-
-.ls-idle__item {
-  min-width: 0;
-}
-
-.ls-idle__item dt {
-  color: var(--text);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-}
-
-.ls-idle__item dd {
-  margin: 2px 0 0;
-  color: var(--text-soft);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-}
-
-.ls-side {
-  min-width: 0;
-}
-
-.ls-recent {
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-}
-
-.ls-recent__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.ls-recent__title {
-  margin: 0;
-  color: var(--text);
-  font-size: var(--text-md);
-  font-weight: var(--weight-bold);
-  line-height: 1.3;
-}
-
+.ls-side { min-width: 0; }
+.ls-recent { padding: 16px; border: 1px solid var(--line); border-top: 2px solid var(--text); background: var(--surface); }
+.ls-recent__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.ls-recent__title { margin: 0; color: var(--text); font-family: var(--font-display); font-size: var(--text-md); font-weight: 600; line-height: 1.3; }
 .ls-link-btn {
   display: inline-flex;
   align-items: center;
@@ -1545,207 +1652,232 @@ onBeforeUnmount(() => {
   min-height: 44px;
   padding: 0 8px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
   background: transparent;
   color: var(--brand);
   font-family: var(--font-sans);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
+  font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
 }
+.ls-link-btn:hover { background: var(--brand-bg); color: var(--brand-hover); }
+.ls-recent__list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.ls-recent__link { display: flex; flex-direction: column; gap: 2px; min-height: 44px; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+.ls-recent__link:hover { background: var(--bg-subtle); }
+.ls-recent__name { color: var(--text); font-size: 13px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.ls-recent__meta { color: var(--text-mute); font-family: var(--font-mono); font-size: 10px; line-height: 1.4; font-variant-numeric: tabular-nums; }
 
-.ls-link-btn:hover {
-  background: var(--brand-bg);
-  color: var(--brand-hover);
-}
-
-.ls-recent__list {
+/* ===== Sections shared ===== */
+.ls-kicker {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ls-recent__link {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-height: 44px;
-  padding: 8px 10px;
-  border-radius: var(--radius-md);
-}
-
-.ls-recent__link:hover {
-  background: var(--bg-subtle);
-}
-
-.ls-recent__name {
-  color: var(--text);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-
-.ls-recent__meta {
-  color: var(--text-mute);
-  font-size: var(--text-xs);
-  line-height: 1.4;
-  font-variant-numeric: tabular-nums;
-}
-
-.ls-info {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  gap: 28px;
-  margin-top: 36px;
-  padding: 24px 0 0;
-  border-top: 1px solid var(--line);
-}
-
-.ls-info__copy,
-.ls-info__sources {
-  min-width: 0;
-}
-
-.ls-info__title {
-  margin: 0 0 10px;
-  color: var(--text);
-  font-size: var(--text-xl);
-  font-weight: var(--weight-bold);
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-}
-
-.ls-info__text {
-  margin: 0 0 10px;
-  color: var(--text-soft);
-  font-size: var(--text-sm);
-  line-height: 1.6;
-}
-
-.ls-info__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  margin: 12px 0 0;
-}
-
-.ls-info__links a {
-  display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  gap: 9px;
+  margin: 0 0 12px;
   color: var(--brand);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-}
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
 
-.ls-info__links a:hover {
-  color: var(--brand-hover);
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
-
-.ls-info__subtitle {
-  margin: 0 0 8px;
-  color: var(--text);
-  font-size: var(--text-md);
-  font-weight: var(--weight-bold);
-  line-height: 1.3;
-}
-
-.ls-sources {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.ls-kicker::before { content: ""; width: 20px; height: 1px; background: var(--brass); }
+.ls-kicker--dark { color: var(--code-ok); }
+.ls-h2 {
   margin: 0;
-  padding: 0;
-  list-style: none;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.4vw, 2.8rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
-
-.ls-sources a {
+.ls-h2--light { color: var(--code-text); }
+.ls-body { max-width: 52ch; margin: 16px 0 0; color: var(--text-soft); font-size: 15.5px; line-height: 1.6; }
+.ls-text-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
-  color: var(--text-soft);
+  min-height: 44px;
+  margin-top: 14px;
+  color: var(--brand);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--dur-fast) ease;
+}
+.ls-text-link:hover { text-decoration-color: currentColor; }
+
+/* ===== 2. Report index ===== */
+.ls-sections { padding: 72px 0; background: var(--surface); border-bottom: 1px solid var(--line); }
+.ls-sections__grid { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); gap: 56px; align-items: start; }
+.ls-sections__intro { min-width: 0; }
+.ls-index {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--text);
+}
+.ls-index__item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.ls-index__item:nth-child(4n+2) .ls-index__num { color: var(--brass); }
+.ls-index__item:nth-child(4n+3) .ls-index__num { color: var(--teal); }
+.ls-index__item:nth-child(4n+4) .ls-index__num { color: var(--coral); }
+.ls-index__num { flex: none; color: var(--brand); font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.04em; }
+.ls-index__body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ls-index__name { color: var(--text); font-size: var(--text-sm); font-weight: 600; line-height: 1.35; }
+.ls-index__desc { color: var(--text-mute); font-size: 12px; line-height: 1.4; }
+
+/* ===== 2b. Graph ===== */
+.ls-graph { padding: 72px 0; background: var(--bg-tint); border-bottom: 1px solid var(--line); }
+.ls-graph__grid { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: 48px; align-items: center; }
+.ls-graph__copy { min-width: 0; }
+.ls-graph__visual { min-width: 0; }
+.ls-graph__list { display: flex; flex-direction: column; gap: 8px; margin: 20px 0 0; padding: 0; list-style: none; }
+.ls-graph__list li { display: flex; align-items: center; gap: 9px; color: var(--text-soft); font-size: 14px; line-height: 1.5; }
+.ls-graph__dot { width: 9px; height: 9px; flex: none; border-radius: 50%; }
+.ls-graph__dot--brand { background: var(--brand); }
+.ls-graph__dot--teal { background: var(--teal); }
+.ls-graph__dot--brass { background: var(--brass-bright); }
+.ls-graph__dot--coral { background: var(--coral); }
+
+/* ===== 3. Methodology ===== */
+.ls-method { padding: 72px 0; background: var(--code-bg); color: var(--code-text); }
+.ls-method__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 56px; align-items: start; }
+.ls-method__lead { max-width: 54ch; margin: 16px 0 0; color: var(--code-mute); font-size: 15.5px; line-height: 1.65; }
+.ls-principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 26px 0 0; border-top: 1px solid var(--code-border); }
+.ls-principles > div { padding: 14px 16px 0 0; }
+.ls-principles > div + div { padding-left: 16px; border-left: 1px solid var(--code-border); }
+.ls-principles > div:nth-child(2) dt { color: var(--code-ok); }
+.ls-principles > div:nth-child(3) dt { color: var(--coral-border); }
+.ls-principles dt { color: var(--brass-border); font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.05em;  }
+.ls-principles dd { margin: 6px 0 0; color: var(--code-mute); font-size: 12.5px; line-height: 1.55; }
+.ls-method__links { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 22px 0 0; }
+.ls-method__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--code-ok);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: transparent;
+  transition: text-decoration-color var(--dur-fast) ease;
+}
+.ls-method__links a:hover { text-decoration-color: currentColor; }
+.ls-method__sources { min-width: 0; padding: 20px 22px; border: 1px solid var(--code-border); border-top: 3px solid var(--brass-bright); background: var(--code-surface); }
+.ls-method__subtitle { margin: 0 0 10px; color: var(--code-text); font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; }
+.ls-sources { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.ls-sources li { border-bottom: 1px solid var(--code-border); }
+.ls-sources li:last-child { border-bottom: 0; }
+.ls-sources a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--code-text);
   font-size: var(--text-sm);
   line-height: 1.4;
+  transition: color var(--dur-fast) ease;
 }
+.ls-sources a:hover { color: var(--code-ok); }
+.ls-sources a .iconify, .ls-sources a :deep(svg) { flex: none; width: 14px; height: 14px; color: var(--code-mute); }
+.ls-method__disclaimer { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--code-border); color: var(--code-mute); font-size: 12px; line-height: 1.6; }
 
-.ls-sources a:hover {
-  color: var(--brand);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
+/* ===== 4. Pricing teaser ===== */
+.ls-pricing { padding: 72px 0; background: var(--bg-warm); border-bottom: 1px solid var(--brass-border); }
+.ls-pricing__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 28px; }
+.ls-pricing__head .ls-kicker { margin-bottom: 12px; }
+.ls-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 2px solid var(--text); border-bottom: 1px solid var(--line); }
+.ls-plan { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 22px 24px 24px; border-right: 1px solid var(--line); }
+.ls-plan:first-child { padding-left: 0; }
+.ls-plan:last-child { border-right: 0; padding-right: 0; }
+.ls-plan--accent { background: var(--brand-bg); padding-left: 24px; box-shadow: inset 0 3px 0 var(--brand); }
+.ls-plan:nth-child(1) { box-shadow: inset 0 3px 0 var(--teal); }
+.ls-plan:nth-child(2) { box-shadow: inset 0 3px 0 var(--brand); }
+.ls-plan:nth-child(3) { box-shadow: inset 0 3px 0 var(--coral); }
+.ls-plan__label { margin: 0; color: var(--text-mute); font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.06em;  }
+.ls-plan__price { margin: 4px 0 0; color: var(--text); font-family: var(--font-display); font-size: clamp(1.7rem, 2.6vw, 2.2rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ls-plan__price span { font-family: var(--font-sans); font-size: 13px; font-weight: 400; color: var(--text-mute); letter-spacing: 0; }
+.ls-plan__note { margin: 0; color: var(--text-mute); font-family: var(--font-mono); font-size: 10.5px; }
+.ls-plan__desc { margin: 8px 0 0; color: var(--text-soft); font-size: 13.5px; line-height: 1.55; max-width: 34ch; }
+.ls-plan__link { display: inline-flex; align-items: center; min-height: 44px; margin-top: auto; padding-top: 10px; color: var(--brand); font-size: var(--text-sm); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: transparent; }
+.ls-plan__link:hover { text-decoration-color: currentColor; }
 
-.ls-sources a .iconify,
-.ls-sources a :deep(svg) {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  color: var(--text-mute);
-}
+/* ===== 5. Close ===== */
+.ls-close { padding: 60px 0; background: var(--brand); border-top: 3px solid var(--brass-bright); }
+.ls-close .ls-kicker { color: var(--brand-soft); }
+.ls-close .ls-h2 { color: var(--on-brand); }
+.ls-close .ls-btn--primary { background: var(--surface); border-color: var(--surface); color: var(--brand-dark); }
+.ls-close .ls-btn--primary:hover { background: var(--brass-bg); border-color: var(--brass-bg); }
+.ls-close__inner { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 32px; }
+.ls-close__title { max-width: 18ch; }
+.ls-close__btn { min-height: 50px; padding: 0 22px; text-decoration: none; }
+.ls-close__btn .iconify, .ls-close__btn :deep(svg) { width: 17px; height: 17px; }
 
-@keyframes ls-spin {
-  to { transform: rotate(360deg); }
-}
-
+@keyframes ls-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .ls-spinner,
-  .ls-btn__spinner {
-    animation: none;
-  }
+  .ls-spinner, .ls-btn__spinner { animation: none; }
+  .ls-btn:active, .ls-card:hover { transform: none; }
+}
+
+@media (max-width: 1100px) {
+  .ls-hero__grid { gap: 32px; }
+  .ls-appframe { box-shadow: 6px 6px 0 var(--brass-bright); }
 }
 
 @media (max-width: 960px) {
-  .ls-layout:has(.ls-side) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .ls-side {
-    order: 2;
-  }
-
-  .ls-info {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-  }
+  .ls-hero { padding: 32px 0 36px; }
+  .ls-hero__grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .ls-title { max-width: 20ch; }
+  .ls-layout:has(.ls-side) { grid-template-columns: minmax(0, 1fr); }
+  .ls-side { order: 2; }
+  .ls-idle__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 0; }
+  .ls-idle__item:nth-child(3) { padding-left: 0; border-left: 0; }
+  .ls-sections, .ls-method, .ls-pricing, .ls-graph { padding: 52px 0; }
+  .ls-sections__grid, .ls-method__grid, .ls-graph__grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .ls-plans { grid-template-columns: minmax(0, 1fr); }
+  .ls-plan, .ls-plan:first-child, .ls-plan:last-child, .ls-plan--accent { padding: 20px 0; border-right: 0; border-bottom: 1px solid var(--line); }
+  .ls-plan--accent { padding-left: 16px; padding-right: 16px; }
 }
 
 @media (max-width: 640px) {
-  .ls {
-    padding: 24px 0 48px;
-  }
-
-  .ls-hero {
-    margin-bottom: 24px;
-  }
-
-  .ls-title {
-    font-size: clamp(1.85rem, 8vw, 2.35rem);
-  }
-
-  .ls-lead {
-    font-size: var(--text-md);
-  }
-
-  .ls-row {
-    flex-direction: column;
-  }
-
-  .ls-submit {
-    width: 100%;
-  }
-
-  .ls-idle__grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .ls-sources a {
-    min-height: 44px;
-  }
+  .container { padding: 0 16px; }
+  .ls-hero { padding: 24px 0 32px; }
+  .ls-title { font-size: clamp(2rem, 8.6vw, 2.55rem); }
+  .ls-lead { font-size: 15.5px; }
+  .ls-row { flex-direction: column; gap: 8px; }
+  .ls-input { border-right: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
+  .ls-submit { width: 100%; min-height: 50px; border-radius: var(--radius-sm); border-left: 1px solid var(--brand); }
+  .ls-example { min-height: 44px; }
+  .ls-hero__facts { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .ls-hero__facts > div, .ls-hero__facts > div + div { padding: 0; border-left: 0; }
+  .ls-appframe { box-shadow: 4px 4px 0 var(--brass-bright); }
+  .ls-appframe__body { padding: 14px; }
+  .ls-appframe__facts { grid-template-columns: minmax(0, 1fr); }
+  .ls-appframe__facts > div, .ls-appframe__facts > div + div { padding: 8px 0; border-left: 0; border-bottom: 1px solid var(--line); }
+  .ls-appframe__facts > div:last-child { border-bottom: 0; }
+  .ls-idle__grid { grid-template-columns: minmax(0, 1fr); }
+  .ls-idle__item, .ls-idle__item:nth-child(3) { padding: 10px 0; border-left: 0; border-bottom: 1px solid var(--line); }
+  .ls-idle__item:last-child { border-bottom: 0; }
+  .ls-index { grid-template-columns: minmax(0, 1fr); }
+  .ls-principles { grid-template-columns: minmax(0, 1fr); }
+  .ls-principles > div, .ls-principles > div + div { padding: 12px 0; border-left: 0; border-bottom: 1px solid var(--code-border); }
+  .ls-method__sources { padding: 16px; }
+  .ls-sections, .ls-method, .ls-pricing, .ls-graph { padding: 44px 0; }
+  .ls-close { padding: 44px 0; }
+  .ls-close__btn { width: 100%; }
 }
 </style>

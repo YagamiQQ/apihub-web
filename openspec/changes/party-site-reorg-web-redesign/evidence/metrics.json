@@ -1,0 +1,950 @@
+{
+  "base": "http://127.0.0.1:3101",
+  "generatedAt": "2026-12-15T16:50:33.241Z",
+  "axe": [
+    {
+      "slug": "home",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/axe/home-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "pricing",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/axe/pricing-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "report-full",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-full-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "report-free",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-free-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "report-no-data",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-no-data-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "report-unavailable",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-unavailable-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "report-relations",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-relations-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "home",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/axe/home-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "pricing",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/axe/pricing-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "report-full",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-full-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "report-free",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-free-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "report-no-data",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-no-data-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "report-unavailable",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-unavailable-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "report-relations",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-relations-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "home",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/axe/home-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "pricing",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/axe/pricing-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "report-full",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-full-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "report-free",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-free-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "report-no-data",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-no-data-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "report-unavailable",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-unavailable-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "report-relations",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-relations-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    }
+  ],
+  "metrics": [
+    {
+      "slug": "home",
+      "viewport": "1440",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "bodyBg": "rgb(245, 247, 243)",
+      "bodyColor": "rgb(18, 32, 27)",
+      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": true,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": null,
+      "graph": {
+        "nodes": 5,
+        "edges": 5,
+        "legend": 4,
+        "edgeAnimation": "none",
+        "pulseAnimation": "none"
+      }
+    },
+    {
+      "slug": "pricing",
+      "viewport": "1440",
+      "path": "/pricing",
+      "title": "Тарифы на проверку контрагентов — ApiHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Тарифы",
+      "bodyBg": "rgb(245, 247, 243)",
+      "bodyColor": "rgb(18, 32, 27)",
+      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": {
+        "tiers": 4,
+        "hasStrike": false,
+        "emailCompanyLinks": 0
+      },
+      "report": null,
+      "graph": null
+    },
+    {
+      "slug": "report-full",
+      "viewport": "1440",
+      "path": "/party/7721581040",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
+      "bodyBg": "rgb(245, 247, 243)",
+      "bodyColor": "rgb(18, 32, 27)",
+      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": true,
+      "pricing": null,
+      "report": {
+        "navPosition": "sticky",
+        "navTop": 889,
+        "headerHeight": 64,
+        "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
+      },
+      "graph": null
+    },
+    {
+      "slug": "report-free",
+      "viewport": "1440",
+      "path": "/party/7721581040",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
+      "bodyBg": "rgb(245, 247, 243)",
+      "bodyColor": "rgb(18, 32, 27)",
+      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": "sticky",
+        "navTop": 912,
+        "headerHeight": 64,
+        "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
+      },
+      "graph": null
+    },
+    {
+      "slug": "report-no-data",
+      "viewport": "1440",
+      "path": "/party/7017100260",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"Новая Точка\"",
+      "bodyBg": "rgb(245, 247, 243)",
+      "bodyColor": "rgb(18, 32, 27)",
+      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": "sticky",
+        "navTop": 930,
+        "headerHeight": 64,
+        "verdictText": "Вердикт рискаНизкий риск · 72 Факторов риска: 1 · оценка LOWНизкийБухгалтерская отчётность в ГИР БО не найденаБухгалтерс"
+      },
+      "graph": null
+    },
+    {
+      "slug": "report-unavailable",
+      "viewport": "1440",
+      "path": "/party/7017097836",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"Тихий Двор\"",
+      "bodyBg": "rgb(245, 247, 243)",
+      "bodyColor": "rgb(18, 32, 27)",
+      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": "sticky",
+        "navTop": 939,
+        "headerHeight": 64,
+        "verdictText": "Вердикт рискаНедостаточно данных Факторов риска: 1 · оценка UNKNOWNНизкийИсточник БФО временно недоступен; данные о фина"
+      },
+      "graph": null
+    },
+    {
+      "slug": "report-relations",
+      "viewport": "1440",
+      "path": "/party/7721581040",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
+      "bodyBg": "rgb(245, 247, 243)",
+      "bodyColor": "rgb(18, 32, 27)",
+      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": true,
+      "pricing": null,
+      "report": {
+        "navPosition": "sticky",
+        "navTop": 889,
+        "headerHeight": 64,
+        "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
+      },
+      "graph": {
+        "nodes": 5,
+        "edges": 5,
+        "legend": 4,
+        "edgeAnimation": "none",
+        "pulseAnimation": "none"
+      }
+    },
+    {
+      "slug": "home",
+      "viewport": "768",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "bodyBg": "rgb(245, 247, 243)",
+      "bodyColor": "rgb(18, 32, 27)",
+      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": true,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": null,
+      "graph": {
+        "nodes": 5,
+        "edges": 5,
+        "legend": 4,
+        "edgeAnimation": "none",
+        "pulseAnimation": "none"
+      }
+    },
+    {
+      "slug": "pricing",
+      "viewport": "768",
+      "path": "/pricing",
+      "title": "Тарифы на проверку контрагентов — ApiHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Тарифы",
+      "bodyBg": "rgb(245, 247, 243)",
+      "bodyColor": "rgb(18, 32, 27)",
+      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": {
+        "tiers": 4,
+        "hasStrike": false,
+        "emailCompanyLinks": 0
+      },
+      "report": null,
+      "graph": null
+    },
+    {
+      "slug": "report-full",
+      "viewport": "768",
+      "path": "/party/7721581040",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
+      "bodyBg": "rgb(245, 247, 243)",
+      "bodyColor": "rgb(18, 32, 27)",
+      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": true,
+      "pricing": null,
+      "report": {
+        "navPosition": "sticky",
+        "navTop": 1106,
+        "headerHeight": 64,
+        "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
+      },
+      "graph": null
+    },
+    {
+      "slug": "report-free",
+      "viewport": "768",
+      "path": "/party/7721581040",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
+      "bodyBg": "rgb(245, 247, 243)",
+      "bodyColor": "rgb(18, 32, 27)",
+      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": "sticky",
+        "navTop": 1133,
+        "headerHeight": 64,
+        "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
+      },
+      "graph": null
+    },
+    {
+      "slug": "report-no-data",
+      "viewport": "768",
+      "path": "/party/7017100260",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"Новая Точка\"",
+      "bodyBg": "rgb(245, 247, 243)",
+      "bodyColor": "rgb(18, 32, 27)",
+      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": "sticky",
+        "navTop": 1151,
+        "headerHeight": 64,
+        "verdictText": "Вердикт рискаНизкий риск · 72 Факторов риска: 1 · оценка LOWНизкийБухгалтерская отчётность в ГИР БО не найденаБухгалтерс"
+      },
+      "graph": null
+    },
+    {
+      "slug": "report-unavailable",
+      "viewport": "768",
+      "path": "/party/7017097836",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"Тихий Двор\"",
+      "bodyBg": "rgb(245, 247, 243)",
+      "bodyColor": "rgb(18, 32, 27)",
+      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": "sticky",
+        "navTop": 1188,
+        "headerHeight": 64,
+        "verdictText": "Вердикт рискаНедостаточно данных Факторов риска: 1 · оценка UNKNOWNНизкийИсточник БФО временно недоступен; данные о фина"
+      },
+      "graph": null
+    },
+    {
+      "slug": "report-relations",
+      "viewport": "768",
+      "path": "/party/7721581040",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
+      "bodyBg": "rgb(245, 247, 243)",
+      "bodyColor": "rgb(18, 32, 27)",
+      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": true,
+      "pricing": null,
+      "report": {
+        "navPosition": "sticky",
+        "navTop": 1106,
+        "headerHeight": 64,
+        "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
+      },
+      "graph": {
+        "nodes": 5,
+        "edges": 5,
+        "legend": 4,
+        "edgeAnimation": "none",
+        "pulseAnimation": "none"
+      }
+    },
+    {
+      "slug": "home",
+      "viewport": "375",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "bodyBg": "rgb(245, 247, 243)",
+      "bodyColor": "rgb(18, 32, 27)",
+      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": true,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": null,
+      "graph": {
+        "nodes": 5,
+        "edges": 5,
+        "legend": 4,
+        "edgeAnimation": "none",
+        "pulseAnimation": "none"
+      }
+    },
+    {
+      "slug": "pricing",
+      "viewport": "375",
+      "path": "/pricing",
+      "title": "Тарифы на проверку контрагентов — ApiHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Тарифы",
+      "bodyBg": "rgb(245, 247, 243)",
+      "bodyColor": "rgb(18, 32, 27)",
+      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": {
+        "tiers": 4,
+        "hasStrike": false,
+        "emailCompanyLinks": 0
+      },
+      "report": null,
+      "graph": null
+    },
+    {
+      "slug": "report-full",
+      "viewport": "375",
+      "path": "/party/7721581040",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
+      "bodyBg": "rgb(245, 247, 243)",
+      "bodyColor": "rgb(18, 32, 27)",
+      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": true,
+      "pricing": null,
+      "report": {
+        "navPosition": "sticky",
+        "navTop": 1607,
+        "headerHeight": 64,
+        "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
+      },
+      "graph": null
+    },
+    {
+      "slug": "report-free",
+      "viewport": "375",
+      "path": "/party/7721581040",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
+      "bodyBg": "rgb(245, 247, 243)",
+      "bodyColor": "rgb(18, 32, 27)",
+      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": "sticky",
+        "navTop": 1636,
+        "headerHeight": 64,
+        "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
+      },
+      "graph": null
+    },
+    {
+      "slug": "report-no-data",
+      "viewport": "375",
+      "path": "/party/7017100260",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"Новая Точка\"",
+      "bodyBg": "rgb(245, 247, 243)",
+      "bodyColor": "rgb(18, 32, 27)",
+      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": "sticky",
+        "navTop": 1634,
+        "headerHeight": 64,
+        "verdictText": "Вердикт рискаНизкий риск · 72 Факторов риска: 1 · оценка LOWНизкийБухгалтерская отчётность в ГИР БО не найденаБухгалтерс"
+      },
+      "graph": null
+    },
+    {
+      "slug": "report-unavailable",
+      "viewport": "375",
+      "path": "/party/7017097836",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"Тихий Двор\"",
+      "bodyBg": "rgb(245, 247, 243)",
+      "bodyColor": "rgb(18, 32, 27)",
+      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": "sticky",
+        "navTop": 1689,
+        "headerHeight": 64,
+        "verdictText": "Вердикт рискаНедостаточно данных Факторов риска: 1 · оценка UNKNOWNНизкийИсточник БФО временно недоступен; данные о фина"
+      },
+      "graph": null
+    },
+    {
+      "slug": "report-relations",
+      "viewport": "375",
+      "path": "/party/7721581040",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
+      "bodyBg": "rgb(245, 247, 243)",
+      "bodyColor": "rgb(18, 32, 27)",
+      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": true,
+      "pricing": null,
+      "report": {
+        "navPosition": "sticky",
+        "navTop": 1607,
+        "headerHeight": 64,
+        "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
+      },
+      "graph": {
+        "nodes": 5,
+        "edges": 5,
+        "legend": 4,
+        "edgeAnimation": "none",
+        "pulseAnimation": "none"
+      }
+    }
+  ],
+  "console": [],
+  "externalFontRequests": [],
+  "checks": {
+    "axeChecks": 21,
+    "axeSeriousCritical": 0,
+    "overflowStates": [],
+    "consoleErrors": 0,
+    "externalFontRequests": 0,
+    "tokensOk": true,
+    "fontsOk": true,
+    "fontFamiliesOk": true,
+    "appFrameOk": true,
+    "freeOk": true,
+    "pricingOk": true,
+    "drawerOk": true,
+    "reportOk": true,
+    "stickyReport": [
+      {
+        "viewport": "1440",
+        "position": "sticky",
+        "navTop": 64,
+        "headerHeight": 64
+      },
+      {
+        "viewport": "768",
+        "position": "sticky",
+        "navTop": 64,
+        "headerHeight": 64
+      },
+      {
+        "viewport": "375",
+        "position": "sticky",
+        "navTop": 64,
+        "headerHeight": 64
+      }
+    ],
+    "graphOk": true,
+    "animCheck": {
+      "live": {
+        "nodes": 5,
+        "edges": 5,
+        "edgeAnimation": "prg-flow-e277beb8",
+        "pulseAnimation": "prg-pulse-e277beb8",
+        "edgeDashOffset": "-2.50043px"
+      },
+      "reduce": {
+        "nodes": 5,
+        "edges": 5,
+        "edgeAnimation": "none",
+        "pulseAnimation": "none",
+        "edgeDashOffset": "0px"
+      }
+    },
+    "exportControls": 0,
+    "pricingInfo": {
+      "tiers": 4,
+      "oldStrike": 0,
+      "emailCompanyLinks": 0,
+      "priceTexts": [
+        "0 ₽навсегда",
+        "9 900 ₽/ год",
+        "29 900 ₽/ год",
+        "15 ₽/ проверка"
+      ],
+      "hasDiscountWords": false
+    },
+    "freeInfo": {
+      "paidLeak": false,
+      "proStatuses": 22,
+      "previews": 16,
+      "charts": 0
+    },
+    "mobileDrawer": {
+      "open": {
+        "present": true,
+        "focusInside": true,
+        "ariaExpanded": "true"
+      },
+      "closed": {
+        "present": false,
+        "focusOnBurger": true
+      }
+    }
+  }
+}

@@ -8,11 +8,21 @@
 </template>
 
 <style scoped>
-/* Skip-link: видим только при фокусе с клавиатуры, первым в порядке табуляции. */
+.site {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.site main {
+  flex: 1;
+}
+
 .skip-link {
   position: absolute;
   left: 16px;
-  top: -64px;
+  top: -72px;
   z-index: 1000;
   display: inline-flex;
   align-items: center;

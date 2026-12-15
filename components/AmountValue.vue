@@ -53,32 +53,9 @@ const formatted = computed(() => {
 </template>
 
 <style scoped>
-.ds-amount {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  font-variant-numeric: tabular-nums;
-}
-
-.ds-amount__label {
-  color: var(--text-mute);
-  font-size: var(--text-xs);
-}
-
-.ds-amount__value {
-  color: var(--text);
-  font-weight: var(--weight-bold);
-}
-
-.ds-amount__empty {
-  color: var(--text-mute);
-  font-weight: var(--weight-medium);
-  font-style: normal;
-}
-
-.ds-amount__unit {
-  color: var(--text-mute);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-regular);
-}
+.ds-amount { display: inline-flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }
+.ds-amount__label { color: var(--text-mute); font-size: var(--text-xs); }
+.ds-amount__value { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ds-amount__empty { color: var(--text-mute); font-weight: 400; }
+.ds-amount__unit { color: var(--text-mute); font-size: var(--text-xs); font-weight: 400; }
 </style>

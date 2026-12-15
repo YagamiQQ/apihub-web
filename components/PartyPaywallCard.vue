@@ -32,72 +32,45 @@ defineProps<{
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 16px;
-  padding: 14px 16px;
-  background: var(--bg-subtle);
-  border: 1px dashed var(--line-strong);
-  border-radius: 12px;
+  gap: 14px 18px;
+  padding: 16px 18px;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-left: 4px solid var(--brass);
+  border-radius: var(--radius-sm);
+  color: var(--code-text);
 }
-
-.pc-paywall--compact {
-  padding: 10px 12px;
-}
-
+.pc-paywall--compact { padding: 13px 16px; }
 .pc-paywall__icon {
   display: inline-grid;
   flex: none;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  color: var(--text-mute);
-  background: var(--bg-muted);
-  border: 1px solid var(--line);
-  border-radius: 9px;
+  width: 36px;
+  height: 36px;
+  color: var(--brass-border);
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--code-border);
+  border-radius: var(--radius-xs);
 }
-
-.pc-paywall__body {
-  flex: 1 1 220px;
-  min-width: 0;
-}
-
-.pc-paywall__title {
-  font-size: 13.5px;
-  font-weight: 800;
-  line-height: 1.35;
-  color: var(--text);
-}
-
-.pc-paywall__preview {
-  margin-top: 2px;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--text-soft);
-}
-
+.pc-paywall__body { flex: 1 1 240px; min-width: 0; }
+.pc-paywall__title { font-family: var(--font-display); font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--code-text); }
+.pc-paywall__preview { margin-top: 3px; font-size: 13px; line-height: 1.5; color: var(--code-mute); }
 .pc-paywall__cta {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-height: 36px;
-  padding: 0 12px;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 15px;
   font-size: 13px;
-  font-weight: 700;
-  color: var(--brand);
+  font-weight: 600;
+  color: var(--code-bg);
   text-decoration: none;
-  background: var(--brand-bg);
-  border: 1px solid var(--brand-soft);
-  border-radius: 9px;
-  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease;
+  background: var(--brass-border);
+  border: 1px solid var(--brass-border);
+  border-radius: var(--radius-xs);
+  transition: background var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
 }
-
-.pc-paywall__cta:hover {
-  color: var(--brand-hover);
-  background: var(--brand-soft);
-  border-color: var(--brand);
-}
-
-.pc-paywall__cta:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 2px;
-}
+.pc-paywall__cta:hover { background: var(--brass-bg); }
+.pc-paywall__cta:active { transform: translateY(1px); }
+.pc-paywall__cta:focus-visible { outline: 2px solid var(--brass-border); outline-offset: 2px; }
 </style>

@@ -262,144 +262,89 @@ const conflicts = computed(() => {
 </template>
 
 <style scoped>
-.peg {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-}
-
+.peg { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .peg__conflict {
-  padding: 10px 12px;
-  border: 1px solid var(--warn-border);
-  border-radius: var(--radius-md);
-  background: var(--warn-bg);
+  padding: 12px 14px;
+  border: 1px solid var(--brass-border);
+  border-left: 3px solid var(--brass);
+  border-radius: var(--radius-xs);
+  background: var(--brass-bg);
   color: var(--text);
   font-size: var(--text-sm);
   line-height: 1.5;
 }
-
-.peg__conflict-title {
-  margin: 0 0 4px;
-  color: var(--warn);
-  font-weight: var(--weight-bold);
-}
-
-.peg__conflict-list {
-  margin: 0;
-  padding-left: 18px;
-}
-
-.peg__conflict-note {
-  margin: 4px 0 0;
-  color: var(--text-soft);
-  font-size: var(--text-xs);
-}
+.peg__conflict-title { margin: 0 0 4px; color: var(--brass); font-weight: 600; }
+.peg__conflict-list { margin: 0; padding-left: 18px; }
+.peg__conflict-note { margin: 5px 0 0; color: var(--text-soft); font-size: var(--text-xs); }
 
 .peg__kv {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0;
   margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-}
-
-.peg__row {
-  min-width: 0;
-  padding: 8px 11px;
+  border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
-
-.peg__row--wide {
-  grid-column: 1 / -1;
-}
-
+.peg__row { min-width: 0; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); }
+.peg__row:nth-child(even) { padding-left: 14px; border-left: 1px solid var(--line); }
+.peg__row--wide { grid-column: 1 / -1; padding-left: 0; border-left: 0; }
+.peg__row:last-child { border-bottom: 0; }
 .peg__row dt {
   color: var(--text-mute);
-  font-size: var(--text-xs);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+
   line-height: 1.4;
 }
-
 .peg__row dd {
-  margin: 2px 0 0;
+  margin: 3px 0 0;
   color: var(--text);
   font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
+  font-weight: 500;
   line-height: 1.45;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
-
-.peg__inn {
-  color: var(--text-mute);
-  font-weight: var(--weight-regular);
-  font-size: var(--text-xs);
-}
-
-.peg__block {
-  min-width: 0;
-}
-
+.peg__inn { color: var(--text-mute); font-weight: 400; font-family: var(--font-mono); font-size: 10.5px; }
+.peg__block { min-width: 0; }
 .peg__subtitle {
-  margin: 0 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
   color: var(--text);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-  line-height: 1.35;
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.3;
 }
-
-.peg__num {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
+.peg__subtitle::before { content: ""; width: 14px; height: 1px; background: var(--brass); }
+.peg__num { font-variant-numeric: tabular-nums; white-space: nowrap; font-family: var(--font-mono); font-size: 12px; }
 
 .peg__history {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   margin: 0;
-  padding: 8px 0 0 12px;
-  border-left: 2px solid var(--line);
+  padding: 10px 0 0 14px;
+  border-left: 2px solid var(--line-strong);
 }
-
-.peg__history-item {
-  min-width: 0;
-}
-
+.peg__history-item { min-width: 0; }
 .peg__history-item dt {
   color: var(--text-mute);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-}
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
 
-.peg__history-item dd {
-  margin: 2px 0 0;
-  color: var(--text-soft);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  overflow-wrap: anywhere;
 }
-
-.peg__history-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.peg__date {
-  color: var(--text-mute);
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
-}
+.peg__history-item dd { margin: 3px 0 0; color: var(--text-soft); font-size: var(--text-sm); line-height: 1.5; overflow-wrap: anywhere; }
+.peg__history-list { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.peg__date { color: var(--text-mute); font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; }
 
 @media (max-width: 640px) {
-  .peg__kv {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  .peg__kv { grid-template-columns: minmax(0, 1fr); }
+  .peg__row, .peg__row:nth-child(even) { padding: 9px 0; border-left: 0; }
 }
 </style>

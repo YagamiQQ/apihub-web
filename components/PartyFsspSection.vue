@@ -73,10 +73,5 @@ const paged = computed(() => paginate(items.value, page.value, PAGE_SIZE))
 </template>
 
 <style scoped>
-.pfs2 {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
+.pfs2 { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 </style>

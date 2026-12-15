@@ -113,17 +113,6 @@ const paged = computed(() => paginate(filtered.value, page.value, PAGE_SIZE))
 </template>
 
 <style scoped>
-.pev {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-
-.pev__found {
-  margin: 0;
-  color: var(--text-mute);
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
-}
+.pev { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.pev__found { margin: 0; color: var(--text-mute); font-family: var(--font-mono); font-size: 10.5px; font-variant-numeric: tabular-nums; }
 </style>

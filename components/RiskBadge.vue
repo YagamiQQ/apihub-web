@@ -43,48 +43,24 @@ const scoreText = computed(() =>
   align-items: center;
   gap: 6px;
   max-width: 100%;
-  padding: 3px 10px;
+  padding: 4px 9px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
+  border-left-width: 3px;
+  border-radius: var(--radius-xs);
   background: var(--risk-unknown-bg);
   color: var(--risk-unknown-fg);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-  line-height: 1.5;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.45;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-
-.ds-risk__icon {
-  flex: none;
-}
-
-.ds-risk__label {
-  overflow-wrap: anywhere;
-}
-
-.ds-risk--low {
-  background: var(--risk-low-bg);
-  border-color: var(--ok-border);
-  color: var(--risk-low-fg);
-}
-.ds-risk--medium {
-  background: var(--risk-medium-bg);
-  border-color: var(--warn-border);
-  color: var(--risk-medium-fg);
-}
-.ds-risk--high {
-  background: var(--risk-high-bg);
-  border-color: var(--bad-border);
-  color: var(--risk-high-fg);
-}
-.ds-risk--critical {
-  background: var(--risk-critical-bg);
-  border-color: var(--bad);
-  color: var(--risk-critical-fg);
-}
-.ds-risk--unknown {
-  background: var(--risk-unknown-bg);
-  border-color: var(--line);
-  color: var(--risk-unknown-fg);
-}
+.ds-risk__icon { flex: none; }
+.ds-risk__label { overflow-wrap: anywhere; white-space: normal; }
+.ds-risk--low { background: var(--risk-low-bg); border-color: var(--ok-border); border-left-color: var(--ok); color: var(--risk-low-fg); }
+.ds-risk--medium { background: var(--risk-medium-bg); border-color: var(--warn-border); border-left-color: var(--warn); color: var(--risk-medium-fg); }
+.ds-risk--high { background: var(--risk-high-bg); border-color: var(--bad-border); border-left-color: var(--bad); color: var(--risk-high-fg); }
+.ds-risk--critical { background: var(--risk-critical-bg); border-color: var(--bad); border-left-color: var(--bad); color: var(--risk-critical-fg); }
+.ds-risk--unknown { background: var(--risk-unknown-bg); border-color: var(--line); border-left-color: var(--text-mute); color: var(--risk-unknown-fg); }
 </style>

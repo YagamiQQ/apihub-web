@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import {
+  type PartyCheck,
   type PartySection,
   formatDateRu,
   formatNumberRu,
   paginate,
 } from '~/utils/party-report'
 
-const props = defineProps<{ section: PartySection }>()
+const props = defineProps<{ section: PartySection; report?: PartyCheck }>()
 
 const data = computed<Record<string, any>>(() => props.section.data || {})
 const items = computed<Array<Record<string, any>>>(() =>
@@ -35,6 +36,13 @@ const filtered = computed(() => kind.value === 'all'
   ? items.value
   : items.value.filter(item => kindOf(item) === kind.value))
 const paged = computed(() => paginate(filtered.value, page.value, PAGE_SIZE))
+
+const companyName = computed(() =>
+  props.report?.identity?.name?.short_with_opf
+  || props.report?.identity?.name?.full_with_opf
+  || props.report?.inn
+  || 'Компания',
+)
 </script>
 
 <template>
@@ -49,6 +57,13 @@ const paged = computed(() => paginate(filtered.value, page.value, PAGE_SIZE))
         <dd>{{ formatNumberRu(items.length) }}</dd>
       </div>
     </dl>
+
+    <PartyRelationsGraph
+      :company-name="companyName"
+      :inn="props.report?.inn || ''"
+      :items="filtered"
+      title="Граф связей и аффилированных компаний"
+    />
 
     <template v-if="items.length">
       <div v-if="kinds.length > 1" class="b4-filters">
@@ -116,10 +131,5 @@ const paged = computed(() => paginate(filtered.value, page.value, PAGE_SIZE))
 </template>
 
 <style scoped>
-.prl {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
+.prl { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 </style>

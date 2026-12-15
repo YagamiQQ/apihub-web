@@ -1,0 +1,2760 @@
+{
+  "base": "http://127.0.0.1:3101",
+  "generatedAt": "2026-12-15T16:51:26.343Z",
+  "axe": [
+    {
+      "state": "full-pro",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B4/axe/full-pro-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "loss-finance",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B4/axe/loss-finance-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "free-locked",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B4/axe/free-locked-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "source-unavailable",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B4/axe/source-unavailable-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "no-data",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B4/axe/no-data-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "high-risk",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B4/axe/high-risk-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "full-pro",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B4/axe/full-pro-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "loss-finance",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B4/axe/loss-finance-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "free-locked",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B4/axe/free-locked-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "source-unavailable",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B4/axe/source-unavailable-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "no-data",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B4/axe/no-data-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "high-risk",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B4/axe/high-risk-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "full-pro",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B4/axe/full-pro-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "loss-finance",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B4/axe/loss-finance-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "free-locked",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B4/axe/free-locked-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "source-unavailable",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B4/axe/source-unavailable-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "no-data",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B4/axe/no-data-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "high-risk",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B4/axe/high-risk-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    }
+  ],
+  "metrics": [
+    {
+      "state": "full-pro",
+      "viewport": "1440",
+      "path": "/party/7721581040",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "navLinks": 17,
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 2,
+          "sources": 2
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 2,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 3,
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 2,
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": false,
+        "pro": false
+      },
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0.00025,
+      "bodyTextLength": 9862
+    },
+    {
+      "state": "loss-finance",
+      "viewport": "1440",
+      "path": "/party/7017098759",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "navLinks": 17,
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 2,
+          "sources": 2
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 2,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 3,
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": false,
+        "pro": false
+      },
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0.00025,
+      "bodyTextLength": 9638
+    },
+    {
+      "state": "free-locked",
+      "viewport": "1440",
+      "path": "/party/7721581040",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "navLinks": 17,
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 2,
+          "sources": 2
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": false,
+        "unavailable": false,
+        "pro": true
+      },
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0.00023,
+      "bodyTextLength": 8313
+    },
+    {
+      "state": "source-unavailable",
+      "viewport": "1440",
+      "path": "/party/7017097836",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "navLinks": 17,
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 2,
+          "sources": 2
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Источник недоступен",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 3,
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": true,
+        "pro": false
+      },
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0.00019,
+      "bodyTextLength": 8604
+    },
+    {
+      "state": "no-data",
+      "viewport": "1440",
+      "path": "/party/7017100260",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "navLinks": 17,
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 2,
+          "sources": 2
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 3,
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": false,
+        "pro": false
+      },
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0.00023,
+      "bodyTextLength": 8396
+    },
+    {
+      "state": "high-risk",
+      "viewport": "1440",
+      "path": "/party/7017099270",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "navLinks": 17,
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 2,
+          "sources": 2
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 2,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "tables": 2,
+          "charts": 0,
+          "sourceLinks": 3,
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": false,
+        "pro": false
+      },
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0.00022,
+      "bodyTextLength": 9632
+    },
+    {
+      "state": "full-pro",
+      "viewport": "768",
+      "path": "/party/7721581040",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "navLinks": 17,
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 2,
+          "sources": 2
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 2,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 3,
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 2,
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": false,
+        "pro": false
+      },
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0,
+      "bodyTextLength": 9862
+    },
+    {
+      "state": "loss-finance",
+      "viewport": "768",
+      "path": "/party/7017098759",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "navLinks": 17,
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 2,
+          "sources": 2
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 2,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 3,
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": false,
+        "pro": false
+      },
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0,
+      "bodyTextLength": 9638
+    },
+    {
+      "state": "free-locked",
+      "viewport": "768",
+      "path": "/party/7721581040",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "navLinks": 17,
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 2,
+          "sources": 2
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": false,
+        "unavailable": false,
+        "pro": true
+      },
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0,
+      "bodyTextLength": 8313
+    },
+    {
+      "state": "source-unavailable",
+      "viewport": "768",
+      "path": "/party/7017097836",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "navLinks": 17,
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 2,
+          "sources": 2
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Источник недоступен",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 3,
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": true,
+        "pro": false
+      },
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0,
+      "bodyTextLength": 8604
+    },
+    {
+      "state": "no-data",
+      "viewport": "768",
+      "path": "/party/7017100260",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "navLinks": 17,
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 2,
+          "sources": 2
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 3,
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": false,
+        "pro": false
+      },
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0,
+      "bodyTextLength": 8396
+    },
+    {
+      "state": "high-risk",
+      "viewport": "768",
+      "path": "/party/7017099270",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "navLinks": 17,
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 2,
+          "sources": 2
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 2,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "tables": 2,
+          "charts": 0,
+          "sourceLinks": 3,
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": false,
+        "pro": false
+      },
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0,
+      "bodyTextLength": 9632
+    },
+    {
+      "state": "full-pro",
+      "viewport": "375",
+      "path": "/party/7721581040",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "navLinks": 17,
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 2,
+          "sources": 2
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 2,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 3,
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 2,
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": false,
+        "pro": false
+      },
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0.00008,
+      "bodyTextLength": 9862
+    },
+    {
+      "state": "loss-finance",
+      "viewport": "375",
+      "path": "/party/7017098759",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "navLinks": 17,
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 2,
+          "sources": 2
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 2,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 3,
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": false,
+        "pro": false
+      },
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0,
+      "bodyTextLength": 9638
+    },
+    {
+      "state": "free-locked",
+      "viewport": "375",
+      "path": "/party/7721581040",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "navLinks": 17,
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 2,
+          "sources": 2
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "PRO",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": false,
+        "unavailable": false,
+        "pro": true
+      },
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0.00008,
+      "bodyTextLength": 8313
+    },
+    {
+      "state": "source-unavailable",
+      "viewport": "375",
+      "path": "/party/7017097836",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "navLinks": 17,
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 2,
+          "sources": 2
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Источник недоступен",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 3,
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": true,
+        "pro": false
+      },
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0,
+      "bodyTextLength": 8604
+    },
+    {
+      "state": "no-data",
+      "viewport": "375",
+      "path": "/party/7017100260",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "navLinks": 17,
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 2,
+          "sources": 2
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 3,
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": false,
+        "pro": false
+      },
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0.00008,
+      "bodyTextLength": 8396
+    },
+    {
+      "state": "high-risk",
+      "viewport": "375",
+      "path": "/party/7017099270",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "navLinks": 17,
+      "sections": [
+        {
+          "id": "egrul",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 0,
+          "sourceLinks": 2,
+          "sources": 2
+        },
+        {
+          "id": "risks",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "finance",
+          "state": "Есть данные",
+          "tables": 1,
+          "charts": 2,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "taxes",
+          "state": "Есть данные",
+          "tables": 2,
+          "charts": 0,
+          "sourceLinks": 3,
+          "sources": 3
+        },
+        {
+          "id": "courts",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "fssp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "bankruptcy",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "inspections",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "contracts",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "rnp",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "licenses",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 2
+        },
+        {
+          "id": "rosstat",
+          "state": "Есть данные",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 1,
+          "sources": 1
+        },
+        {
+          "id": "registries",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "relations",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        },
+        {
+          "id": "events",
+          "state": "Нет данных",
+          "tables": 0,
+          "charts": 0,
+          "sourceLinks": 0,
+          "sources": 1
+        }
+      ],
+      "statesInDom": {
+        "hasData": true,
+        "noData": true,
+        "unavailable": false,
+        "pro": false
+      },
+      "exportControls": [],
+      "exportRequests": 0,
+      "cls": 0,
+      "bodyTextLength": 9632
+    }
+  ],
+  "e2e": [
+    {
+      "name": "01 B4.1 ЕГРЮЛ: реквизиты, ОПФ/ОКВЭД декодированы, учредители, история, без склеек",
+      "ok": true,
+      "detail": "tables=1, sourceBadges=2"
+    },
+    {
+      "name": "02 B4.2 Финансы: все годы, графики+таблица, предупреждение об актуальности, reduced motion",
+      "ok": true,
+      "detail": "charts=2, rows=2, animation=none"
+    },
+    {
+      "name": "03 B4.3 Риски: severity/evidence/источник/дата, без AI-текста, пустые риски явно",
+      "ok": true,
+      "detail": "risks=3, evidenceRows=6"
+    },
+    {
+      "name": "04 B4.4 Суды/ФССП/банкротство/проверки: сводки, фильтры, одна таблица, ссылки",
+      "ok": true,
+      "detail": "courtsRows=2->1, fssp=1, inspections=1, pager=1"
+    },
+    {
+      "name": "05 B4.5 Госзакупки/РНП/ЦБ/лицензии/Росстат/реестры/связи/история",
+      "ok": true,
+      "detail": "contracts/rnp/cbr/licenses/rosstat/registries/relations/events ok"
+    },
+    {
+      "name": "06 free: PRO-секции locked+preview, платные данные и графики отсутствуют в DOM",
+      "ok": true,
+      "detail": "lockedSections=18, previews=16, charts=0"
+    },
+    {
+      "name": "07 mobile 375: таблицы скроллятся внутри контейнера, страница без overflow",
+      "ok": true,
+      "detail": "tables=8, wraps=8, overflow=false"
+    },
+    {
+      "name": "08 провенанс и ссылки на источники у всех секций с данными",
+      "ok": true,
+      "detail": "sectionsWithSource=12, sourceLinks=15"
+    }
+  ],
+  "checks": {
+    "e2ePassed": 8,
+    "e2eTotal": 8,
+    "axeChecks": 18,
+    "axeSeriousCritical": 0,
+    "overflowStates": [],
+    "exportRequests": 0,
+    "exportControls": 0,
+    "maxCls": 0.00025
+  }
+}

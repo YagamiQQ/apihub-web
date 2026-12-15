@@ -56,26 +56,8 @@ const iso = computed(() => parsed.value ? parsed.value.toISOString() : undefined
 </template>
 
 <style scoped>
-.ds-date {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 5px;
-  color: var(--text-mute);
-  font-size: var(--text-xs);
-  line-height: 1.5;
-  font-variant-numeric: tabular-nums;
-}
-
-.ds-date__label {
-  color: var(--text-mute);
-}
-
-.ds-date__value {
-  color: var(--text-soft);
-  font-weight: var(--weight-medium);
-}
-
-.ds-date__value--empty {
-  color: var(--text-mute);
-}
+.ds-date { display: inline-flex; align-items: baseline; gap: 5px; color: var(--text-mute); font-size: var(--text-xs); line-height: 1.5; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.ds-date__label { color: var(--text-mute); }
+.ds-date__value { color: var(--text-soft); font-weight: 400; }
+.ds-date__value--empty { color: var(--text-mute); }
 </style>

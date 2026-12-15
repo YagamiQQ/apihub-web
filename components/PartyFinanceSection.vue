@@ -164,31 +164,14 @@ const sourceDate = computed(() => {
 </template>
 
 <style scoped>
-.pfs {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-}
-
-.pfs__charts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 10px;
-  min-width: 0;
-}
-
-.pfs__note {
-  margin: 0;
-  color: var(--text-mute);
-  font-size: var(--text-xs);
-  line-height: 1.5;
-}
-
+.pfs { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.pfs__charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px 20px; min-width: 0; }
+.pfs__note { margin: 0; color: var(--text-mute); font-size: 12px; line-height: 1.55; max-width: 92ch; }
 .pfs :deep(th[scope="row"]) {
   color: var(--text);
-  font-weight: var(--weight-bold);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.pfs :deep(.b4-table) { min-width: 620px; }
 </style>

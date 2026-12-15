@@ -141,42 +141,23 @@ function compact(v: number): string {
 .pfc {
   margin: 0;
   min-width: 0;
-  padding: 10px 0 0;
-  border-top: 1px solid var(--line);
+  padding: 12px 0 0;
+  border-top: 2px solid var(--text);
 }
-
 .pfc__title {
   margin: 0 0 4px;
   color: var(--text);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-  line-height: 1.35;
-}
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
 
-.pfc__svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 240px;
-  border-radius: var(--radius-sm);
+  line-height: 1.4;
 }
-
-.pfc__svg:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.pfc__grid {
-  stroke: var(--line);
-  stroke-width: 1;
-}
-
-.pfc__zero {
-  stroke: var(--line-strong);
-  stroke-width: 1;
-  stroke-dasharray: 4 4;
-}
-
+.pfc__svg { display: block; width: 100%; height: auto; max-height: 250px; }
+.pfc__svg:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pfc__grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
+.pfc__zero { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 4 3; }
 .pfc__line {
   stroke: var(--brand);
   stroke-width: 2.5;
@@ -185,45 +166,28 @@ function compact(v: number): string {
   stroke-dasharray: 2000;
   stroke-dashoffset: 0;
 }
-
-.pfc__point {
-  fill: var(--surface);
-  stroke: var(--brand);
-  stroke-width: 2;
-}
-
+.pfc__point { fill: var(--surface); stroke: var(--brand); stroke-width: 2.5; }
+.pfc[data-chart="finance-chart-profit"] .pfc__line { stroke: var(--teal); }
+.pfc[data-chart="finance-chart-profit"] .pfc__point { stroke: var(--teal); }
+.pfc[data-chart="finance-chart-debt"] .pfc__line { stroke: var(--coral); }
+.pfc[data-chart="finance-chart-debt"] .pfc__point { stroke: var(--coral); }
 .pfc__axis-text {
   fill: var(--text-mute);
-  font-family: var(--font-sans);
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: 10px;
   font-variant-numeric: tabular-nums;
 }
-
 .pfc__value {
   fill: var(--text);
-  font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: var(--weight-bold);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-
 @media (prefers-reduced-motion: no-preference) {
-  .pfc__line {
-    animation: pfc-draw var(--dur-slow) var(--ease-out) both;
-  }
-
-  .pfc__point {
-    animation: pfc-fade var(--dur-base) ease both;
-  }
+  .pfc__line { animation: pfc-draw var(--dur-slow) var(--ease-out) both; }
+  .pfc__point { animation: pfc-fade var(--dur-base) ease both; }
 }
-
-@keyframes pfc-draw {
-  from { stroke-dashoffset: 2000; }
-  to { stroke-dashoffset: 0; }
-}
-
-@keyframes pfc-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
+@keyframes pfc-draw { from { stroke-dashoffset: 2000; } to { stroke-dashoffset: 0; } }
+@keyframes pfc-fade { from { opacity: 0; } to { opacity: 1; } }
 </style>

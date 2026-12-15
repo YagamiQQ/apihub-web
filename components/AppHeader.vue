@@ -4,7 +4,7 @@ const { openLogin, openSignup } = useAuthModal()
 const route = useRoute()
 
 const navItems = [
-  { label: 'Проверка контрагента', to: '/products/party-check', match: ['/products/party-check', '/products/find-party'] },
+  { label: 'Проверка контрагента', to: '/products/party-check', match: ['/products/party-check', '/products/find-party', '/party'] },
   { label: 'Тарифы', to: '/pricing', match: ['/pricing'] },
   { label: 'API/Документация', to: '/docs/find-party', match: ['/docs'] },
 ]
@@ -142,13 +142,14 @@ onUnmounted(() => {
               aria-label="Закрыть меню"
               @click="closeMenu()"
             >
-              <span aria-hidden="true">✕</span>
+              <UIcon name="i-lucide-x" aria-hidden="true" />
             </button>
           </div>
 
+          <p class="hd-drawer__eyebrow">Навигация</p>
           <nav class="hd-drawer__nav" aria-label="Мобильное меню">
             <NuxtLink
-              v-for="item in navItems"
+              v-for="(item, index) in navItems"
               :key="item.to"
               :to="item.to"
               class="hd-drawer__link"
@@ -156,7 +157,8 @@ onUnmounted(() => {
               :aria-current="isActive(item) ? 'page' : undefined"
               @click="closeMenu(false)"
             >
-              {{ item.label }}
+              <span class="hd-drawer__num" aria-hidden="true">0{{ index + 1 }}</span>
+              <span>{{ item.label }}</span>
             </NuxtLink>
             <NuxtLink
               v-if="isAuth"
@@ -165,7 +167,8 @@ onUnmounted(() => {
               :class="{ 'hd-drawer__link--active': route.path === '/account' }"
               @click="closeMenu(false)"
             >
-              Кабинет
+              <span class="hd-drawer__num" aria-hidden="true">04</span>
+              <span>Кабинет</span>
             </NuxtLink>
             <NuxtLink
               v-if="isAdmin"
@@ -173,7 +176,8 @@ onUnmounted(() => {
               class="hd-drawer__link"
               @click="closeMenu(false)"
             >
-              Админ-панель
+              <span class="hd-drawer__num" aria-hidden="true">05</span>
+              <span>Админ-панель</span>
             </NuxtLink>
           </nav>
 
@@ -186,6 +190,10 @@ onUnmounted(() => {
               <button type="button" class="hd__btn hd__btn--outline" @click="closeAnd(openSignup)">Получить ключ</button>
             </template>
           </div>
+
+          <p class="hd-drawer__foot">
+            Только официальные источники. У каждого факта — источник и дата.
+          </p>
         </div>
       </div>
     </Transition>
@@ -197,46 +205,59 @@ onUnmounted(() => {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: var(--bg);
+  height: var(--header-h);
+  background: var(--surface);
+  border-top: 3px solid var(--brand);
   border-bottom: 1px solid var(--line);
+  box-sizing: border-box;
 }
 
 .hd__inner {
-  min-height: 64px;
+  height: 100%;
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 24px;
 }
 
 .hd__nav {
   display: flex;
-  align-items: center;
-  gap: 2px;
+  align-items: stretch;
+  gap: 4px;
   margin-right: auto;
+  height: 100%;
 }
 
 .hd__link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 40px;
   padding: 0 12px;
-  border-radius: var(--radius-sm);
   color: var(--text-soft);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.3;
   text-decoration: none;
-  transition: color var(--dur-fast) ease, background var(--dur-fast) ease;
+  transition: color var(--dur-fast) ease;
 }
 
 .hd__link:hover {
   color: var(--text);
-  background: var(--bg-subtle);
 }
 
 .hd__link--active {
   color: var(--brand);
-  background: var(--brand-bg);
+  font-weight: 600;
+}
+
+.hd__link--active::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -1px;
+  height: 2px;
+  background: var(--brand);
 }
 
 .hd__link--account {
@@ -248,7 +269,7 @@ onUnmounted(() => {
 }
 
 .hd__account-label {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text);
   line-height: 1.2;
 }
@@ -259,7 +280,8 @@ onUnmounted(() => {
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--text-mute);
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
   line-height: 1.2;
 }
 
@@ -270,7 +292,7 @@ onUnmounted(() => {
   padding: 0 8px;
   color: var(--text-mute);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .hd__admin-link:hover {
@@ -289,23 +311,28 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   min-height: 40px;
-  padding: 0 16px;
+  padding: 0 18px;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   font-family: var(--font-sans);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
-  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
+  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
   touch-action: manipulation;
+}
+
+.hd__btn:active {
+  transform: translateY(1px);
 }
 
 .hd__btn--primary {
   background: var(--brand);
   border-color: var(--brand);
   color: var(--on-brand);
+  box-shadow: 0 2px 0 var(--brass-bright);
 }
 
 .hd__btn--primary:hover {
@@ -314,13 +341,13 @@ onUnmounted(() => {
 }
 
 .hd__btn--outline {
-  background: var(--bg);
+  background: transparent;
   border-color: var(--line-strong);
   color: var(--text);
 }
 
 .hd__btn--outline:hover {
-  background: var(--bg-subtle);
+  background: var(--surface);
   border-color: var(--text);
 }
 
@@ -331,7 +358,7 @@ onUnmounted(() => {
   height: 44px;
   align-items: center;
   justify-content: center;
-  background: var(--bg);
+  background: transparent;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -346,7 +373,6 @@ onUnmounted(() => {
 .hd__burger-icon > span {
   height: 2px;
   background: var(--text);
-  border-radius: 2px;
   transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out);
 }
 .hd__burger-icon--open > span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
@@ -382,12 +408,12 @@ onUnmounted(() => {
   top: 0;
   right: 0;
   bottom: 0;
-  width: min(360px, 88vw);
+  width: min(380px, 90vw);
   display: flex;
   flex-direction: column;
   overflow-y: auto;
-  padding: 16px;
-  background: var(--surface);
+  padding: 16px 20px 24px;
+  background: var(--bg);
   border-left: 1px solid var(--line);
   box-shadow: var(--shadow-lg);
 }
@@ -413,7 +439,8 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
 }
 
 .hd-drawer__close {
@@ -422,12 +449,21 @@ onUnmounted(() => {
   justify-content: center;
   width: 44px;
   height: 44px;
-  font-size: 16px;
+  font-size: 18px;
   color: var(--text-soft);
-  background: var(--surface);
+  background: transparent;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   cursor: pointer;
+}
+
+.hd-drawer__eyebrow {
+  margin: 20px 0 8px;
+  color: var(--text-mute);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+
 }
 
 .hd-drawer__nav {
@@ -437,13 +473,16 @@ onUnmounted(() => {
 
 .hd-drawer__link {
   display: flex;
-  align-items: center;
-  min-height: 48px;
-  padding: 0 4px;
+  align-items: baseline;
+  gap: 12px;
+  min-height: 56px;
+  padding: 14px 0;
   border-bottom: 1px solid var(--line);
   color: var(--text);
-  font-size: 16px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
   text-decoration: none;
 }
 
@@ -455,18 +494,36 @@ onUnmounted(() => {
   color: var(--brand);
 }
 
+.hd-drawer__num {
+  flex: none;
+  color: var(--brass);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
 .hd-drawer__actions {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 20px;
 }
 
 .hd-drawer__actions .hd__btn {
   min-height: 44px;
 }
 
+.hd-drawer__foot {
+  margin: auto 0 0;
+  padding-top: 28px;
+  color: var(--text-mute);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .hd__btn,
   .hd__burger-icon > span,
   .hd-drawer-enter-active .hd-drawer__panel,
   .hd-drawer-leave-active .hd-drawer__panel,
@@ -474,5 +531,6 @@ onUnmounted(() => {
   .hd-drawer-leave-active .hd-drawer__backdrop {
     transition: none;
   }
+  .hd__btn:active { transform: none; }
 }
 </style>

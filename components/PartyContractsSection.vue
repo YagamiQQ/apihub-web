@@ -112,24 +112,7 @@ function counterparty(item: Record<string, any>): string {
 </template>
 
 <style scoped>
-.pct {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-
-.pct__sub {
-  display: block;
-  color: var(--text-mute);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-regular);
-}
-
-.pct__found {
-  margin: 0;
-  color: var(--text-mute);
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
-}
+.pct { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.pct__sub { display: block; color: var(--text-mute); font-size: var(--text-xs); font-weight: 400; }
+.pct__found { margin: 0; color: var(--text-mute); font-family: var(--font-mono); font-size: 10.5px; font-variant-numeric: tabular-nums; }
 </style>
