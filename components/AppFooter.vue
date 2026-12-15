@@ -73,37 +73,28 @@ const year = new Date().getFullYear()
 
 <style scoped>
 .footer {
-  background: var(--code-bg);
-  color: var(--code-mute);
-  border-top: 3px solid var(--brass-bright);
-  padding: 56px 0 28px;
+  background: var(--bg-subtle);
+  color: var(--text-soft);
+  border-top: 3px solid var(--brand);
+  padding: 52px 0 26px;
 }
-
 .footer__top {
   display: grid;
   grid-template-columns: 1.55fr 1fr 1.1fr 1fr;
   gap: 36px;
-  padding-bottom: 32px;
-  border-bottom: 1px solid var(--code-border);
+  padding-bottom: 30px;
+  border-bottom: 1px solid var(--line);
 }
-
 .footer__brand :deep(.logo),
-.footer__brand :deep(.logo__text) {
-  color: var(--code-text);
-}
-
-.footer__brand :deep(.logo__mark) {
-  color: var(--code-ok);
-}
-
+.footer__brand :deep(.logo__text) { color: var(--text); }
+.footer__brand :deep(.logo__mark) { color: var(--brand); }
 .footer__brand p {
   margin-top: 14px;
   font-size: 14px;
   line-height: 1.6;
-  color: var(--code-mute);
+  color: var(--text-soft);
   max-width: 34ch;
 }
-
 .footer__contacts {
   display: flex;
   flex-direction: column;
@@ -111,46 +102,38 @@ const year = new Date().getFullYear()
   margin-top: 16px;
   font-size: 14px;
 }
-
 .footer__contacts a {
   display: inline-flex;
   align-items: center;
   min-height: 30px;
-  color: var(--code-text);
+  color: var(--brand);
   overflow-wrap: anywhere;
   text-decoration: underline;
   text-decoration-color: transparent;
   text-underline-offset: 3px;
-  transition: text-decoration-color var(--dur-fast) ease;
+  transition: text-decoration-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
 }
-
-.footer__contacts a:hover {
-  text-decoration-color: var(--code-ok);
-}
-
+.footer__contacts a:hover { text-decoration-color: currentColor; transform: translateX(2px); }
 .footer__contacts .footer__hours {
-  color: var(--code-mute);
+  color: var(--text-mute);
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.02em;
   margin-top: 4px;
 }
-
 .footer__col-title {
   margin: 0 0 14px;
-  color: var(--brass-border);
+  color: var(--brand);
   font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-
+  font-weight: 600;
+  letter-spacing: 0.06em;
 }
-
 .footer__col a {
   display: flex;
   align-items: center;
   min-height: 30px;
-  color: var(--code-mute);
+  color: var(--text-soft);
   font-size: 14px;
   line-height: 1.4;
   text-decoration: underline;
@@ -158,56 +141,21 @@ const year = new Date().getFullYear()
   text-underline-offset: 3px;
   transition: color var(--dur-fast) ease, text-decoration-color var(--dur-fast) ease;
 }
-
-.footer__col a:hover {
-  color: var(--code-text);
-  text-decoration-color: var(--code-ok);
-}
-
+.footer__col a:hover { color: var(--brand); text-decoration-color: currentColor; }
 .footer__bottom {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px 32px;
-  padding-top: 24px;
+  padding-top: 22px;
 }
-
-.footer__disclaimer {
-  margin: 0;
-  max-width: 86ch;
-  color: var(--code-mute);
-  font-size: 12px;
-  line-height: 1.65;
-}
-
-.footer__legal {
-  margin: 0;
-  color: var(--code-mute);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1.6;
-}
-
-@media (max-width: 1024px) {
-  .footer__top {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
+.footer__disclaimer { margin: 0; max-width: 86ch; color: var(--text-mute); font-size: 12px; line-height: 1.65; }
+.footer__legal { margin: 0; color: var(--text-mute); font-family: var(--font-mono); font-size: 11px; line-height: 1.6; }
+@media (max-width: 1024px) { .footer__top { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 640px) {
-  .footer {
-    padding: 40px 0 24px;
-  }
-
-  .footer__top {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
-
-  .footer__col a,
-  .footer__contacts a {
-    min-height: 44px;
-  }
+  .footer { padding: 40px 0 24px; }
+  .footer__top { grid-template-columns: 1fr; gap: 28px; }
+  .footer__col a, .footer__contacts a { min-height: 44px; }
 }
 </style>

@@ -19,7 +19,7 @@ const WIDTH = 780
 const HEIGHT = 410
 const CX = WIDTH / 2
 const CY = HEIGHT / 2 - 4
-const COLORS = ['var(--brand)', 'var(--teal)', 'var(--brass-bright)', 'var(--coral)']
+const COLORS = ['var(--brand)', 'var(--teal)', 'var(--brass)', 'var(--coral)', 'var(--violet)']
 
 function colorForKind(kind: string, index: number): string {
   const k = kind.toLowerCase()
@@ -421,6 +421,7 @@ const summary = computed(() => {
 
 @media (prefers-reduced-motion: no-preference) {
   .prg__edge { animation: prg-flow 3.2s linear infinite; }
+  .prg__node { animation: prg-bob 4.2s ease-in-out infinite alternate; }
   .prg__node-pulse { animation: prg-pulse 2.8s ease-out infinite; }
   .prg__orbit--1 { animation: prg-spin 26s linear infinite; }
   .prg__orbit--2 { animation: prg-spin 38s linear infinite reverse; }
@@ -428,6 +429,7 @@ const summary = computed(() => {
 }
 
 @keyframes prg-flow { to { stroke-dashoffset: -30; } }
+@keyframes prg-bob { from { transform: translateY(0); } to { transform: translateY(-4px); } }
 @keyframes prg-pulse {
   0% { transform: scale(0.92); opacity: 0.55; }
   70% { transform: scale(1.45); opacity: 0; }
@@ -443,7 +445,7 @@ const summary = computed(() => {
   .prg__legend { padding: 8px 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .prg__edge, .prg__node-pulse, .prg__center-halo, .prg__orbit, .prg__orbit-dot {
+  .prg__edge, .prg__node-pulse, .prg__center-halo, .prg__orbit, .prg__orbit-dot, .prg__node {
     animation: none;
   }
   .prg__node-dot { transition: none; }

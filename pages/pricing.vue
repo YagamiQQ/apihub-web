@@ -529,7 +529,9 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
   border-right: 1px solid var(--line);
   background: var(--surface);
   font-variant-numeric: tabular-nums;
+  transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) ease, background var(--dur-fast) ease;
 }
+.tier:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(31, 41, 55, 0.12); position: relative; z-index: 1; }
 .tier:first-child { padding-left: 0; }
 .tier:last-child { border-right: 0; padding-right: 0; }
 .tier:nth-child(1) { box-shadow: inset 0 4px 0 var(--teal); }
@@ -560,7 +562,7 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
 .tier__badge--rec { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
 .tier__badge--pro { background: var(--brand-bg); color: var(--brand); border-color: var(--brand-200); }
 .tier__badge--payg { background: var(--brass-bg); color: var(--brass); border-color: var(--brass-border); }
-.tier__badge--rec { background: var(--coral); border-color: var(--coral); color: var(--on-brand); }
+.tier__badge--rec { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
 .tier__head { display: flex; flex-direction: column; gap: 7px; }
 .tier__name { margin: 0; font-family: var(--font-display); font-size: 21px; font-weight: 600; line-height: 1.2; color: var(--text); }
 .tier__tagline { margin: 0; font-size: 13px; line-height: 1.45; color: var(--text-mute); }
@@ -753,7 +755,7 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
   .billing-row { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tier__btn, .pr-modal__submit, .enterprise__link, .pr-modal__close { transition: none; }
-  .tier__btn:active { transform: none; }
+  .tier__btn, .pr-modal__submit, .enterprise__link, .pr-modal__close, .tier { transition: none; }
+  .tier__btn:active, .tier:hover, .tier__btn:hover { transform: none; box-shadow: none; }
 }
 </style>

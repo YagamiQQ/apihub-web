@@ -22,9 +22,9 @@
   --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
 
   /* Surface — cool light paper */
-  --bg:            #F5F7F3;
-  --bg-subtle:     #EAF3ED;
-  --bg-muted:      #DCE8E1;
+  --bg:            #EDF1F5;
+  --bg-subtle:     #F5F8FB;
+  --bg-muted:      #DEE5EE;
   --surface:       #FFFFFF;
   --surface-muted: #F5F7F3;
   --surface-raised:#FFFFFF;
@@ -32,13 +32,13 @@
   --overlay-soft:  rgba(14, 26, 21, 0.16);
 
   /* Borders */
-  --line:         #C9DBD0;
-  --line-strong:  #637B6E;
+  --line:         #D5DDE8;
+  --line-strong:  #7B8A9E;
 
   /* Text — deep forest graphite */
-  --text:         #12201B;
-  --text-soft:    #33433C;
-  --text-mute:    #55655D;
+  --text:         #1F2937;
+  --text-soft:    #3D4A5C;
+  --text-mute:    #5F6C7E;
 
   /* Legacy aliases */
   --text-2:        var(--text-soft);
@@ -48,49 +48,52 @@
   --surface-solid: var(--surface);
 
   /* Accent — restrained forest green */
-  --brand:        #1B6B4F;
-  --brand-hover:  #15543D;
-  --brand-dark:   #0F3E2D;
-  --brand-soft:   #CBE5D6;
-  --brand-bg:     #E4F3EA;
-  --brand-glow:   rgba(27, 107, 79, 0.20);
-  --brand-200:    #BCE0CB;
-  --brand-300:    #8FC7AA;
+  --brand:        #245FD8;
+  --brand-hover:  #1C4FBF;
+  --brand-dark:   #143B8F;
+  --brand-soft:   #D7E4FF;
+  --brand-bg:     #EAF1FF;
+  --brand-glow:   rgba(36, 95, 216, 0.20);
+  --brand-200:    #B9D0FF;
+  --brand-300:    #86AEFF;
   --on-brand:     #FFFFFF;
 
   /* Rare brass signal */
-  --brass:        #8F5508;
-  --brass-bg:     #FBF0D2;
-  --brass-border: #E8C98B;
-  --brass-bright: #D99A2B;
-  --coral:        #B23F22;
-  --coral-bg:     #FBE3DB;
-  --coral-border: #F0B9A7;
-  --teal:         #1C6B76;
-  --teal-bg:      #DFF1F3;
-  --teal-border:  #B3DDE2;
-  --bg-tint:      #E9F4EC;
-  --bg-warm:      #FBF4E4;
-  --sun:          #F2C14E;
-  --overlay:      rgba(14, 42, 32, 0.62);
-  --overlay-soft: rgba(14, 42, 32, 0.16);
+  --brass:        #8A4B00;
+  --brass-bg:     #FFF3D9;
+  --brass-border: #F0D08A;
+  --brass-bright: #F59E0B;
+  --coral:        #C62F2F;
+  --coral-bg:     #FDECEC;
+  --coral-border: #F2B8B8;
+  --violet:       #6D4FD8;
+  --violet-bg:    #EFEAFF;
+  --violet-border:#D3C7FF;
+  --teal:         #0E7C86;
+  --teal-bg:      #E1F4F6;
+  --teal-border:  #A9DCE2;
+  --bg-tint:      #E6EEFF;
+  --bg-warm:      #FFF6E5;
+  --sun:          #FBBF24;
+  --overlay:      rgba(16, 27, 51, 0.55);
+  --overlay-soft: rgba(16, 27, 51, 0.16);
 
   /* Legacy warm tokens map to brass signal (not a second primary) */
   --accent-warm:        var(--brass);
-  --accent-warm-hover:  #6E4005;
-  --accent-warm-strong: #563205;
+  --accent-warm-hover:  #6E3C00;
+  --accent-warm-strong: #553000;
   --on-accent-warm:     #FFFFFF;
 
   /* State colors (>= 4.5:1 pairs) */
-  --ok:           #18794E;
-  --ok-bg:        #DDF4E8;
-  --ok-border:    #A8DDBF;
-  --warn:         #8A5300;
-  --warn-bg:      #FBF0D2;
-  --warn-border:  #E8C98B;
-  --bad:          #B3261E;
-  --bad-bg:       #FCE5E1;
-  --bad-border:   #F0B9A7;
+  --ok:           #08793A;
+  --ok-bg:        #E3F7EA;
+  --ok-border:    #A9E3C0;
+  --warn:         #8A4B00;
+  --warn-bg:      #FFF3D9;
+  --warn-border:  #F0D08A;
+  --bad:          #C62F2F;
+  --bad-bg:       #FDECEC;
+  --bad-border:   #F2B8B8;
 
   /* Risk scale aliases */
   --risk-low-fg:      var(--ok);
@@ -99,10 +102,10 @@
   --risk-medium-bg:   var(--warn-bg);
   --risk-high-fg:     var(--bad);
   --risk-high-bg:     var(--bad-bg);
-  --risk-critical-fg: #7E1A14;
+  --risk-critical-fg: #8E1F1F;
   --risk-critical-bg: var(--bad-bg);
-  --risk-unknown-fg:  var(--text-mute);
-  --risk-unknown-bg:  var(--bg-muted);
+  --risk-unknown-fg:  var(--text-soft);
+  --risk-unknown-bg:  var(--bg-subtle);
 
   /* Provenance / metadata */
   --source-fg:        var(--text-soft);
@@ -112,12 +115,12 @@
   --source-stale-bg:  var(--warn-bg);
 
   /* Code / inverse panels */
-  --code-bg:      #0E2A20;
-  --code-surface: #143A2C;
-  --code-border:  #2C5443;
-  --code-text:    #EAF5EE;
-  --code-mute:    #A9C7B7;
-  --code-ok:      #8CE3B6;
+  --code-bg:      #101B33;
+  --code-surface: #172649;
+  --code-border:  #293C66;
+  --code-text:    #EAF0FF;
+  --code-mute:    #A9B7D4;
+  --code-ok:      #7BE3A3;
 
   /* Focus */
   --focus-ring:   var(--brand);
@@ -1581,7 +1584,7 @@ select {
 }
 
 .footer__hours {
-  color: var(--code-mute) !important;
+  color: var(--text-mute) !important;
   font-size: 12px !important;
 }
 
@@ -1598,7 +1601,7 @@ select {
 }
 
 .footer__bottom > p:last-child {
-  color: var(--code-mute);
+  color: var(--text-mute);
   font-size: 13px;
 }
 

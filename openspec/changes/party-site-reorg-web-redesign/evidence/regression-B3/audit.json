@@ -1,11 +1,11 @@
 {
   "base": "http://127.0.0.1:3101",
-  "generatedAt": "2026-12-15T16:50:33.241Z",
+  "generatedAt": "2026-12-15T17:11:12.334Z",
   "axe": [
     {
       "state": "full-pro",
       "viewport": "1440",
-      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B3/axe/full-pro-1440.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B3/axe/full-pro-1440.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -13,7 +13,7 @@
     {
       "state": "free-locked",
       "viewport": "1440",
-      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B3/axe/free-locked-1440.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B3/axe/free-locked-1440.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -21,7 +21,7 @@
     {
       "state": "source-unavailable",
       "viewport": "1440",
-      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B3/axe/source-unavailable-1440.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B3/axe/source-unavailable-1440.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -29,7 +29,7 @@
     {
       "state": "no-data",
       "viewport": "1440",
-      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B3/axe/no-data-1440.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B3/axe/no-data-1440.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -37,7 +37,7 @@
     {
       "state": "high-risk",
       "viewport": "1440",
-      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B3/axe/high-risk-1440.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B3/axe/high-risk-1440.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -45,7 +45,7 @@
     {
       "state": "full-pro",
       "viewport": "768",
-      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B3/axe/full-pro-768.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B3/axe/full-pro-768.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -53,7 +53,7 @@
     {
       "state": "free-locked",
       "viewport": "768",
-      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B3/axe/free-locked-768.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B3/axe/free-locked-768.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -61,7 +61,7 @@
     {
       "state": "source-unavailable",
       "viewport": "768",
-      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B3/axe/source-unavailable-768.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B3/axe/source-unavailable-768.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -69,7 +69,7 @@
     {
       "state": "no-data",
       "viewport": "768",
-      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B3/axe/no-data-768.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B3/axe/no-data-768.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -77,7 +77,7 @@
     {
       "state": "high-risk",
       "viewport": "768",
-      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B3/axe/high-risk-768.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B3/axe/high-risk-768.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -85,7 +85,7 @@
     {
       "state": "full-pro",
       "viewport": "375",
-      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B3/axe/full-pro-375.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B3/axe/full-pro-375.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -93,7 +93,7 @@
     {
       "state": "free-locked",
       "viewport": "375",
-      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B3/axe/free-locked-375.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B3/axe/free-locked-375.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -101,7 +101,7 @@
     {
       "state": "source-unavailable",
       "viewport": "375",
-      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B3/axe/source-unavailable-375.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B3/axe/source-unavailable-375.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -109,7 +109,7 @@
     {
       "state": "no-data",
       "viewport": "375",
-      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B3/axe/no-data-375.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B3/axe/no-data-375.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -117,7 +117,7 @@
     {
       "state": "high-risk",
       "viewport": "375",
-      "file": "openspec/changes/party-site-reorg-web-redesign/evidence/regression-B3/axe/high-risk-375.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B3/axe/high-risk-375.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -1372,7 +1372,7 @@
       ],
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00022,
+      "cls": 0.00018,
       "bodyTextLength": 9632
     },
     {

@@ -127,23 +127,23 @@
   --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
 
-  --color-brand-50:  #E4F3EA;
-  --color-brand-100: #CBE5D6;
-  --color-brand-200: #BCE0CB;
-  --color-brand-300: #8FC7AA;
-  --color-brand-400: #4F9F7F;
-  --color-brand-500: #2A8063;
-  --color-brand-600: #1B6B4F;
-  --color-brand-700: #15543D;
-  --color-brand-800: #0F3E2D;
-  --color-brand-900: #0B2E21;
-  --color-brand-950: #071D15;
+  --color-brand-50:  #EAF1FF;
+  --color-brand-100: #D7E4FF;
+  --color-brand-200: #B9D0FF;
+  --color-brand-300: #86AEFF;
+  --color-brand-400: #4F86F7;
+  --color-brand-500: #346DF1;
+  --color-brand-600: #245FD8;
+  --color-brand-700: #1C4FBF;
+  --color-brand-800: #143B8F;
+  --color-brand-900: #102C6B;
+  --color-brand-950: #0A1B45;
 
-  --color-accent-warm-50:  #FBF0D2;
-  --color-accent-warm-100: #F6E2B4;
-  --color-accent-warm-500: #8F5508;
-  --color-accent-warm-600: #6E4005;
-  --color-accent-warm-700: #563205;
+  --color-accent-warm-50:  #FFF3D9;
+  --color-accent-warm-100: #FBE4B5;
+  --color-accent-warm-500: #8A4B00;
+  --color-accent-warm-600: #6E3C00;
+  --color-accent-warm-700: #553000;
 }
 
 html { color-scheme: light; }
