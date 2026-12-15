@@ -704,10 +704,6 @@ onBeforeUnmount(() => {
             Помогаем быстро оценить надёжность контрагента: реквизиты ЕГРЮЛ,
             риски, финансы, суды и проверки — с источником и датой у каждого факта.
           </p>
-          <p class="ls-lead ls-lead--muted">
-            Только официальные реестры и открытые данные. Базовые сведения
-            доступны бесплатно, без регистрации.
-          </p>
         </div>
 
         <form ref="formRef" class="ls-form" role="search" novalidate @submit.prevent="submit">
@@ -805,7 +801,7 @@ onBeforeUnmount(() => {
             <UIcon name="i-lucide-circle-alert" aria-hidden="true" />
             {{ fieldError }}
           </p>
-          <p v-else id="ls-hint" class="ls-hint">
+          <p v-else id="ls-hint" class="ls-hint visually-hidden">
             ИНН компании — 10 цифр, ОГРН — 13 цифр. Для поиска по названию начните
             вводить — покажем подсказки из реестра.
           </p>
@@ -1302,14 +1298,11 @@ onBeforeUnmount(() => {
 }
 
 .ls-hero__intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  gap: 14px 40px;
-  max-width: 800px;
-  margin: 0 0 24px;
+  max-width: 700px;
+  margin: 0 0 20px;
 }
 .ls-lead {
-  max-width: none;
+  max-width: 660px;
   margin: 0;
   color: var(--text);
   font-size: 15.5px;
@@ -1981,7 +1974,7 @@ onBeforeUnmount(() => {
 @media (max-width: 960px) {
   .ls-hero { padding: 28px 0 24px; }
   .ls-hero__decor { display: none; }
-  .ls-hero__intro { grid-template-columns: minmax(0, 1fr); max-width: 640px; }
+  .ls-hero__intro { max-width: 640px; }
   .ls-features { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 8px; }
   .ls-preview__grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .ls-title { max-width: 20ch; }
