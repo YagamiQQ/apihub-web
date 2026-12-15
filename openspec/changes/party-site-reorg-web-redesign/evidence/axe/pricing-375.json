@@ -13,7 +13,7 @@
     "orientationAngle": 0,
     "orientationType": "landscape-primary"
   },
-  "timestamp": "2026-12-15T17:46:23.423Z",
+  "timestamp": "2026-12-15T18:18:53.975Z",
   "url": "http://127.0.0.1:3101/pricing",
   "toolOptions": {
     "runOnly": {
@@ -787,9 +787,9 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-475d8495=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-a9416805=\"\" data-v-560a8109=\"\">",
           "target": [
-            ".hd__inner > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
+            ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
         },
         {
@@ -827,7 +827,7 @@
             }
           ],
           "impact": null,
-          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-475d8495=\"\">",
+          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-a9416805=\"\">",
           "target": [
             ".hd__burger"
           ]
@@ -867,7 +867,7 @@
             }
           ],
           "impact": null,
-          "html": "<section id=\"pro\" class=\"pricing-block pricing-pro\" aria-labelledby=\"pricing-pro-title\" data-v-7c17226a=\"\">",
+          "html": "<section id=\"pro\" class=\"pricing-block pricing-pro\" aria-labelledby=\"pricing-pro-title\" data-v-dfb92ce9=\"\">",
           "target": [
             "#pro"
           ]
@@ -907,7 +907,7 @@
             }
           ],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Start», 9 900 ₽\" data-v-7c17226a=\"\">Оформить за год</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Start», 9 900 ₽\" data-v-dfb92ce9=\"\">Оформить за год</button>",
           "target": [
             "article:nth-child(2) > .tier__cta > .tier__btn--primary"
           ]
@@ -947,7 +947,7 @@
             }
           ],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"990 ₽ / мес — тариф «PRO Start», помесячная оплата\" data-v-7c17226a=\"\">990 ₽ / мес</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"990 ₽ / мес — тариф «PRO Start», помесячная оплата\" data-v-dfb92ce9=\"\">990 ₽ / мес</button>",
           "target": [
             "article:nth-child(2) > .tier__cta > .tier__btn--secondary"
           ]
@@ -987,7 +987,7 @@
             }
           ],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn--highlight tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Business», 29 900 ₽\" data-v-7c17226a=\"\">Оформить за год</button>",
+          "html": "<button type=\"button\" class=\"tier__btn--highlight tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Business», 29 900 ₽\" data-v-dfb92ce9=\"\">Оформить за год</button>",
           "target": [
             ".tier__btn--highlight"
           ]
@@ -1027,7 +1027,7 @@
             }
           ],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"2 990 ₽ / мес — тариф «PRO Business», помесячная оплата\" data-v-7c17226a=\"\">2 990 ₽ / мес</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"2 990 ₽ / мес — тариф «PRO Business», помесячная оплата\" data-v-dfb92ce9=\"\">2 990 ₽ / мес</button>",
           "target": [
             ".tier--highlight > .tier__cta > .tier__btn--secondary"
           ]
@@ -1067,7 +1067,7 @@
             }
           ],
           "impact": null,
-          "html": "<div class=\"pro-compare__scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Сравнение бесплатной проверки и PRO\" data-v-7c17226a=\"\">",
+          "html": "<div class=\"pro-compare__scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Сравнение бесплатной проверки и PRO\" data-v-dfb92ce9=\"\">",
           "target": [
             ".pro-compare__scroll"
           ]
@@ -1107,7 +1107,7 @@
             }
           ],
           "impact": null,
-          "html": "<section class=\"enterprise\" aria-labelledby=\"enterprise-title\" data-v-7c17226a=\"\">",
+          "html": "<section class=\"enterprise\" aria-labelledby=\"enterprise-title\" data-v-dfb92ce9=\"\">",
           "target": [
             ".enterprise"
           ]
@@ -1147,7 +1147,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-963bf142=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-c5d99011=\"\" data-v-560a8109=\"\">",
           "target": [
             ".footer__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
@@ -1187,7 +1187,7 @@
             }
           ],
           "impact": null,
-          "html": "<nav class=\"footer__col\" aria-label=\"Сервис\" data-v-963bf142=\"\">",
+          "html": "<nav class=\"footer__col\" aria-label=\"Сервис\" data-v-c5d99011=\"\">",
           "target": [
             "nav[aria-label=\"Сервис\"]"
           ]
@@ -1227,7 +1227,7 @@
             }
           ],
           "impact": null,
-          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active\" data-v-963bf142=\"\">Тарифы</a>",
+          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active\" data-v-c5d99011=\"\">Тарифы</a>",
           "target": [
             "nav[aria-label=\"Сервис\"] > .router-link-active.router-link-exact-active[aria-current=\"page\"]"
           ]
@@ -1267,7 +1267,7 @@
             }
           ],
           "impact": null,
-          "html": "<nav class=\"footer__col\" aria-label=\"Документы\" data-v-963bf142=\"\">",
+          "html": "<nav class=\"footer__col\" aria-label=\"Документы\" data-v-c5d99011=\"\">",
           "target": [
             "nav[aria-label=\"Документы\"]"
           ]
@@ -1343,9 +1343,9 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-475d8495=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-a9416805=\"\" data-v-560a8109=\"\">",
           "target": [
-            ".hd__inner > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
+            ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
         },
         {
@@ -1361,7 +1361,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-475d8495=\"\">",
+          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-a9416805=\"\">",
           "target": [
             ".hd__burger"
           ]
@@ -1379,7 +1379,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section id=\"pro\" class=\"pricing-block pricing-pro\" aria-labelledby=\"pricing-pro-title\" data-v-7c17226a=\"\">",
+          "html": "<section id=\"pro\" class=\"pricing-block pricing-pro\" aria-labelledby=\"pricing-pro-title\" data-v-dfb92ce9=\"\">",
           "target": [
             "#pro"
           ]
@@ -1397,7 +1397,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Start», 9 900 ₽\" data-v-7c17226a=\"\">Оформить за год</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Start», 9 900 ₽\" data-v-dfb92ce9=\"\">Оформить за год</button>",
           "target": [
             "article:nth-child(2) > .tier__cta > .tier__btn--primary"
           ]
@@ -1415,7 +1415,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"990 ₽ / мес — тариф «PRO Start», помесячная оплата\" data-v-7c17226a=\"\">990 ₽ / мес</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"990 ₽ / мес — тариф «PRO Start», помесячная оплата\" data-v-dfb92ce9=\"\">990 ₽ / мес</button>",
           "target": [
             "article:nth-child(2) > .tier__cta > .tier__btn--secondary"
           ]
@@ -1433,7 +1433,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn--highlight tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Business», 29 900 ₽\" data-v-7c17226a=\"\">Оформить за год</button>",
+          "html": "<button type=\"button\" class=\"tier__btn--highlight tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Business», 29 900 ₽\" data-v-dfb92ce9=\"\">Оформить за год</button>",
           "target": [
             ".tier__btn--highlight"
           ]
@@ -1451,7 +1451,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"2 990 ₽ / мес — тариф «PRO Business», помесячная оплата\" data-v-7c17226a=\"\">2 990 ₽ / мес</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"2 990 ₽ / мес — тариф «PRO Business», помесячная оплата\" data-v-dfb92ce9=\"\">2 990 ₽ / мес</button>",
           "target": [
             ".tier--highlight > .tier__cta > .tier__btn--secondary"
           ]
@@ -1469,7 +1469,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<div class=\"pro-compare__scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Сравнение бесплатной проверки и PRO\" data-v-7c17226a=\"\">",
+          "html": "<div class=\"pro-compare__scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Сравнение бесплатной проверки и PRO\" data-v-dfb92ce9=\"\">",
           "target": [
             ".pro-compare__scroll"
           ]
@@ -1487,7 +1487,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section class=\"enterprise\" aria-labelledby=\"enterprise-title\" data-v-7c17226a=\"\">",
+          "html": "<section class=\"enterprise\" aria-labelledby=\"enterprise-title\" data-v-dfb92ce9=\"\">",
           "target": [
             ".enterprise"
           ]
@@ -1505,7 +1505,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-963bf142=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-c5d99011=\"\" data-v-560a8109=\"\">",
           "target": [
             ".footer__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
@@ -1523,7 +1523,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<nav class=\"footer__col\" aria-label=\"Сервис\" data-v-963bf142=\"\">",
+          "html": "<nav class=\"footer__col\" aria-label=\"Сервис\" data-v-c5d99011=\"\">",
           "target": [
             "nav[aria-label=\"Сервис\"]"
           ]
@@ -1541,7 +1541,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active\" data-v-963bf142=\"\">Тарифы</a>",
+          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active\" data-v-c5d99011=\"\">Тарифы</a>",
           "target": [
             "nav[aria-label=\"Сервис\"] > .router-link-active.router-link-exact-active[aria-current=\"page\"]"
           ]
@@ -1559,7 +1559,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<nav class=\"footer__col\" aria-label=\"Документы\" data-v-963bf142=\"\">",
+          "html": "<nav class=\"footer__col\" aria-label=\"Документы\" data-v-c5d99011=\"\">",
           "target": [
             "nav[aria-label=\"Документы\"]"
           ]
@@ -1613,7 +1613,7 @@
             }
           ],
           "impact": null,
-          "html": "<div class=\"pro-compare__scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Сравнение бесплатной проверки и PRO\" data-v-7c17226a=\"\">",
+          "html": "<div class=\"pro-compare__scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Сравнение бесплатной проверки и PRO\" data-v-dfb92ce9=\"\">",
           "target": [
             ".pro-compare__scroll"
           ]
@@ -1723,7 +1723,7 @@
           "impact": null,
           "html": "<span class=\"logo__mark\" aria-hidden=\"true\" data-v-560a8109=\"\">",
           "target": [
-            ".hd__inner > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"] > .logo__mark[aria-hidden=\"true\"][data-v-560a8109=\"\"]"
+            ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"] > .logo__mark[data-v-560a8109=\"\"][aria-hidden=\"true\"]"
           ]
         },
         {
@@ -1753,7 +1753,167 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"hd__burger-icon\" aria-hidden=\"true\" data-v-475d8495=\"\"><span data-v-475d8495=\"\"></span><span data-v-475d8495=\"\"></span><span data-v-475d8495=\"\"></span></span>",
+          "html": "<span class=\"iconify i-lucide:shield-check hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span>",
+          "target": [
+            ".i-lucide\\:shield-check"
+          ]
+        },
+        {
+          "any": [],
+          "all": [
+            {
+              "id": "focusable-modal-open",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "No focusable elements while a modal is open"
+            },
+            {
+              "id": "focusable-disabled",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "No focusable elements contained within element"
+            },
+            {
+              "id": "focusable-not-tabbable",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "No focusable elements contained within element"
+            }
+          ],
+          "none": [],
+          "impact": null,
+          "html": "<span class=\"iconify i-lucide:receipt-text hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span>",
+          "target": [
+            ".i-lucide\\:receipt-text"
+          ]
+        },
+        {
+          "any": [],
+          "all": [
+            {
+              "id": "focusable-modal-open",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "No focusable elements while a modal is open"
+            },
+            {
+              "id": "focusable-disabled",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "No focusable elements contained within element"
+            },
+            {
+              "id": "focusable-not-tabbable",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "No focusable elements contained within element"
+            }
+          ],
+          "none": [],
+          "impact": null,
+          "html": "<span class=\"iconify i-lucide:book-open hd__link-icon\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span>",
+          "target": [
+            ".i-lucide\\:book-open"
+          ]
+        },
+        {
+          "any": [],
+          "all": [
+            {
+              "id": "focusable-modal-open",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "No focusable elements while a modal is open"
+            },
+            {
+              "id": "focusable-disabled",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "No focusable elements contained within element"
+            },
+            {
+              "id": "focusable-not-tabbable",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "No focusable elements contained within element"
+            }
+          ],
+          "none": [],
+          "impact": null,
+          "html": "<span class=\"iconify i-lucide:search\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span>",
+          "target": [
+            ".i-lucide\\:search"
+          ]
+        },
+        {
+          "any": [],
+          "all": [
+            {
+              "id": "focusable-modal-open",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "No focusable elements while a modal is open"
+            },
+            {
+              "id": "focusable-disabled",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "No focusable elements contained within element"
+            },
+            {
+              "id": "focusable-not-tabbable",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "No focusable elements contained within element"
+            }
+          ],
+          "none": [],
+          "impact": null,
+          "html": "<span class=\"iconify i-lucide:circle-user\" aria-hidden=\"true\" style=\"\" data-v-a9416805=\"\"></span>",
+          "target": [
+            ".i-lucide\\:circle-user"
+          ]
+        },
+        {
+          "any": [],
+          "all": [
+            {
+              "id": "focusable-modal-open",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "No focusable elements while a modal is open"
+            },
+            {
+              "id": "focusable-disabled",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "No focusable elements contained within element"
+            },
+            {
+              "id": "focusable-not-tabbable",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "No focusable elements contained within element"
+            }
+          ],
+          "none": [],
+          "impact": null,
+          "html": "<span class=\"hd__burger-icon\" aria-hidden=\"true\" data-v-a9416805=\"\"><span data-v-a9416805=\"\"></span><span data-v-a9416805=\"\"></span><span data-v-a9416805=\"\"></span></span>",
           "target": [
             ".hd__burger-icon"
           ]
@@ -1785,7 +1945,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span aria-hidden=\"true\" data-v-7c17226a=\"\"></span>",
+          "html": "<span aria-hidden=\"true\" data-v-dfb92ce9=\"\"></span>",
           "target": [
             ".pricing-head > .pricing-kicker > span[aria-hidden=\"true\"]"
           ]
@@ -1817,7 +1977,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-7c17226a=\"\">",
+          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-dfb92ce9=\"\">",
           "target": [
             ".tier--free > ul > li:nth-child(1) > .tier__check[aria-hidden=\"true\"]"
           ]
@@ -1849,7 +2009,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-7c17226a=\"\">",
+          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-dfb92ce9=\"\">",
           "target": [
             ".tier--free > ul > li:nth-child(2) > .tier__check[aria-hidden=\"true\"]"
           ]
@@ -1881,7 +2041,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-7c17226a=\"\">",
+          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-dfb92ce9=\"\">",
           "target": [
             ".tier--free > ul > li:nth-child(3) > .tier__check[aria-hidden=\"true\"]"
           ]
@@ -1913,7 +2073,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-7c17226a=\"\">",
+          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-dfb92ce9=\"\">",
           "target": [
             ".tier--free > ul > li:nth-child(4) > .tier__check[aria-hidden=\"true\"]"
           ]
@@ -1945,7 +2105,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-7c17226a=\"\">",
+          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-dfb92ce9=\"\">",
           "target": [
             ".tier--free > ul > li:nth-child(5) > .tier__check[aria-hidden=\"true\"]"
           ]
@@ -1977,7 +2137,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-7c17226a=\"\">",
+          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-dfb92ce9=\"\">",
           "target": [
             "article:nth-child(2) > ul > li:nth-child(1) > .tier__check[aria-hidden=\"true\"]"
           ]
@@ -2009,7 +2169,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-7c17226a=\"\">",
+          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-dfb92ce9=\"\">",
           "target": [
             "article:nth-child(2) > ul > li:nth-child(2) > .tier__check[aria-hidden=\"true\"]"
           ]
@@ -2041,7 +2201,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-7c17226a=\"\">",
+          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-dfb92ce9=\"\">",
           "target": [
             "article:nth-child(2) > ul > li:nth-child(3) > .tier__check[aria-hidden=\"true\"]"
           ]
@@ -2073,7 +2233,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-7c17226a=\"\">",
+          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-dfb92ce9=\"\">",
           "target": [
             "article:nth-child(2) > ul > li:nth-child(4) > .tier__check[aria-hidden=\"true\"]"
           ]
@@ -2105,7 +2265,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-7c17226a=\"\">",
+          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-dfb92ce9=\"\">",
           "target": [
             "article:nth-child(2) > ul > li:nth-child(5) > .tier__check[aria-hidden=\"true\"]"
           ]
@@ -2137,7 +2297,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-7c17226a=\"\">",
+          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-dfb92ce9=\"\">",
           "target": [
             ".tier--highlight > ul > li:nth-child(1) > .tier__check[aria-hidden=\"true\"]"
           ]
@@ -2169,7 +2329,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-7c17226a=\"\">",
+          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-dfb92ce9=\"\">",
           "target": [
             ".tier--highlight > ul > li:nth-child(2) > .tier__check[aria-hidden=\"true\"]"
           ]
@@ -2201,7 +2361,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-7c17226a=\"\">",
+          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-dfb92ce9=\"\">",
           "target": [
             ".tier--highlight > ul > li:nth-child(3) > .tier__check[aria-hidden=\"true\"]"
           ]
@@ -2233,7 +2393,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-7c17226a=\"\">",
+          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-dfb92ce9=\"\">",
           "target": [
             ".tier--highlight > ul > li:nth-child(4) > .tier__check[aria-hidden=\"true\"]"
           ]
@@ -2265,7 +2425,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-7c17226a=\"\">",
+          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-dfb92ce9=\"\">",
           "target": [
             ".tier--highlight > ul > li:nth-child(5) > .tier__check[aria-hidden=\"true\"]"
           ]
@@ -2297,7 +2457,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-7c17226a=\"\">",
+          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-dfb92ce9=\"\">",
           "target": [
             "article:nth-child(4) > ul > li:nth-child(1) > .tier__check[aria-hidden=\"true\"]"
           ]
@@ -2329,7 +2489,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-7c17226a=\"\">",
+          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-dfb92ce9=\"\">",
           "target": [
             "article:nth-child(4) > ul > li:nth-child(2) > .tier__check[aria-hidden=\"true\"]"
           ]
@@ -2361,7 +2521,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-7c17226a=\"\">",
+          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-dfb92ce9=\"\">",
           "target": [
             "article:nth-child(4) > ul > li:nth-child(3) > .tier__check[aria-hidden=\"true\"]"
           ]
@@ -2393,7 +2553,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-7c17226a=\"\">",
+          "html": "<span class=\"tier__check\" aria-hidden=\"true\" data-v-dfb92ce9=\"\">",
           "target": [
             "article:nth-child(4) > ul > li:nth-child(4) > .tier__check[aria-hidden=\"true\"]"
           ]
@@ -2425,7 +2585,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<span aria-hidden=\"true\" data-v-7c17226a=\"\"></span>",
+          "html": "<span aria-hidden=\"true\" data-v-dfb92ce9=\"\"></span>",
           "target": [
             ".enterprise__text > .pricing-kicker > span[aria-hidden=\"true\"]"
           ]
@@ -2459,7 +2619,71 @@
           "impact": null,
           "html": "<span class=\"logo__mark\" aria-hidden=\"true\" data-v-560a8109=\"\">",
           "target": [
-            ".footer__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"] > .logo__mark[aria-hidden=\"true\"][data-v-560a8109=\"\"]"
+            ".footer__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"] > .logo__mark[data-v-560a8109=\"\"][aria-hidden=\"true\"]"
+          ]
+        },
+        {
+          "any": [],
+          "all": [
+            {
+              "id": "focusable-modal-open",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "No focusable elements while a modal is open"
+            },
+            {
+              "id": "focusable-disabled",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "No focusable elements contained within element"
+            },
+            {
+              "id": "focusable-not-tabbable",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "No focusable elements contained within element"
+            }
+          ],
+          "none": [],
+          "impact": null,
+          "html": "<span class=\"iconify i-lucide:mail\" aria-hidden=\"true\" style=\"\" data-v-c5d99011=\"\"></span>",
+          "target": [
+            ".i-lucide\\:mail"
+          ]
+        },
+        {
+          "any": [],
+          "all": [
+            {
+              "id": "focusable-modal-open",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "No focusable elements while a modal is open"
+            },
+            {
+              "id": "focusable-disabled",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "No focusable elements contained within element"
+            },
+            {
+              "id": "focusable-not-tabbable",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "No focusable elements contained within element"
+            }
+          ],
+          "none": [],
+          "impact": null,
+          "html": "<span class=\"iconify i-lucide:send\" aria-hidden=\"true\" style=\"\" data-v-c5d99011=\"\"></span>",
+          "target": [
+            ".i-lucide\\:send"
           ]
         }
       ]
@@ -2493,9 +2717,9 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-475d8495=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-a9416805=\"\" data-v-560a8109=\"\">",
           "target": [
-            ".hd__inner > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
+            ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
         },
         {
@@ -2511,7 +2735,7 @@
             }
           ],
           "impact": null,
-          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-475d8495=\"\">",
+          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-a9416805=\"\">",
           "target": [
             ".hd__burger"
           ]
@@ -2529,7 +2753,7 @@
             }
           ],
           "impact": null,
-          "html": "<section id=\"pro\" class=\"pricing-block pricing-pro\" aria-labelledby=\"pricing-pro-title\" data-v-7c17226a=\"\">",
+          "html": "<section id=\"pro\" class=\"pricing-block pricing-pro\" aria-labelledby=\"pricing-pro-title\" data-v-dfb92ce9=\"\">",
           "target": [
             "#pro"
           ]
@@ -2547,7 +2771,7 @@
             }
           ],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Start», 9 900 ₽\" data-v-7c17226a=\"\">Оформить за год</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Start», 9 900 ₽\" data-v-dfb92ce9=\"\">Оформить за год</button>",
           "target": [
             "article:nth-child(2) > .tier__cta > .tier__btn--primary"
           ]
@@ -2565,7 +2789,7 @@
             }
           ],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"990 ₽ / мес — тариф «PRO Start», помесячная оплата\" data-v-7c17226a=\"\">990 ₽ / мес</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"990 ₽ / мес — тариф «PRO Start», помесячная оплата\" data-v-dfb92ce9=\"\">990 ₽ / мес</button>",
           "target": [
             "article:nth-child(2) > .tier__cta > .tier__btn--secondary"
           ]
@@ -2583,7 +2807,7 @@
             }
           ],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn--highlight tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Business», 29 900 ₽\" data-v-7c17226a=\"\">Оформить за год</button>",
+          "html": "<button type=\"button\" class=\"tier__btn--highlight tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Business», 29 900 ₽\" data-v-dfb92ce9=\"\">Оформить за год</button>",
           "target": [
             ".tier__btn--highlight"
           ]
@@ -2601,7 +2825,7 @@
             }
           ],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"2 990 ₽ / мес — тариф «PRO Business», помесячная оплата\" data-v-7c17226a=\"\">2 990 ₽ / мес</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"2 990 ₽ / мес — тариф «PRO Business», помесячная оплата\" data-v-dfb92ce9=\"\">2 990 ₽ / мес</button>",
           "target": [
             ".tier--highlight > .tier__cta > .tier__btn--secondary"
           ]
@@ -2619,7 +2843,7 @@
             }
           ],
           "impact": null,
-          "html": "<div class=\"pro-compare__scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Сравнение бесплатной проверки и PRO\" data-v-7c17226a=\"\">",
+          "html": "<div class=\"pro-compare__scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Сравнение бесплатной проверки и PRO\" data-v-dfb92ce9=\"\">",
           "target": [
             ".pro-compare__scroll"
           ]
@@ -2637,7 +2861,7 @@
             }
           ],
           "impact": null,
-          "html": "<section class=\"enterprise\" aria-labelledby=\"enterprise-title\" data-v-7c17226a=\"\">",
+          "html": "<section class=\"enterprise\" aria-labelledby=\"enterprise-title\" data-v-dfb92ce9=\"\">",
           "target": [
             ".enterprise"
           ]
@@ -2655,7 +2879,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-963bf142=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-c5d99011=\"\" data-v-560a8109=\"\">",
           "target": [
             ".footer__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
@@ -2673,7 +2897,7 @@
             }
           ],
           "impact": null,
-          "html": "<nav class=\"footer__col\" aria-label=\"Сервис\" data-v-963bf142=\"\">",
+          "html": "<nav class=\"footer__col\" aria-label=\"Сервис\" data-v-c5d99011=\"\">",
           "target": [
             "nav[aria-label=\"Сервис\"]"
           ]
@@ -2691,7 +2915,7 @@
             }
           ],
           "impact": null,
-          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active\" data-v-963bf142=\"\">Тарифы</a>",
+          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active\" data-v-c5d99011=\"\">Тарифы</a>",
           "target": [
             "nav[aria-label=\"Сервис\"] > .router-link-active.router-link-exact-active[aria-current=\"page\"]"
           ]
@@ -2709,7 +2933,7 @@
             }
           ],
           "impact": null,
-          "html": "<nav class=\"footer__col\" aria-label=\"Документы\" data-v-963bf142=\"\">",
+          "html": "<nav class=\"footer__col\" aria-label=\"Документы\" data-v-c5d99011=\"\">",
           "target": [
             "nav[aria-label=\"Документы\"]"
           ]
@@ -2763,7 +2987,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<div class=\"pro-compare__scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Сравнение бесплатной проверки и PRO\" data-v-7c17226a=\"\">",
+          "html": "<div class=\"pro-compare__scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Сравнение бесплатной проверки и PRO\" data-v-dfb92ce9=\"\">",
           "target": [
             ".pro-compare__scroll"
           ]
@@ -2831,7 +3055,7 @@
             }
           ],
           "impact": null,
-          "html": "<div class=\"pro-compare__scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Сравнение бесплатной проверки и PRO\" data-v-7c17226a=\"\">",
+          "html": "<div class=\"pro-compare__scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Сравнение бесплатной проверки и PRO\" data-v-dfb92ce9=\"\">",
           "target": [
             ".pro-compare__scroll"
           ]
@@ -2913,9 +3137,9 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-475d8495=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-a9416805=\"\" data-v-560a8109=\"\">",
           "target": [
-            ".hd__inner > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
+            ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
         },
         {
@@ -2945,7 +3169,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-475d8495=\"\">",
+          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-a9416805=\"\">",
           "target": [
             ".hd__burger"
           ]
@@ -2977,7 +3201,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section id=\"pro\" class=\"pricing-block pricing-pro\" aria-labelledby=\"pricing-pro-title\" data-v-7c17226a=\"\">",
+          "html": "<section id=\"pro\" class=\"pricing-block pricing-pro\" aria-labelledby=\"pricing-pro-title\" data-v-dfb92ce9=\"\">",
           "target": [
             "#pro"
           ]
@@ -3009,7 +3233,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Start», 9 900 ₽\" data-v-7c17226a=\"\">Оформить за год</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Start», 9 900 ₽\" data-v-dfb92ce9=\"\">Оформить за год</button>",
           "target": [
             "article:nth-child(2) > .tier__cta > .tier__btn--primary"
           ]
@@ -3041,7 +3265,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"990 ₽ / мес — тариф «PRO Start», помесячная оплата\" data-v-7c17226a=\"\">990 ₽ / мес</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"990 ₽ / мес — тариф «PRO Start», помесячная оплата\" data-v-dfb92ce9=\"\">990 ₽ / мес</button>",
           "target": [
             "article:nth-child(2) > .tier__cta > .tier__btn--secondary"
           ]
@@ -3073,7 +3297,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn--highlight tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Business», 29 900 ₽\" data-v-7c17226a=\"\">Оформить за год</button>",
+          "html": "<button type=\"button\" class=\"tier__btn--highlight tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Business», 29 900 ₽\" data-v-dfb92ce9=\"\">Оформить за год</button>",
           "target": [
             ".tier__btn--highlight"
           ]
@@ -3105,7 +3329,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"2 990 ₽ / мес — тариф «PRO Business», помесячная оплата\" data-v-7c17226a=\"\">2 990 ₽ / мес</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"2 990 ₽ / мес — тариф «PRO Business», помесячная оплата\" data-v-dfb92ce9=\"\">2 990 ₽ / мес</button>",
           "target": [
             ".tier--highlight > .tier__cta > .tier__btn--secondary"
           ]
@@ -3137,7 +3361,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<div class=\"pro-compare__scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Сравнение бесплатной проверки и PRO\" data-v-7c17226a=\"\">",
+          "html": "<div class=\"pro-compare__scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Сравнение бесплатной проверки и PRO\" data-v-dfb92ce9=\"\">",
           "target": [
             ".pro-compare__scroll"
           ]
@@ -3169,7 +3393,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<section class=\"enterprise\" aria-labelledby=\"enterprise-title\" data-v-7c17226a=\"\">",
+          "html": "<section class=\"enterprise\" aria-labelledby=\"enterprise-title\" data-v-dfb92ce9=\"\">",
           "target": [
             ".enterprise"
           ]
@@ -3201,7 +3425,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-963bf142=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-c5d99011=\"\" data-v-560a8109=\"\">",
           "target": [
             ".footer__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
@@ -3233,7 +3457,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<nav class=\"footer__col\" aria-label=\"Сервис\" data-v-963bf142=\"\">",
+          "html": "<nav class=\"footer__col\" aria-label=\"Сервис\" data-v-c5d99011=\"\">",
           "target": [
             "nav[aria-label=\"Сервис\"]"
           ]
@@ -3265,7 +3489,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active\" data-v-963bf142=\"\">Тарифы</a>",
+          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active\" data-v-c5d99011=\"\">Тарифы</a>",
           "target": [
             "nav[aria-label=\"Сервис\"] > .router-link-active.router-link-exact-active[aria-current=\"page\"]"
           ]
@@ -3297,7 +3521,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<nav class=\"footer__col\" aria-label=\"Документы\" data-v-963bf142=\"\">",
+          "html": "<nav class=\"footer__col\" aria-label=\"Документы\" data-v-c5d99011=\"\">",
           "target": [
             "nav[aria-label=\"Документы\"]"
           ]
@@ -3365,9 +3589,9 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-475d8495=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-a9416805=\"\" data-v-560a8109=\"\">",
           "target": [
-            ".hd__inner > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
+            ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
         },
         {
@@ -3383,7 +3607,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-475d8495=\"\">",
+          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-a9416805=\"\">",
           "target": [
             ".hd__burger"
           ]
@@ -3401,7 +3625,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<section id=\"pro\" class=\"pricing-block pricing-pro\" aria-labelledby=\"pricing-pro-title\" data-v-7c17226a=\"\">",
+          "html": "<section id=\"pro\" class=\"pricing-block pricing-pro\" aria-labelledby=\"pricing-pro-title\" data-v-dfb92ce9=\"\">",
           "target": [
             "#pro"
           ]
@@ -3419,7 +3643,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Start», 9 900 ₽\" data-v-7c17226a=\"\">Оформить за год</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Start», 9 900 ₽\" data-v-dfb92ce9=\"\">Оформить за год</button>",
           "target": [
             "article:nth-child(2) > .tier__cta > .tier__btn--primary"
           ]
@@ -3437,7 +3661,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"990 ₽ / мес — тариф «PRO Start», помесячная оплата\" data-v-7c17226a=\"\">990 ₽ / мес</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"990 ₽ / мес — тариф «PRO Start», помесячная оплата\" data-v-dfb92ce9=\"\">990 ₽ / мес</button>",
           "target": [
             "article:nth-child(2) > .tier__cta > .tier__btn--secondary"
           ]
@@ -3455,7 +3679,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn--highlight tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Business», 29 900 ₽\" data-v-7c17226a=\"\">Оформить за год</button>",
+          "html": "<button type=\"button\" class=\"tier__btn--highlight tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Business», 29 900 ₽\" data-v-dfb92ce9=\"\">Оформить за год</button>",
           "target": [
             ".tier__btn--highlight"
           ]
@@ -3473,7 +3697,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"2 990 ₽ / мес — тариф «PRO Business», помесячная оплата\" data-v-7c17226a=\"\">2 990 ₽ / мес</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"2 990 ₽ / мес — тариф «PRO Business», помесячная оплата\" data-v-dfb92ce9=\"\">2 990 ₽ / мес</button>",
           "target": [
             ".tier--highlight > .tier__cta > .tier__btn--secondary"
           ]
@@ -3491,7 +3715,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<div class=\"pro-compare__scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Сравнение бесплатной проверки и PRO\" data-v-7c17226a=\"\">",
+          "html": "<div class=\"pro-compare__scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Сравнение бесплатной проверки и PRO\" data-v-dfb92ce9=\"\">",
           "target": [
             ".pro-compare__scroll"
           ]
@@ -3509,7 +3733,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<section class=\"enterprise\" aria-labelledby=\"enterprise-title\" data-v-7c17226a=\"\">",
+          "html": "<section class=\"enterprise\" aria-labelledby=\"enterprise-title\" data-v-dfb92ce9=\"\">",
           "target": [
             ".enterprise"
           ]
@@ -3527,7 +3751,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-963bf142=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-c5d99011=\"\" data-v-560a8109=\"\">",
           "target": [
             ".footer__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
@@ -3545,7 +3769,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<nav class=\"footer__col\" aria-label=\"Сервис\" data-v-963bf142=\"\">",
+          "html": "<nav class=\"footer__col\" aria-label=\"Сервис\" data-v-c5d99011=\"\">",
           "target": [
             "nav[aria-label=\"Сервис\"]"
           ]
@@ -3563,7 +3787,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active\" data-v-963bf142=\"\">Тарифы</a>",
+          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active\" data-v-c5d99011=\"\">Тарифы</a>",
           "target": [
             "nav[aria-label=\"Сервис\"] > .router-link-active.router-link-exact-active[aria-current=\"page\"]"
           ]
@@ -3581,7 +3805,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<nav class=\"footer__col\" aria-label=\"Документы\" data-v-963bf142=\"\">",
+          "html": "<nav class=\"footer__col\" aria-label=\"Документы\" data-v-c5d99011=\"\">",
           "target": [
             "nav[aria-label=\"Документы\"]"
           ]
@@ -3689,7 +3913,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-475d8495=\"\">",
+          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-a9416805=\"\">",
           "target": [
             ".hd__burger"
           ]
@@ -3714,7 +3938,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Start», 9 900 ₽\" data-v-7c17226a=\"\">Оформить за год</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Start», 9 900 ₽\" data-v-dfb92ce9=\"\">Оформить за год</button>",
           "target": [
             "article:nth-child(2) > .tier__cta > .tier__btn--primary"
           ]
@@ -3739,7 +3963,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"990 ₽ / мес — тариф «PRO Start», помесячная оплата\" data-v-7c17226a=\"\">990 ₽ / мес</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"990 ₽ / мес — тариф «PRO Start», помесячная оплата\" data-v-dfb92ce9=\"\">990 ₽ / мес</button>",
           "target": [
             "article:nth-child(2) > .tier__cta > .tier__btn--secondary"
           ]
@@ -3764,7 +3988,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn--highlight tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Business», 29 900 ₽\" data-v-7c17226a=\"\">Оформить за год</button>",
+          "html": "<button type=\"button\" class=\"tier__btn--highlight tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Business», 29 900 ₽\" data-v-dfb92ce9=\"\">Оформить за год</button>",
           "target": [
             ".tier__btn--highlight"
           ]
@@ -3789,7 +4013,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"2 990 ₽ / мес — тариф «PRO Business», помесячная оплата\" data-v-7c17226a=\"\">2 990 ₽ / мес</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"2 990 ₽ / мес — тариф «PRO Business», помесячная оплата\" data-v-dfb92ce9=\"\">2 990 ₽ / мес</button>",
           "target": [
             ".tier--highlight > .tier__cta > .tier__btn--secondary"
           ]
@@ -3830,67 +4054,67 @@
               "data": null,
               "relatedNodes": [
                 {
-                  "html": "<h1 class=\"pricing-head__title\" data-v-7c17226a=\"\">Тарифы</h1>",
+                  "html": "<h1 class=\"pricing-head__title\" data-v-dfb92ce9=\"\">Тарифы</h1>",
                   "target": [
                     "h1"
                   ]
                 },
                 {
-                  "html": "<h2 id=\"pricing-pro-title\" class=\"block-label\" data-v-7c17226a=\"\">Проверка контрагента</h2>",
+                  "html": "<h2 id=\"pricing-pro-title\" class=\"block-label\" data-v-dfb92ce9=\"\">Проверка контрагента</h2>",
                   "target": [
                     "#pricing-pro-title"
                   ]
                 },
                 {
-                  "html": "<h3 class=\"tier__name\" data-v-7c17226a=\"\">Бесплатно</h3>",
+                  "html": "<h3 class=\"tier__name\" data-v-dfb92ce9=\"\">Бесплатно</h3>",
                   "target": [
                     ".tier--free > .tier__head > .tier__name"
                   ]
                 },
                 {
-                  "html": "<h3 class=\"tier__name\" data-v-7c17226a=\"\">PRO Start</h3>",
+                  "html": "<h3 class=\"tier__name\" data-v-dfb92ce9=\"\">PRO Start</h3>",
                   "target": [
                     "article:nth-child(2) > .tier__head > .tier__name"
                   ]
                 },
                 {
-                  "html": "<h3 class=\"tier__name\" data-v-7c17226a=\"\">PRO Business</h3>",
+                  "html": "<h3 class=\"tier__name\" data-v-dfb92ce9=\"\">PRO Business</h3>",
                   "target": [
                     ".tier--highlight > .tier__head > .tier__name"
                   ]
                 },
                 {
-                  "html": "<h3 class=\"tier__name\" data-v-7c17226a=\"\">Разовая проверка</h3>",
+                  "html": "<h3 class=\"tier__name\" data-v-dfb92ce9=\"\">Разовая проверка</h3>",
                   "target": [
                     "article:nth-child(4) > .tier__head > .tier__name"
                   ]
                 },
                 {
-                  "html": "<h3 class=\"pro-compare__title\" data-v-7c17226a=\"\">Бесплатно или PRO</h3>",
+                  "html": "<h3 class=\"pro-compare__title\" data-v-dfb92ce9=\"\">Бесплатно или PRO</h3>",
                   "target": [
                     ".pro-compare__title"
                   ]
                 },
                 {
-                  "html": "<h2 id=\"enterprise-title\" class=\"enterprise__title\" data-v-7c17226a=\"\">Корпоративный тариф</h2>",
+                  "html": "<h2 id=\"enterprise-title\" class=\"enterprise__title\" data-v-dfb92ce9=\"\">Корпоративный тариф</h2>",
                   "target": [
                     "#enterprise-title"
                   ]
                 },
                 {
-                  "html": "<h3 class=\"footer__col-title\" data-v-963bf142=\"\">Сервис</h3>",
+                  "html": "<h3 class=\"footer__col-title\" data-v-c5d99011=\"\">Сервис</h3>",
                   "target": [
                     "nav[aria-label=\"Сервис\"] > .footer__col-title"
                   ]
                 },
                 {
-                  "html": "<h3 class=\"footer__col-title\" data-v-963bf142=\"\">Источники</h3>",
+                  "html": "<h3 class=\"footer__col-title\" data-v-c5d99011=\"\">Источники</h3>",
                   "target": [
                     ".footer__col:nth-child(3) > .footer__col-title"
                   ]
                 },
                 {
-                  "html": "<h3 class=\"footer__col-title\" data-v-963bf142=\"\">Документы</h3>",
+                  "html": "<h3 class=\"footer__col-title\" data-v-c5d99011=\"\">Документы</h3>",
                   "target": [
                     "nav[aria-label=\"Документы\"] > .footer__col-title"
                   ]
@@ -3965,7 +4189,7 @@
           "impact": null,
           "html": "<span class=\"logo__text\" data-v-560a8109=\"\">ApiHub</span>",
           "target": [
-            ".hd__inner > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"] > .logo__text[data-v-560a8109=\"\"]"
+            ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"] > .logo__text[data-v-560a8109=\"\"]"
           ]
         },
         {
@@ -3988,7 +4212,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p class=\"pricing-kicker\" data-v-7c17226a=\"\"><span aria-hidden=\"true\" data-v-7c17226a=\"\"></span>Доступ к досье</p>",
+          "html": "<p class=\"pricing-kicker\" data-v-dfb92ce9=\"\"><span aria-hidden=\"true\" data-v-dfb92ce9=\"\"></span>Доступ к досье</p>",
           "target": [
             ".pricing-head > .pricing-kicker"
           ]
@@ -4013,7 +4237,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h1 class=\"pricing-head__title\" data-v-7c17226a=\"\">Тарифы</h1>",
+          "html": "<h1 class=\"pricing-head__title\" data-v-dfb92ce9=\"\">Тарифы</h1>",
           "target": [
             "h1"
           ]
@@ -4038,7 +4262,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p class=\"pricing-head__lead\" data-v-7c17226a=\"\"> Одна понятная сетка: бесплатная базовая проверка, PRO для полного отчёта и разовая проверка без подписки. Цена указана за период и единицу измерения — без перечёркнутых скидок. </p>",
+          "html": "<p class=\"pricing-head__lead\" data-v-dfb92ce9=\"\"> Одна понятная сетка: бесплатная базовая проверка, PRO для полного отчёта и разовая проверка без подписки. Цена указана за период и единицу измерения — без перечёркнутых скидок. </p>",
           "target": [
             ".pricing-head__lead"
           ]
@@ -4063,7 +4287,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h2 id=\"pricing-pro-title\" class=\"block-label\" data-v-7c17226a=\"\">Проверка контрагента</h2>",
+          "html": "<h2 id=\"pricing-pro-title\" class=\"block-label\" data-v-dfb92ce9=\"\">Проверка контрагента</h2>",
           "target": [
             "#pricing-pro-title"
           ]
@@ -4088,7 +4312,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p class=\"block-lead\" data-v-7c17226a=\"\"> Базовые данные доступны бесплатно и без входа. PRO-разделы — ЕГРЮЛ, связи, суды, ФССП, банкротство, лицензии и контакты — открываются по подписке PRO или разовой оплатой. </p>",
+          "html": "<p class=\"block-lead\" data-v-dfb92ce9=\"\"> Базовые данные доступны бесплатно и без входа. PRO-разделы — ЕГРЮЛ, связи, суды, ФССП, банкротство, лицензии и контакты — открываются по подписке PRO или разовой оплатой. </p>",
           "target": [
             ".block-lead"
           ]
@@ -4113,7 +4337,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__badge\" data-v-7c17226a=\"\">Free</span>",
+          "html": "<span class=\"tier__badge\" data-v-dfb92ce9=\"\">Free</span>",
           "target": [
             ".tier--free > .tier__badges > .tier__badge"
           ]
@@ -4138,7 +4362,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 class=\"tier__name\" data-v-7c17226a=\"\">Бесплатно</h3>",
+          "html": "<h3 class=\"tier__name\" data-v-dfb92ce9=\"\">Бесплатно</h3>",
           "target": [
             ".tier--free > .tier__head > .tier__name"
           ]
@@ -4163,7 +4387,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p class=\"tier__tagline\" data-v-7c17226a=\"\">Для знакомства и базовой проверки</p>",
+          "html": "<p class=\"tier__tagline\" data-v-dfb92ce9=\"\">Для знакомства и базовой проверки</p>",
           "target": [
             ".tier--free > .tier__head > .tier__tagline"
           ]
@@ -4188,7 +4412,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__price-num\" data-v-7c17226a=\"\">0 ₽</span>",
+          "html": "<span class=\"tier__price-num\" data-v-dfb92ce9=\"\">0 ₽</span>",
           "target": [
             ".tier--free > .tier__head > .tier__price > .tier__price-num"
           ]
@@ -4213,7 +4437,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__price-period\" data-v-7c17226a=\"\">навсегда</span>",
+          "html": "<span class=\"tier__price-period\" data-v-dfb92ce9=\"\">навсегда</span>",
           "target": [
             ".tier--free > .tier__head > .tier__price > .tier__price-period"
           ]
@@ -4238,7 +4462,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p class=\"tier__limit\" data-v-7c17226a=\"\">Без PRO-блоков</p>",
+          "html": "<p class=\"tier__limit\" data-v-dfb92ce9=\"\">Без PRO-блоков</p>",
           "target": [
             ".tier--free > .tier__head > .tier__limit"
           ]
@@ -4263,7 +4487,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-7c17226a=\"\">Идентификация, ОГРН, ОКВЭД, регион</span>",
+          "html": "<span data-v-dfb92ce9=\"\">Идентификация, ОГРН, ОКВЭД, регион</span>",
           "target": [
             ".tier--free > ul > li:nth-child(1) > span:nth-child(2)"
           ]
@@ -4288,7 +4512,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-7c17226a=\"\">Реестр МСП и категория</span>",
+          "html": "<span data-v-dfb92ce9=\"\">Реестр МСП и категория</span>",
           "target": [
             ".tier--free > ul > li:nth-child(2) > span:nth-child(2)"
           ]
@@ -4313,7 +4537,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-7c17226a=\"\">Финансы 2024–2025 и налоги</span>",
+          "html": "<span data-v-dfb92ce9=\"\">Финансы 2024–2025 и налоги</span>",
           "target": [
             ".tier--free > ul > li:nth-child(3) > span:nth-child(2)"
           ]
@@ -4338,7 +4562,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-7c17226a=\"\">Численность и налоговый долг</span>",
+          "html": "<span data-v-dfb92ce9=\"\">Численность и налоговый долг</span>",
           "target": [
             ".tier--free > ul > li:nth-child(4) > span:nth-child(2)"
           ]
@@ -4363,7 +4587,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-7c17226a=\"\">Базовые риски с источниками</span>",
+          "html": "<span data-v-dfb92ce9=\"\">Базовые риски с источниками</span>",
           "target": [
             ".tier--free > ul > li:nth-child(5) > span:nth-child(2)"
           ]
@@ -4388,7 +4612,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/products/party-check\" class=\"tier__btn tier__btn--secondary\" data-v-7c17226a=\"\">Проверить бесплатно</a>",
+          "html": "<a href=\"/products/party-check\" class=\"tier__btn tier__btn--secondary\" data-v-dfb92ce9=\"\">Проверить бесплатно</a>",
           "target": [
             ".tier__btn--secondary.tier__btn[href$=\"party-check\"]"
           ]
@@ -4413,7 +4637,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__badge tier__badge--pro\" data-v-7c17226a=\"\">PRO</span>",
+          "html": "<span class=\"tier__badge tier__badge--pro\" data-v-dfb92ce9=\"\">PRO</span>",
           "target": [
             ".tier__badge--pro"
           ]
@@ -4438,7 +4662,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 class=\"tier__name\" data-v-7c17226a=\"\">PRO Start</h3>",
+          "html": "<h3 class=\"tier__name\" data-v-dfb92ce9=\"\">PRO Start</h3>",
           "target": [
             "article:nth-child(2) > .tier__head > .tier__name"
           ]
@@ -4463,7 +4687,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p class=\"tier__tagline\" data-v-7c17226a=\"\">Для регулярных проверок контрагентов</p>",
+          "html": "<p class=\"tier__tagline\" data-v-dfb92ce9=\"\">Для регулярных проверок контрагентов</p>",
           "target": [
             "article:nth-child(2) > .tier__head > .tier__tagline"
           ]
@@ -4488,7 +4712,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__price-num\" data-v-7c17226a=\"\">9 900 ₽</span>",
+          "html": "<span class=\"tier__price-num\" data-v-dfb92ce9=\"\">9 900 ₽</span>",
           "target": [
             "article:nth-child(2) > .tier__head > .tier__price > .tier__price-num"
           ]
@@ -4513,7 +4737,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__price-period\" data-v-7c17226a=\"\">/ год</span>",
+          "html": "<span class=\"tier__price-period\" data-v-dfb92ce9=\"\">/ год</span>",
           "target": [
             "article:nth-child(2) > .tier__head > .tier__price > .tier__price-period"
           ]
@@ -4538,7 +4762,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p class=\"tier__price-alt\" data-v-7c17226a=\"\"> Или 990 ₽ / мес при помесячной оплате </p>",
+          "html": "<p class=\"tier__price-alt\" data-v-dfb92ce9=\"\"> Или 990 ₽ / мес при помесячной оплате </p>",
           "target": [
             "article:nth-child(2) > .tier__head > .tier__price-alt"
           ]
@@ -4563,7 +4787,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p class=\"tier__limit\" data-v-7c17226a=\"\">100 PRO-проверок в месяц, далее 15 ₽</p>",
+          "html": "<p class=\"tier__limit\" data-v-dfb92ce9=\"\">100 PRO-проверок в месяц, далее 15 ₽</p>",
           "target": [
             "article:nth-child(2) > .tier__head > .tier__limit"
           ]
@@ -4588,7 +4812,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-7c17226a=\"\">Всё из бесплатной проверки</span>",
+          "html": "<span data-v-dfb92ce9=\"\">Всё из бесплатной проверки</span>",
           "target": [
             "article:nth-child(2) > ul > li:nth-child(1) > span:nth-child(2)"
           ]
@@ -4613,7 +4837,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-7c17226a=\"\">ЕГРЮЛ-карточка и граф связей</span>",
+          "html": "<span data-v-dfb92ce9=\"\">ЕГРЮЛ-карточка и граф связей</span>",
           "target": [
             "article:nth-child(2) > ul > li:nth-child(2) > span:nth-child(2)"
           ]
@@ -4638,7 +4862,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-7c17226a=\"\">Суды, ФССП, банкротство</span>",
+          "html": "<span data-v-dfb92ce9=\"\">Суды, ФССП, банкротство</span>",
           "target": [
             "article:nth-child(2) > ul > li:nth-child(3) > span:nth-child(2)"
           ]
@@ -4663,7 +4887,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-7c17226a=\"\">Лицензии и контакты</span>",
+          "html": "<span data-v-dfb92ce9=\"\">Лицензии и контакты</span>",
           "target": [
             "article:nth-child(2) > ul > li:nth-child(4) > span:nth-child(2)"
           ]
@@ -4688,7 +4912,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-7c17226a=\"\">Мониторинг изменений</span>",
+          "html": "<span data-v-dfb92ce9=\"\">Мониторинг изменений</span>",
           "target": [
             "article:nth-child(2) > ul > li:nth-child(5) > span:nth-child(2)"
           ]
@@ -4713,7 +4937,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Start», 9 900 ₽\" data-v-7c17226a=\"\">Оформить за год</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Start», 9 900 ₽\" data-v-dfb92ce9=\"\">Оформить за год</button>",
           "target": [
             "article:nth-child(2) > .tier__cta > .tier__btn--primary"
           ]
@@ -4738,7 +4962,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"990 ₽ / мес — тариф «PRO Start», помесячная оплата\" data-v-7c17226a=\"\">990 ₽ / мес</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"990 ₽ / мес — тариф «PRO Start», помесячная оплата\" data-v-dfb92ce9=\"\">990 ₽ / мес</button>",
           "target": [
             "article:nth-child(2) > .tier__cta > .tier__btn--secondary"
           ]
@@ -4763,7 +4987,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__badge tier__badge--rec\" data-v-7c17226a=\"\">Рекомендуем</span>",
+          "html": "<span class=\"tier__badge tier__badge--rec\" data-v-dfb92ce9=\"\">Рекомендуем</span>",
           "target": [
             ".tier__badge--rec"
           ]
@@ -4788,7 +5012,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 class=\"tier__name\" data-v-7c17226a=\"\">PRO Business</h3>",
+          "html": "<h3 class=\"tier__name\" data-v-dfb92ce9=\"\">PRO Business</h3>",
           "target": [
             ".tier--highlight > .tier__head > .tier__name"
           ]
@@ -4813,7 +5037,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p class=\"tier__tagline\" data-v-7c17226a=\"\">Для команд и больших объёмов</p>",
+          "html": "<p class=\"tier__tagline\" data-v-dfb92ce9=\"\">Для команд и больших объёмов</p>",
           "target": [
             ".tier--highlight > .tier__head > .tier__tagline"
           ]
@@ -4838,7 +5062,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__price-num\" data-v-7c17226a=\"\">29 900 ₽</span>",
+          "html": "<span class=\"tier__price-num\" data-v-dfb92ce9=\"\">29 900 ₽</span>",
           "target": [
             ".tier--highlight > .tier__head > .tier__price > .tier__price-num"
           ]
@@ -4863,7 +5087,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__price-period\" data-v-7c17226a=\"\">/ год</span>",
+          "html": "<span class=\"tier__price-period\" data-v-dfb92ce9=\"\">/ год</span>",
           "target": [
             ".tier--highlight > .tier__head > .tier__price > .tier__price-period"
           ]
@@ -4888,7 +5112,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p class=\"tier__price-alt\" data-v-7c17226a=\"\"> Или 2 990 ₽ / мес при помесячной оплате </p>",
+          "html": "<p class=\"tier__price-alt\" data-v-dfb92ce9=\"\"> Или 2 990 ₽ / мес при помесячной оплате </p>",
           "target": [
             ".tier--highlight > .tier__head > .tier__price-alt"
           ]
@@ -4913,7 +5137,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p class=\"tier__limit\" data-v-7c17226a=\"\">500 PRO-проверок в месяц, далее 10 ₽</p>",
+          "html": "<p class=\"tier__limit\" data-v-dfb92ce9=\"\">500 PRO-проверок в месяц, далее 10 ₽</p>",
           "target": [
             ".tier--highlight > .tier__head > .tier__limit"
           ]
@@ -4938,7 +5162,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-7c17226a=\"\">Всё из PRO Start</span>",
+          "html": "<span data-v-dfb92ce9=\"\">Всё из PRO Start</span>",
           "target": [
             ".tier--highlight > ul > li:nth-child(1) > span:nth-child(2)"
           ]
@@ -4963,7 +5187,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-7c17226a=\"\">500 PRO-проверок в месяц</span>",
+          "html": "<span data-v-dfb92ce9=\"\">500 PRO-проверок в месяц</span>",
           "target": [
             ".tier--highlight > ul > li:nth-child(2) > span:nth-child(2)"
           ]
@@ -4988,7 +5212,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-7c17226a=\"\">Overage 10 ₽ за проверку</span>",
+          "html": "<span data-v-dfb92ce9=\"\">Overage 10 ₽ за проверку</span>",
           "target": [
             ".tier--highlight > ul > li:nth-child(3) > span:nth-child(2)"
           ]
@@ -5013,7 +5237,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-7c17226a=\"\">Приоритет в очереди</span>",
+          "html": "<span data-v-dfb92ce9=\"\">Приоритет в очереди</span>",
           "target": [
             ".tier--highlight > ul > li:nth-child(4) > span:nth-child(2)"
           ]
@@ -5038,7 +5262,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-7c17226a=\"\">Мониторинг и API</span>",
+          "html": "<span data-v-dfb92ce9=\"\">Мониторинг и API</span>",
           "target": [
             ".tier--highlight > ul > li:nth-child(5) > span:nth-child(2)"
           ]
@@ -5063,7 +5287,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn--highlight tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Business», 29 900 ₽\" data-v-7c17226a=\"\">Оформить за год</button>",
+          "html": "<button type=\"button\" class=\"tier__btn--highlight tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Business», 29 900 ₽\" data-v-dfb92ce9=\"\">Оформить за год</button>",
           "target": [
             ".tier__btn--highlight"
           ]
@@ -5088,7 +5312,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"2 990 ₽ / мес — тариф «PRO Business», помесячная оплата\" data-v-7c17226a=\"\">2 990 ₽ / мес</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"2 990 ₽ / мес — тариф «PRO Business», помесячная оплата\" data-v-dfb92ce9=\"\">2 990 ₽ / мес</button>",
           "target": [
             ".tier--highlight > .tier__cta > .tier__btn--secondary"
           ]
@@ -5113,7 +5337,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__badge tier__badge--payg\" data-v-7c17226a=\"\">Без подписки</span>",
+          "html": "<span class=\"tier__badge tier__badge--payg\" data-v-dfb92ce9=\"\">Без подписки</span>",
           "target": [
             ".tier__badge--payg"
           ]
@@ -5138,7 +5362,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 class=\"tier__name\" data-v-7c17226a=\"\">Разовая проверка</h3>",
+          "html": "<h3 class=\"tier__name\" data-v-dfb92ce9=\"\">Разовая проверка</h3>",
           "target": [
             "article:nth-child(4) > .tier__head > .tier__name"
           ]
@@ -5163,7 +5387,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p class=\"tier__tagline\" data-v-7c17226a=\"\">Одна проверка без подписки</p>",
+          "html": "<p class=\"tier__tagline\" data-v-dfb92ce9=\"\">Одна проверка без подписки</p>",
           "target": [
             "article:nth-child(4) > .tier__head > .tier__tagline"
           ]
@@ -5188,7 +5412,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__price-num\" data-v-7c17226a=\"\">15 ₽</span>",
+          "html": "<span class=\"tier__price-num\" data-v-dfb92ce9=\"\">15 ₽</span>",
           "target": [
             "article:nth-child(4) > .tier__head > .tier__price > .tier__price-num"
           ]
@@ -5213,7 +5437,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span class=\"tier__price-period\" data-v-7c17226a=\"\">/ проверка</span>",
+          "html": "<span class=\"tier__price-period\" data-v-dfb92ce9=\"\">/ проверка</span>",
           "target": [
             "article:nth-child(4) > .tier__head > .tier__price > .tier__price-period"
           ]
@@ -5238,7 +5462,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p class=\"tier__limit\" data-v-7c17226a=\"\">Без минимального платежа</p>",
+          "html": "<p class=\"tier__limit\" data-v-dfb92ce9=\"\">Без минимального платежа</p>",
           "target": [
             "article:nth-child(4) > .tier__head > .tier__limit"
           ]
@@ -5263,7 +5487,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-7c17226a=\"\">Все PRO-блоки в одной проверке</span>",
+          "html": "<span data-v-dfb92ce9=\"\">Все PRO-блоки в одной проверке</span>",
           "target": [
             "article:nth-child(4) > ul > li:nth-child(1) > span:nth-child(2)"
           ]
@@ -5288,7 +5512,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-7c17226a=\"\">Оплата только за успешные запросы</span>",
+          "html": "<span data-v-dfb92ce9=\"\">Оплата только за успешные запросы</span>",
           "target": [
             "article:nth-child(4) > ul > li:nth-child(2) > span:nth-child(2)"
           ]
@@ -5313,7 +5537,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-7c17226a=\"\">Без подписки и обязательств</span>",
+          "html": "<span data-v-dfb92ce9=\"\">Без подписки и обязательств</span>",
           "target": [
             "article:nth-child(4) > ul > li:nth-child(3) > span:nth-child(2)"
           ]
@@ -5338,7 +5562,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span data-v-7c17226a=\"\">Чек и закрывающие документы</span>",
+          "html": "<span data-v-dfb92ce9=\"\">Чек и закрывающие документы</span>",
           "target": [
             "article:nth-child(4) > ul > li:nth-child(4) > span:nth-child(2)"
           ]
@@ -5363,7 +5587,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/products/party-check\" class=\"tier__btn tier__btn--primary\" data-v-7c17226a=\"\">Проверить за 15 ₽</a>",
+          "html": "<a href=\"/products/party-check\" class=\"tier__btn tier__btn--primary\" data-v-dfb92ce9=\"\">Проверить за 15 ₽</a>",
           "target": [
             ".tier__btn--primary.tier__btn[href$=\"party-check\"]"
           ]
@@ -5388,7 +5612,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 class=\"pro-compare__title\" data-v-7c17226a=\"\">Бесплатно или PRO</h3>",
+          "html": "<h3 class=\"pro-compare__title\" data-v-dfb92ce9=\"\">Бесплатно или PRO</h3>",
           "target": [
             ".pro-compare__title"
           ]
@@ -5413,7 +5637,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<th scope=\"col\" data-v-7c17226a=\"\">Что входит</th>",
+          "html": "<th scope=\"col\" data-v-dfb92ce9=\"\">Что входит</th>",
           "target": [
             "th[scope=\"col\"]:nth-child(1)"
           ]
@@ -5438,7 +5662,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<th scope=\"col\" data-v-7c17226a=\"\">Бесплатно</th>",
+          "html": "<th scope=\"col\" data-v-dfb92ce9=\"\">Бесплатно</th>",
           "target": [
             "th[scope=\"col\"]:nth-child(2)"
           ]
@@ -5463,7 +5687,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<th scope=\"col\" data-v-7c17226a=\"\">PRO</th>",
+          "html": "<th scope=\"col\" data-v-dfb92ce9=\"\">PRO</th>",
           "target": [
             "th[scope=\"col\"]:nth-child(3)"
           ]
@@ -5488,7 +5712,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<th scope=\"row\" data-v-7c17226a=\"\">Идентификация, МСП, финансы, налоги, численность, долг</th>",
+          "html": "<th scope=\"row\" data-v-dfb92ce9=\"\">Идентификация, МСП, финансы, налоги, численность, долг</th>",
           "target": [
             "tr:nth-child(1) > th[scope=\"row\"]"
           ]
@@ -5513,7 +5737,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<td data-v-7c17226a=\"\">Да</td>",
+          "html": "<td data-v-dfb92ce9=\"\">Да</td>",
           "target": [
             "tr:nth-child(1) > td:nth-child(2)"
           ]
@@ -5538,7 +5762,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<td data-v-7c17226a=\"\">Да</td>",
+          "html": "<td data-v-dfb92ce9=\"\">Да</td>",
           "target": [
             "tr:nth-child(1) > td:nth-child(3)"
           ]
@@ -5563,7 +5787,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<th scope=\"row\" data-v-7c17226a=\"\">Базовые риски с источником и evidence</th>",
+          "html": "<th scope=\"row\" data-v-dfb92ce9=\"\">Базовые риски с источником и evidence</th>",
           "target": [
             "tr:nth-child(2) > th[scope=\"row\"]"
           ]
@@ -5588,7 +5812,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<td data-v-7c17226a=\"\">Да</td>",
+          "html": "<td data-v-dfb92ce9=\"\">Да</td>",
           "target": [
             "tr:nth-child(2) > td:nth-child(2)"
           ]
@@ -5613,7 +5837,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<td data-v-7c17226a=\"\">Да</td>",
+          "html": "<td data-v-dfb92ce9=\"\">Да</td>",
           "target": [
             "tr:nth-child(2) > td:nth-child(3)"
           ]
@@ -5638,7 +5862,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<th scope=\"row\" data-v-7c17226a=\"\">ЕГРЮЛ-карточка</th>",
+          "html": "<th scope=\"row\" data-v-dfb92ce9=\"\">ЕГРЮЛ-карточка</th>",
           "target": [
             "tr:nth-child(3) > th[scope=\"row\"]"
           ]
@@ -5663,7 +5887,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<td data-v-7c17226a=\"\">Да</td>",
+          "html": "<td data-v-dfb92ce9=\"\">Да</td>",
           "target": [
             "tr:nth-child(3) > td:nth-child(3)"
           ]
@@ -5688,7 +5912,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<th scope=\"row\" data-v-7c17226a=\"\">Граф связей и аффилированность</th>",
+          "html": "<th scope=\"row\" data-v-dfb92ce9=\"\">Граф связей и аффилированность</th>",
           "target": [
             "tr:nth-child(4) > th[scope=\"row\"]"
           ]
@@ -5713,7 +5937,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<td data-v-7c17226a=\"\">Да</td>",
+          "html": "<td data-v-dfb92ce9=\"\">Да</td>",
           "target": [
             "tr:nth-child(4) > td:nth-child(3)"
           ]
@@ -5738,7 +5962,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<th scope=\"row\" data-v-7c17226a=\"\">Суды, ФССП, банкротство</th>",
+          "html": "<th scope=\"row\" data-v-dfb92ce9=\"\">Суды, ФССП, банкротство</th>",
           "target": [
             "tr:nth-child(5) > th[scope=\"row\"]"
           ]
@@ -5763,7 +5987,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<td data-v-7c17226a=\"\">Да</td>",
+          "html": "<td data-v-dfb92ce9=\"\">Да</td>",
           "target": [
             "tr:nth-child(5) > td:nth-child(3)"
           ]
@@ -5788,7 +6012,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<th scope=\"row\" data-v-7c17226a=\"\">Лицензии и контакты</th>",
+          "html": "<th scope=\"row\" data-v-dfb92ce9=\"\">Лицензии и контакты</th>",
           "target": [
             "tr:nth-child(6) > th[scope=\"row\"]"
           ]
@@ -5813,7 +6037,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<td data-v-7c17226a=\"\">Да</td>",
+          "html": "<td data-v-dfb92ce9=\"\">Да</td>",
           "target": [
             "tr:nth-child(6) > td:nth-child(3)"
           ]
@@ -5838,7 +6062,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<th scope=\"row\" data-v-7c17226a=\"\">Мониторинг изменений и API</th>",
+          "html": "<th scope=\"row\" data-v-dfb92ce9=\"\">Мониторинг изменений и API</th>",
           "target": [
             "tr:nth-child(7) > th[scope=\"row\"]"
           ]
@@ -5863,7 +6087,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<td data-v-7c17226a=\"\">Да</td>",
+          "html": "<td data-v-dfb92ce9=\"\">Да</td>",
           "target": [
             "tr:nth-child(7) > td:nth-child(3)"
           ]
@@ -5888,7 +6112,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p class=\"pricing-kicker\" data-v-7c17226a=\"\"><span aria-hidden=\"true\" data-v-7c17226a=\"\"></span>Для команд</p>",
+          "html": "<p class=\"pricing-kicker\" data-v-dfb92ce9=\"\"><span aria-hidden=\"true\" data-v-dfb92ce9=\"\"></span>Для команд</p>",
           "target": [
             ".enterprise__text > .pricing-kicker"
           ]
@@ -5913,7 +6137,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h2 id=\"enterprise-title\" class=\"enterprise__title\" data-v-7c17226a=\"\">Корпоративный тариф</h2>",
+          "html": "<h2 id=\"enterprise-title\" class=\"enterprise__title\" data-v-dfb92ce9=\"\">Корпоративный тариф</h2>",
           "target": [
             "#enterprise-title"
           ]
@@ -5938,7 +6162,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p class=\"enterprise__desc\" data-v-7c17226a=\"\"> Большие объёмы, SLA, on-premise, выделенный менеджер. NDA подписываем по запросу. </p>",
+          "html": "<p class=\"enterprise__desc\" data-v-dfb92ce9=\"\"> Большие объёмы, SLA, on-premise, выделенный менеджер. NDA подписываем по запросу. </p>",
           "target": [
             ".enterprise__desc"
           ]
@@ -5963,7 +6187,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"mailto:support@apihub.ru\" class=\"enterprise__link\" data-v-7c17226a=\"\">Связаться</a>",
+          "html": "<a href=\"mailto:support@apihub.ru\" class=\"enterprise__link\" data-v-dfb92ce9=\"\">Связаться</a>",
           "target": [
             ".enterprise__link"
           ]
@@ -5988,7 +6212,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p class=\"pricing-foot\" data-v-7c17226a=\"\"> Документы — счёт, акт, УПД электронно из личного кабинета. Бумажный оригинал с почтой — 1 000 ₽ за документ. </p>",
+          "html": "<p class=\"pricing-foot\" data-v-dfb92ce9=\"\"> Документы — счёт, акт, УПД электронно из личного кабинета. Бумажный оригинал с почтой — 1 000 ₽ за документ. </p>",
           "target": [
             ".pricing-foot"
           ]
@@ -6038,7 +6262,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p data-v-963bf142=\"\"> ApiHub — проверка контрагентов по данным официальных реестров и открытых источников. JSON API без SDK, с указанием источника и даты у каждого факта. </p>",
+          "html": "<p data-v-c5d99011=\"\"> ApiHub — проверка контрагентов по данным официальных реестров и открытых источников. JSON API без SDK, с указанием источника и даты у каждого факта. </p>",
           "target": [
             ".footer__brand > p"
           ]
@@ -6063,7 +6287,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"mailto:support@apihub.ru\" data-v-963bf142=\"\">support@apihub.ru</a>",
+          "html": "<a href=\"mailto:support@apihub.ru\" data-v-c5d99011=\"\"><span class=\"iconify i-lucide:mail\" aria-hidden=\"true\" style=\"\" data-v-c5d99011=\"\"></span>support@apihub.ru</a>",
           "target": [
             ".footer__contacts > a[href$=\"mailto:support@apihub.ru\"]"
           ]
@@ -6088,7 +6312,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"https://t.me/apihub_support\" target=\"_blank\" rel=\"noopener\" data-v-963bf142=\"\">Telegram @apihub_support</a>",
+          "html": "<a href=\"https://t.me/apihub_support\" target=\"_blank\" rel=\"noopener\" data-v-c5d99011=\"\"><span class=\"iconify i-lucide:send\" aria-hidden=\"true\" style=\"\" data-v-c5d99011=\"\"></span>Telegram @apihub_support</a>",
           "target": [
             "a[href$=\"apihub_support\"]"
           ]
@@ -6113,7 +6337,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<span class=\"footer__hours\" data-v-963bf142=\"\">Пн–Пт 9:00–19:00 МСК</span>",
+          "html": "<span class=\"footer__hours\" data-v-c5d99011=\"\">Пн–Пт 9:00–19:00 МСК</span>",
           "target": [
             ".footer__hours"
           ]
@@ -6138,7 +6362,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 class=\"footer__col-title\" data-v-963bf142=\"\">Сервис</h3>",
+          "html": "<h3 class=\"footer__col-title\" data-v-c5d99011=\"\">Сервис</h3>",
           "target": [
             "nav[aria-label=\"Сервис\"] > .footer__col-title"
           ]
@@ -6163,7 +6387,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/products/party-check\" class=\"\" data-v-963bf142=\"\">Проверка контрагента</a>",
+          "html": "<a href=\"/products/party-check\" class=\"\" data-v-c5d99011=\"\">Проверка контрагента</a>",
           "target": [
             "nav[aria-label=\"Сервис\"] > a[href$=\"party-check\"]"
           ]
@@ -6188,7 +6412,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active\" data-v-963bf142=\"\">Тарифы</a>",
+          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active\" data-v-c5d99011=\"\">Тарифы</a>",
           "target": [
             "nav[aria-label=\"Сервис\"] > .router-link-active.router-link-exact-active[aria-current=\"page\"]"
           ]
@@ -6213,7 +6437,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/docs/find-party\" class=\"\" data-v-963bf142=\"\">API/Документация</a>",
+          "html": "<a href=\"/docs/find-party\" class=\"\" data-v-c5d99011=\"\">API/Документация</a>",
           "target": [
             "nav[aria-label=\"Сервис\"] > a[href$=\"find-party\"]"
           ]
@@ -6238,7 +6462,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/faq\" class=\"\" data-v-963bf142=\"\">Вопросы и ответы</a>",
+          "html": "<a href=\"/faq\" class=\"\" data-v-c5d99011=\"\">Вопросы и ответы</a>",
           "target": [
             "a[href$=\"faq\"]"
           ]
@@ -6263,7 +6487,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/monitoring\" class=\"\" data-v-963bf142=\"\">Мониторинг</a>",
+          "html": "<a href=\"/monitoring\" class=\"\" data-v-c5d99011=\"\">Мониторинг</a>",
           "target": [
             "a[href$=\"monitoring\"]"
           ]
@@ -6288,7 +6512,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 class=\"footer__col-title\" data-v-963bf142=\"\">Источники</h3>",
+          "html": "<h3 class=\"footer__col-title\" data-v-c5d99011=\"\">Источники</h3>",
           "target": [
             ".footer__col:nth-child(3) > .footer__col-title"
           ]
@@ -6313,7 +6537,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"https://egrul.nalog.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-963bf142=\"\">ЕГРЮЛ / ЕГРИП — ФНС</a>",
+          "html": "<a href=\"https://egrul.nalog.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-c5d99011=\"\">ЕГРЮЛ / ЕГРИП — ФНС</a>",
           "target": [
             "a[href$=\"egrul.nalog.ru/\"]"
           ]
@@ -6338,7 +6562,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"https://bo.nalog.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-963bf142=\"\">ГИР БО — Росстат / ФНС</a>",
+          "html": "<a href=\"https://bo.nalog.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-c5d99011=\"\">ГИР БО — Росстат / ФНС</a>",
           "target": [
             "a[href$=\"bo.nalog.ru/\"]"
           ]
@@ -6363,7 +6587,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"https://zakupki.gov.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-963bf142=\"\">ЕИС закупки</a>",
+          "html": "<a href=\"https://zakupki.gov.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-c5d99011=\"\">ЕИС закупки</a>",
           "target": [
             "a[href$=\"zakupki.gov.ru/\"]"
           ]
@@ -6388,7 +6612,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"https://fedresurs.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-963bf142=\"\">Федресурс / ЕФРСБ</a>",
+          "html": "<a href=\"https://fedresurs.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-c5d99011=\"\">Федресурс / ЕФРСБ</a>",
           "target": [
             "a[href$=\"fedresurs.ru/\"]"
           ]
@@ -6413,7 +6637,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"https://fssp.gov.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-963bf142=\"\">ФССП России</a>",
+          "html": "<a href=\"https://fssp.gov.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-c5d99011=\"\">ФССП России</a>",
           "target": [
             "a[href$=\"fssp.gov.ru/\"]"
           ]
@@ -6438,7 +6662,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"https://proverki.gov.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-963bf142=\"\">ЕРП / ЕРКНМ — Генпрокуратура</a>",
+          "html": "<a href=\"https://proverki.gov.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-c5d99011=\"\">ЕРП / ЕРКНМ — Генпрокуратура</a>",
           "target": [
             "a[href$=\"proverki.gov.ru/\"]"
           ]
@@ -6463,7 +6687,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h3 class=\"footer__col-title\" data-v-963bf142=\"\">Документы</h3>",
+          "html": "<h3 class=\"footer__col-title\" data-v-c5d99011=\"\">Документы</h3>",
           "target": [
             "nav[aria-label=\"Документы\"] > .footer__col-title"
           ]
@@ -6488,7 +6712,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/legal#oferta\" class=\"\" data-v-963bf142=\"\">Публичная оферта</a>",
+          "html": "<a href=\"/legal#oferta\" class=\"\" data-v-c5d99011=\"\">Публичная оферта</a>",
           "target": [
             "a[href$=\"legal#oferta\"]"
           ]
@@ -6513,7 +6737,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/legal#policy\" class=\"\" data-v-963bf142=\"\">Политика обработки ПД (152-ФЗ)</a>",
+          "html": "<a href=\"/legal#policy\" class=\"\" data-v-c5d99011=\"\">Политика обработки ПД (152-ФЗ)</a>",
           "target": [
             "a[href$=\"legal#policy\"]"
           ]
@@ -6538,7 +6762,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/legal#requisites\" class=\"\" data-v-963bf142=\"\">Реквизиты</a>",
+          "html": "<a href=\"/legal#requisites\" class=\"\" data-v-c5d99011=\"\">Реквизиты</a>",
           "target": [
             "a[href$=\"legal#requisites\"]"
           ]
@@ -6563,7 +6787,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/status\" class=\"\" data-v-963bf142=\"\">Статус сервиса</a>",
+          "html": "<a href=\"/status\" class=\"\" data-v-c5d99011=\"\">Статус сервиса</a>",
           "target": [
             "a[href$=\"status\"]"
           ]
@@ -6588,7 +6812,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p class=\"footer__disclaimer\" data-v-963bf142=\"\">",
+          "html": "<p class=\"footer__disclaimer\" data-v-c5d99011=\"\">",
           "target": [
             ".footer__disclaimer"
           ]
@@ -6613,7 +6837,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<p class=\"footer__legal\" data-v-963bf142=\"\">© 2026 ИП Бобков Б. · ИНН 0000000000 · ОГРНИП 000000000000000</p>",
+          "html": "<p class=\"footer__legal\" data-v-c5d99011=\"\">© 2026 ИП Бобков Б. · ИНН 0000000000 · ОГРНИП 000000000000000</p>",
           "target": [
             ".footer__legal"
           ]
@@ -6688,7 +6912,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h2 id=\"pricing-pro-title\" class=\"block-label\" data-v-7c17226a=\"\">Проверка контрагента</h2>",
+          "html": "<h2 id=\"pricing-pro-title\" class=\"block-label\" data-v-dfb92ce9=\"\">Проверка контрагента</h2>",
           "target": [
             "#pricing-pro-title"
           ]
@@ -6706,7 +6930,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<h2 id=\"enterprise-title\" class=\"enterprise__title\" data-v-7c17226a=\"\">Корпоративный тариф</h2>",
+          "html": "<h2 id=\"enterprise-title\" class=\"enterprise__title\" data-v-dfb92ce9=\"\">Корпоративный тариф</h2>",
           "target": [
             "#enterprise-title"
           ]
@@ -6820,9 +7044,9 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-475d8495=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-a9416805=\"\" data-v-560a8109=\"\">",
           "target": [
-            ".hd__inner > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
+            ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
         },
         {
@@ -6838,7 +7062,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Start», 9 900 ₽\" data-v-7c17226a=\"\">Оформить за год</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Start», 9 900 ₽\" data-v-dfb92ce9=\"\">Оформить за год</button>",
           "target": [
             "article:nth-child(2) > .tier__cta > .tier__btn--primary"
           ]
@@ -6856,7 +7080,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"990 ₽ / мес — тариф «PRO Start», помесячная оплата\" data-v-7c17226a=\"\">990 ₽ / мес</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"990 ₽ / мес — тариф «PRO Start», помесячная оплата\" data-v-dfb92ce9=\"\">990 ₽ / мес</button>",
           "target": [
             "article:nth-child(2) > .tier__cta > .tier__btn--secondary"
           ]
@@ -6874,7 +7098,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn--highlight tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Business», 29 900 ₽\" data-v-7c17226a=\"\">Оформить за год</button>",
+          "html": "<button type=\"button\" class=\"tier__btn--highlight tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Business», 29 900 ₽\" data-v-dfb92ce9=\"\">Оформить за год</button>",
           "target": [
             ".tier__btn--highlight"
           ]
@@ -6892,7 +7116,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"2 990 ₽ / мес — тариф «PRO Business», помесячная оплата\" data-v-7c17226a=\"\">2 990 ₽ / мес</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"2 990 ₽ / мес — тариф «PRO Business», помесячная оплата\" data-v-dfb92ce9=\"\">2 990 ₽ / мес</button>",
           "target": [
             ".tier--highlight > .tier__cta > .tier__btn--secondary"
           ]
@@ -6910,7 +7134,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-963bf142=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-c5d99011=\"\" data-v-560a8109=\"\">",
           "target": [
             ".footer__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
@@ -6994,9 +7218,9 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-475d8495=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-a9416805=\"\" data-v-560a8109=\"\">",
           "target": [
-            ".hd__inner > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
+            ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
         },
         {
@@ -7020,7 +7244,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/products/party-check\" class=\"tier__btn tier__btn--secondary\" data-v-7c17226a=\"\">Проверить бесплатно</a>",
+          "html": "<a href=\"/products/party-check\" class=\"tier__btn tier__btn--secondary\" data-v-dfb92ce9=\"\">Проверить бесплатно</a>",
           "target": [
             ".tier__btn--secondary.tier__btn[href$=\"party-check\"]"
           ]
@@ -7046,7 +7270,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/products/party-check\" class=\"tier__btn tier__btn--primary\" data-v-7c17226a=\"\">Проверить за 15 ₽</a>",
+          "html": "<a href=\"/products/party-check\" class=\"tier__btn tier__btn--primary\" data-v-dfb92ce9=\"\">Проверить за 15 ₽</a>",
           "target": [
             ".tier__btn--primary.tier__btn[href$=\"party-check\"]"
           ]
@@ -7072,7 +7296,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"mailto:support@apihub.ru\" class=\"enterprise__link\" data-v-7c17226a=\"\">Связаться</a>",
+          "html": "<a href=\"mailto:support@apihub.ru\" class=\"enterprise__link\" data-v-dfb92ce9=\"\">Связаться</a>",
           "target": [
             ".enterprise__link"
           ]
@@ -7105,7 +7329,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-963bf142=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-c5d99011=\"\" data-v-560a8109=\"\">",
           "target": [
             ".footer__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
@@ -7131,7 +7355,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"mailto:support@apihub.ru\" data-v-963bf142=\"\">support@apihub.ru</a>",
+          "html": "<a href=\"mailto:support@apihub.ru\" data-v-c5d99011=\"\"><span class=\"iconify i-lucide:mail\" aria-hidden=\"true\" style=\"\" data-v-c5d99011=\"\"></span>support@apihub.ru</a>",
           "target": [
             ".footer__contacts > a[href$=\"mailto:support@apihub.ru\"]"
           ]
@@ -7157,7 +7381,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"https://t.me/apihub_support\" target=\"_blank\" rel=\"noopener\" data-v-963bf142=\"\">Telegram @apihub_support</a>",
+          "html": "<a href=\"https://t.me/apihub_support\" target=\"_blank\" rel=\"noopener\" data-v-c5d99011=\"\"><span class=\"iconify i-lucide:send\" aria-hidden=\"true\" style=\"\" data-v-c5d99011=\"\"></span>Telegram @apihub_support</a>",
           "target": [
             "a[href$=\"apihub_support\"]"
           ]
@@ -7183,7 +7407,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/products/party-check\" class=\"\" data-v-963bf142=\"\">Проверка контрагента</a>",
+          "html": "<a href=\"/products/party-check\" class=\"\" data-v-c5d99011=\"\">Проверка контрагента</a>",
           "target": [
             "nav[aria-label=\"Сервис\"] > a[href$=\"party-check\"]"
           ]
@@ -7209,7 +7433,7 @@
             }
           ],
           "impact": null,
-          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active\" data-v-963bf142=\"\">Тарифы</a>",
+          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active\" data-v-c5d99011=\"\">Тарифы</a>",
           "target": [
             "nav[aria-label=\"Сервис\"] > .router-link-active.router-link-exact-active[aria-current=\"page\"]"
           ]
@@ -7235,7 +7459,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/docs/find-party\" class=\"\" data-v-963bf142=\"\">API/Документация</a>",
+          "html": "<a href=\"/docs/find-party\" class=\"\" data-v-c5d99011=\"\">API/Документация</a>",
           "target": [
             "nav[aria-label=\"Сервис\"] > a[href$=\"find-party\"]"
           ]
@@ -7261,7 +7485,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/faq\" class=\"\" data-v-963bf142=\"\">Вопросы и ответы</a>",
+          "html": "<a href=\"/faq\" class=\"\" data-v-c5d99011=\"\">Вопросы и ответы</a>",
           "target": [
             "a[href$=\"faq\"]"
           ]
@@ -7287,7 +7511,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/monitoring\" class=\"\" data-v-963bf142=\"\">Мониторинг</a>",
+          "html": "<a href=\"/monitoring\" class=\"\" data-v-c5d99011=\"\">Мониторинг</a>",
           "target": [
             "a[href$=\"monitoring\"]"
           ]
@@ -7313,7 +7537,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"https://egrul.nalog.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-963bf142=\"\">ЕГРЮЛ / ЕГРИП — ФНС</a>",
+          "html": "<a href=\"https://egrul.nalog.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-c5d99011=\"\">ЕГРЮЛ / ЕГРИП — ФНС</a>",
           "target": [
             "a[href$=\"egrul.nalog.ru/\"]"
           ]
@@ -7339,7 +7563,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"https://bo.nalog.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-963bf142=\"\">ГИР БО — Росстат / ФНС</a>",
+          "html": "<a href=\"https://bo.nalog.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-c5d99011=\"\">ГИР БО — Росстат / ФНС</a>",
           "target": [
             "a[href$=\"bo.nalog.ru/\"]"
           ]
@@ -7365,7 +7589,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"https://zakupki.gov.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-963bf142=\"\">ЕИС закупки</a>",
+          "html": "<a href=\"https://zakupki.gov.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-c5d99011=\"\">ЕИС закупки</a>",
           "target": [
             "a[href$=\"zakupki.gov.ru/\"]"
           ]
@@ -7391,7 +7615,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"https://fedresurs.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-963bf142=\"\">Федресурс / ЕФРСБ</a>",
+          "html": "<a href=\"https://fedresurs.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-c5d99011=\"\">Федресурс / ЕФРСБ</a>",
           "target": [
             "a[href$=\"fedresurs.ru/\"]"
           ]
@@ -7417,7 +7641,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"https://fssp.gov.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-963bf142=\"\">ФССП России</a>",
+          "html": "<a href=\"https://fssp.gov.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-c5d99011=\"\">ФССП России</a>",
           "target": [
             "a[href$=\"fssp.gov.ru/\"]"
           ]
@@ -7443,7 +7667,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"https://proverki.gov.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-963bf142=\"\">ЕРП / ЕРКНМ — Генпрокуратура</a>",
+          "html": "<a href=\"https://proverki.gov.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-c5d99011=\"\">ЕРП / ЕРКНМ — Генпрокуратура</a>",
           "target": [
             "a[href$=\"proverki.gov.ru/\"]"
           ]
@@ -7469,7 +7693,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/legal#oferta\" class=\"\" data-v-963bf142=\"\">Публичная оферта</a>",
+          "html": "<a href=\"/legal#oferta\" class=\"\" data-v-c5d99011=\"\">Публичная оферта</a>",
           "target": [
             "a[href$=\"legal#oferta\"]"
           ]
@@ -7495,7 +7719,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/legal#policy\" class=\"\" data-v-963bf142=\"\">Политика обработки ПД (152-ФЗ)</a>",
+          "html": "<a href=\"/legal#policy\" class=\"\" data-v-c5d99011=\"\">Политика обработки ПД (152-ФЗ)</a>",
           "target": [
             "a[href$=\"legal#policy\"]"
           ]
@@ -7521,7 +7745,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/legal#requisites\" class=\"\" data-v-963bf142=\"\">Реквизиты</a>",
+          "html": "<a href=\"/legal#requisites\" class=\"\" data-v-c5d99011=\"\">Реквизиты</a>",
           "target": [
             "a[href$=\"legal#requisites\"]"
           ]
@@ -7547,7 +7771,7 @@
             }
           ],
           "impact": null,
-          "html": "<a href=\"/status\" class=\"\" data-v-963bf142=\"\">Статус сервиса</a>",
+          "html": "<a href=\"/status\" class=\"\" data-v-c5d99011=\"\">Статус сервиса</a>",
           "target": [
             "a[href$=\"status\"]"
           ]
@@ -7583,7 +7807,7 @@
             }
           ],
           "impact": null,
-          "html": "<ul class=\"tier__features\" data-v-7c17226a=\"\">",
+          "html": "<ul class=\"tier__features\" data-v-dfb92ce9=\"\">",
           "target": [
             ".tier--free > ul"
           ]
@@ -7601,7 +7825,7 @@
             }
           ],
           "impact": null,
-          "html": "<ul class=\"tier__features\" data-v-7c17226a=\"\">",
+          "html": "<ul class=\"tier__features\" data-v-dfb92ce9=\"\">",
           "target": [
             "article:nth-child(2) > ul"
           ]
@@ -7619,7 +7843,7 @@
             }
           ],
           "impact": null,
-          "html": "<ul class=\"tier__features\" data-v-7c17226a=\"\">",
+          "html": "<ul class=\"tier__features\" data-v-dfb92ce9=\"\">",
           "target": [
             ".tier--highlight > ul"
           ]
@@ -7637,7 +7861,7 @@
             }
           ],
           "impact": null,
-          "html": "<ul class=\"tier__features\" data-v-7c17226a=\"\">",
+          "html": "<ul class=\"tier__features\" data-v-dfb92ce9=\"\">",
           "target": [
             "article:nth-child(4) > ul"
           ]
@@ -7691,7 +7915,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-7c17226a=\"\">",
+          "html": "<li data-v-dfb92ce9=\"\">",
           "target": [
             ".tier--free > ul > li:nth-child(1)"
           ]
@@ -7709,7 +7933,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-7c17226a=\"\">",
+          "html": "<li data-v-dfb92ce9=\"\">",
           "target": [
             ".tier--free > ul > li:nth-child(2)"
           ]
@@ -7727,7 +7951,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-7c17226a=\"\">",
+          "html": "<li data-v-dfb92ce9=\"\">",
           "target": [
             ".tier--free > ul > li:nth-child(3)"
           ]
@@ -7745,7 +7969,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-7c17226a=\"\">",
+          "html": "<li data-v-dfb92ce9=\"\">",
           "target": [
             ".tier--free > ul > li:nth-child(4)"
           ]
@@ -7763,7 +7987,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-7c17226a=\"\">",
+          "html": "<li data-v-dfb92ce9=\"\">",
           "target": [
             ".tier--free > ul > li:nth-child(5)"
           ]
@@ -7781,7 +8005,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-7c17226a=\"\">",
+          "html": "<li data-v-dfb92ce9=\"\">",
           "target": [
             "article:nth-child(2) > ul > li:nth-child(1)"
           ]
@@ -7799,7 +8023,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-7c17226a=\"\">",
+          "html": "<li data-v-dfb92ce9=\"\">",
           "target": [
             "article:nth-child(2) > ul > li:nth-child(2)"
           ]
@@ -7817,7 +8041,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-7c17226a=\"\">",
+          "html": "<li data-v-dfb92ce9=\"\">",
           "target": [
             "article:nth-child(2) > ul > li:nth-child(3)"
           ]
@@ -7835,7 +8059,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-7c17226a=\"\">",
+          "html": "<li data-v-dfb92ce9=\"\">",
           "target": [
             "article:nth-child(2) > ul > li:nth-child(4)"
           ]
@@ -7853,7 +8077,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-7c17226a=\"\">",
+          "html": "<li data-v-dfb92ce9=\"\">",
           "target": [
             "article:nth-child(2) > ul > li:nth-child(5)"
           ]
@@ -7871,7 +8095,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-7c17226a=\"\">",
+          "html": "<li data-v-dfb92ce9=\"\">",
           "target": [
             ".tier--highlight > ul > li:nth-child(1)"
           ]
@@ -7889,7 +8113,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-7c17226a=\"\">",
+          "html": "<li data-v-dfb92ce9=\"\">",
           "target": [
             ".tier--highlight > ul > li:nth-child(2)"
           ]
@@ -7907,7 +8131,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-7c17226a=\"\">",
+          "html": "<li data-v-dfb92ce9=\"\">",
           "target": [
             ".tier--highlight > ul > li:nth-child(3)"
           ]
@@ -7925,7 +8149,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-7c17226a=\"\">",
+          "html": "<li data-v-dfb92ce9=\"\">",
           "target": [
             ".tier--highlight > ul > li:nth-child(4)"
           ]
@@ -7943,7 +8167,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-7c17226a=\"\">",
+          "html": "<li data-v-dfb92ce9=\"\">",
           "target": [
             ".tier--highlight > ul > li:nth-child(5)"
           ]
@@ -7961,7 +8185,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-7c17226a=\"\">",
+          "html": "<li data-v-dfb92ce9=\"\">",
           "target": [
             "article:nth-child(4) > ul > li:nth-child(1)"
           ]
@@ -7979,7 +8203,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-7c17226a=\"\">",
+          "html": "<li data-v-dfb92ce9=\"\">",
           "target": [
             "article:nth-child(4) > ul > li:nth-child(2)"
           ]
@@ -7997,7 +8221,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-7c17226a=\"\">",
+          "html": "<li data-v-dfb92ce9=\"\">",
           "target": [
             "article:nth-child(4) > ul > li:nth-child(3)"
           ]
@@ -8015,7 +8239,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<li data-v-7c17226a=\"\">",
+          "html": "<li data-v-dfb92ce9=\"\">",
           "target": [
             "article:nth-child(4) > ul > li:nth-child(4)"
           ]
@@ -8090,7 +8314,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-475d8495=\"\">",
+          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-a9416805=\"\">",
           "target": [
             ".hd__burger"
           ]
@@ -8108,7 +8332,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Start», 9 900 ₽\" data-v-7c17226a=\"\">Оформить за год</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Start», 9 900 ₽\" data-v-dfb92ce9=\"\">Оформить за год</button>",
           "target": [
             "article:nth-child(2) > .tier__cta > .tier__btn--primary"
           ]
@@ -8126,7 +8350,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"990 ₽ / мес — тариф «PRO Start», помесячная оплата\" data-v-7c17226a=\"\">990 ₽ / мес</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"990 ₽ / мес — тариф «PRO Start», помесячная оплата\" data-v-dfb92ce9=\"\">990 ₽ / мес</button>",
           "target": [
             "article:nth-child(2) > .tier__cta > .tier__btn--secondary"
           ]
@@ -8144,7 +8368,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn--highlight tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Business», 29 900 ₽\" data-v-7c17226a=\"\">Оформить за год</button>",
+          "html": "<button type=\"button\" class=\"tier__btn--highlight tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Business», 29 900 ₽\" data-v-dfb92ce9=\"\">Оформить за год</button>",
           "target": [
             ".tier__btn--highlight"
           ]
@@ -8162,7 +8386,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"2 990 ₽ / мес — тариф «PRO Business», помесячная оплата\" data-v-7c17226a=\"\">2 990 ₽ / мес</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"2 990 ₽ / мес — тариф «PRO Business», помесячная оплата\" data-v-dfb92ce9=\"\">2 990 ₽ / мес</button>",
           "target": [
             ".tier--highlight > .tier__cta > .tier__btn--secondary"
           ]
@@ -8202,7 +8426,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<div class=\"pro-compare__scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Сравнение бесплатной проверки и PRO\" data-v-7c17226a=\"\">",
+          "html": "<div class=\"pro-compare__scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Сравнение бесплатной проверки и PRO\" data-v-dfb92ce9=\"\">",
           "target": [
             ".pro-compare__scroll"
           ]
@@ -8282,9 +8506,9 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-475d8495=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-a9416805=\"\" data-v-560a8109=\"\">",
           "target": [
-            ".hd__inner > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
+            ".hd__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
         },
         {
@@ -8314,7 +8538,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-475d8495=\"\">",
+          "html": "<button type=\"button\" class=\"hd__burger\" aria-expanded=\"false\" aria-controls=\"mobile-menu\" aria-label=\"Открыть меню\" data-v-a9416805=\"\">",
           "target": [
             ".hd__burger"
           ]
@@ -8346,7 +8570,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/products/party-check\" class=\"tier__btn tier__btn--secondary\" data-v-7c17226a=\"\">Проверить бесплатно</a>",
+          "html": "<a href=\"/products/party-check\" class=\"tier__btn tier__btn--secondary\" data-v-dfb92ce9=\"\">Проверить бесплатно</a>",
           "target": [
             ".tier__btn--secondary.tier__btn[href$=\"party-check\"]"
           ]
@@ -8378,7 +8602,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Start», 9 900 ₽\" data-v-7c17226a=\"\">Оформить за год</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Start», 9 900 ₽\" data-v-dfb92ce9=\"\">Оформить за год</button>",
           "target": [
             "article:nth-child(2) > .tier__cta > .tier__btn--primary"
           ]
@@ -8410,7 +8634,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"990 ₽ / мес — тариф «PRO Start», помесячная оплата\" data-v-7c17226a=\"\">990 ₽ / мес</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"990 ₽ / мес — тариф «PRO Start», помесячная оплата\" data-v-dfb92ce9=\"\">990 ₽ / мес</button>",
           "target": [
             "article:nth-child(2) > .tier__cta > .tier__btn--secondary"
           ]
@@ -8442,7 +8666,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn--highlight tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Business», 29 900 ₽\" data-v-7c17226a=\"\">Оформить за год</button>",
+          "html": "<button type=\"button\" class=\"tier__btn--highlight tier__btn tier__btn--primary\" aria-label=\"Оформить за год — тариф «PRO Business», 29 900 ₽\" data-v-dfb92ce9=\"\">Оформить за год</button>",
           "target": [
             ".tier__btn--highlight"
           ]
@@ -8474,7 +8698,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"2 990 ₽ / мес — тариф «PRO Business», помесячная оплата\" data-v-7c17226a=\"\">2 990 ₽ / мес</button>",
+          "html": "<button type=\"button\" class=\"tier__btn tier__btn--secondary\" aria-label=\"2 990 ₽ / мес — тариф «PRO Business», помесячная оплата\" data-v-dfb92ce9=\"\">2 990 ₽ / мес</button>",
           "target": [
             ".tier--highlight > .tier__cta > .tier__btn--secondary"
           ]
@@ -8506,7 +8730,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/products/party-check\" class=\"tier__btn tier__btn--primary\" data-v-7c17226a=\"\">Проверить за 15 ₽</a>",
+          "html": "<a href=\"/products/party-check\" class=\"tier__btn tier__btn--primary\" data-v-dfb92ce9=\"\">Проверить за 15 ₽</a>",
           "target": [
             ".tier__btn--primary.tier__btn[href$=\"party-check\"]"
           ]
@@ -8538,7 +8762,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"mailto:support@apihub.ru\" class=\"enterprise__link\" data-v-7c17226a=\"\">Связаться</a>",
+          "html": "<a href=\"mailto:support@apihub.ru\" class=\"enterprise__link\" data-v-dfb92ce9=\"\">Связаться</a>",
           "target": [
             ".enterprise__link"
           ]
@@ -8570,7 +8794,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-963bf142=\"\" data-v-560a8109=\"\">",
+          "html": "<a href=\"/\" class=\"logo\" aria-label=\"ApiHub — на главную\" data-v-c5d99011=\"\" data-v-560a8109=\"\">",
           "target": [
             ".footer__brand > .logo[href=\"/\"][aria-label=\"ApiHub — на главную\"]"
           ]
@@ -8602,7 +8826,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"mailto:support@apihub.ru\" data-v-963bf142=\"\">support@apihub.ru</a>",
+          "html": "<a href=\"mailto:support@apihub.ru\" data-v-c5d99011=\"\"><span class=\"iconify i-lucide:mail\" aria-hidden=\"true\" style=\"\" data-v-c5d99011=\"\"></span>support@apihub.ru</a>",
           "target": [
             ".footer__contacts > a[href$=\"mailto:support@apihub.ru\"]"
           ]
@@ -8634,7 +8858,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"https://t.me/apihub_support\" target=\"_blank\" rel=\"noopener\" data-v-963bf142=\"\">Telegram @apihub_support</a>",
+          "html": "<a href=\"https://t.me/apihub_support\" target=\"_blank\" rel=\"noopener\" data-v-c5d99011=\"\"><span class=\"iconify i-lucide:send\" aria-hidden=\"true\" style=\"\" data-v-c5d99011=\"\"></span>Telegram @apihub_support</a>",
           "target": [
             "a[href$=\"apihub_support\"]"
           ]
@@ -8666,7 +8890,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/products/party-check\" class=\"\" data-v-963bf142=\"\">Проверка контрагента</a>",
+          "html": "<a href=\"/products/party-check\" class=\"\" data-v-c5d99011=\"\">Проверка контрагента</a>",
           "target": [
             "nav[aria-label=\"Сервис\"] > a[href$=\"party-check\"]"
           ]
@@ -8698,7 +8922,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active\" data-v-963bf142=\"\">Тарифы</a>",
+          "html": "<a aria-current=\"page\" href=\"/pricing\" class=\"router-link-active router-link-exact-active\" data-v-c5d99011=\"\">Тарифы</a>",
           "target": [
             "nav[aria-label=\"Сервис\"] > .router-link-active.router-link-exact-active[aria-current=\"page\"]"
           ]
@@ -8730,7 +8954,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/docs/find-party\" class=\"\" data-v-963bf142=\"\">API/Документация</a>",
+          "html": "<a href=\"/docs/find-party\" class=\"\" data-v-c5d99011=\"\">API/Документация</a>",
           "target": [
             "nav[aria-label=\"Сервис\"] > a[href$=\"find-party\"]"
           ]
@@ -8762,7 +8986,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/faq\" class=\"\" data-v-963bf142=\"\">Вопросы и ответы</a>",
+          "html": "<a href=\"/faq\" class=\"\" data-v-c5d99011=\"\">Вопросы и ответы</a>",
           "target": [
             "a[href$=\"faq\"]"
           ]
@@ -8794,7 +9018,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/monitoring\" class=\"\" data-v-963bf142=\"\">Мониторинг</a>",
+          "html": "<a href=\"/monitoring\" class=\"\" data-v-c5d99011=\"\">Мониторинг</a>",
           "target": [
             "a[href$=\"monitoring\"]"
           ]
@@ -8826,7 +9050,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"https://egrul.nalog.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-963bf142=\"\">ЕГРЮЛ / ЕГРИП — ФНС</a>",
+          "html": "<a href=\"https://egrul.nalog.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-c5d99011=\"\">ЕГРЮЛ / ЕГРИП — ФНС</a>",
           "target": [
             "a[href$=\"egrul.nalog.ru/\"]"
           ]
@@ -8858,7 +9082,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"https://bo.nalog.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-963bf142=\"\">ГИР БО — Росстат / ФНС</a>",
+          "html": "<a href=\"https://bo.nalog.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-c5d99011=\"\">ГИР БО — Росстат / ФНС</a>",
           "target": [
             "a[href$=\"bo.nalog.ru/\"]"
           ]
@@ -8890,7 +9114,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"https://zakupki.gov.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-963bf142=\"\">ЕИС закупки</a>",
+          "html": "<a href=\"https://zakupki.gov.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-c5d99011=\"\">ЕИС закупки</a>",
           "target": [
             "a[href$=\"zakupki.gov.ru/\"]"
           ]
@@ -8922,7 +9146,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"https://fedresurs.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-963bf142=\"\">Федресурс / ЕФРСБ</a>",
+          "html": "<a href=\"https://fedresurs.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-c5d99011=\"\">Федресурс / ЕФРСБ</a>",
           "target": [
             "a[href$=\"fedresurs.ru/\"]"
           ]
@@ -8954,7 +9178,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"https://fssp.gov.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-963bf142=\"\">ФССП России</a>",
+          "html": "<a href=\"https://fssp.gov.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-c5d99011=\"\">ФССП России</a>",
           "target": [
             "a[href$=\"fssp.gov.ru/\"]"
           ]
@@ -8986,7 +9210,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"https://proverki.gov.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-963bf142=\"\">ЕРП / ЕРКНМ — Генпрокуратура</a>",
+          "html": "<a href=\"https://proverki.gov.ru/\" target=\"_blank\" rel=\"noopener noreferrer\" data-v-c5d99011=\"\">ЕРП / ЕРКНМ — Генпрокуратура</a>",
           "target": [
             "a[href$=\"proverki.gov.ru/\"]"
           ]
@@ -9018,7 +9242,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/legal#oferta\" class=\"\" data-v-963bf142=\"\">Публичная оферта</a>",
+          "html": "<a href=\"/legal#oferta\" class=\"\" data-v-c5d99011=\"\">Публичная оферта</a>",
           "target": [
             "a[href$=\"legal#oferta\"]"
           ]
@@ -9050,7 +9274,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/legal#policy\" class=\"\" data-v-963bf142=\"\">Политика обработки ПД (152-ФЗ)</a>",
+          "html": "<a href=\"/legal#policy\" class=\"\" data-v-c5d99011=\"\">Политика обработки ПД (152-ФЗ)</a>",
           "target": [
             "a[href$=\"legal#policy\"]"
           ]
@@ -9082,7 +9306,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/legal#requisites\" class=\"\" data-v-963bf142=\"\">Реквизиты</a>",
+          "html": "<a href=\"/legal#requisites\" class=\"\" data-v-c5d99011=\"\">Реквизиты</a>",
           "target": [
             "a[href$=\"legal#requisites\"]"
           ]
@@ -9114,7 +9338,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<a href=\"/status\" class=\"\" data-v-963bf142=\"\">Статус сервиса</a>",
+          "html": "<a href=\"/status\" class=\"\" data-v-c5d99011=\"\">Статус сервиса</a>",
           "target": [
             "a[href$=\"status\"]"
           ]
@@ -9154,7 +9378,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<table class=\"pro-compare__table\" data-v-7c17226a=\"\">",
+          "html": "<table class=\"pro-compare__table\" data-v-dfb92ce9=\"\">",
           "target": [
             "table"
           ]
@@ -9194,7 +9418,7 @@
           ],
           "none": [],
           "impact": null,
-          "html": "<table class=\"pro-compare__table\" data-v-7c17226a=\"\">",
+          "html": "<table class=\"pro-compare__table\" data-v-dfb92ce9=\"\">",
           "target": [
             "table"
           ]

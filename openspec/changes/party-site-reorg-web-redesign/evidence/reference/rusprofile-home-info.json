@@ -1,0 +1,817 @@
+{
+  "info": {
+    "title": "Проверка и анализ российских юридических лиц и предпринимателей",
+    "headerHTML": "<header class=\"head static-pages\"> <div class=\"head__content relative flex container\"> <div class=\"head__left-part\"> <div class=\"btn btn-rounded head__menu-trigger\" id=\"js-menu-trigger\" data-track-click=\"header_menu,open_burger_menu,null\" data-ev-inited=\"true\"> <div class=\"burg\"></div> </div> <div class=\"head__logo\"><a href=\"/\">Rusprofile.ru - информация о российских юридических лицах и предпринимателях</a></div> <div class=\"head__user_menu head__user_menu--burger\" id=\"js-head-menu\"><section><div class=\"head__logo\"><a href=\"/\"> Rusprofile.ru - информация о российских юридических лицах и предпринимателях </a></div><a href=\"/search-advanced?search_nav=search:company_selection_menu\" data-advanced-search-source=\"company_selection_menu\" class=\"btn-menu\" rel=\"nofollow\" data-new=\"\" data-track-click=\"header_menu, go_list, extended\" data-ev-inited=\"true\"> Подбор компаний </a><a class=\"btn-menu\" href=\"/subscribe-plus\" data-track-click=\"header_menu, verification_fl, subscribe_plus, link\" data-ev-inited=\"true\"> Проверка физлиц </a><a class=\"btn-menu\" href=\"/business\" data-track-click=\"header_menu,business\" data-ev-inited=\"true\"> Моя компания </a><a class=\"btn-menu\" href=\"/subscribe\" data-track-click=\"header_menu,subscribe,null\" data-ev-inited=\"true\"> Тарифы </a><button id=\"js-head-menu-open-auth\" class=\"base-button base-button--variant-blue base-button--size-regular\"> Войти </button></section></div> <div id=\"js-head__search\" class=\"head__search main-search full-main only-mobile \"> <div id=\"searchform\" class=\"js-livesearch searchForm\" data-type=\"head\"><div class=\"search-autocomplete__wrp\"><div class=\"\" style=\"display: contents;\"><div class=\"search-autocomplete search-autocomplete--with-close head-search-livesearch\"><button id=\"js-head__search__close\" type=\"button\" class=\"head__search__close livesearch-mobile__close\" aria-label=\"Очистить поле или закрыть поиск\"><i class=\"ico\" data-ico=\"close\"><svg><use href=\"#close\"></use></svg></i></button><!----><!----><input id=\"autocomplete-head-search\" name=\"query\" type=\"text\" placeholder=\"Название, адрес, руководитель, учредитель, ОГРН, ИНН\" maxlength=\"100\" data-prefix=\"Поиск\" autocomplete=\"off\" enterkeyhint=\"search\" style=\"\"><!----><span class=\"search-autocomplete__count\"></span><!----><!----><label for=\"autocomplete-head-search\" class=\"search-autocomplete__ico\"><i class=\"ico\" data-ico=\"search-new\"><svg><use href=\"#search-new\"></use></svg></i></label></div><!----><!----></div><!----></div><label class=\"search-autocomplete__ico\" for=\"autocomplete-head-search\"><i class=\"ico\" data-ico=\"search-new\"><svg><use href=\"#search-new\"></use></svg></i></label><button id=\"js-head__search-opener\" type=\"button\" class=\"head__search-opener mobile btn hidden searchIco\"><i class=\"ico\" data-ico=\"search-new\"><svg><use href=\"#search-new\"></use></svg></i></button></div>\n</div> </div> <div class=\"head__right\"> <ul class=\"head__right-links\"> <li class=\"head-services\" id=\"js-head-services\"> <button type=\"button\" class=\"head-services__trigger\" id=\"js-head-services-trigger\" aria-expanded=\"false\" aria-haspopup=\"true\" data-track-click=\"header_menu,services,null\" data-ev-inited=\"true\"> Сервисы <i class=\"ico \" data-ico=\"material-arrow_drop_down\"> <svg width=\"32\" height=\"32\"><use href=\"#material-arrow_drop_down\"></use></svg> </i> </button> <div class=\"head__user_menu head__user_menu--services\"> <section> <div class=\"head__user_menu__title\">Сервисы</div> <a href=\"/search-advanced?search_nav=search:company_selection_menu\" data-advanced-search-source=\"company_selection_menu\" class=\"btn-menu advanced-search-btn-external advanced-search-btn\" rel=\"nofollow\" data-track-click=\"header_menu, go_list, extended\" data-ev-inited=\"true\"> Подбор компаний </a> <a href=\"/subscribe-plus\" class=\"btn-menu js-menu-fl-check-link\" data-track-click=\"header_menu, verification_fl, subscribe_plus, link\" data-ev-inited=\"true\"> Проверка физлиц </a> <a href=\"/business\" class=\"btn-menu\" data-track-click=\"header_menu,business\" data-ev-inited=\"true\"> Моя компания </a> </section> </div> </li> <li class=\"head_extra_links order-top head-link--collapsible\"> <a href=\"/search-advanced?search_nav=search:company_selection_menu\" data-advanced-search-source=\"company_selection_menu\" class=\"advanced-search-btn-external advanced-search-btn\" rel=\"nofollow\" data-new=\"\" data-track-click=\"header_menu, go_list, extended\" data-ev-inited=\"true\"> Подбор компаний </a>\n</li> <li class=\"head_extra_links order-top head-link--collapsible\"><a class=\"js-menu-fl-check-link\" href=\"/subscribe-plus\" data-track-click=\"header_menu, verification_fl, subscribe_plus, link\" data-ev-inited=\"true\">Проверка физлиц</a></li> <li class=\"head_extra_links order-top head-link--collapsible\"><a href=\"/business\" data-track-click=\"header_menu,business\" data-ev-inited=\"true\">Моя компания</a></li> <li class=\"head_extra_links\"><a href=\"/subscribe\" data-track-click=\"header_menu,subscribe,null\" class=\"tariffsPageLink\" data-ev-inited=\"true\">Тарифы</a></li> </ul> <div class=\"head__separator\"></div> <div class=\"head__user\" id=\"js-head-user\"><!----><div class=\"head__user-wrp\"><div id=\"menu-personal-trigger\" class=\"btn btn-rounded\"><div class=\"ico\"><span class=\"material-symbols-rounded material-symbols-rounded--m\" style=\"font-variation-settings: &quot;FILL&quot; 0, &quot;wght&quot; 400, &quot;GRAD&quot; 0, &quot;opsz&quot; 24;\">account_circle</span></div><span class=\"btn-text\">Войти</span></div><!----></div></div> </div> </div>\n</header>",
+    "body": {
+      "sel": "body",
+      "tag": "BODY",
+      "cls": "index-page advantage-alt info-page",
+      "text": "RPF.screenlimit1 = 767; RPF.screenlimit2 = 1199; Rusprofile.ru - информация о российских юридических лицах и предпринимателях Rusprofile.ru - информация о российских юридических лицах и предпринимател",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 900
+      },
+      "bg": "rgb(249, 249, 249)",
+      "bgImg": "none",
+      "color": "rgb(89, 83, 111)",
+      "font": "Rubik, icomoon, sans-serif",
+      "fs": "14px",
+      "fw": "400",
+      "radius": "0px",
+      "border": "0px none rgb(89, 83, 111)",
+      "shadow": "none",
+      "padding": "0px",
+      "margin": "0px",
+      "display": "block",
+      "pos": "static",
+      "overflow": "visible"
+    },
+    "header": {
+      "sel": "header",
+      "tag": "HEADER",
+      "cls": "head static-pages",
+      "text": "Rusprofile.ru - информация о российских юридических лицах и предпринимателях Rusprofile.ru - информация о российских юридических лицах и предпринимателях Подбор компаний Проверка физлиц Моя компания Т",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 56
+      },
+      "bg": "rgb(255, 255, 255)",
+      "bgImg": "none",
+      "color": "rgb(89, 83, 111)",
+      "font": "Rubik, icomoon, sans-serif",
+      "fs": "14px",
+      "fw": "400",
+      "radius": "0px",
+      "border": "0px none rgb(89, 83, 111)",
+      "shadow": "none",
+      "padding": "0px",
+      "margin": "0px",
+      "display": "block",
+      "pos": "relative",
+      "overflow": "visible"
+    },
+    "h1": {
+      "sel": "h1",
+      "tag": "H1",
+      "cls": "",
+      "text": "Быстрая и удобная проверка контрагентов",
+      "rect": {
+        "x": 237,
+        "y": 140,
+        "w": 841,
+        "h": 88
+      },
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImg": "none",
+      "color": "rgb(62, 52, 103)",
+      "font": "Rubik, icomoon, sans-serif",
+      "fs": "36px",
+      "fw": "500",
+      "radius": "0px",
+      "border": "0px none rgb(62, 52, 103)",
+      "shadow": "none",
+      "padding": "0px",
+      "margin": "0px 0px 32px",
+      "display": "block",
+      "pos": "static",
+      "overflow": "visible"
+    },
+    "h2": {
+      "sel": "h2",
+      "tag": "H2",
+      "cls": "section-tech__title",
+      "text": "Технологии, которые мы используем",
+      "rect": {
+        "x": 198,
+        "y": 5231,
+        "w": 1044,
+        "h": 34
+      },
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImg": "none",
+      "color": "rgb(62, 52, 103)",
+      "font": "Rubik, icomoon, sans-serif",
+      "fs": "24px",
+      "fw": "500",
+      "radius": "0px",
+      "border": "0px none rgb(62, 52, 103)",
+      "shadow": "none",
+      "padding": "0px",
+      "margin": "0px",
+      "display": "block",
+      "pos": "static",
+      "overflow": "visible"
+    },
+    "input": {
+      "sel": "input[type=\"text\"], input[type=\"search\"], input[name=\"query\"], input",
+      "tag": "INPUT",
+      "cls": "",
+      "text": "",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImg": "none",
+      "color": "rgb(53, 56, 59)",
+      "font": "Rubik, icomoon, sans-serif",
+      "fs": "14px",
+      "fw": "400",
+      "radius": "0px",
+      "border": "0px none rgb(53, 56, 59)",
+      "shadow": "none",
+      "padding": "0px",
+      "margin": "0px",
+      "display": "block",
+      "pos": "static",
+      "overflow": "clip"
+    },
+    "button": {
+      "sel": "button[type=\"submit\"], button",
+      "tag": "BUTTON",
+      "cls": "base-button base-button--variant-blue base-button--size-regular",
+      "text": "Войти",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "bg": "rgb(3, 84, 216)",
+      "bgImg": "none",
+      "color": "rgb(255, 255, 255)",
+      "font": "Rubik, icomoon, sans-serif",
+      "fs": "14px",
+      "fw": "500",
+      "radius": "4px",
+      "border": "0px none rgb(255, 255, 255)",
+      "shadow": "none",
+      "padding": "0px 16px",
+      "margin": "0px",
+      "display": "inline-flex",
+      "pos": "relative",
+      "overflow": "visible"
+    },
+    "form": null,
+    "main": null,
+    "footer": {
+      "sel": "footer",
+      "tag": "FOOTER",
+      "cls": "footer",
+      "text": "© 2013-2026 rusprofile.ru № 2022683601 в реестре Российского ПО Новости Возможности Источники данных Выписка из ЕГРЮЛ Доступ для СМИ О компании Команда Правовые документы Обратная связь Правовые докум",
+      "rect": {
+        "x": 0,
+        "y": 6431,
+        "w": 1440,
+        "h": 226
+      },
+      "bg": "rgb(241, 241, 241)",
+      "bgImg": "none",
+      "color": "rgb(145, 144, 148)",
+      "font": "Rubik, icomoon, sans-serif",
+      "fs": "10px",
+      "fw": "400",
+      "radius": "0px",
+      "border": "0px none rgb(145, 144, 148)",
+      "shadow": "none",
+      "padding": "80px 0px 0px",
+      "margin": "0px",
+      "display": "block",
+      "pos": "relative",
+      "overflow": "visible"
+    },
+    "navLinks": [
+      {
+        "tag": "A",
+        "text": "Rusprofile.ru - информация о российских юридических лицах и ",
+        "href": "/",
+        "cls": ""
+      },
+      {
+        "tag": "A",
+        "text": "Rusprofile.ru - информация о российских юридических лицах и ",
+        "href": "/",
+        "cls": ""
+      },
+      {
+        "tag": "A",
+        "text": "Подбор компаний",
+        "href": "/search-advanced?search_nav=search:company_selection_menu",
+        "cls": "btn-menu"
+      },
+      {
+        "tag": "A",
+        "text": "Проверка физлиц",
+        "href": "/subscribe-plus",
+        "cls": "btn-menu"
+      },
+      {
+        "tag": "A",
+        "text": "Моя компания",
+        "href": "/business",
+        "cls": "btn-menu"
+      },
+      {
+        "tag": "A",
+        "text": "Тарифы",
+        "href": "/subscribe",
+        "cls": "btn-menu"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Войти",
+        "href": null,
+        "cls": "base-button base-button--variant-blue base-button--size-regular"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "href": null,
+        "cls": "head__search__close livesearch-mobile__close"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "href": null,
+        "cls": "head__search-opener mobile btn hidden searchIco"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Сервисы",
+        "href": null,
+        "cls": "head-services__trigger"
+      },
+      {
+        "tag": "A",
+        "text": "Подбор компаний",
+        "href": "/search-advanced?search_nav=search:company_selection_menu",
+        "cls": "btn-menu advanced-search-btn-external advanced-search-btn"
+      },
+      {
+        "tag": "A",
+        "text": "Проверка физлиц",
+        "href": "/subscribe-plus",
+        "cls": "btn-menu js-menu-fl-check-link"
+      },
+      {
+        "tag": "A",
+        "text": "Моя компания",
+        "href": "/business",
+        "cls": "btn-menu"
+      },
+      {
+        "tag": "A",
+        "text": "Подбор компаний",
+        "href": "/search-advanced?search_nav=search:company_selection_menu",
+        "cls": "advanced-search-btn-external advanced-search-btn"
+      },
+      {
+        "tag": "A",
+        "text": "Проверка физлиц",
+        "href": "/subscribe-plus",
+        "cls": "js-menu-fl-check-link"
+      },
+      {
+        "tag": "A",
+        "text": "Моя компания",
+        "href": "/business",
+        "cls": ""
+      },
+      {
+        "tag": "A",
+        "text": "Тарифы",
+        "href": "/subscribe",
+        "cls": "tariffsPageLink"
+      }
+    ],
+    "heroCandidates": [
+      {
+        "tag": "DIV",
+        "cls": "overhidden",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "none"
+      },
+      {
+        "tag": "DIV",
+        "cls": "",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 1440,
+          "h": 6657
+        },
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "none"
+      },
+      {
+        "tag": "DIV",
+        "cls": "head__search main-search full-main only-mobile ",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "none"
+      },
+      {
+        "tag": "DIV",
+        "cls": "js-livesearch searchForm",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "bg": "rgb(255, 255, 255)",
+        "bgImg": "none"
+      },
+      {
+        "tag": "DIV",
+        "cls": "search-autocomplete__wrp",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "none"
+      },
+      {
+        "tag": "DIV",
+        "cls": "search-autocomplete search-autocomplete--with-close head-search-livesearch",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "none"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "head__search__close livesearch-mobile__close",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "none"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "search-autocomplete__count",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "none"
+      },
+      {
+        "tag": "LABEL",
+        "cls": "search-autocomplete__ico",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "none"
+      },
+      {
+        "tag": "LABEL",
+        "cls": "search-autocomplete__ico",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "none"
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "head__search-opener mobile btn hidden searchIco",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "none"
+      },
+      {
+        "tag": "A",
+        "cls": "btn-menu advanced-search-btn-external advanced-search-btn",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "none"
+      },
+      {
+        "tag": "A",
+        "cls": "advanced-search-btn-external advanced-search-btn",
+        "rect": {
+          "x": 836,
+          "y": 10,
+          "w": 145,
+          "h": 36
+        },
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "none"
+      },
+      {
+        "tag": "IMG",
+        "cls": "illustrate-hero illustrate-hero-l",
+        "rect": {
+          "x": 0,
+          "y": 299,
+          "w": 230,
+          "h": 544
+        },
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "none"
+      },
+      {
+        "tag": "IMG",
+        "cls": "illustrate-hero illustrate-hero-r",
+        "rect": {
+          "x": 1022,
+          "y": 51,
+          "w": 418,
+          "h": 500
+        },
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "none"
+      },
+      {
+        "tag": "SECTION",
+        "cls": "main-search btn-outside gradient-block",
+        "rect": {
+          "x": 0,
+          "y": 420,
+          "w": 1440,
+          "h": 94
+        },
+        "bg": "rgb(241, 241, 241)",
+        "bgImg": "linear-gradient(270deg, rgb(255, 255, 255), rgba(255, 255, 255, 0) 99.89%)"
+      },
+      {
+        "tag": "DIV",
+        "cls": "main-search__inner",
+        "rect": {
+          "x": 240,
+          "y": 439,
+          "w": 960,
+          "h": 56
+        },
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "none"
+      },
+      {
+        "tag": "DIV",
+        "cls": "main-search-wrap full-main big-search js-livesearch",
+        "rect": {
+          "x": 240,
+          "y": 439,
+          "w": 960,
+          "h": 56
+        },
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "none"
+      },
+      {
+        "tag": "DIV",
+        "cls": "search-autocomplete__wrp",
+        "rect": {
+          "x": 240,
+          "y": 439,
+          "w": 960,
+          "h": 56
+        },
+        "bg": "rgba(0, 0, 0, 0)",
+        "bgImg": "none"
+      },
+      {
+        "tag": "DIV",
+        "cls": "search-autocomplete woPaddingRight head-search-livesearch",
+        "rect": {
+          "x": 240,
+          "y": 439,
+          "w": 960,
+          "h": 56
+        },
+        "bg": "rgb(253, 254, 255)",
+        "bgImg": "none"
+      }
+    ],
+    "imgs": [
+      {
+        "tag": "IMG",
+        "src": "/images/index-page/top_left.png",
+        "alt": "bg",
+        "cls": "illustrate-hero illustrate-hero-l"
+      },
+      {
+        "tag": "IMG",
+        "src": "/images/illustrations/nb.png",
+        "alt": "bg",
+        "cls": "illustrate-hero illustrate-hero-r"
+      },
+      {
+        "tag": "SOURCE",
+        "src": "/images/index-page/cards/rating-one.png?v1 1x, /images/index-page/cards//rating-one_2x.png?v1 2x",
+        "alt": null,
+        "cls": ""
+      },
+      {
+        "tag": "SOURCE",
+        "src": "/images/index-page/cards/mobile/rating-one.png?v1 1x, /images/index-page/cards//mobile/rating-one_2x.png?v1 2x",
+        "alt": null,
+        "cls": ""
+      },
+      {
+        "tag": "IMG",
+        "src": "/images/index-page/cards/rating-one.png?v1",
+        "alt": "Удобная оценка контрагентов",
+        "cls": ""
+      },
+      {
+        "tag": "SOURCE",
+        "src": "/images/index-page/cards/rating-two.png?v1 1x, /images/index-page/cards//rating-two_2x.png?v1 2x",
+        "alt": null,
+        "cls": ""
+      },
+      {
+        "tag": "SOURCE",
+        "src": "/images/index-page/cards/mobile/rating-two.png?v1 1x, /images/index-page/cards//mobile/rating-two_2x.png?v1 2x",
+        "alt": null,
+        "cls": ""
+      },
+      {
+        "tag": "IMG",
+        "src": "/images/index-page/cards/rating-two.png?v1",
+        "alt": "Удобная оценка контрагентов",
+        "cls": ""
+      },
+      {
+        "tag": "SOURCE",
+        "src": "/images/index-page/cards/scales-one.png?v1 1x, /images/index-page/cards//scales-one_2x.png?v1 2x",
+        "alt": null,
+        "cls": ""
+      },
+      {
+        "tag": "SOURCE",
+        "src": "/images/index-page/cards/mobile/scales-one.png?v1 1x, /images/index-page/cards//mobile/scales-one_2x.png?v1 2x",
+        "alt": null,
+        "cls": ""
+      },
+      {
+        "tag": "IMG",
+        "src": "/images/index-page/cards/scales-one.png?v1",
+        "alt": "Анализируйте арбитражные процессы и задолженности",
+        "cls": ""
+      },
+      {
+        "tag": "SOURCE",
+        "src": "/images/index-page/cards/scales-two.png 1x, /images/index-page/cards//scales-two_2x.png 2x",
+        "alt": null,
+        "cls": ""
+      },
+      {
+        "tag": "SOURCE",
+        "src": "/images/index-page/cards/mobile/scales-two.png 1x, /images/index-page/cards//mobile/scales-two_2x.png 2x",
+        "alt": null,
+        "cls": ""
+      },
+      {
+        "tag": "IMG",
+        "src": "/images/index-page/cards/scales-two.png",
+        "alt": "Анализируйте арбитражные процессы и задолженности",
+        "cls": ""
+      },
+      {
+        "tag": "IMG",
+        "src": "/images/index-page/illustrate-middle.png",
+        "alt": "bg",
+        "cls": "illustrate-hero illustrate-hero-middle"
+      },
+      {
+        "tag": "SOURCE",
+        "src": "/images/index-page/cards/connections-one.png 1x, /images/index-page/cards//connections-one_2x.png 2x",
+        "alt": null,
+        "cls": ""
+      },
+      {
+        "tag": "SOURCE",
+        "src": "/images/index-page/cards/mobile/connections-one.png 1x, /images/index-page/cards//mobile/connections-one_2x.png 2x",
+        "alt": null,
+        "cls": ""
+      },
+      {
+        "tag": "IMG",
+        "src": "/images/index-page/cards/connections-one.png",
+        "alt": "Проверяйте связи между компаниями",
+        "cls": ""
+      },
+      {
+        "tag": "SOURCE",
+        "src": "/images/index-page/cards/connections-two.png 1x, /images/index-page/cards//connections-two_2x.png 2x",
+        "alt": null,
+        "cls": ""
+      },
+      {
+        "tag": "SOURCE",
+        "src": "/images/index-page/cards/mobile/connections-two.png 1x, /images/index-page/cards//mobile/connections-two_2x.png 2x",
+        "alt": null,
+        "cls": ""
+      },
+      {
+        "tag": "IMG",
+        "src": "/images/index-page/cards/connections-two.png",
+        "alt": "Проверяйте связи между компаниями",
+        "cls": ""
+      },
+      {
+        "tag": "SOURCE",
+        "src": "/images/index-page/cards/sources-one.png 1x, /images/index-page/cards//sources-one_2x.png 2x",
+        "alt": null,
+        "cls": ""
+      },
+      {
+        "tag": "SOURCE",
+        "src": "/images/index-page/cards/mobile/sources-one.png 1x, /images/index-page/cards//mobile/sources-one_2x.png 2x",
+        "alt": null,
+        "cls": ""
+      },
+      {
+        "tag": "IMG",
+        "src": "/images/index-page/cards/sources-one.png",
+        "alt": "Используйте данные о госзакупках",
+        "cls": ""
+      },
+      {
+        "tag": "SOURCE",
+        "src": "/images/index-page/cards/sources-two.png 1x, /images/index-page/cards//sources-two_2x.png 2x",
+        "alt": null,
+        "cls": ""
+      },
+      {
+        "tag": "SOURCE",
+        "src": "/images/index-page/cards/mobile/sources-two.png 1x, /images/index-page/cards//mobile/sources-two_2x.png 2x",
+        "alt": null,
+        "cls": ""
+      },
+      {
+        "tag": "IMG",
+        "src": "/images/index-page/cards/sources-two.png",
+        "alt": "Используйте данные о госзакупках",
+        "cls": ""
+      },
+      {
+        "tag": "SOURCE",
+        "src": "/images/index-page/cards/onlooking-one.png 1x, /images/index-page/cards//onlooking-one_2x.png 2x",
+        "alt": null,
+        "cls": ""
+      },
+      {
+        "tag": "SOURCE",
+        "src": "/images/index-page/cards/mobile/onlooking-one.png 1x, /images/index-page/cards//mobile/onlooking-one_2x.png 2x",
+        "alt": null,
+        "cls": ""
+      },
+      {
+        "tag": "IMG",
+        "src": "/images/index-page/cards/onlooking-one.png",
+        "alt": "Проверяйте связи между компаниями",
+        "cls": ""
+      }
+    ],
+    "cssHrefs": [
+      "/assets/legacy_main.ToohdjaI.css",
+      "/assets/main.B109YbTy.css",
+      "/assets/scss/pages/index.4J-NyO7-.css",
+      "/assets/VisitorResult.BCC9BGb0.css",
+      "/assets/shared/HeadInfoBbl/app.Dnu8x0DE.css",
+      "/assets/shared/FooterBookmark/app.B_6FQUob.css",
+      "/assets/shared/DemoAccessForm/app.CxMWc66c.css",
+      "/assets/shared/CheckoutPage/app.CyxY3-XS.css",
+      "/assets/app.DcBKvOvQ.css",
+      "/assets/shared/SectionExportDownload/app.OyW_eRYP.css",
+      "/assets/shared/app.vue/index-12.b0Ud9FTE.css",
+      "/assets/app.B_1ezu2x.css",
+      "/assets/HeadUser.CLvOH20c.css",
+      "/assets/index.D-nPFFkv.css",
+      "/assets/FooterBookmark.B9MM6K28.css"
+    ]
+  },
+  "reqs": [
+    "https://www.rusprofile.ru/",
+    "https://www.rusprofile.ru/assets/legacy_main.ToohdjaI.css",
+    "https://www.rusprofile.ru/assets/main.B109YbTy.css",
+    "https://www.rusprofile.ru/assets/scss/pages/index.4J-NyO7-.css",
+    "https://www.rusprofile.ru/images/index-page/top_left.png",
+    "https://www.rusprofile.ru/assets/rubik-v12-latin_cyrillic-regular.woff2",
+    "https://www.rusprofile.ru/assets/materialSymbols.CeoehtB-.woff2",
+    "https://www.rusprofile.ru/images/illustrations/nb.png",
+    "https://www.rusprofile.ru/assets/app_pre.CKX93cS3.js",
+    "https://www.rusprofile.ru/assets/rptm.DV9TBLZ-.js",
+    "https://www.rusprofile.ru/assets/js/pages/main.ts.ClhemqrS.js",
+    "https://www.rusprofile.ru/assets/app_main.CEQ1En5v.js",
+    "https://www.rusprofile.ru/assets/js/pages/similar/Visitor/VisitorResult.ts.Jp1nSW8A.js",
+    "https://www.rusprofile.ru/assets/vendor.C4rvbiii.js",
+    "https://www.rusprofile.ru/assets/vue-core.olyThWQg.js",
+    "https://www.rusprofile.ru/images/logo-head.svg",
+    "https://www.rusprofile.ru/images/index-page/official_sources_sprite.png",
+    "https://www.rusprofile.ru/images/index-page/cards/rating-one.png?v1",
+    "https://www.rusprofile.ru/assets/@vuepic/vue-datepicker.B3_k6ENF.js",
+    "https://www.rusprofile.ru/images/index-page/cards/rating-two.png?v1",
+    "https://www.rusprofile.ru/images/index-page/cards/scales-one.png?v1",
+    "https://www.rusprofile.ru/images/index-page/cards/scales-two.png",
+    "https://www.rusprofile.ru/images/index-page/illustrate-middle.png",
+    "https://www.rusprofile.ru/images/index-page/cards/connections-one.png",
+    "https://www.rusprofile.ru/images/index-page/cards/connections-two.png",
+    "https://www.rusprofile.ru/images/index-page/cards/sources-one.png",
+    "https://www.rusprofile.ru/images/index-page/cards/sources-two.png",
+    "https://www.rusprofile.ru/images/index-page/cards/onlooking-one.png",
+    "https://www.rusprofile.ru/images/index-page/cards/search-clients-one.png",
+    "https://www.rusprofile.ru/images/index-page/cards/search-clients-two.png",
+    "https://www.rusprofile.ru/images/illustrations/block-official.png",
+    "https://www.rusprofile.ru/assets/icomoon.woff",
+    "https://www.rusprofile.ru/assets/rubik-v12-latin_cyrillic-bold.woff2",
+    "https://www.rusprofile.ru/assets/rubik-v12-latin_cyrillic-medium.woff2",
+    "https://www.rusprofile.ru/assets/rubik-v12-latin_cyrillic-light.woff2",
+    "https://www.rusprofile.ru/images/icons/standalone/close.svg?t=1797357756280",
+    "https://www.rusprofile.ru/assets/VisitorResult.BCC9BGb0.css",
+    "https://www.rusprofile.ru/images/icons/icons.svg?v8b3fe07cd9369c30d6ceed41a27c9201",
+    "https://www.rusprofile.ru/assets/headSearchPlaceholder.s0Qr26Aj.js",
+    "https://www.rusprofile.ru/assets/gb.D5BMhoCK.js",
+    "https://mc.yandex.ru/watch/39561835?wmode=7&page-url=https%3A%2F%2Fwww.rusprofile.ru%2F&charset=utf-8&site-info=%7B%22PaidAccess%22%3A0%2C%22PaidAccessType%22%3A0%2C%22PaidAccessTariffTerm%22%3A0%2C%22NoAd%22%3A1%7D&uah=chu%0A%22Not%3AA-Brand%22%3Bv%3D%228%22%2C%22Chromium%22%3Bv%3D%22156%22%2C%22HeadlessChrome%22%3Bv%3D%22156%22%0Acha%0Aarm%0Achb%0A64%0Achf%0A156.0.8078.4%0Achl%0A%22Not%3AA-Brand%22%3Bv%3D%228.0.0.0%22%2C%22Chromium%22%3Bv%3D%22156.0.8078.4%22%2C%22HeadlessChrome%22%3Bv%3D%22156.0.8078.4%22%0Achm%0A%3F0%0Achp%0AmacOS%0Achv%0A26.0.1&browser-info=pv%3A1%3Avf%3Alqg3u64uxj33cwge0grkru0j0ypj3%3Afu%3A0%3Aen%3Autf-8%3Ala%3Aru-RU%3Av%3A2750%3Acn%3A1%3Adp%3A0%3Als%3A717925404810%3Ahid%3A913108370%3Az%3A180%3Ai%3A20261215210236%3Aet%3A1797357756%3Aetms%3A1797357756315%3Ac%3A1%3Arn%3A863295954%3Arqn%3A1%3Au%3A1797357756563672376%3Aw%3A1440x900%3As%3A1440x900x24%3Ask%3A1%3Afp%3A316%3Ads%3A53%2C70%2C47%2C33%2C0%2C0%2C%2C45%2C3%2C%2C%2C%2C411%3Aco%3A0%3Ahdl%3A1%3Antf%3A1%3Ans%3A1797357755869%3Arqnl%3A1%3Ast%3A1797357756%3At%3A%D0%9F%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BA%D0%B0%20%D0%B8%20%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D0%B7%20%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%B8%D1%85%20%D1%8E%D1%80%D0%B8%D0%B4%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D1%85%20%D0%BB%D0%B8%D1%86%20%D0%B8%20%D0%BF%D1%80%D0%B5%D0%B4%D0%BF%D1%80%D0%B8%D0%BD%D0%B8%D0%BC%D0%B0%D1%82%D0%B5%D0%BB%D0%B5%D0%B9&t=clt(192)gdpr(14)gqp(%2C%2C%2C%2C%2C%2C%2C)clc(0-0-0)rqnt(1)aw(1)nvt(0)rcm(1)cdl(na)eco(3182984)ti(1)",
+    "https://mc.yandex.ru/watch/39561835/1?wmode=7&page-url=https%3A%2F%2Fwww.rusprofile.ru%2F&charset=utf-8&site-info=%7B%22PaidAccess%22%3A0%2C%22PaidAccessType%22%3A0%2C%22PaidAccessTariffTerm%22%3A0%2C%22NoAd%22%3A1%7D&uah=chu%0A%22Not%3AA-Brand%22%3Bv%3D%228%22%2C%22Chromium%22%3Bv%3D%22156%22%2C%22HeadlessChrome%22%3Bv%3D%22156%22%0Acha%0Aarm%0Achb%0A64%0Achf%0A156.0.8078.4%0Achl%0A%22Not%3AA-Brand%22%3Bv%3D%228.0.0.0%22%2C%22Chromium%22%3Bv%3D%22156.0.8078.4%22%2C%22HeadlessChrome%22%3Bv%3D%22156.0.8078.4%22%0Achm%0A%3F0%0Achp%0AmacOS%0Achv%0A26.0.1&browser-info=pv%3A1%3Avf%3Alqg3u64uxj33cwge0grkru0j0ypj3%3Afu%3A0%3Aen%3Autf-8%3Ala%3Aru-RU%3Av%3A2750%3Acn%3A1%3Adp%3A0%3Als%3A717925404810%3Ahid%3A913108370%3Az%3A180%3Ai%3A20261215210236%3Aet%3A1797357756%3Aetms%3A1797357756315%3Ac%3A1%3Arn%3A863295954%3Arqn%3A1%3Au%3A1797357756563672376%3Aw%3A1440x900%3As%3A1440x900x24%3Ask%3A1%3Afp%3A316%3Ads%3A53%2C70%2C47%2C33%2C0%2C0%2C%2C45%2C3%2C%2C%2C%2C411%3Aco%3A0%3Ahdl%3A1%3Antf%3A1%3Ans%3A1797357755869%3Arqnl%3A1%3Ast%3A1797357756%3At%3A%D0%9F%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BA%D0%B0%20%D0%B8%20%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D0%B7%20%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%B8%D1%85%20%D1%8E%D1%80%D0%B8%D0%B4%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D1%85%20%D0%BB%D0%B8%D1%86%20%D0%B8%20%D0%BF%D1%80%D0%B5%D0%B4%D0%BF%D1%80%D0%B8%D0%BD%D0%B8%D0%BC%D0%B0%D1%82%D0%B5%D0%BB%D0%B5%D0%B9&t=clt%28192%29gdpr%2814%29gqp%28%2C%2C%2C%2C%2C%2C%2C%29clc%280-0-0%29rqnt%281%29aw%281%29nvt%280%29rcm%281%29cdl%28na%29eco%283182984%29ti%281%29&redirnss=1",
+    "https://www.rusprofile.ru/assets/shared/HeadInfoBbl/app.Dnu8x0DE.css",
+    "https://www.rusprofile.ru/assets/shared/FooterBookmark/app.B_6FQUob.css",
+    "https://www.rusprofile.ru/assets/shared/DemoAccessForm/app.CxMWc66c.css",
+    "https://www.rusprofile.ru/assets/shared/BtnExcerptWithSign/app.vue.Cdyeb2KR.js",
+    "https://www.rusprofile.ru/assets/shared/FlWebReportPage/app.vue.BLKrXRBE.js",
+    "https://www.rusprofile.ru/assets/shared/app.vue/app.vue-1.EqVztHyj.js",
+    "https://www.rusprofile.ru/assets/shared/app.vue/index-9.YkrAMig-.js",
+    "https://www.rusprofile.ru/assets/shared/HeadInfoBbl/app.vue.BEb9w_1J.js",
+    "https://www.rusprofile.ru/assets/js/pages/personal/bookmark-filters.ts.CQ3Kuzsu.js",
+    "https://www.rusprofile.ru/assets/shared/FooterBookmark/app.vue.CEVt_OzH.js",
+    "https://www.rusprofile.ru/assets/js/pages/personal/bookmark-auto.ts.CWEI3AvI.js",
+    "https://www.rusprofile.ru/assets/vue-imask.BgVoPdO4.js",
+    "https://www.rusprofile.ru/assets/app.vue.CrbURm_n.js",
+    "https://www.rusprofile.ru/assets/shared/DemoAccessForm/app.vue.BkHLNEnV.js",
+    "https://www.rusprofile.ru/assets/shared/CheckoutPage/app.vue.CKY1X18k.js",
+    "https://www.rusprofile.ru/assets/app.vue.CFH0t3ef.js",
+    "https://www.rusprofile.ru/assets/shared/CheckoutPage/app.CyxY3-XS.css",
+    "https://www.rusprofile.ru/assets/app.DcBKvOvQ.css",
+    "https://www.rusprofile.ru/assets/shared/SectionExportDownload/app.OyW_eRYP.css",
+    "https://www.rusprofile.ru/assets/shared/app.vue/index-12.b0Ud9FTE.css",
+    "https://www.rusprofile.ru/assets/app.B_1ezu2x.css",
+    "https://www.rusprofile.ru/assets/shared/app.vue/index-7.hI22g8ys.js",
+    "https://www.rusprofile.ru/assets/shared/app.vue/index-8.BVi52_3_.js",
+    "https://www.rusprofile.ru/assets/shared/OnboardingCheckResults/app.vue.C9NSoChg.js",
+    "https://www.rusprofile.ru/assets/shared/SectionExportDownload/app.vue.BjIB4vt1.js",
+    "https://www.rusprofile.ru/assets/shared/TariffClientSearch/app.vue.z4z6VoP0.js",
+    "https://www.rusprofile.ru/assets/shared/FlCheckForm/app.vue.GlYypkzH.js",
+    "https://www.rusprofile.ru/assets/shared/app.vue/index-12.CqYQ9e7r.js",
+    "https://www.rusprofile.ru/assets/shared/ModalSubscribeMax/app.vue.D7R7dUiZ.js",
+    "https://www.rusprofile.ru/assets/shared/AdvancedSearchBody/app.vue.Bwswxrds.js",
+    "https://mc.yandex.ru/watch/39561835/1?page-url=https%3A%2F%2Fwww.rusprofile.ru%2F&charset=utf-8&uah=chu%0A%22Not%3AA-Brand%22%3Bv%3D%228%22%2C%22Chromium%22%3Bv%3D%22156%22%2C%22HeadlessChrome%22%3Bv%3D%22156%22%0Acha%0Aarm%0Achb%0A64%0Achf%0A156.0.8078.4%0Achl%0A%22Not%3AA-Brand%22%3Bv%3D%228.0.0.0%22%2C%22Chromium%22%3Bv%3D%22156.0.8078.4%22%2C%22HeadlessChrome%22%3Bv%3D%22156.0.8078.4%22%0Achm%0A%3F0%0Achp%0AmacOS%0Achv%0A26.0.1&hidv2=7468628446120509765&hittoken=1797357756_e4fe1dddb07a494f41d947601e178ffb6421879b9e73c8cd94956bae63f23fe0&browser-info=pa%3A1%3Aar%3A1%3Avf%3Alqg3u64uxj33cwge0grkru0j0ypj3%3Afu%3A0%3Aen%3Autf-8%3Ala%3Aru-RU%3Av%3A2750%3Acn%3A1%3Adp%3A1%3Als%3A717925404810%3Ahid%3A913108370%3Az%3A180%3Ai%3A20261215210236%3Aet%3A1797357756%3Aetms%3A1797357756391%3Ac%3A1%3Arn%3A77017213%3Arqn%3A2%3Au%3A1797357756563672376%3Aw%3A1440x900%3As%3A1440x900x24%3Ask%3A1%3Aco%3A0%3Ahdl%3A1%3Antf%3A1%3Ans%3A1797357755869%3Aadb%3A2%3Arqnl%3A1%3Ast%3A1797357756&t=gdpr(14)gqp(%2C%2C%2C%2C%2C%2C%2C)mc(ci-1-p-1-up-1)clc(0-0-0)rqnt(2)aw(1)nvt(0)rcm(1)cdl(na)eco(3182984)ti(0)&force-urlencoded=1&site-info=%7B%22__ymu%22%3A%7B%7D%7D",
+    "https://www.rusprofile.ru/assets/headServicesDropdown.DxuB3S38.js",
+    "https://www.rusprofile.ru/assets/GetSiteControl.oat2xJ-2.js",
+    "https://www.rusprofile.ru/assets/shared/GetSiteControl/ViewTimeTrackerInit.C7VlfMUL.js",
+    "https://www.rusprofile.ru/assets/GetSiteControl.CqQEeC2G.js",
+    "https://www.rusprofile.ru/assets/ViewTimeTrackerInit.DPLJpyhJ.js",
+    "https://www.rusprofile.ru/assets/HeadUser.CLvOH20c.css",
+    "https://www.rusprofile.ru/assets/index.D-nPFFkv.css"
+  ]
+}

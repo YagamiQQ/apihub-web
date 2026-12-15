@@ -1,2 +1,2 @@
- .../evidence/diff-stat.txt                         | 77 ----------------------
- 1 file changed, 77 deletions(-)
+ openspec/changes/party-site-reorg-web-redesign/evidence/diff-stat.txt | 2 --
+ 1 file changed, 2 deletions(-)

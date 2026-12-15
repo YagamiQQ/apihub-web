@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:3101",
-  "generatedAt": "2026-12-15T17:46:00.953Z",
+  "generatedAt": "2026-12-15T18:18:31.707Z",
   "axe": [
     {
       "slug": "home",
@@ -184,7 +184,7 @@
       "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
       "bodyBg": "rgb(237, 241, 245)",
       "bodyColor": "rgb(31, 41, 55)",
-      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
       "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
       "fontsReady": "loaded",
       "fontChecks": {
@@ -217,7 +217,7 @@
       "h1Text": "Тарифы",
       "bodyBg": "rgb(237, 241, 245)",
       "bodyColor": "rgb(31, 41, 55)",
-      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
       "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
       "fontsReady": "loaded",
       "fontChecks": {
@@ -262,8 +262,8 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 576,
-        "headerHeight": 64,
+        "navTop": 568,
+        "headerHeight": 56,
         "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
       },
       "graph": {
@@ -300,8 +300,8 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 601,
-        "headerHeight": 64,
+        "navTop": 593,
+        "headerHeight": 56,
         "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
       },
       "graph": null
@@ -332,8 +332,8 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 600,
-        "headerHeight": 64,
+        "navTop": 592,
+        "headerHeight": 56,
         "verdictText": "Вердикт рискаНизкий риск · 72 Факторов риска: 1 · оценка LOWНизкийБухгалтерская отчётность в ГИР БО не найденаБухгалтерс"
       },
       "graph": {
@@ -370,8 +370,8 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 602,
-        "headerHeight": 64,
+        "navTop": 594,
+        "headerHeight": 56,
         "verdictText": "Вердикт рискаНедостаточно данных Факторов риска: 1 · оценка UNKNOWNНизкийИсточник БФО временно недоступен; данные о фина"
       },
       "graph": {
@@ -408,8 +408,8 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 576,
-        "headerHeight": 64,
+        "navTop": 568,
+        "headerHeight": 56,
         "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
       },
       "graph": {
@@ -432,7 +432,7 @@
       "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
       "bodyBg": "rgb(237, 241, 245)",
       "bodyColor": "rgb(31, 41, 55)",
-      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
       "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
       "fontsReady": "loaded",
       "fontChecks": {
@@ -465,7 +465,7 @@
       "h1Text": "Тарифы",
       "bodyBg": "rgb(237, 241, 245)",
       "bodyColor": "rgb(31, 41, 55)",
-      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
       "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
       "fontsReady": "loaded",
       "fontChecks": {
@@ -510,8 +510,8 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 826,
-        "headerHeight": 64,
+        "navTop": 818,
+        "headerHeight": 56,
         "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
       },
       "graph": {
@@ -548,8 +548,8 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 859,
-        "headerHeight": 64,
+        "navTop": 851,
+        "headerHeight": 56,
         "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
       },
       "graph": null
@@ -580,8 +580,8 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 866,
-        "headerHeight": 64,
+        "navTop": 858,
+        "headerHeight": 56,
         "verdictText": "Вердикт рискаНизкий риск · 72 Факторов риска: 1 · оценка LOWНизкийБухгалтерская отчётность в ГИР БО не найденаБухгалтерс"
       },
       "graph": {
@@ -618,8 +618,8 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 855,
-        "headerHeight": 64,
+        "navTop": 847,
+        "headerHeight": 56,
         "verdictText": "Вердикт рискаНедостаточно данных Факторов риска: 1 · оценка UNKNOWNНизкийИсточник БФО временно недоступен; данные о фина"
       },
       "graph": {
@@ -656,8 +656,8 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 826,
-        "headerHeight": 64,
+        "navTop": 818,
+        "headerHeight": 56,
         "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
       },
       "graph": {
@@ -680,7 +680,7 @@
       "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
       "bodyBg": "rgb(237, 241, 245)",
       "bodyColor": "rgb(31, 41, 55)",
-      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
       "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
       "fontsReady": "loaded",
       "fontChecks": {
@@ -713,7 +713,7 @@
       "h1Text": "Тарифы",
       "bodyBg": "rgb(237, 241, 245)",
       "bodyColor": "rgb(31, 41, 55)",
-      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
       "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
       "fontsReady": "loaded",
       "fontChecks": {
@@ -758,8 +758,8 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 1283,
-        "headerHeight": 64,
+        "navTop": 1275,
+        "headerHeight": 56,
         "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
       },
       "graph": {
@@ -796,8 +796,8 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 1247,
-        "headerHeight": 64,
+        "navTop": 1239,
+        "headerHeight": 56,
         "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
       },
       "graph": null
@@ -828,8 +828,8 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 1284,
-        "headerHeight": 64,
+        "navTop": 1276,
+        "headerHeight": 56,
         "verdictText": "Вердикт рискаНизкий риск · 72 Факторов риска: 1 · оценка LOWНизкийБухгалтерская отчётность в ГИР БО не найденаБухгалтерс"
       },
       "graph": {
@@ -866,8 +866,8 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 1350,
-        "headerHeight": 64,
+        "navTop": 1342,
+        "headerHeight": 56,
         "verdictText": "Вердикт рискаНедостаточно данных Факторов риска: 1 · оценка UNKNOWNНизкийИсточник БФО временно недоступен; данные о фина"
       },
       "graph": {
@@ -904,8 +904,8 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 1283,
-        "headerHeight": 64,
+        "navTop": 1275,
+        "headerHeight": 56,
         "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
       },
       "graph": {
@@ -937,20 +937,20 @@
       {
         "viewport": "1440",
         "position": "sticky",
-        "navTop": 64,
-        "headerHeight": 64
+        "navTop": 56,
+        "headerHeight": 56
       },
       {
         "viewport": "768",
         "position": "sticky",
-        "navTop": 64,
-        "headerHeight": 64
+        "navTop": 56,
+        "headerHeight": 56
       },
       {
         "viewport": "375",
         "position": "sticky",
-        "navTop": 64,
-        "headerHeight": 64
+        "navTop": 56,
+        "headerHeight": 56
       }
     ],
     "graphOk": true,
@@ -961,7 +961,7 @@
         "edgeAnimation": "prg-flow-c8e18998",
         "pulseAnimation": "prg-pulse-c8e18998",
         "nodeAnimation": "prg-bob-c8e18998",
-        "edgeDashOffset": "-2.34371px"
+        "edgeDashOffset": "-2.65615px"
       },
       "reduce": {
         "nodes": 5,
@@ -975,10 +975,10 @@
     "motionOk": true,
     "motionCheck": {
       "live": {
-        "title": "ls-rise-066bd5f6",
-        "appframe": "ls-frame-in-066bd5f6, ls-float-066bd5f6",
-        "bar": "ls-bar-grow-066bd5f6",
-        "buttonTransition": "0.12s, 0.12s, 0.12s, 0.12s"
+        "title": "ls-rise-ad246fba",
+        "appframe": "ls-frame-in-ad246fba, ls-float-ad246fba",
+        "bar": "ls-bar-grow-ad246fba",
+        "buttonTransition": "0.12s, 0.12s, 0.12s, 0.12s, 0.12s"
       },
       "reduce": {
         "title": "none",

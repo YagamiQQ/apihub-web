@@ -6,6 +6,30 @@ const props = defineProps<{
   items: ReportNavItem[]
 }>()
 
+const NAV_ICONS: Record<string, string> = {
+  summary: 'i-lucide-layout-dashboard',
+  egrul: 'i-lucide-building-2',
+  risks: 'i-lucide-shield-alert',
+  finance: 'i-lucide-chart-column',
+  taxes: 'i-lucide-receipt-text',
+  courts: 'i-lucide-gavel',
+  fssp: 'i-lucide-file-text',
+  bankruptcy: 'i-lucide-scale',
+  inspections: 'i-lucide-search-check',
+  contracts: 'i-lucide-file-signature',
+  rnp: 'i-lucide-ban',
+  licenses: 'i-lucide-badge-check',
+  rosstat: 'i-lucide-hash',
+  registries: 'i-lucide-database',
+  relations: 'i-lucide-network',
+  events: 'i-lucide-history',
+  sources: 'i-lucide-library',
+}
+
+function iconFor(id: string): string {
+  return NAV_ICONS[id] || 'i-lucide-circle'
+}
+
 const activeId = ref(props.items[0]?.id || 'summary')
 let observer: IntersectionObserver | null = null
 
@@ -97,6 +121,7 @@ onBeforeUnmount(() => {
           :aria-current="activeId === item.id ? 'location' : undefined"
           @click="onNavClick($event, item.id)"
         >
+          <UIcon :name="iconFor(item.id)" class="pr-nav__icon" aria-hidden="true" />
           <span class="pr-nav__label">{{ item.label }}</span>
           <span class="pr-nav__count" :class="`pr-nav__count--${item.state}`">{{ item.countLabel }}</span>
         </a>
@@ -162,6 +187,7 @@ onBeforeUnmount(() => {
   font-weight: 600;
   box-shadow: inset 0 -2px 0 var(--brand);
 }
+.pr-nav__icon { width: 13px; height: 13px; flex: none; opacity: 0.8; }
 .pr-nav__label { overflow-wrap: normal; }
 .pr-nav__count {
   flex: none;

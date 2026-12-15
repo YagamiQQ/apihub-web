@@ -23,8 +23,8 @@ const year = new Date().getFullYear()
             у каждого факта.
           </p>
           <div class="footer__contacts">
-            <a href="mailto:support@apihub.ru">support@apihub.ru</a>
-            <a href="https://t.me/apihub_support" target="_blank" rel="noopener">Telegram @apihub_support</a>
+            <a href="mailto:support@apihub.ru"><UIcon name="i-lucide-mail" aria-hidden="true" />support@apihub.ru</a>
+            <a href="https://t.me/apihub_support" target="_blank" rel="noopener"><UIcon name="i-lucide-send" aria-hidden="true" />Telegram @apihub_support</a>
             <span class="footer__hours">Пн–Пт 9:00–19:00 МСК</span>
           </div>
         </div>
@@ -105,6 +105,7 @@ const year = new Date().getFullYear()
 .footer__contacts a {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   min-height: 30px;
   color: var(--brand);
   overflow-wrap: anywhere;
@@ -121,8 +122,9 @@ const year = new Date().getFullYear()
   letter-spacing: 0.02em;
   margin-top: 4px;
 }
+.footer__contacts a .iconify, .footer__contacts a :deep(svg) { width: 14px; height: 14px; color: var(--brand); }
 .footer__col-title {
-  margin: 0 0 14px;
+  margin: 0 14px 14px 0; display: inline-flex; align-items: center; gap: 6px;
   color: var(--brand);
   font-family: var(--font-mono);
   font-size: 11px;

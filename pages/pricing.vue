@@ -483,7 +483,7 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
 .pricing-kicker span { width: 20px; height: 1px; background: var(--brass); }
 .pricing-head__title {
   margin: 0 0 14px;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: clamp(1.9rem, 3.4vw, 2.7rem);
   line-height: 1.04;
   font-weight: 600;
@@ -503,7 +503,7 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
 .pricing-block__head { max-width: 760px; margin-bottom: 22px; }
 .block-label {
   margin: 0 0 8px;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: clamp(1.5rem, 2.4vw, 2rem);
   font-weight: 600;
   line-height: 1.15;
@@ -559,10 +559,10 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
 .tier__badge--payg { background: var(--brass-bg); color: var(--brass); border-color: var(--brass-border); }
 .tier__badge--rec { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
 .tier__head { display: flex; flex-direction: column; gap: 7px; }
-.tier__name { margin: 0; font-family: var(--font-display); font-size: 19px; font-weight: 600; line-height: 1.2; color: var(--text); }
+.tier__name { margin: 0; font-family: var(--font-sans); font-size: 19px; font-weight: 600; line-height: 1.2; color: var(--text); }
 .tier__tagline { margin: 0; font-size: 13px; line-height: 1.45; color: var(--text-mute); }
 .tier__price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; }
-.tier__price-num { font-family: var(--font-display); font-size: clamp(1.6rem, 2.2vw, 2rem); font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; color: var(--text); }
+.tier__price-num { font-family: var(--font-sans); font-size: clamp(1.6rem, 2.2vw, 2rem); font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; color: var(--text); }
 .tier__price-period { font-size: 13px; font-weight: 500; color: var(--text-mute); }
 .tier__price-alt { margin: 0; color: var(--text-mute); font-family: var(--font-mono); font-size: 10.5px; }
 .tier__limit {
@@ -608,7 +608,7 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
 
 .pricing-pro { scroll-margin-top: calc(var(--header-h) + 16px); }
 .pro-compare { margin-top: 34px; }
-.pro-compare__title { margin: 0 0 12px; font-family: var(--font-display); font-size: var(--text-xl); font-weight: 600; line-height: 1.25; color: var(--text); }
+.pro-compare__title { margin: 0 0 12px; font-family: var(--font-sans); font-size: var(--text-xl); font-weight: 600; line-height: 1.25; color: var(--text); }
 .pro-compare__scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow-sm); }
 .pro-compare__table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
 .pro-compare__table th, .pro-compare__table td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--line); }
@@ -640,7 +640,7 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
   box-shadow: var(--shadow-sm);
 }
 .enterprise__text { flex: 1 1 480px; min-width: 0; }
-.enterprise__title { margin: 0 0 6px; font-family: var(--font-display); font-size: var(--text-xl); font-weight: 600; line-height: 1.2; color: var(--text); }
+.enterprise__title { margin: 0 0 6px; font-family: var(--font-sans); font-size: var(--text-xl); font-weight: 600; line-height: 1.2; color: var(--text); }
 .enterprise__desc { margin: 0; font-size: 14px; line-height: 1.6; color: var(--text-soft); max-width: 62ch; }
 .enterprise__link {
   display: inline-flex;
@@ -677,7 +677,7 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
 }
 .pr-modal__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 22px 14px; border-bottom: 1px solid var(--line); }
 .pr-modal__plan { margin: 0 0 4px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.05em;  color: var(--text-mute); }
-.pr-modal__title { margin: 0; font-family: var(--font-display); font-size: 22px; font-weight: 600; line-height: 1.25; color: var(--text); font-variant-numeric: tabular-nums; }
+.pr-modal__title { margin: 0; font-family: var(--font-sans); font-size: 22px; font-weight: 600; line-height: 1.25; color: var(--text); font-variant-numeric: tabular-nums; }
 .pr-modal__close {
   flex: none;
   display: inline-flex;

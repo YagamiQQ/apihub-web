@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T17:47:07.231Z",
+  "generatedAt": "2026-12-15T18:17:09.903Z",
   "base": "http://127.0.0.1:3101",
   "metrics": [
     {
@@ -14,7 +14,7 @@
       "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
       "nav": {
         "position": "sticky",
-        "top": 576,
+        "top": 568,
         "links": 17,
         "counterTexts": [
           {
@@ -88,7 +88,7 @@
         ],
         "listOverflowX": "visible"
       },
-      "headerHeight": 64,
+      "headerHeight": 56,
       "facts": [
         {
           "key": "finance",
@@ -249,8 +249,8 @@
       ],
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00023,
-      "bodyTextLength": 9901
+      "cls": 0.00018,
+      "bodyTextLength": 9925
     },
     {
       "state": "free-locked",
@@ -264,7 +264,7 @@
       "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
       "nav": {
         "position": "sticky",
-        "top": 601,
+        "top": 593,
         "links": 17,
         "counterTexts": [
           {
@@ -338,7 +338,7 @@
         ],
         "listOverflowX": "visible"
       },
-      "headerHeight": 64,
+      "headerHeight": 56,
       "facts": [
         {
           "key": "finance",
@@ -500,8 +500,8 @@
       ],
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00023,
-      "bodyTextLength": 8072
+      "cls": 0.00018,
+      "bodyTextLength": 8096
     },
     {
       "state": "source-unavailable",
@@ -515,7 +515,7 @@
       "h1Text": "ООО \"Тихий Двор\"",
       "nav": {
         "position": "sticky",
-        "top": 602,
+        "top": 594,
         "links": 17,
         "counterTexts": [
           {
@@ -589,7 +589,7 @@
         ],
         "listOverflowX": "visible"
       },
-      "headerHeight": 64,
+      "headerHeight": 56,
       "facts": [
         {
           "key": "finance",
@@ -750,8 +750,8 @@
       ],
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00023,
-      "bodyTextLength": 8699
+      "cls": 0.00017,
+      "bodyTextLength": 8723
     },
     {
       "state": "no-data",
@@ -765,7 +765,7 @@
       "h1Text": "ООО \"Новая Точка\"",
       "nav": {
         "position": "sticky",
-        "top": 600,
+        "top": 592,
         "links": 17,
         "counterTexts": [
           {
@@ -839,7 +839,7 @@
         ],
         "listOverflowX": "visible"
       },
-      "headerHeight": 64,
+      "headerHeight": 56,
       "facts": [
         {
           "key": "finance",
@@ -1000,8 +1000,8 @@
       ],
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00023,
-      "bodyTextLength": 8493
+      "cls": 0.00018,
+      "bodyTextLength": 8517
     },
     {
       "state": "high-risk",
@@ -1015,7 +1015,7 @@
       "h1Text": "ООО \"ТехноПарк-Инвест\"",
       "nav": {
         "position": "sticky",
-        "top": 696,
+        "top": 688,
         "links": 17,
         "counterTexts": [
           {
@@ -1089,7 +1089,7 @@
         ],
         "listOverflowX": "visible"
       },
-      "headerHeight": 64,
+      "headerHeight": 56,
       "facts": [
         {
           "key": "finance",
@@ -1250,8 +1250,8 @@
       ],
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00019,
-      "bodyTextLength": 9681
+      "cls": 0.00017,
+      "bodyTextLength": 9705
     },
     {
       "state": "full-pro",
@@ -1265,7 +1265,7 @@
       "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
       "nav": {
         "position": "sticky",
-        "top": 826,
+        "top": 818,
         "links": 17,
         "counterTexts": [
           {
@@ -1339,7 +1339,7 @@
         ],
         "listOverflowX": "auto"
       },
-      "headerHeight": 64,
+      "headerHeight": 56,
       "facts": [
         {
           "key": "finance",
@@ -1501,7 +1501,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 9901
+      "bodyTextLength": 9925
     },
     {
       "state": "free-locked",
@@ -1515,7 +1515,7 @@
       "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
       "nav": {
         "position": "sticky",
-        "top": 859,
+        "top": 851,
         "links": 17,
         "counterTexts": [
           {
@@ -1589,7 +1589,7 @@
         ],
         "listOverflowX": "auto"
       },
-      "headerHeight": 64,
+      "headerHeight": 56,
       "facts": [
         {
           "key": "finance",
@@ -1752,7 +1752,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 8072
+      "bodyTextLength": 8096
     },
     {
       "state": "source-unavailable",
@@ -1766,7 +1766,7 @@
       "h1Text": "ООО \"Тихий Двор\"",
       "nav": {
         "position": "sticky",
-        "top": 855,
+        "top": 847,
         "links": 17,
         "counterTexts": [
           {
@@ -1840,7 +1840,7 @@
         ],
         "listOverflowX": "auto"
       },
-      "headerHeight": 64,
+      "headerHeight": 56,
       "facts": [
         {
           "key": "finance",
@@ -2002,7 +2002,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 8699
+      "bodyTextLength": 8723
     },
     {
       "state": "no-data",
@@ -2016,7 +2016,7 @@
       "h1Text": "ООО \"Новая Точка\"",
       "nav": {
         "position": "sticky",
-        "top": 866,
+        "top": 858,
         "links": 17,
         "counterTexts": [
           {
@@ -2090,7 +2090,7 @@
         ],
         "listOverflowX": "auto"
       },
-      "headerHeight": 64,
+      "headerHeight": 56,
       "facts": [
         {
           "key": "finance",
@@ -2252,7 +2252,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 8493
+      "bodyTextLength": 8517
     },
     {
       "state": "high-risk",
@@ -2266,7 +2266,7 @@
       "h1Text": "ООО \"ТехноПарк-Инвест\"",
       "nav": {
         "position": "sticky",
-        "top": 905,
+        "top": 897,
         "links": 17,
         "counterTexts": [
           {
@@ -2340,7 +2340,7 @@
         ],
         "listOverflowX": "auto"
       },
-      "headerHeight": 64,
+      "headerHeight": 56,
       "facts": [
         {
           "key": "finance",
@@ -2502,7 +2502,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 9681
+      "bodyTextLength": 9705
     },
     {
       "state": "full-pro",
@@ -2516,7 +2516,7 @@
       "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
       "nav": {
         "position": "sticky",
-        "top": 1283,
+        "top": 1275,
         "links": 17,
         "counterTexts": [
           {
@@ -2590,7 +2590,7 @@
         ],
         "listOverflowX": "auto"
       },
-      "headerHeight": 64,
+      "headerHeight": 56,
       "facts": [
         {
           "key": "finance",
@@ -2752,7 +2752,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 9901
+      "bodyTextLength": 9925
     },
     {
       "state": "free-locked",
@@ -2766,7 +2766,7 @@
       "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
       "nav": {
         "position": "sticky",
-        "top": 1247,
+        "top": 1239,
         "links": 17,
         "counterTexts": [
           {
@@ -2840,7 +2840,7 @@
         ],
         "listOverflowX": "auto"
       },
-      "headerHeight": 64,
+      "headerHeight": 56,
       "facts": [
         {
           "key": "finance",
@@ -3003,7 +3003,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 8072
+      "bodyTextLength": 8096
     },
     {
       "state": "source-unavailable",
@@ -3017,7 +3017,7 @@
       "h1Text": "ООО \"Тихий Двор\"",
       "nav": {
         "position": "sticky",
-        "top": 1350,
+        "top": 1342,
         "links": 17,
         "counterTexts": [
           {
@@ -3091,7 +3091,7 @@
         ],
         "listOverflowX": "auto"
       },
-      "headerHeight": 64,
+      "headerHeight": 56,
       "facts": [
         {
           "key": "finance",
@@ -3253,7 +3253,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 8699
+      "bodyTextLength": 8723
     },
     {
       "state": "no-data",
@@ -3267,7 +3267,7 @@
       "h1Text": "ООО \"Новая Точка\"",
       "nav": {
         "position": "sticky",
-        "top": 1284,
+        "top": 1276,
         "links": 17,
         "counterTexts": [
           {
@@ -3341,7 +3341,7 @@
         ],
         "listOverflowX": "auto"
       },
-      "headerHeight": 64,
+      "headerHeight": 56,
       "facts": [
         {
           "key": "finance",
@@ -3503,7 +3503,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 8493
+      "bodyTextLength": 8517
     },
     {
       "state": "high-risk",
@@ -3517,7 +3517,7 @@
       "h1Text": "ООО \"ТехноПарк-Инвест\"",
       "nav": {
         "position": "sticky",
-        "top": 1435,
+        "top": 1427,
         "links": 17,
         "counterTexts": [
           {
@@ -3591,7 +3591,7 @@
         ],
         "listOverflowX": "auto"
       },
-      "headerHeight": 64,
+      "headerHeight": 56,
       "facts": [
         {
           "key": "finance",
@@ -3753,7 +3753,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 9681
+      "bodyTextLength": 9705
     }
   ],
   "checks": {
@@ -3764,6 +3764,6 @@
     "overflowStates": [],
     "exportRequests": 0,
     "exportControls": 0,
-    "maxCls": 0.00023
+    "maxCls": 0.00018
   }
 }

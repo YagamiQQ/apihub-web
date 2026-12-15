@@ -113,6 +113,28 @@ nodeAnimation=prg-bob`; reduce — все `none`.
   зелёные (B2 11/11, B3 9/9, B4 8/8, CLS 0.00023); verify 25/25; fixtures
   43/43; openspec strict valid.
 
+## Главная и шапка по живому Rusprofile
+
+Снята живая главная rusprofile.ru через Playwright (скриншот и DOM/токены —
+`evidence/reference/`). Перенесено максимально близко:
+- шапка 56px белая: логотип слева, меню с иконками, «Проверить» и «Войти»
+  с иконкой пользователя справа; drawer с иконками;
+- главная: светлый фон, локальные деловые изображения рабочего стола
+  (`public/img/rusprofile-like/hero-left.png`, `hero-right.png`), H1 sans,
+  два вводных абзаца, большая форма проверки с синей кнопкой «Проверить»,
+  примеры-пилюли, 6 синих line-иконок, ниже — результаты/пример отчёта,
+  разделы с иконками, граф, методология, тарифы, close;
+- иконки Lucide в шапке, hero, списках, навигации/секциях отчёта, футере;
+- анимации: вход hero, дрейф деловых изображений, app-frame, рост столбцов,
+  hover-иконки/карточки/кнопки, подчёркивание меню; reduced-motion отключает.
+- Проверки после итерации: redesign audit 21/0 axe, overflow none, console 0,
+  fonts/tokens/families/app-frame/free/pricing/drawer/nav/graph/motion true;
+  B1 axe 0, drawer/card ok; B2 11/11 axe 27/0; B3 9/9 axe 15/0 CLS 0.00018;
+  B4 8/8 axe 18/0 CLS 0.00018; verify 25/25; fixtures 43/43; openspec strict valid.
+- Риск: деловые изображения hero взяты с публичного rusprofile.ru по прямому
+  указанию пользователя; перед production желательно заменить на собственные
+  лицензированные ассеты (пути `/img/rusprofile-like/*`).
+
 ## Риски / что осталось
 
 - В фикстурах `relations.items=[]` у всех 10 ИНН; граф проверен инъекцией

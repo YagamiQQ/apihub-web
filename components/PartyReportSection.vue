@@ -15,6 +15,24 @@ import {
   stateTone,
 } from '~/utils/party-report'
 
+const SECTION_ICONS: Record<string, string> = {
+  egrul: 'i-lucide-building-2',
+  risks: 'i-lucide-shield-alert',
+  finance: 'i-lucide-chart-column',
+  taxes: 'i-lucide-receipt-text',
+  courts: 'i-lucide-gavel',
+  fssp: 'i-lucide-file-text',
+  bankruptcy: 'i-lucide-scale',
+  inspections: 'i-lucide-search-check',
+  contracts: 'i-lucide-file-signature',
+  rnp: 'i-lucide-ban',
+  licenses: 'i-lucide-badge-check',
+  rosstat: 'i-lucide-hash',
+  registries: 'i-lucide-database',
+  relations: 'i-lucide-network',
+  events: 'i-lucide-history',
+}
+
 const props = defineProps<{
   id: string
   title: string
@@ -64,7 +82,10 @@ const overallState = computed(() =>
     :aria-labelledby="`${props.id}-title`"
   >
     <header class="pr-section__head">
-      <h2 :id="`${props.id}-title`" class="pr-section__title">{{ props.title }}</h2>
+      <h2 :id="`${props.id}-title`" class="pr-section__title">
+        <UIcon :name="SECTION_ICONS[props.id] || 'i-lucide-file-text'" class="pr-section__icon" aria-hidden="true" />
+        {{ props.title }}
+      </h2>
       <StatusBadge :label="stateBadgeLabel(overallState)" :tone="stateTone(overallState)" />
     </header>
 
@@ -266,17 +287,12 @@ const overallState = computed(() =>
   line-height: 1.3;
   letter-spacing: -0.005em;
 }
-.pr-section__title::before {
-  content: "";
-  width: 4px;
-  height: 16px;
-  border-radius: 2px;
-  background: var(--brand);
+.pr-section__icon {
+  width: 17px;
+  height: 17px;
   flex: none;
+  color: var(--brand);
 }
-.rp-content > .pr-section:nth-child(4n+2) .pr-section__title::before { background: var(--brass-bright); }
-.rp-content > .pr-section:nth-child(4n+3) .pr-section__title::before { background: var(--teal); }
-.rp-content > .pr-section:nth-child(4n+4) .pr-section__title::before { background: var(--coral); }
 .pr-section__blocks { display: flex; flex-direction: column; gap: 12px; }
 .pr-block { min-width: 0; }
 .pr-block + .pr-block { padding-top: 12px; border-top: 1px solid var(--line); }
