@@ -240,6 +240,19 @@ onUnmounted(() => {
   text-decoration: none;
   transition: color var(--dur-fast) ease;
 }
+.hd__link:not(.hd__link--active)::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -1px;
+  height: 2px;
+  background: var(--brand);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.hd__link:not(.hd__link--active):hover::after { transform: scaleX(1); }
 
 .hd__link:hover {
   color: var(--text);
@@ -332,7 +345,6 @@ onUnmounted(() => {
   background: var(--brand);
   border-color: var(--brand);
   color: var(--on-brand);
-  box-shadow: 0 2px 0 var(--brass-bright);
 }
 
 .hd__btn--primary:hover {

@@ -1,39 +1,37 @@
-# Design tokens — ApiHub web (redesign «реестровое досье»)
+# Design tokens — ApiHub web (тема в стиле Rusprofile)
 
-Дата обновления: 2026-12-15. Change:
-`party-site-reorg-web-redesign` (база — принятые B1–B4 `8a18cc0`).
+Дата обновления: 2026-12-15. Change: `party-site-reorg-web-redesign`.
 Источник истины: `assets/css/legacy.css` (`:root`) и `assets/css/main.css`
 (`@font-face`, `@theme static`). Hex в `pages/`, `components/`, `layouts/`,
-`utils/` запрещён (используются только CSS-переменные).
+`utils/` запрещён.
 
-## Палитра (яркая, прохладная, без plum/синего SaaS)
+## Палитра (светлый серый + белые карточки + синий акцент, референс Rusprofile)
 
 | Токен | Значение | Назначение |
 |---|---|---|
-| `--bg` | `#F5F7F3` | фон страницы |
-| `--bg-tint` | `#E9F4EC` | мятная полоса hero/графа |
-| `--bg-warm` | `#FBF4E4` | тёплая полоса тарифов/корпоративного блока |
-| `--surface` | `#FFFFFF` | поверхность досье/листа |
-| `--bg-subtle` | `#EAF3ED` | вторичные полосы |
-| `--bg-muted` | `#DCE8E1` | чипы, скелетоны |
-| `--line` / `--line-strong` | `#C9DBD0` / `#637B6E` | правила / границы контролов |
-| `--text` / `--text-soft` / `--text-mute` | `#12201B` / `#33433C` / `#55655D` | ink / body / мета (AA) |
-| `--brand` / `--brand-hover` / `--brand-dark` | `#1B6B4F` / `#15543D` / `#0F3E2D` | лесной акцент |
-| `--brand-soft` / `--brand-bg` | `#CBE5D6` / `#E4F3EA` | подложки акцента |
-| `--brass` / `--brass-bright` | `#8F5508` / `#D99A2B` | латунный сигнал внимания |
-| `--brass-bg` / `--brass-border` | `#FBF0D2` / `#E8C98B` | подложка среднего риска |
-| `--coral` / `--coral-bg` / `--coral-border` | `#B23F22` / `#FBE3DB` / `#F0B9A7` | высокий риск, акценты |
-| `--teal` / `--teal-bg` / `--teal-border` | `#1C6B76` / `#DFF1F3` / `#B3DDE2` | данные/второй график |
-| `--sun` | `#F2C14E` | тёплый маркер |
-| `--ok` / `--ok-bg` / `--ok-border` | `#18794E` / `#DDF4E8` / `#A8DDBF` | успех/низкий риск |
-| `--warn` / `--warn-bg` / `--warn-border` | `#8A5300` / `#FBF0D2` / `#E8C98B` | предупреждение |
-| `--bad` / `--bad-bg` / `--bad-border` | `#B3261E` / `#FCE5E1` / `#F0B9A7` | ошибка/высокий риск |
-| `--code-bg` / `--code-surface` / `--code-border` | `#0E2A20` / `#143A2C` / `#2C5443` | тёмный футер/панели |
-| `--code-text` / `--code-mute` / `--code-ok` | `#EAF5EE` / `#A9C7B7` / `#8CE3B6` | текст на тёмном |
+| `--bg` | `#EDF1F5` | светлый серый фон страницы |
+| `--bg-tint` | `#E6EEFF` | голубая полоса hero/графа |
+| `--bg-warm` | `#FFF6E5` | тёплая полоса тарифов |
+| `--surface` | `#FFFFFF` | белые карточки/шапка |
+| `--bg-subtle` | `#F5F8FB` | полосы/светлый футер |
+| `--bg-muted` | `#DEE5EE` | чипы, скелетоны |
+| `--line` / `--line-strong` | `#D5DDE8` / `#7B8A9E` | правила / границы контролов |
+| `--text` / `--text-soft` / `--text-mute` | `#1F2937` / `#3D4A5C` / `#5F6C7E` | ink / body / мета (AA) |
+| `--brand` / `--brand-hover` / `--brand-dark` | `#245FD8` / `#1C4FBF` / `#143B8F` | синий акцент |
+| `--brand-soft` / `--brand-bg` | `#D7E4FF` / `#EAF1FF` | подложки акцента |
+| `--brass` / `--brass-bright` | `#8A4B00` / `#F59E0B` | янтарный сигнал |
+| `--brass-bg` / `--brass-border` | `#FFF3D9` / `#F0D08A` | средний риск |
+| `--coral` / `--coral-bg` / `--coral-border` | `#C62F2F` / `#FDECEC` / `#F2B8B8` | высокий риск, акценты |
+| `--teal` / `--teal-bg` / `--teal-border` | `#0E7C86` / `#E1F4F6` / `#A9DCE2` | данные/второй график |
+| `--violet` / `--violet-bg` / `--violet-border` | `#6D4FD8` / `#EFEAFF` / `#D3C7FF` | пятый акцент |
+| `--ok` / `--ok-bg` / `--ok-border` | `#08793A` / `#E3F7EA` / `#A9E3C0` | успех/низкий риск |
+| `--warn` / `--warn-bg` / `--warn-border` | `#8A4B00` / `#FFF3D9` / `#F0D08A` | предупреждение |
+| `--bad` / `--bad-bg` / `--bad-border` | `#C62F2F` / `#FDECEC` / `#F2B8B8` | ошибка/высокий риск |
+| `--code-bg` / `--code-surface` / `--code-border` | `#101B33` / `#172649` / `#293C66` | code/тёмные панели |
+| `--code-text` / `--code-mute` / `--code-ok` | `#EAF0FF` / `#A9B7D4` / `#7BE3A3` | текст на тёмном |
 
 Контраст текстовых пар проверен WCAG 2.2 AA (≥4.5:1); цвет не является
-единственным носителем состояния. Градиенты/blob'ы не используются —
-только плоские цветовые поля и цветные правила/акценты.
+единственным носителем состояния. Градиенты/blob'ы не используются.
 
 ## Типографика, радиусы, движение
 
@@ -45,9 +43,11 @@
 - Шкала: `--text-xs 12`, `sm 14`, `md 16`, `lg 18`, `xl 22`, `2xl 28`,
   `3xl 36`, `4xl 48`, `5xl 64`; `tabular-nums` для сумм/счётчиков.
 - Радиусы: `2/3/4/5/6px` (`xs/sm/md/lg/xl`), `pill` только для точек.
-- Движение: hero entrance, hover-подъём 1–2px, анимированный граф связей
-  (`PartyRelationsGraph.vue`: рёбра/пульс узлов/орбиты); при
-  `prefers-reduced-motion: reduce` анимации отключаются.
+- Движение: hero entrance, плавающий app-frame, рост столбцов графика,
+  hover-подъём/сдвиг карточек, строк, кнопок и ссылок, подчёркивание меню,
+  анимированный граф (`PartyRelationsGraph.vue`: поток рёбер, пульс и
+  покачивание узлов, орбиты); при `prefers-reduced-motion: reduce`
+  анимации отключаются.
 
 ## Компоненты
 

@@ -157,7 +157,8 @@ onBeforeUnmount(() => {
   font-size: 9.5px;
   letter-spacing: 0.02em;
 }
-.pr-nav__link:hover { background: var(--bg-subtle); color: var(--text); }
+.pr-nav__link { transition: background var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out); }
+.pr-nav__link:hover { background: var(--brand-bg); color: var(--brand); transform: translateX(2px); }
 .pr-nav__link--active {
   background: var(--brand-bg);
   color: var(--brand-dark);
@@ -177,7 +178,7 @@ onBeforeUnmount(() => {
   border: 1px solid var(--line);
   border-radius: var(--radius-xs);
   background: var(--surface);
-  color: var(--text-mute);
+  color: var(--text-soft);
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 500;
@@ -187,7 +188,7 @@ onBeforeUnmount(() => {
 .pr-nav__count--has-data { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok); }
 .pr-nav__count--unavailable { border-color: var(--bad-border); background: var(--bad-bg); color: var(--bad); }
 .pr-nav__count--pro { border-color: var(--brass-border); background: var(--brass-bg); color: var(--brass); }
-.pr-nav__count--no-data { border-color: var(--line); background: var(--bg-muted); color: var(--text-mute); }
+.pr-nav__count--no-data { border-color: var(--line); background: var(--bg-subtle); color: var(--text-soft); }
 
 @media (max-width: 960px) {
   .pr-nav {
@@ -238,5 +239,6 @@ onBeforeUnmount(() => {
 }
 @media (prefers-reduced-motion: reduce) {
   .pr-nav__link { transition: none; }
+  .pr-nav__link:hover { transform: none; }
 }
 </style>

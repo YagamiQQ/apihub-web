@@ -1,91 +1,157 @@
- README.md                              |   22 +
- assets/css/legacy.css                  |  212 +++--
- assets/css/main.css                    |  224 +++--
- components/AmountValue.vue             |   33 +-
- components/AppFooter.vue               |  151 +++-
- components/AppHeader.vue               |  134 ++-
- components/AppLogo.vue                 |   56 +-
- components/DateValue.vue               |   26 +-
- components/EmptyState.vue              |   50 +-
- components/ErrorState.vue              |   78 +-
- components/LoadingSkeleton.vue         |   67 +-
- components/PartyBankruptcySection.vue  |    7 +-
- components/PartyCbrLicensesSection.vue |   30 +-
- components/PartyContractsSection.vue   |   23 +-
- components/PartyCourtsSection.vue      |   15 +-
- components/PartyEgrulSection.vue       |  147 +---
- components/PartyEventsSection.vue      |   15 +-
- components/PartyFinanceChart.vue       |   88 +-
- components/PartyFinanceSection.vue     |   27 +-
- components/PartyFsspSection.vue        |    7 +-
- components/PartyInspectionsSection.vue |   15 +-
- components/PartyNoDataNote.vue         |   27 +-
- components/PartyPager.vue              |   61 +-
- components/PartyPaywallCard.vue        |   85 +-
- components/PartyRegistriesSection.vue  |   15 +-
- components/PartyRelationsSection.vue   |   24 +-
- components/PartyReportHero.vue         |  448 ++++------
- components/PartyReportNav.vue          |  147 ++--
- components/PartyReportSection.vue      |  153 ++--
- components/PartyRisksSection.vue       |  110 +--
- components/PartyRnpSection.vue         |    7 +-
- components/PartyRosstatSection.vue     |   50 +-
- components/PartyTaxesSection.vue       |   15 +-
- components/RiskBadge.vue               |   54 +-
- components/SourceBadge.vue             |   54 +-
- components/StatusBadge.vue             |   27 +-
- design/TOKENS.md                       |  157 ++--
- layouts/default.vue                    |   14 +-
- nuxt.config.ts                         |   15 +-
- pages/index.vue                        | 1486 +++++++++++++++++---------------
- pages/party/[id].vue                   |  227 ++---
- pages/pricing.vue                      |  954 ++++++--------------
- public/favicon.svg                     |   15 +-
- 43 files changed, 2408 insertions(+), 3164 deletions(-)
+ README.md                                          |    9 +-
+ assets/css/legacy.css                              |  109 +-
+ assets/css/main.css                                |   34 +-
+ components/AppFooter.vue                           |  102 +-
+ components/AppHeader.vue                           |   14 +-
+ components/PartyPaywallCard.vue                    |   42 +-
+ components/PartyRelationsGraph.vue                 |    6 +-
+ components/PartyReportHero.vue                     |   30 +-
+ components/PartyReportNav.vue                      |    8 +-
+ design/TOKENS.md                                   |   60 +-
+ nuxt.config.ts                                     |    2 +-
+ .../party-site-reorg-web-redesign/design.md        |   77 +-
+ .../evidence/axe/home-1440.json                    | 2610 ++++-----
+ .../evidence/axe/home-375.json                     | 2548 ++++-----
+ .../evidence/axe/home-768.json                     | 2548 ++++-----
+ .../evidence/axe/pricing-1440.json                 | 1410 ++---
+ .../evidence/axe/pricing-375.json                  | 1346 ++---
+ .../evidence/axe/pricing-768.json                  | 1344 ++---
+ .../evidence/axe/report-free-1440.json             | 4654 ++++++++--------
+ .../evidence/axe/report-free-375.json              | 4550 +++++++--------
+ .../evidence/axe/report-free-768.json              | 4548 +++++++--------
+ .../evidence/axe/report-full-1440.json             | 5472 +++++++++---------
+ .../evidence/axe/report-full-375.json              | 5370 +++++++++---------
+ .../evidence/axe/report-full-768.json              | 5366 +++++++++---------
+ .../evidence/axe/report-no-data-1440.json          | 4842 ++++++++--------
+ .../evidence/axe/report-no-data-375.json           | 4740 ++++++++--------
+ .../evidence/axe/report-no-data-768.json           | 4736 ++++++++--------
+ .../evidence/axe/report-relations-1440.json        | 5868 ++++++++++----------
+ .../evidence/axe/report-relations-375.json         | 5766 +++++++++----------
+ .../evidence/axe/report-relations-768.json         | 5762 +++++++++----------
+ .../evidence/axe/report-unavailable-1440.json      | 4844 ++++++++--------
+ .../evidence/axe/report-unavailable-375.json       | 4742 ++++++++--------
+ .../evidence/axe/report-unavailable-768.json       | 4738 ++++++++--------
+ .../evidence/commands.txt                          |   43 +-
+ .../evidence/diff-stat.txt                         |   91 -
+ .../evidence/metrics.json                          |  109 +-
+ .../evidence/regression-B1/audit.json              |   50 +-
+ .../evidence/regression-B2/audit.json              |   56 +-
+ .../evidence/regression-B2/metrics.json            |    2 +-
+ .../evidence/regression-B3/audit.json              |   34 +-
+ .../evidence/regression-B3/metrics.json            |    4 +-
+ .../evidence/regression-B4/audit.json              |   42 +-
+ .../evidence/regression-B4/metrics.json            |    6 +-
+ .../evidence/report.md                             |  131 +-
+ .../evidence/screenshots/home-1440.png             |  Bin 643217 -> 637459 bytes
+ .../evidence/screenshots/home-375.png              |  Bin 535451 -> 531828 bytes
+ .../evidence/screenshots/home-768.png              |  Bin 580705 -> 575120 bytes
+ .../evidence/screenshots/home-hero-1440.png        |  Bin 140842 -> 140506 bytes
+ .../evidence/screenshots/home-hero-375.png         |  Bin 62396 -> 61972 bytes
+ .../evidence/screenshots/home-hero-768.png         |  Bin 103368 -> 103213 bytes
+ .../evidence/screenshots/pricing-1440.png          |  Bin 313216 -> 312612 bytes
+ .../evidence/screenshots/pricing-375.png           |  Bin 296725 -> 296686 bytes
+ .../evidence/screenshots/pricing-768.png           |  Bin 305787 -> 305521 bytes
+ .../evidence/screenshots/report-free-1440.png      |  Bin 878609 -> 866674 bytes
+ .../evidence/screenshots/report-free-375.png       |  Bin 809744 -> 795607 bytes
+ .../evidence/screenshots/report-free-768.png       |  Bin 817650 -> 804877 bytes
+ .../evidence/screenshots/report-full-1440.png      |  Bin 978115 -> 976792 bytes
+ .../evidence/screenshots/report-full-375.png       |  Bin 871415 -> 866292 bytes
+ .../evidence/screenshots/report-full-768.png       |  Bin 898264 -> 895566 bytes
+ .../evidence/screenshots/report-full-hero-1440.png |  Bin 124047 -> 123661 bytes
+ .../evidence/screenshots/report-full-hero-375.png  |  Bin 64272 -> 63757 bytes
+ .../evidence/screenshots/report-full-hero-768.png  |  Bin 112956 -> 112195 bytes
+ .../evidence/screenshots/report-no-data-1440.png   |  Bin 870820 -> 870753 bytes
+ .../evidence/screenshots/report-no-data-375.png    |  Bin 796559 -> 792477 bytes
+ .../evidence/screenshots/report-no-data-768.png    |  Bin 796115 -> 794299 bytes
+ .../evidence/screenshots/report-relations-1440.png |  Bin 1115101 -> 1109541 bytes
+ .../evidence/screenshots/report-relations-375.png  |  Bin 945577 -> 939539 bytes
+ .../evidence/screenshots/report-relations-768.png  |  Bin 1009397 -> 1004260 bytes
+ .../screenshots/report-relations-section-1440.png  |  Bin 145427 -> 141063 bytes
+ .../screenshots/report-unavailable-1440.png        |  Bin 889289 -> 889115 bytes
+ .../screenshots/report-unavailable-375.png         |  Bin 813887 -> 809131 bytes
+ .../screenshots/report-unavailable-768.png         |  Bin 812720 -> 810791 bytes
+ .../party-site-reorg-web-redesign/proposal.md      |   10 +-
+ .../specs/web-redesign/spec.md                     |   28 +-
+ pages/index.vue                                    |   90 +-
+ pages/pricing.vue                                  |    8 +-
+ public/favicon.svg                                 |   12 +-
+ scripts/party-site-reorg-redesign-audit.mjs        |   38 +-
+ 78 files changed, 44515 insertions(+), 44536 deletions(-)
  M README.md
  M assets/css/legacy.css
  M assets/css/main.css
- M components/AmountValue.vue
  M components/AppFooter.vue
  M components/AppHeader.vue
- M components/AppLogo.vue
- M components/DateValue.vue
- M components/EmptyState.vue
- M components/ErrorState.vue
- M components/LoadingSkeleton.vue
- M components/PartyBankruptcySection.vue
- M components/PartyCbrLicensesSection.vue
- M components/PartyContractsSection.vue
- M components/PartyCourtsSection.vue
- M components/PartyEgrulSection.vue
- M components/PartyEventsSection.vue
- M components/PartyFinanceChart.vue
- M components/PartyFinanceSection.vue
- M components/PartyFsspSection.vue
- M components/PartyInspectionsSection.vue
- M components/PartyNoDataNote.vue
- M components/PartyPager.vue
  M components/PartyPaywallCard.vue
- M components/PartyRegistriesSection.vue
- M components/PartyRelationsSection.vue
+ M components/PartyRelationsGraph.vue
  M components/PartyReportHero.vue
  M components/PartyReportNav.vue
- M components/PartyReportSection.vue
- M components/PartyRisksSection.vue
- M components/PartyRnpSection.vue
- M components/PartyRosstatSection.vue
- M components/PartyTaxesSection.vue
- M components/RiskBadge.vue
- M components/SourceBadge.vue
- M components/StatusBadge.vue
  M design/TOKENS.md
- M layouts/default.vue
  M nuxt.config.ts
+ M openspec/changes/party-site-reorg-web-redesign/design.md
+ M openspec/changes/party-site-reorg-web-redesign/evidence/axe/home-1440.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/axe/home-375.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/axe/home-768.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/axe/pricing-1440.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/axe/pricing-375.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/axe/pricing-768.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-free-1440.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-free-375.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-free-768.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-full-1440.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-full-375.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-full-768.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-no-data-1440.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-no-data-375.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-no-data-768.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-relations-1440.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-relations-375.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-relations-768.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-unavailable-1440.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-unavailable-375.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/axe/report-unavailable-768.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/commands.txt
+ M openspec/changes/party-site-reorg-web-redesign/evidence/diff-stat.txt
+ M openspec/changes/party-site-reorg-web-redesign/evidence/metrics.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/regression-B1/audit.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/regression-B2/audit.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/regression-B2/metrics.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/regression-B3/audit.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/regression-B3/metrics.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/regression-B4/audit.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/regression-B4/metrics.json
+ M openspec/changes/party-site-reorg-web-redesign/evidence/report.md
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/home-1440.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/home-375.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/home-768.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/home-hero-1440.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/home-hero-375.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/home-hero-768.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/pricing-1440.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/pricing-375.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/pricing-768.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/report-free-1440.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/report-free-375.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/report-free-768.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/report-full-1440.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/report-full-375.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/report-full-768.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/report-full-hero-1440.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/report-full-hero-375.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/report-full-hero-768.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/report-no-data-1440.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/report-no-data-375.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/report-no-data-768.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/report-relations-1440.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/report-relations-375.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/report-relations-768.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/report-relations-section-1440.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/report-unavailable-1440.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/report-unavailable-375.png
+ M openspec/changes/party-site-reorg-web-redesign/evidence/screenshots/report-unavailable-768.png
+ M openspec/changes/party-site-reorg-web-redesign/proposal.md
+ M openspec/changes/party-site-reorg-web-redesign/specs/web-redesign/spec.md
  M pages/index.vue
- M pages/party/[id].vue
  M pages/pricing.vue
  M public/favicon.svg
-?? components/PartyRelationsGraph.vue
-?? openspec/changes/party-site-reorg-web-redesign/
-?? public/fonts/
-?? scripts/party-site-reorg-redesign-audit.mjs
+ M scripts/party-site-reorg-redesign-audit.mjs

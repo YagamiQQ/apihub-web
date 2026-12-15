@@ -288,7 +288,7 @@ try {
   const overflow = summary.metrics.filter(m => m.horizontalOverflow)
   const externalFonts = summary.externalFontRequests.length
   const consoleErrors = summary.console.length
-  const tokensOk = summary.metrics.every(m => m.bodyBg === 'rgb(245, 247, 243)' && m.bodyColor === 'rgb(18, 32, 27)')
+  const tokensOk = summary.metrics.every(m => m.bodyBg === 'rgb(237, 241, 245)' && m.bodyColor === 'rgb(31, 41, 55)')
   const fontsOk = summary.metrics.every(m => m.fontChecks.lora && m.fontChecks.plexSans && m.fontChecks.plexMono)
   const fontFamiliesOk = summary.metrics.every(m =>
     /Lora/i.test(m.h1Font || '') && /IBM Plex Mono/i.test(m.monoFont || ''))
@@ -344,13 +344,41 @@ try {
       edges: document.querySelectorAll('.prg__edge').length,
       edgeAnimation: getComputedStyle(document.querySelector('.prg__edge')).animationName,
       pulseAnimation: getComputedStyle(document.querySelector('.prg__node-pulse')).animationName,
+      nodeAnimation: getComputedStyle(document.querySelector('.prg__node')).animationName,
       edgeDashOffset: getComputedStyle(document.querySelector('.prg__edge')).strokeDashoffset,
     }))
     await actx.close()
   }
   const graphOk = animCheck.live.nodes === 5 && animCheck.live.edges === 5 &&
     animCheck.live.edgeAnimation !== 'none' && animCheck.live.pulseAnimation !== 'none' &&
-    animCheck.reduce.edgeAnimation === 'none' && animCheck.reduce.pulseAnimation === 'none'
+    animCheck.live.nodeAnimation !== 'none' &&
+    animCheck.reduce.edgeAnimation === 'none' && animCheck.reduce.pulseAnimation === 'none' &&
+    animCheck.reduce.nodeAnimation === 'none'
+
+  // Проверка анимаций лендинга (hero entrance, float app-frame, рост столбцов)
+  const motionCheck = {}
+  for (const mode of ['live', 'reduce']) {
+    const mctx = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      reducedMotion: mode === 'live' ? 'no-preference' : 'reduce',
+    })
+    const mp = await mctx.newPage()
+    await mp.goto(`${base}/`, { waitUntil: 'domcontentloaded' })
+    await mp.waitForSelector('#ls-query')
+    await mp.waitForTimeout(350)
+    motionCheck[mode] = await mp.evaluate(() => ({
+      title: getComputedStyle(document.querySelector('.ls-title')).animationName,
+      appframe: getComputedStyle(document.querySelector('.ls-appframe')).animationName,
+      bar: getComputedStyle(document.querySelector('.ls-appframe__chart rect')).animationName,
+      buttonTransition: getComputedStyle(document.querySelector('.ls-btn')).transitionDuration,
+    }))
+    await mctx.close()
+  }
+  const motionOk = motionCheck.live.title.includes('ls-rise') &&
+    motionCheck.live.appframe.includes('ls-frame-in') &&
+    motionCheck.live.bar.includes('ls-bar-grow') &&
+    motionCheck.reduce.title === 'none' && motionCheck.reduce.appframe === 'none' &&
+    motionCheck.reduce.bar === 'none'
   const exportControls = summary.metrics.reduce((n, m) => n + m.exportControls.length, 0)
 
   summary.checks = {
@@ -370,6 +398,8 @@ try {
     stickyReport,
     graphOk,
     animCheck,
+    motionOk,
+    motionCheck,
     exportControls,
     pricingInfo,
     freeInfo,
@@ -389,13 +419,13 @@ const failed = summary.error ||
   c.axeSeriousCritical > 0 || (c.overflowStates && c.overflowStates.length) ||
   c.consoleErrors > 0 || c.externalFontRequests > 0 ||
   !c.tokensOk || !c.fontsOk || !c.fontFamiliesOk || !c.appFrameOk ||
-  !c.freeOk || !c.pricingOk || !c.drawerOk || !c.reportOk || !c.graphOk || c.exportControls > 0
+  !c.freeOk || !c.pricingOk || !c.drawerOk || !c.reportOk || !c.graphOk || !c.motionOk || c.exportControls > 0
 
 console.log(`Axe checks: ${c.axeChecks}, serious/critical: ${c.axeSeriousCritical}`)
 console.log(`Overflow: ${(c.overflowStates || []).join(', ') || 'none'}`)
 console.log(`Console errors: ${c.consoleErrors}, external font requests: ${c.externalFontRequests}`)
 console.log(`Tokens: ${c.tokensOk}, fonts: ${c.fontsOk}, font families: ${c.fontFamiliesOk}, app-frame: ${c.appFrameOk}`)
-console.log(`Free: ${c.freeOk}, pricing: ${c.pricingOk}, drawer: ${c.drawerOk}, report nav: ${c.reportOk}, graph: ${c.graphOk}, export controls: ${c.exportControls}`)
+console.log(`Free: ${c.freeOk}, pricing: ${c.pricingOk}, drawer: ${c.drawerOk}, report nav: ${c.reportOk}, graph: ${c.graphOk}, motion: ${c.motionOk}, export controls: ${c.exportControls}`)
 if (summary.error) console.log(`ERROR: ${summary.error}`)
 if (failed) {
   console.error('REDESIGN_AUDIT_FAILED')

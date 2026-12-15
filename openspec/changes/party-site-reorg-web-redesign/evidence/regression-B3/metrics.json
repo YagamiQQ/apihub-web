@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T16:50:33.241Z",
+  "generatedAt": "2026-12-15T17:11:12.334Z",
   "base": "http://127.0.0.1:3101",
   "metrics": [
     {
@@ -1250,7 +1250,7 @@
       ],
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00022,
+      "cls": 0.00018,
       "bodyTextLength": 9632
     },
     {
