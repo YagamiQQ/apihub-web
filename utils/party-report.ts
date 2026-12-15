@@ -847,8 +847,11 @@ export function riskEvidenceItems(evidence: unknown): EvidenceItem[] {
 export function sectionSourceUrl(report: PartyCheck | null | undefined, source?: string | null): string {
   if (!report || !source) return ''
   const key = source.toLowerCase()
-  const found = report.sources.find(s => s.source.toLowerCase() === key)
-  return found?.url || ''
+  const found = (report.sources || []).find((s: any) => {
+    const name = s?.source ?? s?.name ?? ''
+    return String(name).toLowerCase() === key
+  })
+  return (found as any)?.url || ''
 }
 
 export function paginate<T>(items: T[], page: number, pageSize: number): T[] {
