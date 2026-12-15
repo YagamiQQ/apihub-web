@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T17:11:36.595Z",
+  "generatedAt": "2026-12-15T17:26:27.356Z",
   "base": "http://127.0.0.1:3101",
   "metrics": [
     {
@@ -141,7 +141,7 @@
       },
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00025,
+      "cls": 0.00023,
       "bodyTextLength": 9862
     },
     {
@@ -283,7 +283,7 @@
       },
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00025,
+      "cls": 0.00023,
       "bodyTextLength": 9638
     },
     {
@@ -425,7 +425,7 @@
       },
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00023,
+      "cls": 0.00022,
       "bodyTextLength": 8313
     },
     {
@@ -567,7 +567,7 @@
       },
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00023,
+      "cls": 0.00021,
       "bodyTextLength": 8604
     },
     {
@@ -709,7 +709,7 @@
       },
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00022,
+      "cls": 0.00023,
       "bodyTextLength": 8396
     },
     {
@@ -851,7 +851,7 @@
       },
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00022,
+      "cls": 0.00023,
       "bodyTextLength": 9632
     },
     {
@@ -1845,7 +1845,7 @@
       },
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00008,
+      "cls": 0,
       "bodyTextLength": 9862
     },
     {
@@ -2129,7 +2129,7 @@
       },
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00008,
+      "cls": 0,
       "bodyTextLength": 8313
     },
     {
@@ -2413,7 +2413,7 @@
       },
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00008,
+      "cls": 0,
       "bodyTextLength": 8396
     },
     {
@@ -2567,6 +2567,6 @@
     "overflowStates": [],
     "exportRequests": 0,
     "exportControls": 0,
-    "maxCls": 0.00025
+    "maxCls": 0.00023
   }
 }

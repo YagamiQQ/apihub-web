@@ -232,9 +232,9 @@ const summary = computed(() => {
   margin: 0;
   min-width: 0;
   border: 1px solid var(--line);
-  border-top: 2px solid var(--brand);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-lg);
   background: var(--surface);
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
 
@@ -243,8 +243,8 @@ const summary = computed(() => {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 14px;
-  background: var(--bg-tint);
+  padding: 8px 12px;
+  background: var(--bg-subtle);
   border-bottom: 1px solid var(--line);
 }
 
@@ -274,7 +274,7 @@ const summary = computed(() => {
 
 .prg__stage {
   position: relative;
-  padding: 8px 10px 6px;
+  padding: 4px 8px 2px;
   background: var(--bg-tint);
 }
 
@@ -282,7 +282,7 @@ const summary = computed(() => {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 430px;
+  max-height: 360px;
 }
 
 .prg__svg:focus-visible {
@@ -402,10 +402,10 @@ const summary = computed(() => {
   flex-wrap: wrap;
   gap: 4px 16px;
   margin: 0;
-  padding: 9px 14px;
+  padding: 7px 12px;
   list-style: none;
   border-top: 1px solid var(--line);
-  background: var(--bg-subtle);
+  background: var(--surface);
 }
 
 .prg__legend li {

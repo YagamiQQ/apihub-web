@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:3101",
-  "generatedAt": "2026-12-15T17:10:07.775Z",
+  "generatedAt": "2026-12-15T17:27:28.214Z",
   "axe": [
     {
       "slug": "home",
@@ -248,7 +248,7 @@
       "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
       "bodyBg": "rgb(237, 241, 245)",
       "bodyColor": "rgb(31, 41, 55)",
-      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
       "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
       "fontsReady": "loaded",
       "fontChecks": {
@@ -262,7 +262,7 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 889,
+        "navTop": 584,
         "headerHeight": 64,
         "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
       },
@@ -280,7 +280,7 @@
       "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
       "bodyBg": "rgb(237, 241, 245)",
       "bodyColor": "rgb(31, 41, 55)",
-      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
       "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
       "fontsReady": "loaded",
       "fontChecks": {
@@ -294,7 +294,7 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 912,
+        "navTop": 609,
         "headerHeight": 64,
         "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
       },
@@ -312,7 +312,7 @@
       "h1Text": "ООО \"Новая Точка\"",
       "bodyBg": "rgb(237, 241, 245)",
       "bodyColor": "rgb(31, 41, 55)",
-      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
       "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
       "fontsReady": "loaded",
       "fontChecks": {
@@ -326,7 +326,7 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 930,
+        "navTop": 622,
         "headerHeight": 64,
         "verdictText": "Вердикт рискаНизкий риск · 72 Факторов риска: 1 · оценка LOWНизкийБухгалтерская отчётность в ГИР БО не найденаБухгалтерс"
       },
@@ -344,7 +344,205 @@
       "h1Text": "ООО \"Тихий Двор\"",
       "bodyBg": "rgb(237, 241, 245)",
       "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": "sticky",
+        "navTop": 654,
+        "headerHeight": 64,
+        "verdictText": "Вердикт рискаНедостаточно данных Факторов риска: 1 · оценка UNKNOWNНизкийИсточник БФО временно недоступен; данные о фина"
+      },
+      "graph": null
+    },
+    {
+      "slug": "report-relations",
+      "viewport": "1440",
+      "path": "/party/7721581040",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": true,
+      "pricing": null,
+      "report": {
+        "navPosition": "sticky",
+        "navTop": 584,
+        "headerHeight": 64,
+        "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
+      },
+      "graph": {
+        "nodes": 5,
+        "edges": 5,
+        "legend": 4,
+        "edgeAnimation": "none",
+        "pulseAnimation": "none"
+      }
+    },
+    {
+      "slug": "home",
+      "viewport": "768",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
       "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": true,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": null,
+      "graph": {
+        "nodes": 5,
+        "edges": 5,
+        "legend": 4,
+        "edgeAnimation": "none",
+        "pulseAnimation": "none"
+      }
+    },
+    {
+      "slug": "pricing",
+      "viewport": "768",
+      "path": "/pricing",
+      "title": "Тарифы на проверку контрагентов — ApiHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Тарифы",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": {
+        "tiers": 4,
+        "hasStrike": false,
+        "emailCompanyLinks": 0
+      },
+      "report": null,
+      "graph": null
+    },
+    {
+      "slug": "report-full",
+      "viewport": "768",
+      "path": "/party/7721581040",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": true,
+      "pricing": null,
+      "report": {
+        "navPosition": "sticky",
+        "navTop": 898,
+        "headerHeight": 64,
+        "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
+      },
+      "graph": null
+    },
+    {
+      "slug": "report-free",
+      "viewport": "768",
+      "path": "/party/7721581040",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": "sticky",
+        "navTop": 925,
+        "headerHeight": 64,
+        "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
+      },
+      "graph": null
+    },
+    {
+      "slug": "report-no-data",
+      "viewport": "768",
+      "path": "/party/7017100260",
+      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ООО \"Новая Точка\"",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
       "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
       "fontsReady": "loaded",
       "fontChecks": {
@@ -360,204 +558,6 @@
         "navPosition": "sticky",
         "navTop": 939,
         "headerHeight": 64,
-        "verdictText": "Вердикт рискаНедостаточно данных Факторов риска: 1 · оценка UNKNOWNНизкийИсточник БФО временно недоступен; данные о фина"
-      },
-      "graph": null
-    },
-    {
-      "slug": "report-relations",
-      "viewport": "1440",
-      "path": "/party/7721581040",
-      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
-      "scrollWidth": 1440,
-      "innerWidth": 1440,
-      "horizontalOverflow": false,
-      "h1Count": 1,
-      "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
-      "bodyBg": "rgb(237, 241, 245)",
-      "bodyColor": "rgb(31, 41, 55)",
-      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
-      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
-      "fontsReady": "loaded",
-      "fontChecks": {
-        "lora": true,
-        "plexSans": true,
-        "plexMono": true
-      },
-      "appFrameVisible": null,
-      "exportControls": [],
-      "paidDataInFree": true,
-      "pricing": null,
-      "report": {
-        "navPosition": "sticky",
-        "navTop": 889,
-        "headerHeight": 64,
-        "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
-      },
-      "graph": {
-        "nodes": 5,
-        "edges": 5,
-        "legend": 4,
-        "edgeAnimation": "none",
-        "pulseAnimation": "none"
-      }
-    },
-    {
-      "slug": "home",
-      "viewport": "768",
-      "path": "/",
-      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
-      "scrollWidth": 768,
-      "innerWidth": 768,
-      "horizontalOverflow": false,
-      "h1Count": 1,
-      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
-      "bodyBg": "rgb(237, 241, 245)",
-      "bodyColor": "rgb(31, 41, 55)",
-      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
-      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
-      "fontsReady": "loaded",
-      "fontChecks": {
-        "lora": true,
-        "plexSans": true,
-        "plexMono": true
-      },
-      "appFrameVisible": true,
-      "exportControls": [],
-      "paidDataInFree": false,
-      "pricing": null,
-      "report": null,
-      "graph": {
-        "nodes": 5,
-        "edges": 5,
-        "legend": 4,
-        "edgeAnimation": "none",
-        "pulseAnimation": "none"
-      }
-    },
-    {
-      "slug": "pricing",
-      "viewport": "768",
-      "path": "/pricing",
-      "title": "Тарифы на проверку контрагентов — ApiHub",
-      "scrollWidth": 768,
-      "innerWidth": 768,
-      "horizontalOverflow": false,
-      "h1Count": 1,
-      "h1Text": "Тарифы",
-      "bodyBg": "rgb(237, 241, 245)",
-      "bodyColor": "rgb(31, 41, 55)",
-      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
-      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
-      "fontsReady": "loaded",
-      "fontChecks": {
-        "lora": true,
-        "plexSans": true,
-        "plexMono": true
-      },
-      "appFrameVisible": null,
-      "exportControls": [],
-      "paidDataInFree": false,
-      "pricing": {
-        "tiers": 4,
-        "hasStrike": false,
-        "emailCompanyLinks": 0
-      },
-      "report": null,
-      "graph": null
-    },
-    {
-      "slug": "report-full",
-      "viewport": "768",
-      "path": "/party/7721581040",
-      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
-      "scrollWidth": 768,
-      "innerWidth": 768,
-      "horizontalOverflow": false,
-      "h1Count": 1,
-      "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
-      "bodyBg": "rgb(237, 241, 245)",
-      "bodyColor": "rgb(31, 41, 55)",
-      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
-      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
-      "fontsReady": "loaded",
-      "fontChecks": {
-        "lora": true,
-        "plexSans": true,
-        "plexMono": true
-      },
-      "appFrameVisible": null,
-      "exportControls": [],
-      "paidDataInFree": true,
-      "pricing": null,
-      "report": {
-        "navPosition": "sticky",
-        "navTop": 1106,
-        "headerHeight": 64,
-        "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
-      },
-      "graph": null
-    },
-    {
-      "slug": "report-free",
-      "viewport": "768",
-      "path": "/party/7721581040",
-      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
-      "scrollWidth": 768,
-      "innerWidth": 768,
-      "horizontalOverflow": false,
-      "h1Count": 1,
-      "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
-      "bodyBg": "rgb(237, 241, 245)",
-      "bodyColor": "rgb(31, 41, 55)",
-      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
-      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
-      "fontsReady": "loaded",
-      "fontChecks": {
-        "lora": true,
-        "plexSans": true,
-        "plexMono": true
-      },
-      "appFrameVisible": null,
-      "exportControls": [],
-      "paidDataInFree": false,
-      "pricing": null,
-      "report": {
-        "navPosition": "sticky",
-        "navTop": 1133,
-        "headerHeight": 64,
-        "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
-      },
-      "graph": null
-    },
-    {
-      "slug": "report-no-data",
-      "viewport": "768",
-      "path": "/party/7017100260",
-      "title": "ApiHub — проверка контрагентов по ИНН и ОГРН",
-      "scrollWidth": 768,
-      "innerWidth": 768,
-      "horizontalOverflow": false,
-      "h1Count": 1,
-      "h1Text": "ООО \"Новая Точка\"",
-      "bodyBg": "rgb(237, 241, 245)",
-      "bodyColor": "rgb(31, 41, 55)",
-      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
-      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
-      "fontsReady": "loaded",
-      "fontChecks": {
-        "lora": true,
-        "plexSans": true,
-        "plexMono": true
-      },
-      "appFrameVisible": null,
-      "exportControls": [],
-      "paidDataInFree": false,
-      "pricing": null,
-      "report": {
-        "navPosition": "sticky",
-        "navTop": 1151,
-        "headerHeight": 64,
         "verdictText": "Вердикт рискаНизкий риск · 72 Факторов риска: 1 · оценка LOWНизкийБухгалтерская отчётность в ГИР БО не найденаБухгалтерс"
       },
       "graph": null
@@ -574,7 +574,7 @@
       "h1Text": "ООО \"Тихий Двор\"",
       "bodyBg": "rgb(237, 241, 245)",
       "bodyColor": "rgb(31, 41, 55)",
-      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
       "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
       "fontsReady": "loaded",
       "fontChecks": {
@@ -588,7 +588,7 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 1188,
+        "navTop": 955,
         "headerHeight": 64,
         "verdictText": "Вердикт рискаНедостаточно данных Факторов риска: 1 · оценка UNKNOWNНизкийИсточник БФО временно недоступен; данные о фина"
       },
@@ -606,7 +606,7 @@
       "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
       "bodyBg": "rgb(237, 241, 245)",
       "bodyColor": "rgb(31, 41, 55)",
-      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
       "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
       "fontsReady": "loaded",
       "fontChecks": {
@@ -620,7 +620,7 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 1106,
+        "navTop": 898,
         "headerHeight": 64,
         "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
       },
@@ -708,7 +708,7 @@
       "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
       "bodyBg": "rgb(237, 241, 245)",
       "bodyColor": "rgb(31, 41, 55)",
-      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
       "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
       "fontsReady": "loaded",
       "fontChecks": {
@@ -722,7 +722,7 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 1607,
+        "navTop": 1321,
         "headerHeight": 64,
         "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
       },
@@ -740,7 +740,7 @@
       "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
       "bodyBg": "rgb(237, 241, 245)",
       "bodyColor": "rgb(31, 41, 55)",
-      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
       "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
       "fontsReady": "loaded",
       "fontChecks": {
@@ -754,7 +754,7 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 1636,
+        "navTop": 1360,
         "headerHeight": 64,
         "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
       },
@@ -772,7 +772,7 @@
       "h1Text": "ООО \"Новая Точка\"",
       "bodyBg": "rgb(237, 241, 245)",
       "bodyColor": "rgb(31, 41, 55)",
-      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
       "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
       "fontsReady": "loaded",
       "fontChecks": {
@@ -786,7 +786,7 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 1634,
+        "navTop": 1346,
         "headerHeight": 64,
         "verdictText": "Вердикт рискаНизкий риск · 72 Факторов риска: 1 · оценка LOWНизкийБухгалтерская отчётность в ГИР БО не найденаБухгалтерс"
       },
@@ -804,7 +804,7 @@
       "h1Text": "ООО \"Тихий Двор\"",
       "bodyBg": "rgb(237, 241, 245)",
       "bodyColor": "rgb(31, 41, 55)",
-      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
       "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
       "fontsReady": "loaded",
       "fontChecks": {
@@ -818,7 +818,7 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 1689,
+        "navTop": 1400,
         "headerHeight": 64,
         "verdictText": "Вердикт рискаНедостаточно данных Факторов риска: 1 · оценка UNKNOWNНизкийИсточник БФО временно недоступен; данные о фина"
       },
@@ -836,7 +836,7 @@
       "h1Text": "ООО \"ДЕЙТА КЬЮ\"",
       "bodyBg": "rgb(237, 241, 245)",
       "bodyColor": "rgb(31, 41, 55)",
-      "h1Font": "Lora, Georgia, \"Times New Roman\", serif",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
       "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
       "fontsReady": "loaded",
       "fontChecks": {
@@ -850,7 +850,7 @@
       "pricing": null,
       "report": {
         "navPosition": "sticky",
-        "navTop": 1607,
+        "navTop": 1321,
         "headerHeight": 64,
         "verdictText": "Вердикт рискаСредний риск · 68 Факторов риска: 1 · оценка MEDIUMСреднийВыявлен фактор риска по налоговым проверкамОткрыт"
       },
@@ -904,10 +904,10 @@
       "live": {
         "nodes": 5,
         "edges": 5,
-        "edgeAnimation": "prg-flow-a7bab138",
-        "pulseAnimation": "prg-pulse-a7bab138",
-        "nodeAnimation": "prg-bob-a7bab138",
-        "edgeDashOffset": "-2.34324px"
+        "edgeAnimation": "prg-flow-c8e18998",
+        "pulseAnimation": "prg-pulse-c8e18998",
+        "nodeAnimation": "prg-bob-c8e18998",
+        "edgeDashOffset": "-2.65546px"
       },
       "reduce": {
         "nodes": 5,
@@ -921,9 +921,9 @@
     "motionOk": true,
     "motionCheck": {
       "live": {
-        "title": "ls-rise-0c277577",
-        "appframe": "ls-frame-in-0c277577, ls-float-0c277577",
-        "bar": "ls-bar-grow-0c277577",
+        "title": "ls-rise-066bd5f6",
+        "appframe": "ls-frame-in-066bd5f6, ls-float-066bd5f6",
+        "bar": "ls-bar-grow-066bd5f6",
         "buttonTransition": "0.12s, 0.12s, 0.12s, 0.12s"
       },
       "reduce": {

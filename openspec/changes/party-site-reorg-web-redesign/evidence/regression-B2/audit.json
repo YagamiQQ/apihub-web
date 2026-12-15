@@ -1,11 +1,11 @@
 {
   "base": "http://127.0.0.1:3101",
-  "generatedAt": "2026-12-15T17:10:28.884Z",
+  "generatedAt": "2026-12-15T17:25:19.618Z",
   "axe": [
     {
       "state": "initial",
       "viewport": "1440",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/initial-1440.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/initial-1440.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -13,7 +13,7 @@
     {
       "state": "suggestions",
       "viewport": "1440",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/suggestions-1440.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/suggestions-1440.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -21,7 +21,7 @@
     {
       "state": "results",
       "viewport": "1440",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/results-1440.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/results-1440.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -29,7 +29,7 @@
     {
       "state": "invalid-inn",
       "viewport": "1440",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/invalid-inn-1440.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/invalid-inn-1440.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -37,7 +37,7 @@
     {
       "state": "not-found",
       "viewport": "1440",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/not-found-1440.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/not-found-1440.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -45,7 +45,7 @@
     {
       "state": "empty",
       "viewport": "1440",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/empty-1440.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/empty-1440.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -53,7 +53,7 @@
     {
       "state": "server-error-503",
       "viewport": "1440",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/server-error-503-1440.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/server-error-503-1440.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -61,7 +61,7 @@
     {
       "state": "server-400",
       "viewport": "1440",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/server-400-1440.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/server-400-1440.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -69,7 +69,7 @@
     {
       "state": "slow-loading",
       "viewport": "1440",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/slow-loading-1440.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/slow-loading-1440.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -77,7 +77,7 @@
     {
       "state": "initial",
       "viewport": "768",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/initial-768.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/initial-768.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -85,7 +85,7 @@
     {
       "state": "suggestions",
       "viewport": "768",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/suggestions-768.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/suggestions-768.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -93,7 +93,7 @@
     {
       "state": "results",
       "viewport": "768",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/results-768.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/results-768.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -101,7 +101,7 @@
     {
       "state": "invalid-inn",
       "viewport": "768",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/invalid-inn-768.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/invalid-inn-768.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -109,7 +109,7 @@
     {
       "state": "not-found",
       "viewport": "768",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/not-found-768.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/not-found-768.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -117,7 +117,7 @@
     {
       "state": "empty",
       "viewport": "768",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/empty-768.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/empty-768.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -125,7 +125,7 @@
     {
       "state": "server-error-503",
       "viewport": "768",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/server-error-503-768.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/server-error-503-768.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -133,7 +133,7 @@
     {
       "state": "server-400",
       "viewport": "768",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/server-400-768.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/server-400-768.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -141,7 +141,7 @@
     {
       "state": "slow-loading",
       "viewport": "768",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/slow-loading-768.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/slow-loading-768.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -149,7 +149,7 @@
     {
       "state": "initial",
       "viewport": "375",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/initial-375.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/initial-375.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -157,7 +157,7 @@
     {
       "state": "suggestions",
       "viewport": "375",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/suggestions-375.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/suggestions-375.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -165,7 +165,7 @@
     {
       "state": "results",
       "viewport": "375",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/results-375.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/results-375.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -173,7 +173,7 @@
     {
       "state": "invalid-inn",
       "viewport": "375",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/invalid-inn-375.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/invalid-inn-375.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -181,7 +181,7 @@
     {
       "state": "not-found",
       "viewport": "375",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/not-found-375.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/not-found-375.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -189,7 +189,7 @@
     {
       "state": "empty",
       "viewport": "375",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/empty-375.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/empty-375.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -197,7 +197,7 @@
     {
       "state": "server-error-503",
       "viewport": "375",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/server-error-503-375.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/server-error-503-375.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -205,7 +205,7 @@
     {
       "state": "server-400",
       "viewport": "375",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/server-400-375.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/server-400-375.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -213,7 +213,7 @@
     {
       "state": "slow-loading",
       "viewport": "375",
-      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/reg-B2/axe/slow-loading-375.json",
+      "file": "../../../../../private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/rp-B2/axe/slow-loading-375.json",
       "violations": 0,
       "seriousCritical": 0,
       "blocking": []
@@ -237,7 +237,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5909
+      "bodyTextLength": 5888
     },
     {
       "state": "suggestions",
@@ -256,7 +256,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 6312
+      "bodyTextLength": 6291
     },
     {
       "state": "results",
@@ -275,7 +275,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5704
+      "bodyTextLength": 5683
     },
     {
       "state": "invalid-inn",
@@ -294,7 +294,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5854
+      "bodyTextLength": 5833
     },
     {
       "state": "not-found",
@@ -313,7 +313,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5700
+      "bodyTextLength": 5679
     },
     {
       "state": "empty",
@@ -332,7 +332,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5684
+      "bodyTextLength": 5663
     },
     {
       "state": "server-error-503",
@@ -351,7 +351,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5705
+      "bodyTextLength": 5684
     },
     {
       "state": "server-400",
@@ -370,7 +370,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5693
+      "bodyTextLength": 5672
     },
     {
       "state": "slow-loading",
@@ -389,7 +389,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5591
+      "bodyTextLength": 5570
     },
     {
       "state": "initial",
@@ -408,7 +408,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5909
+      "bodyTextLength": 5888
     },
     {
       "state": "suggestions",
@@ -427,7 +427,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 6312
+      "bodyTextLength": 6291
     },
     {
       "state": "results",
@@ -446,7 +446,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5704
+      "bodyTextLength": 5683
     },
     {
       "state": "invalid-inn",
@@ -465,7 +465,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5854
+      "bodyTextLength": 5833
     },
     {
       "state": "not-found",
@@ -484,7 +484,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5700
+      "bodyTextLength": 5679
     },
     {
       "state": "empty",
@@ -503,7 +503,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5684
+      "bodyTextLength": 5663
     },
     {
       "state": "server-error-503",
@@ -522,7 +522,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5705
+      "bodyTextLength": 5684
     },
     {
       "state": "server-400",
@@ -541,7 +541,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5693
+      "bodyTextLength": 5672
     },
     {
       "state": "slow-loading",
@@ -560,7 +560,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5591
+      "bodyTextLength": 5570
     },
     {
       "state": "initial",
@@ -579,7 +579,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5909
+      "bodyTextLength": 5888
     },
     {
       "state": "suggestions",
@@ -598,7 +598,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 6312
+      "bodyTextLength": 6291
     },
     {
       "state": "results",
@@ -617,7 +617,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5704
+      "bodyTextLength": 5683
     },
     {
       "state": "invalid-inn",
@@ -636,7 +636,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5854
+      "bodyTextLength": 5833
     },
     {
       "state": "not-found",
@@ -655,7 +655,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5700
+      "bodyTextLength": 5679
     },
     {
       "state": "empty",
@@ -674,7 +674,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5684
+      "bodyTextLength": 5663
     },
     {
       "state": "server-error-503",
@@ -693,7 +693,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5705
+      "bodyTextLength": 5684
     },
     {
       "state": "server-400",
@@ -712,7 +712,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5693
+      "bodyTextLength": 5672
     },
     {
       "state": "slow-loading",
@@ -731,7 +731,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5591
+      "bodyTextLength": 5570
     }
   ],
   "e2e": [
