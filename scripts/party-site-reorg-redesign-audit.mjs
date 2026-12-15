@@ -300,6 +300,57 @@ try {
   await mctx.close()
   await context.close()
 
+  // ── Одна форма проверки: только на главной, старый URL ведёт к ней/в отчёт ──
+  const singleInput = {}
+  {
+    const c = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
+    const p = await c.newPage()
+    await p.goto(`${base}/`, { waitUntil: 'domcontentloaded' })
+    await p.waitForSelector('#ls-query')
+    await p.waitForFunction(() => !!document.querySelector('#__nuxt')?.__vue_app__, { timeout: 10000 }).catch(() => {})
+    singleInput.home = await p.evaluate(() => {
+      const nav = Array.from(document.querySelectorAll('header nav a'))
+        .find(a => /Проверка контрагента/.test(a.textContent || ''))
+      return {
+        inputs: document.querySelectorAll('input').length,
+        searchInputs: document.querySelectorAll('form[role="search"] input').length,
+        queryInputs: document.querySelectorAll('#ls-query, #pc-query, input[name="q"], input[type="search"]').length,
+        navHref: nav?.getAttribute('href') || null,
+        quickHref: document.querySelector('.hd__quick')?.getAttribute('href') || null,
+      }
+    })
+    await p.goto(`${base}/products/party-check`, { waitUntil: 'domcontentloaded' })
+    await p.waitForSelector('#ls-query')
+    await p.waitForFunction(() => !!document.querySelector('#__nuxt')?.__vue_app__, { timeout: 10000 }).catch(() => {})
+    await p.waitForTimeout(200)
+    singleInput.legacy = await p.evaluate(() => ({
+      pathname: location.pathname,
+      hash: location.hash,
+      inputs: document.querySelectorAll('input').length,
+      pcInputs: document.querySelectorAll('#pc-query').length,
+    }))
+    await p.goto(`${base}/products/party-check?inn=7017097811`, { waitUntil: 'domcontentloaded' })
+    await p.waitForURL('**/party/7017097811', { timeout: 10000 })
+    await p.waitForSelector('.pr-hero', { timeout: 15000 })
+    singleInput.legacyInn = {
+      pathname: new URL(p.url()).pathname,
+      inputs: await p.locator('input').count(),
+    }
+    await p.close()
+    await c.close()
+  }
+  const singleInputOk = singleInput.home.inputs === 1 &&
+    singleInput.home.searchInputs === 1 &&
+    singleInput.home.queryInputs === 1 &&
+    singleInput.home.navHref === '/#ls-title' &&
+    singleInput.home.quickHref === '/#ls-title' &&
+    singleInput.legacy.pathname === '/' &&
+    singleInput.legacy.hash === '#ls-title' &&
+    singleInput.legacy.inputs === 1 &&
+    singleInput.legacy.pcInputs === 0 &&
+    singleInput.legacyInn.pathname === '/party/7017097811' &&
+    singleInput.legacyInn.inputs === 0
+
   const serious = summary.axe.filter(a => a.seriousCritical > 0)
   const overflow = summary.metrics.filter(m => m.horizontalOverflow)
   const externalFonts = summary.externalFontRequests.length
@@ -430,6 +481,8 @@ try {
     pricingInfo,
     freeInfo,
     mobileDrawer,
+    singleInputOk,
+    singleInput,
   }
 } catch (error) {
   summary.error = error?.message || String(error)
@@ -445,13 +498,14 @@ const failed = summary.error ||
   c.axeSeriousCritical > 0 || (c.overflowStates && c.overflowStates.length) ||
   c.consoleErrors > 0 || c.externalFontRequests > 0 ||
   !c.tokensOk || !c.fontsOk || !c.fontFamiliesOk || !c.appFrameOk ||
-  !c.freeOk || !c.pricingOk || !c.drawerOk || !c.reportOk || !c.navLayoutOk || !c.graphOk || !c.motionOk || c.exportControls > 0
+  !c.freeOk || !c.pricingOk || !c.drawerOk || !c.reportOk || !c.navLayoutOk || !c.graphOk || !c.motionOk || !c.singleInputOk || c.exportControls > 0
 
 console.log(`Axe checks: ${c.axeChecks}, serious/critical: ${c.axeSeriousCritical}`)
 console.log(`Overflow: ${(c.overflowStates || []).join(', ') || 'none'}`)
 console.log(`Console errors: ${c.consoleErrors}, external font requests: ${c.externalFontRequests}`)
 console.log(`Tokens: ${c.tokensOk}, fonts: ${c.fontsOk}, font families: ${c.fontFamiliesOk}, app-frame: ${c.appFrameOk}`)
 console.log(`Free: ${c.freeOk}, pricing: ${c.pricingOk}, drawer: ${c.drawerOk}, report nav: ${c.reportOk}, nav layout: ${c.navLayoutOk}, graph: ${c.graphOk}, motion: ${c.motionOk}, export controls: ${c.exportControls}`)
+console.log(`Single input: ${c.singleInputOk} ${JSON.stringify(c.singleInput || {})}`)
 if (summary.error) console.log(`ERROR: ${summary.error}`)
 if (failed) {
   console.error('REDESIGN_AUDIT_FAILED')

@@ -504,7 +504,7 @@ const view = computed<ResultView | null>(() => {
         ]),
       ].filter((s): s is CardSection => s !== null),
       mapHref: null,
-      checkHref: d.inn ? `/products/party-check?inn=${encodeURIComponent(d.inn)}` : null,
+      checkHref: d.inn ? `/party/${encodeURIComponent(d.inn)}` : null,
     }
   }
 

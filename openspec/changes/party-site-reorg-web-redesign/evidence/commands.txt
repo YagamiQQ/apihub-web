@@ -60,3 +60,25 @@ WEB_BASE=http://127.0.0.1:3101 npm run verify:party-web-mock   # 25/25, 2915 ass
 npm run validate:party-fixtures                               # 43 checks
 # Регресс: B1 exit 0; B2 11/11 axe 27/0; B3 9/9 axe 15/0 CLS 0.00018; B4 8/8 axe 18/0 CLS 0.00018
 openspec validate party-site-reorg-web-redesign --strict      # valid
+
+## Очередь: одно поле проверки только на главной (task 10)
+GATEWAY_BASE=http://127.0.0.1:4010 API_BASE=http://127.0.0.1:4010 npm run build
+# -> Build complete!, exit 0
+PORT=4010 node scripts/party-mock.mjs
+PORT=3101 HOST=127.0.0.1 GATEWAY_BASE=http://127.0.0.1:4010 API_BASE=http://127.0.0.1:4010 node .output/server/index.mjs
+curl -sI http://127.0.0.1:3101/products/party-check
+# -> 302 Found, location: /#ls-title
+curl -sI 'http://127.0.0.1:3101/products/party-check?inn=7017097811'
+# -> 302 Found, location: /party/7017097811
+npm run validate:party-fixtures
+# -> OK: 43 checks passed
+WEB_BASE=http://127.0.0.1:3101 npm run verify:party-web-mock
+# -> OK: 25 scenario checks passed (2915 assertions)
+WEB_BASE=http://127.0.0.1:3101 OUT_DIR=/tmp/single-input-audit node scripts/party-site-reorg-redesign-audit.mjs
+# -> Axe checks: 35, serious/critical: 0; Overflow: none; Console errors: 0
+# -> Single input: true {"home":{"inputs":1,"searchInputs":1,"queryInputs":1,"navHref":"/#ls-title","quickHref":"/#ls-title"},"legacy":{"pathname":"/","hash":"#ls-title","inputs":1,"pcInputs":0},"legacyInn":{"pathname":"/party/7017097811","inputs":0}}
+# -> REDESIGN_AUDIT_OK
+WEB_BASE=http://127.0.0.1:3101 OUT_DIR=/tmp/single-input-B2 node scripts/party-reorg-b2-audit.mjs
+# -> E2E: 11/11 passed; Axe checks: 27, serious/critical: 0; Overflow: none
+openspec validate party-site-reorg-web-redesign --strict
+# -> Change 'party-site-reorg-web-redesign' is valid

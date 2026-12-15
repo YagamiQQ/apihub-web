@@ -170,3 +170,24 @@ nodeAnimation=prg-bob`; reduce — все `none`.
   за факты конкретной компании; в отчёте узлы строятся только из API.
 - Остальные публичные страницы получили новую палитру/типографику/шелл
   через токены; их собственная вёрстка отдельно не переписывалась.
+
+## Одно поле проверки только на главной (очередь, task 10)
+
+- **Единая форма:** поле ввода ИНН/ОГРН/названия осталось только в hero
+  главной `/` (`#ls-query`). Пункт меню «Проверка контрагента» (desktop,
+  drawer, футер, quick-link «Проверить», CTA на главной/тарифах/мониторинге)
+  ведёт на `/#ls-title`; дублирующий пункт «Проверить компанию» из
+  мобильного drawer убран.
+- **Старый URL:** `/products/party-check` заменён на SSR-редирект 302:
+  без параметров → `/#ls-title`; `?inn=`/`?ogrn=` → канонический
+  `/party/[id]` (прямые ссылки из мониторинга/find-party/suggestions тоже
+  обновлены на `/party/[id]`). Собственного input на старом URL нет.
+- **Проверка:** в `scripts/party-site-reorg-redesign-audit.mjs` добавлен
+  `singleInputOk`: на `/` ровно один `input` и одна `form[role=search]`,
+  `navHref/quickHref === '/#ls-title'`, старый URL после редиректа даёт
+  `/#ls-title` с одним полем и без `#pc-query`, `?inn=` уходит на
+  `/party/7017097811` без input.
+- **Результаты:** `npm run build` — Build complete; fixtures 43/43;
+  `verify:party-web-mock` 25/25 (2915 assertions); redesign audit — 35 axe
+  (0 serious/critical), overflow none, console 0, `singleInputOk: true`;
+  B2 — 11/11, axe 27/0, overflow none; `openspec validate --strict` — valid.

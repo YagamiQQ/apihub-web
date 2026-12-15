@@ -977,10 +977,10 @@ onBeforeUnmount(() => {
             Реквизиты и статус, риски с источниками, финансы и графики, суды, ФССП,
             банкротство, проверки, госзакупки, лицензии и связи — в одном отчёте.
           </p>
-          <NuxtLink to="/products/party-check" class="ls-text-link">
+          <a href="#ls-title" class="ls-text-link">
             Подробнее о проверке контрагента
             <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
-          </NuxtLink>
+          </a>
         </div>
     <!-- app-frame: реальный фрагмент отчёта по фикстуре 7017097811 -->
     <aside class="ls-appframe" aria-label="Пример отчёта: ООО «Северный Ветер»">
@@ -1062,10 +1062,10 @@ onBeforeUnmount(() => {
             и вердикта риска до судов, закупок, связей и истории. Детали
             фильтруются и разбиваются на страницы, а не вываливаются простынёй.
           </p>
-          <NuxtLink to="/products/party-check" class="ls-text-link">
+          <a href="#ls-title" class="ls-text-link">
             Подробнее о проверке контрагента
             <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
-          </NuxtLink>
+          </a>
         </div>
         <ol class="ls-index">
           <li v-for="(item, index) in [
@@ -1114,10 +1114,10 @@ onBeforeUnmount(() => {
             <li><span class="ls-graph__ico ls-graph__ico--brass" aria-hidden="true"><UIcon name="i-lucide-building" /></span>Дочерние и зависимые компании</li>
             <li><span class="ls-graph__ico ls-graph__ico--coral" aria-hidden="true"><UIcon name="i-lucide-link" /></span>Связи через общих лиц и директоров</li>
           </ul>
-          <NuxtLink to="/products/party-check" class="ls-text-link">
+          <a href="#ls-title" class="ls-text-link">
             Посмотреть пример отчёта
             <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
-          </NuxtLink>
+          </a>
         </div>
         <div class="ls-graph__visual">
           <PartyRelationsGraph
@@ -1198,7 +1198,7 @@ onBeforeUnmount(() => {
             <p class="ls-plan__price">0 ₽</p>
             <p class="ls-plan__note">без карты и регистрации</p>
             <p class="ls-plan__desc">Краткая карточка, МСП, базовые риски и реквизиты с провенансом.</p>
-            <NuxtLink to="/products/party-check" class="ls-plan__link">Проверить компанию</NuxtLink>
+            <a href="#ls-title" class="ls-plan__link">Проверить компанию</a>
           </article>
           <article class="ls-plan ls-plan--accent">
             <p class="ls-plan__label">PRO Start</p>
