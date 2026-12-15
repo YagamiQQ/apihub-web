@@ -4,13 +4,20 @@ const { openLogin, openSignup } = useAuthModal()
 const route = useRoute()
 
 const navItems = [
-  { label: 'Проверка контрагента', to: '/products/party-check', match: ['/products/party-check', '/products/find-party', '/party'] },
-  { label: 'Тарифы', to: '/pricing', match: ['/pricing'] },
-  { label: 'API/Документация', to: '/docs/find-party', match: ['/docs'] },
+  { label: 'Проверка контрагента', to: '/products/party-check', icon: 'i-lucide-shield-check', match: ['/products/party-check', '/products/find-party', '/party'] },
+  { label: 'Тарифы', to: '/pricing', icon: 'i-lucide-receipt-text', match: ['/pricing'] },
+  { label: 'API/Документация', to: '/docs/find-party', icon: 'i-lucide-book-open', match: ['/docs'] },
 ]
 
-function isActive(item: typeof navItems[number]) {
-  return item.match.some(prefix => route.path === prefix || route.path.startsWith(`${prefix}/`))
+const drawerItems = [
+  { ...navItems[0], num: '01' },
+  { ...navItems[1], num: '02' },
+  { ...navItems[2], num: '03' },
+  { label: 'Проверить компанию', to: '/#ls-title', icon: 'i-lucide-search', num: '04' },
+]
+
+function isActive(item: { match?: string[] }) {
+  return (item.match || []).some(prefix => route.path === prefix || route.path.startsWith(`${prefix}/`))
 }
 
 const menuOpen = ref(false)
@@ -76,7 +83,9 @@ onUnmounted(() => {
 <template>
   <header class="hd">
     <div class="container hd__inner">
-      <AppLogo />
+      <div class="hd__brand">
+        <AppLogo />
+      </div>
 
       <nav class="hd__nav" aria-label="Главное меню">
         <NuxtLink
@@ -87,11 +96,16 @@ onUnmounted(() => {
           :class="{ 'hd__link--active': isActive(item) }"
           :aria-current="isActive(item) ? 'page' : undefined"
         >
-          {{ item.label }}
+          <UIcon :name="item.icon" class="hd__link-icon" aria-hidden="true" />
+          <span>{{ item.label }}</span>
         </NuxtLink>
       </nav>
 
       <div class="hd__actions">
+        <NuxtLink to="/#ls-title" class="hd__quick">
+          <UIcon name="i-lucide-search" aria-hidden="true" />
+          <span>Проверить</span>
+        </NuxtLink>
         <template v-if="isAuth">
           <NuxtLink to="/account" class="hd__link hd__link--account">
             <span class="hd__account-label">Кабинет</span>
@@ -101,7 +115,7 @@ onUnmounted(() => {
           <button type="button" class="hd__btn hd__btn--outline" @click="logout">Выйти</button>
         </template>
         <template v-else>
-          <button type="button" class="hd__btn hd__btn--primary" @click="openLogin">Войти</button>
+          <button type="button" class="hd__btn hd__btn--login" @click="openLogin"><UIcon name="i-lucide-circle-user" aria-hidden="true" />Войти</button>
         </template>
       </div>
 
@@ -149,7 +163,7 @@ onUnmounted(() => {
           <p class="hd-drawer__eyebrow">Навигация</p>
           <nav class="hd-drawer__nav" aria-label="Мобильное меню">
             <NuxtLink
-              v-for="(item, index) in navItems"
+              v-for="item in drawerItems"
               :key="item.to"
               :to="item.to"
               class="hd-drawer__link"
@@ -157,7 +171,8 @@ onUnmounted(() => {
               :aria-current="isActive(item) ? 'page' : undefined"
               @click="closeMenu(false)"
             >
-              <span class="hd-drawer__num" aria-hidden="true">0{{ index + 1 }}</span>
+              <span class="hd-drawer__num" aria-hidden="true">{{ item.num }}</span>
+              <UIcon :name="item.icon" class="hd-drawer__icon" aria-hidden="true" />
               <span>{{ item.label }}</span>
             </NuxtLink>
             <NuxtLink
@@ -207,8 +222,8 @@ onUnmounted(() => {
   z-index: 100;
   height: var(--header-h);
   background: var(--surface);
-  border-top: 3px solid var(--brand);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid #E7EAF0;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
   box-sizing: border-box;
 }
 
@@ -219,11 +234,19 @@ onUnmounted(() => {
   gap: 24px;
 }
 
+.hd__brand {
+  display: inline-flex;
+  align-items: center;
+  padding-right: 18px;
+  border-right: 1px solid var(--line);
+  height: 28px;
+}
+
 .hd__nav {
   display: flex;
   align-items: stretch;
-  gap: 4px;
-  margin-right: auto;
+  gap: 2px;
+  margin-left: auto;
   height: 100%;
 }
 
@@ -231,11 +254,11 @@ onUnmounted(() => {
   position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
-  padding: 0 12px;
-  color: var(--text-soft);
-  font-size: 14px;
-  font-weight: 500;
+  min-height: 38px;
+  padding: 0 11px;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 400;
   line-height: 1.3;
   text-decoration: none;
   transition: color var(--dur-fast) ease;
@@ -255,7 +278,18 @@ onUnmounted(() => {
 .hd__link:not(.hd__link--active):hover::after { transform: scaleX(1); }
 
 .hd__link:hover {
-  color: var(--text);
+  color: var(--brand);
+}
+.hd__link-icon {
+  width: 15px;
+  height: 15px;
+  margin-right: 6px;
+  color: var(--text-mute);
+  transition: color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
+}
+.hd__link:hover .hd__link-icon, .hd__link--active .hd__link-icon {
+  color: currentColor;
+  transform: translateY(-1px);
 }
 
 .hd__link--active {
@@ -318,6 +352,27 @@ onUnmounted(() => {
   gap: 8px;
   flex-shrink: 0;
 }
+.hd__quick {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 400;
+  text-decoration: none;
+  transition: color var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+.hd__quick:hover {
+  background: var(--brand-bg);
+  color: var(--brand);
+}
+.hd__quick .iconify, .hd__quick :deep(svg) { width: 16px; height: 16px; color: var(--brand); }
+.hd-drawer__icon { width: 17px; height: 17px; color: var(--brand); flex: none; }
 
 .hd__btn {
   display: inline-flex;
@@ -357,6 +412,24 @@ onUnmounted(() => {
   border-color: var(--line-strong);
   color: var(--text);
 }
+.hd__btn--login {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: color var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+.hd__btn--login:hover { background: var(--brand-bg); color: var(--brand); }
+.hd__btn--login .iconify, .hd__btn--login :deep(svg) { width: 17px; height: 17px; color: var(--text); }
+.hd__btn--login:hover .iconify, .hd__btn--login:hover :deep(svg) { color: var(--brand); }
 
 .hd__btn--outline:hover {
   background: var(--surface);
@@ -391,6 +464,9 @@ onUnmounted(() => {
 .hd__burger-icon--open > span:nth-child(2) { opacity: 0; }
 .hd__burger-icon--open > span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
 
+@media (max-width: 1100px) {
+  .hd__quick span { display: none; }
+}
 @media (max-width: 960px) {
   .hd__nav,
   .hd__actions {
@@ -485,7 +561,7 @@ onUnmounted(() => {
 
 .hd-drawer__link {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
   min-height: 56px;
   padding: 14px 0;

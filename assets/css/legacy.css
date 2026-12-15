@@ -23,6 +23,7 @@
 
   /* Surface — cool light paper */
   --bg:            #EDF1F5;
+  --bg-page:       #F9F9F9;
   --bg-subtle:     #F5F8FB;
   --bg-muted:      #DEE5EE;
   --surface:       #FFFFFF;
@@ -127,7 +128,7 @@
   --focus-offset: 2px;
 
   /* Layout */
-  --header-h: 64px;
+  --header-h: 56px;
   --container-max: 1240px;
 
   /* Typography scale */

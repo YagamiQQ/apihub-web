@@ -92,7 +92,7 @@ async function collectMetrics(page, slug, vpName) {
     const cs = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el) : null }
     const body = cs('body')
     const h1 = cs('h1')
-    const mono = cs('.pr-idents dd, .ls-appframe__id, .ls-eyebrow, .pricing-kicker')
+    const mono = cs('.pr-idents dd, .ls-appframe__id, .pricing-kicker')
     const exportControls = Array.from(document.querySelectorAll('button, a'))
       .map(el => (el.textContent || '').replace(/\s+/g, ' ').trim())
       .filter(text => /экспорт|скачать|печать|pdf/i.test(text))
@@ -291,7 +291,7 @@ try {
   const tokensOk = summary.metrics.every(m => m.bodyBg === 'rgb(237, 241, 245)' && m.bodyColor === 'rgb(31, 41, 55)')
   const fontsOk = summary.metrics.every(m => m.fontChecks.lora && m.fontChecks.plexSans && m.fontChecks.plexMono)
   const fontFamiliesOk = summary.metrics.every(m =>
-    (m.slug.startsWith('report-') ? /IBM Plex Sans/i.test(m.h1Font || '') : /Lora/i.test(m.h1Font || '')) &&
+    /IBM Plex Sans/i.test(m.h1Font || '') &&
     /IBM Plex Mono/i.test(m.monoFont || ''))
   const freeOk = !freeInfo.paidLeak && freeInfo.proStatuses >= 10 && freeInfo.previews >= 10 && freeInfo.charts === 0
   const pricingOk = pricingInfo.tiers === 4 && pricingInfo.oldStrike === 0 &&

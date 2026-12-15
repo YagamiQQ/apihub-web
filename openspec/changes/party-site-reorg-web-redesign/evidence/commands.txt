@@ -35,3 +35,17 @@ openspec validate party-site-reorg-web-redesign --strict
 # -> Change 'party-site-reorg-web-redesign' is valid
 grep -rnE "#[0-9a-fA-F]{3,8}\b" pages components layouts utils
 # -> совпадений нет
+
+## Финальная итерация «главная и шапка как у Rusprofile»
+# Playwright: https://www.rusprofile.ru/ -> reference/rusprofile-home-1440.png, reference/rusprofile-home-info.json
+# Скачаны локальные деловые изображения: public/img/rusprofile-like/{hero-left,hero-right}.png
+GATEWAY_BASE=http://127.0.0.1:4010 API_BASE=http://127.0.0.1:4010 npm run build
+# -> Build complete, exit 0
+WEB_BASE=http://127.0.0.1:3101 OUT_DIR=openspec/changes/party-site-reorg-web-redesign/evidence node scripts/party-site-reorg-redesign-audit.mjs
+# -> Axe checks: 21, serious/critical: 0; Overflow: none; Console errors: 0; external fonts: 0
+# -> Tokens/fonts/families/app-frame/free/pricing/drawer/report nav/graph/motion: true; export: 0
+# -> REDESIGN_AUDIT_OK
+WEB_BASE=http://127.0.0.1:3101 npm run verify:party-web-mock   # -> 25/25, 2915 assertions
+npm run validate:party-fixtures                               # -> 43 checks
+# Регресс: B1 axe 0/drawer ok; B2 11/11 axe 27/0; B3 9/9 axe 15/0 CLS 0.00018; B4 8/8 axe 18/0 CLS 0.00018
+openspec validate party-site-reorg-web-redesign --strict      # -> valid

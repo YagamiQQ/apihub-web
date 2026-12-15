@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T17:47:32.325Z",
+  "generatedAt": "2026-12-15T18:17:35.127Z",
   "base": "http://127.0.0.1:3101",
   "metrics": [
     {
@@ -141,8 +141,8 @@
       },
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00023,
-      "bodyTextLength": 9901
+      "cls": 0.00018,
+      "bodyTextLength": 9925
     },
     {
       "state": "loss-finance",
@@ -283,8 +283,8 @@
       },
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00023,
-      "bodyTextLength": 9658
+      "cls": 0.00018,
+      "bodyTextLength": 9682
     },
     {
       "state": "free-locked",
@@ -425,8 +425,8 @@
       },
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00023,
-      "bodyTextLength": 8072
+      "cls": 0.00017,
+      "bodyTextLength": 8096
     },
     {
       "state": "source-unavailable",
@@ -567,8 +567,8 @@
       },
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00023,
-      "bodyTextLength": 8699
+      "cls": 0.00017,
+      "bodyTextLength": 8723
     },
     {
       "state": "no-data",
@@ -709,8 +709,8 @@
       },
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00023,
-      "bodyTextLength": 8493
+      "cls": 0.00018,
+      "bodyTextLength": 8517
     },
     {
       "state": "high-risk",
@@ -851,8 +851,8 @@
       },
       "exportControls": [],
       "exportRequests": 0,
-      "cls": 0.00023,
-      "bodyTextLength": 9681
+      "cls": 0.00018,
+      "bodyTextLength": 9705
     },
     {
       "state": "full-pro",
@@ -994,7 +994,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 9901
+      "bodyTextLength": 9925
     },
     {
       "state": "loss-finance",
@@ -1136,7 +1136,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 9658
+      "bodyTextLength": 9682
     },
     {
       "state": "free-locked",
@@ -1278,7 +1278,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 8072
+      "bodyTextLength": 8096
     },
     {
       "state": "source-unavailable",
@@ -1420,7 +1420,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 8699
+      "bodyTextLength": 8723
     },
     {
       "state": "no-data",
@@ -1562,7 +1562,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 8493
+      "bodyTextLength": 8517
     },
     {
       "state": "high-risk",
@@ -1704,7 +1704,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 9681
+      "bodyTextLength": 9705
     },
     {
       "state": "full-pro",
@@ -1846,7 +1846,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 9901
+      "bodyTextLength": 9925
     },
     {
       "state": "loss-finance",
@@ -1988,7 +1988,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 9658
+      "bodyTextLength": 9682
     },
     {
       "state": "free-locked",
@@ -2130,7 +2130,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 8072
+      "bodyTextLength": 8096
     },
     {
       "state": "source-unavailable",
@@ -2272,7 +2272,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 8699
+      "bodyTextLength": 8723
     },
     {
       "state": "no-data",
@@ -2414,7 +2414,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 8493
+      "bodyTextLength": 8517
     },
     {
       "state": "high-risk",
@@ -2556,7 +2556,7 @@
       "exportControls": [],
       "exportRequests": 0,
       "cls": 0,
-      "bodyTextLength": 9681
+      "bodyTextLength": 9705
     }
   ],
   "checks": {
@@ -2567,6 +2567,6 @@
     "overflowStates": [],
     "exportRequests": 0,
     "exportControls": 0,
-    "maxCls": 0.00023
+    "maxCls": 0.00018
   }
 }

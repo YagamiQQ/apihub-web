@@ -692,344 +692,366 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="ls">
-    <!-- 1. Hero: живой поиск + app-frame реального отчёта -->
+    <!-- 1. Hero как у Rusprofile: деловой фон, заголовок, форма проверки, иконки -->
     <section class="ls-hero" aria-labelledby="ls-title">
-      <div class="container ls-hero__grid">
-        <div class="ls-hero__copy">
-          <p class="ls-eyebrow"><span class="ls-eyebrow__rule" aria-hidden="true" />Реестровое досье</p>
-          <h1 id="ls-title" class="ls-title">Проверка контрагента по ИНН, ОГРН или названию</h1>
+      <img class="ls-hero__decor ls-hero__decor--left" src="/img/rusprofile-like/hero-left.png" alt="" aria-hidden="true" />
+      <img class="ls-hero__decor ls-hero__decor--right" src="/img/rusprofile-like/hero-right.png" alt="" aria-hidden="true" />
+      <div class="container ls-hero__inner">
+        <p class="ls-eyebrow"><UIcon name="i-lucide-shield-check" aria-hidden="true" />Проверка контрагентов</p>
+        <h1 id="ls-title" class="ls-title">Проверка контрагента по ИНН, ОГРН или названию</h1>
+        <div class="ls-hero__intro">
           <p class="ls-lead">
-            Только компании (ЮЛ): реквизиты ЕГРЮЛ, риски, финансы, суды и проверки —
-            с источником и датой у каждого факта. Базовые сведения доступны бесплатно.
+            Помогаем быстро оценить надёжность контрагента: реквизиты ЕГРЮЛ,
+            риски, финансы, суды и проверки — с источником и датой у каждого факта.
           </p>
+          <p class="ls-lead ls-lead--muted">
+            Только официальные реестры и открытые данные. Базовые сведения
+            доступны бесплатно, без регистрации.
+          </p>
+        </div>
 
-          <form ref="formRef" class="ls-form" role="search" novalidate @submit.prevent="submit">
-            <label class="ls-label" for="ls-query">ИНН, ОГРН или название компании</label>
-            <div class="ls-row">
-              <div class="ls-field">
-                <UIcon name="i-lucide-search" class="ls-field__icon" aria-hidden="true" />
-                <input
-                  id="ls-query"
-                  ref="inputRef"
-                  :value="query"
-                  class="ls-input"
-                  type="text"
-                  name="q"
-                  autocomplete="off"
-                  autocapitalize="off"
-                  spellcheck="false"
-                  maxlength="100"
-                  placeholder="Например, 7017097811 или «Агро»"
-                  role="combobox"
-                  aria-autocomplete="list"
-                  aria-haspopup="listbox"
-                  aria-controls="ls-suggestions"
-                  :aria-expanded="suggestionsOpen && !suggestionsLoading"
-                  :aria-activedescendant="activeOptionId"
-                  :aria-invalid="fieldError ? 'true' : undefined"
-                  :aria-describedby="describedBy"
-                  :disabled="false"
-                  @input="onInput"
-                  @keydown="onInputKeydown"
-                  @focus="onInputFocus"
-                  @blur="onInputBlur"
-                />
-                <span v-if="suggestionsLoading" class="ls-spinner" aria-hidden="true"></span>
-                <button
-                  v-else-if="query"
-                  type="button"
-                  class="ls-clear"
-                  aria-label="Очистить запрос"
-                  @mousedown.prevent
-                  @click="clearQuery"
-                >
-                  <UIcon name="i-lucide-x" aria-hidden="true" />
-                </button>
-
-                <div
-                  v-show="suggestionsOpen && !suggestionsLoading"
-                  id="ls-suggestions"
-                  class="ls-suggest"
-                >
-                  <ul
-                    v-if="suggestionsOpen && !suggestionsLoading && suggestions.length"
-                    class="ls-suggest__list"
-                    role="listbox"
-                    aria-label="Найденные компании"
-                  >
-                    <li
-                      v-for="(item, index) in suggestions"
-                      :id="`ls-opt-${index}`"
-                      :key="`${item.inn}-${index}`"
-                      class="ls-suggest__item"
-                      :class="{ 'ls-suggest__item--active': activeIndex === index }"
-                      role="option"
-                      :aria-selected="activeIndex === index"
-                      @mousedown.prevent
-                      @click="selectSuggestion(item)"
-                      @mouseenter="activeIndex = index"
-                    >
-                      <span class="ls-suggest__name">{{ item.name }}</span>
-                      <span class="ls-suggest__meta">
-                        <span>ИНН {{ item.inn }}</span>
-                        <template v-if="item.ogrn"><span>ОГРН {{ item.ogrn }}</span></template>
-                        <template v-if="item.region"><span>{{ item.region }}</span></template>
-                      </span>
-                    </li>
-                  </ul>
-                  <p
-                    v-else-if="suggestionsOpen && !suggestionsLoading"
-                    class="ls-suggest__note"
-                    role="status"
-                  >
-                    {{ suggestionsError || 'Ничего не найдено — уточните запрос или введите ИНН/ОГРН.' }}
-                  </p>
-                </div>
-              </div>
-
-              <button type="submit" class="ls-btn ls-btn--primary ls-submit" :disabled="isSubmitting">
-                <span v-if="isSubmitting" class="ls-btn__spinner" aria-hidden="true"></span>
-                {{ isSubmitting ? 'Ищем…' : 'Проверить' }}
+        <form ref="formRef" class="ls-form" role="search" novalidate @submit.prevent="submit">
+          <label class="ls-label visually-hidden" for="ls-query">ИНН, ОГРН или название компании</label>
+          <div class="ls-row">
+            <div class="ls-field">
+              <UIcon name="i-lucide-search" class="ls-field__icon" aria-hidden="true" />
+              <input
+                id="ls-query"
+                ref="inputRef"
+                :value="query"
+                class="ls-input"
+                type="text"
+                name="q"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                maxlength="100"
+                placeholder="Название компании, ИНН или ОГРН"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-haspopup="listbox"
+                aria-controls="ls-suggestions"
+                :aria-expanded="suggestionsOpen && !suggestionsLoading"
+                :aria-activedescendant="activeOptionId"
+                :aria-invalid="fieldError ? 'true' : undefined"
+                :aria-describedby="describedBy"
+                :disabled="false"
+                @input="onInput"
+                @keydown="onInputKeydown"
+                @focus="onInputFocus"
+                @blur="onInputBlur"
+              />
+              <span v-if="suggestionsLoading" class="ls-spinner" aria-hidden="true"></span>
+              <button
+                v-else-if="query"
+                type="button"
+                class="ls-clear"
+                aria-label="Очистить запрос"
+                @mousedown.prevent
+                @click="clearQuery"
+              >
+                <UIcon name="i-lucide-x" aria-hidden="true" />
               </button>
+
+              <div
+                v-show="suggestionsOpen && !suggestionsLoading"
+                id="ls-suggestions"
+                class="ls-suggest"
+              >
+                <ul
+                  v-if="suggestionsOpen && !suggestionsLoading && suggestions.length"
+                  class="ls-suggest__list"
+                  role="listbox"
+                  aria-label="Найденные компании"
+                >
+                  <li
+                    v-for="(item, index) in suggestions"
+                    :id="`ls-opt-${index}`"
+                    :key="`${item.inn}-${index}`"
+                    class="ls-suggest__item"
+                    :class="{ 'ls-suggest__item--active': activeIndex === index }"
+                    role="option"
+                    :aria-selected="activeIndex === index"
+                    @mousedown.prevent
+                    @click="selectSuggestion(item)"
+                    @mouseenter="activeIndex = index"
+                  >
+                    <span class="ls-suggest__name">{{ item.name }}</span>
+                    <span class="ls-suggest__meta">
+                      <span>ИНН {{ item.inn }}</span>
+                      <template v-if="item.ogrn"><span>ОГРН {{ item.ogrn }}</span></template>
+                      <template v-if="item.region"><span>{{ item.region }}</span></template>
+                    </span>
+                  </li>
+                </ul>
+                <p
+                  v-else-if="suggestionsOpen && !suggestionsLoading"
+                  class="ls-suggest__note"
+                  role="status"
+                >
+                  {{ suggestionsError || 'Ничего не найдено — уточните запрос или введите ИНН/ОГРН.' }}
+                </p>
+              </div>
             </div>
 
-            <p v-if="fieldError" id="ls-field-error" class="ls-field-error" role="alert">
-              <UIcon name="i-lucide-circle-alert" aria-hidden="true" />
-              {{ fieldError }}
-            </p>
-            <p v-else id="ls-hint" class="ls-hint">
-              ИНН компании — 10 цифр, ОГРН — 13 цифр. Для поиска по названию начните
-              вводить — покажем подсказки из реестра.
-            </p>
-          </form>
-
-          <div class="ls-examples" aria-label="Примеры запросов">
-            <span class="ls-examples__label">Примеры:</span>
-            <button
-              v-for="example in EXAMPLES"
-              :key="example.query"
-              type="button"
-              class="ls-example"
-              :title="example.hint"
-              @click="applyExample(example)"
-            >
-              {{ example.label }}
+            <button type="submit" class="ls-btn ls-btn--primary ls-submit" :disabled="isSubmitting">
+              <span v-if="isSubmitting" class="ls-btn__spinner" aria-hidden="true"></span>
+              <UIcon v-else name="i-lucide-search" aria-hidden="true" />
+              {{ isSubmitting ? 'Ищем…' : 'Проверить' }}
             </button>
           </div>
 
-          <dl class="ls-hero__facts">
-            <div>
-              <dt>Источники</dt>
-              <dd>Только официальные реестры</dd>
+          <p v-if="fieldError" id="ls-field-error" class="ls-field-error" role="alert">
+            <UIcon name="i-lucide-circle-alert" aria-hidden="true" />
+            {{ fieldError }}
+          </p>
+          <p v-else id="ls-hint" class="ls-hint">
+            ИНН компании — 10 цифр, ОГРН — 13 цифр. Для поиска по названию начните
+            вводить — покажем подсказки из реестра.
+          </p>
+        </form>
+
+        <div class="ls-examples" aria-label="Примеры запросов">
+          <span class="ls-examples__label">Примеры:</span>
+          <button
+            v-for="example in EXAMPLES"
+            :key="example.query"
+            type="button"
+            class="ls-example"
+            :title="example.hint"
+            @click="applyExample(example)"
+          >
+            <UIcon name="i-lucide-building-2" aria-hidden="true" />
+            {{ example.label }}
+          </button>
+        </div>
+
+        <ul class="ls-features" aria-label="Что входит в проверку">
+          <li><span class="ls-features__ico" aria-hidden="true"><UIcon name="i-lucide-shield-check" /></span><span>Оценка рисков</span></li>
+          <li><span class="ls-features__ico" aria-hidden="true"><UIcon name="i-lucide-building-2" /></span><span>Реквизиты ЕГРЮЛ</span></li>
+          <li><span class="ls-features__ico" aria-hidden="true"><UIcon name="i-lucide-chart-column" /></span><span>Финансы и налоги</span></li>
+          <li><span class="ls-features__ico" aria-hidden="true"><UIcon name="i-lucide-gavel" /></span><span>Суды и ФССП</span></li>
+          <li><span class="ls-features__ico" aria-hidden="true"><UIcon name="i-lucide-file-signature" /></span><span>Госзакупки и РНП</span></li>
+          <li><span class="ls-features__ico" aria-hidden="true"><UIcon name="i-lucide-network" /></span><span>Связи и граф</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Результаты поиска / недавние проверки -->
+    <section class="ls-search-panel" aria-label="Результаты проверки">
+      <div class="container ls-layout">
+      <section class="ls-result" aria-label="Результаты проверки" :aria-busy="isSubmitting">
+        <p class="visually-hidden" role="status" aria-live="polite">
+          <template v-if="resultState === 'loading'">Ищем компанию…</template>
+          <template v-else-if="resultState === 'results'">Найдено компаний: {{ resultTotal }}</template>
+          <template v-else-if="resultState === 'not-found'">Компания не найдена</template>
+          <template v-else-if="resultState === 'empty'">Ничего не найдено</template>
+          <template v-else-if="resultState === 'error' || resultState === 'degraded'">
+            {{ submitError?.title || 'Ошибка поиска' }}
+          </template>
+        </p>
+
+        <div v-if="resultState === 'loading'" class="ls-state ls-loading">
+          <LoadingSkeleton variant="card" :rows="4" label="Ищем компанию…" />
+          <p class="ls-loading__text" role="status" aria-live="polite">
+            {{ slowHint
+              ? 'Запрос занимает больше времени, чем обычно. Продолжаем искать…'
+              : 'Ищем компанию по официальным реестрам…' }}
+          </p>
+        </div>
+
+        <ErrorState
+          v-else-if="resultState === 'error' || resultState === 'degraded'"
+          :title="submitError?.title || 'Не удалось выполнить поиск'"
+          :message="submitError?.message || 'Попробуйте повторить запрос.'"
+          :hint="submitError?.hint || ''"
+          retry-label="Повторить"
+          :show-retry="true"
+          @retry="retry"
+        />
+
+        <EmptyState
+          v-else-if="resultState === 'not-found'"
+          title="Компания не найдена"
+          :description="`По запросу «${notFoundQuery}» компания не найдена в официальных реестрах. Проверьте ИНН/ОГРН или уточните название.`"
+          icon="i-lucide-building-2"
+        >
+          <button type="button" class="ls-btn ls-btn--secondary" @click="editQuery">Изменить запрос</button>
+          <button type="button" class="ls-btn ls-btn--ghost" @click="retry">Повторить</button>
+        </EmptyState>
+
+        <EmptyState
+          v-else-if="resultState === 'empty'"
+          title="Ничего не найдено"
+          :description="`По запросу «${emptyQuery}» компании не найдены. Уточните название или введите ИНН/ОГРН.`"
+          icon="i-lucide-search"
+        >
+          <button type="button" class="ls-btn ls-btn--secondary" @click="editQuery">Изменить запрос</button>
+          <button type="button" class="ls-btn ls-btn--ghost" @click="retry">Повторить</button>
+        </EmptyState>
+
+        <div v-else-if="resultState === 'results'" class="ls-results">
+          <div class="ls-results__head">
+            <h2 class="ls-results__title">Результаты поиска</h2>
+            <p class="ls-results__count">Найдено компаний: {{ resultTotal }}</p>
+          </div>
+          <ul class="ls-results__list">
+            <li v-for="item in results" :key="item.inn">
+              <NuxtLink :to="reportPath(item)" class="ls-card" @click="rememberRecent(item)">
+                <span class="ls-card__top">
+                  <span class="ls-card__name">{{ item.name }}</span>
+                  <StatusBadge :label="statusLabel(item.status)" :tone="statusTone(item.status)" />
+                </span>
+                <span class="ls-card__meta">
+                  <span>ИНН {{ item.inn }}</span>
+                  <template v-if="item.ogrn"><span>ОГРН {{ item.ogrn }}</span></template>
+                  <template v-if="item.region"><span>{{ item.region }}</span></template>
+                  <template v-if="item.okved"><span>ОКВЭД {{ item.okved }}</span></template>
+                </span>
+                <span class="ls-card__badges">
+                  <span class="ls-chip" :class="{ 'ls-chip--muted': !item.is_msp }">
+                    {{ item.is_msp ? 'В реестре МСП' : 'Не входит в МСП' }}
+                  </span>
+                  <SourceBadge v-if="item.source" :source="sourceLabel(item.source)" />
+                </span>
+                <span class="ls-card__go">
+                  Открыть отчёт
+                  <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
+                </span>
+              </NuxtLink>
+            </li>
+          </ul>
+        </div>
+
+        <div v-else class="ls-idle">
+          <h2 class="ls-idle__title">Что показывает проверка</h2>
+          <dl class="ls-idle__grid">
+            <div class="ls-idle__item">
+              <dt><span aria-hidden="true">01</span> Реквизиты и статус</dt>
+              <dd>ЕГРЮЛ/ЕГРИП, ИНН, ОГРН, КПП, ОКВЭД, адрес, руководитель и учредители.</dd>
             </div>
-            <div>
-              <dt>Провенанс</dt>
-              <dd>Источник и дата у каждого факта</dd>
+            <div class="ls-idle__item">
+              <dt><span aria-hidden="true">02</span> Финансы и налоги</dt>
+              <dd>Бухгалтерская отчётность по годам, налоги, численность и задолженность.</dd>
             </div>
-            <div>
-              <dt>Формат</dt>
-              <dd>Отчёт и JSON API без SDK</dd>
+            <div class="ls-idle__item">
+              <dt><span aria-hidden="true">03</span> Риски и надёжность</dt>
+              <dd>Машинные факторы риска с severity, источником и evidence — без ИИ-оценок.</dd>
+            </div>
+            <div class="ls-idle__item">
+              <dt><span aria-hidden="true">04</span> Суды и реестры</dt>
+              <dd>Арбитраж, ФССП, банкротство, проверки, госзакупки, РНП и лицензии.</dd>
             </div>
           </dl>
         </div>
+      </section>
 
-        <!-- app-frame: реальный фрагмент отчёта по фикстуре 7017097811 -->
-        <aside class="ls-appframe" aria-label="Пример отчёта: ООО «Северный Ветер»">
-          <div class="ls-appframe__bar">
-            <span class="ls-appframe__path">
-              <UIcon name="i-lucide-file-text" aria-hidden="true" />
-              Досье компании
-            </span>
-            <span class="ls-appframe__id">ИНН 7017097811</span>
+      <aside v-if="recent.length" class="ls-side" aria-labelledby="ls-recent-title">
+        <div class="ls-recent">
+          <div class="ls-recent__head">
+            <h2 id="ls-recent-title" class="ls-recent__title">Недавние проверки</h2>
+            <button type="button" class="ls-link-btn" @click="clearRecent">Очистить</button>
           </div>
-          <div class="ls-appframe__body">
-            <div class="ls-appframe__head">
-              <div>
-                <p class="ls-appframe__kicker">Сводка · ЕГРЮЛ</p>
-                <p class="ls-appframe__name">ООО «Северный Ветер»</p>
-                <p class="ls-appframe__meta">Томская область · ОГРН 1187017000001</p>
-              </div>
-              <div class="ls-appframe__badges">
-                <StatusBadge label="Действующая" tone="ok" />
-                <RiskBadge level="low" label="Низкий риск" :score="78" />
-              </div>
-            </div>
-
-            <div class="ls-appframe__verdict">
-              <span class="ls-appframe__verdict-label">Вердикт риска</span>
-              <span class="ls-appframe__verdict-value">Рисков не выявлено</span>
-              <span class="ls-appframe__verdict-meta">Правил: 2026.12 · 15 источников · 15.12.2026</span>
-            </div>
-
-            <dl class="ls-appframe__facts">
-              <div>
-                <dt>Выручка · 2025</dt>
-                <dd>185 000 000 ₽</dd>
-              </div>
-              <div>
-                <dt>Суды</dt>
-                <dd>0 дел</dd>
-              </div>
-              <div>
-                <dt>Реестр МСП</dt>
-                <dd>Микропредприятие</dd>
-              </div>
-            </dl>
-
-            <figure class="ls-appframe__chart">
-              <figcaption>Выручка, 2023–2025</figcaption>
-              <svg viewBox="0 0 360 108" role="img" aria-label="Выручка: 2023 — 140 млн ₽, 2024 — 162 млн ₽, 2025 — 185 млн ₽">
-                <line x1="16" y1="88" x2="344" y2="88" stroke="var(--line)" stroke-width="1" />
-                <rect x="46" y="49" width="58" height="39" fill="var(--teal)" />
-                <rect x="151" y="36" width="58" height="52" fill="var(--brass-bright)" />
-                <rect x="256" y="19" width="58" height="69" fill="var(--brand)" />
-                <text x="75" y="103" text-anchor="middle">2023</text>
-                <text x="180" y="103" text-anchor="middle">2024</text>
-                <text x="285" y="103" text-anchor="middle">2025</text>
-                <text x="75" y="42" text-anchor="middle">140</text>
-                <text x="180" y="29" text-anchor="middle">162</text>
-                <text x="285" y="12" text-anchor="middle">185 млн ₽</text>
-              </svg>
-            </figure>
-
-            <div class="ls-appframe__sources">
-              <SourceBadge source="ЕГРЮЛ / ЕГРИП" updated-at="2026-12-14T18:00:00Z" />
-              <SourceBadge source="ГИР БО" as-of="2026-12-15" />
-              <SourceBadge source="Реестр МСП" updated-at="2026-12-12T23:00:00Z" />
-            </div>
-          </div>
-        </aside>
+          <ul class="ls-recent__list">
+            <li v-for="item in recent" :key="item.inn">
+              <NuxtLink
+                :to="reportPath({ inn: item.inn })"
+                class="ls-recent__link"
+                @click="rememberRecent(item)"
+              >
+                <span class="ls-recent__name">{{ item.name }}</span>
+                <span class="ls-recent__meta">
+                  ИНН {{ item.inn }}<template v-if="item.ogrn"> · ОГРН {{ item.ogrn }}</template>
+                </span>
+              </NuxtLink>
+            </li>
+          </ul>
+        </div>
+      </aside>
       </div>
+    </section>
 
-      <div class="container ls-layout">
-        <section class="ls-result" aria-label="Результаты проверки" :aria-busy="isSubmitting">
-          <p class="visually-hidden" role="status" aria-live="polite">
-            <template v-if="resultState === 'loading'">Ищем компанию…</template>
-            <template v-else-if="resultState === 'results'">Найдено компаний: {{ resultTotal }}</template>
-            <template v-else-if="resultState === 'not-found'">Компания не найдена</template>
-            <template v-else-if="resultState === 'empty'">Ничего не найдено</template>
-            <template v-else-if="resultState === 'error' || resultState === 'degraded'">
-              {{ submitError?.title || 'Ошибка поиска' }}
-            </template>
+    <!-- Пример отчёта (app-frame) -->
+    <section class="ls-preview" aria-labelledby="ls-preview-title">
+      <div class="container ls-preview__grid">
+        <div class="ls-preview__copy">
+          <p class="ls-kicker">Отчёт по компании</p>
+          <h2 id="ls-preview-title" class="ls-h2">Пример отчёта</h2>
+          <p class="ls-body">
+            Реквизиты и статус, риски с источниками, финансы и графики, суды, ФССП,
+            банкротство, проверки, госзакупки, лицензии и связи — в одном отчёте.
           </p>
-
-          <div v-if="resultState === 'loading'" class="ls-state ls-loading">
-            <LoadingSkeleton variant="card" :rows="4" label="Ищем компанию…" />
-            <p class="ls-loading__text" role="status" aria-live="polite">
-              {{ slowHint
-                ? 'Запрос занимает больше времени, чем обычно. Продолжаем искать…'
-                : 'Ищем компанию по официальным реестрам…' }}
-            </p>
+          <NuxtLink to="/products/party-check" class="ls-text-link">
+            Подробнее о проверке контрагента
+            <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
+          </NuxtLink>
+        </div>
+    <!-- app-frame: реальный фрагмент отчёта по фикстуре 7017097811 -->
+    <aside class="ls-appframe" aria-label="Пример отчёта: ООО «Северный Ветер»">
+      <div class="ls-appframe__bar">
+        <span class="ls-appframe__path">
+          <UIcon name="i-lucide-file-text" aria-hidden="true" />
+          Досье компании
+        </span>
+        <span class="ls-appframe__id">ИНН 7017097811</span>
+      </div>
+      <div class="ls-appframe__body">
+        <div class="ls-appframe__head">
+          <div>
+            <p class="ls-appframe__kicker">Сводка · ЕГРЮЛ</p>
+            <p class="ls-appframe__name">ООО «Северный Ветер»</p>
+            <p class="ls-appframe__meta">Томская область · ОГРН 1187017000001</p>
           </div>
-
-          <ErrorState
-            v-else-if="resultState === 'error' || resultState === 'degraded'"
-            :title="submitError?.title || 'Не удалось выполнить поиск'"
-            :message="submitError?.message || 'Попробуйте повторить запрос.'"
-            :hint="submitError?.hint || ''"
-            retry-label="Повторить"
-            :show-retry="true"
-            @retry="retry"
-          />
-
-          <EmptyState
-            v-else-if="resultState === 'not-found'"
-            title="Компания не найдена"
-            :description="`По запросу «${notFoundQuery}» компания не найдена в официальных реестрах. Проверьте ИНН/ОГРН или уточните название.`"
-            icon="i-lucide-building-2"
-          >
-            <button type="button" class="ls-btn ls-btn--secondary" @click="editQuery">Изменить запрос</button>
-            <button type="button" class="ls-btn ls-btn--ghost" @click="retry">Повторить</button>
-          </EmptyState>
-
-          <EmptyState
-            v-else-if="resultState === 'empty'"
-            title="Ничего не найдено"
-            :description="`По запросу «${emptyQuery}» компании не найдены. Уточните название или введите ИНН/ОГРН.`"
-            icon="i-lucide-search"
-          >
-            <button type="button" class="ls-btn ls-btn--secondary" @click="editQuery">Изменить запрос</button>
-            <button type="button" class="ls-btn ls-btn--ghost" @click="retry">Повторить</button>
-          </EmptyState>
-
-          <div v-else-if="resultState === 'results'" class="ls-results">
-            <div class="ls-results__head">
-              <h2 class="ls-results__title">Результаты поиска</h2>
-              <p class="ls-results__count">Найдено компаний: {{ resultTotal }}</p>
-            </div>
-            <ul class="ls-results__list">
-              <li v-for="item in results" :key="item.inn">
-                <NuxtLink :to="reportPath(item)" class="ls-card" @click="rememberRecent(item)">
-                  <span class="ls-card__top">
-                    <span class="ls-card__name">{{ item.name }}</span>
-                    <StatusBadge :label="statusLabel(item.status)" :tone="statusTone(item.status)" />
-                  </span>
-                  <span class="ls-card__meta">
-                    <span>ИНН {{ item.inn }}</span>
-                    <template v-if="item.ogrn"><span>ОГРН {{ item.ogrn }}</span></template>
-                    <template v-if="item.region"><span>{{ item.region }}</span></template>
-                    <template v-if="item.okved"><span>ОКВЭД {{ item.okved }}</span></template>
-                  </span>
-                  <span class="ls-card__badges">
-                    <span class="ls-chip" :class="{ 'ls-chip--muted': !item.is_msp }">
-                      {{ item.is_msp ? 'В реестре МСП' : 'Не входит в МСП' }}
-                    </span>
-                    <SourceBadge v-if="item.source" :source="sourceLabel(item.source)" />
-                  </span>
-                  <span class="ls-card__go">
-                    Открыть отчёт
-                    <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
-                  </span>
-                </NuxtLink>
-              </li>
-            </ul>
+          <div class="ls-appframe__badges">
+            <StatusBadge label="Действующая" tone="ok" />
+            <RiskBadge level="low" label="Низкий риск" :score="78" />
           </div>
+        </div>
 
-          <div v-else class="ls-idle">
-            <h2 class="ls-idle__title">Что показывает проверка</h2>
-            <dl class="ls-idle__grid">
-              <div class="ls-idle__item">
-                <dt><span aria-hidden="true">01</span> Реквизиты и статус</dt>
-                <dd>ЕГРЮЛ/ЕГРИП, ИНН, ОГРН, КПП, ОКВЭД, адрес, руководитель и учредители.</dd>
-              </div>
-              <div class="ls-idle__item">
-                <dt><span aria-hidden="true">02</span> Финансы и налоги</dt>
-                <dd>Бухгалтерская отчётность по годам, налоги, численность и задолженность.</dd>
-              </div>
-              <div class="ls-idle__item">
-                <dt><span aria-hidden="true">03</span> Риски и надёжность</dt>
-                <dd>Машинные факторы риска с severity, источником и evidence — без ИИ-оценок.</dd>
-              </div>
-              <div class="ls-idle__item">
-                <dt><span aria-hidden="true">04</span> Суды и реестры</dt>
-                <dd>Арбитраж, ФССП, банкротство, проверки, госзакупки, РНП и лицензии.</dd>
-              </div>
-            </dl>
-          </div>
-        </section>
+        <div class="ls-appframe__verdict">
+          <span class="ls-appframe__verdict-label">Вердикт риска</span>
+          <span class="ls-appframe__verdict-value">Рисков не выявлено</span>
+          <span class="ls-appframe__verdict-meta">Правил: 2026.12 · 15 источников · 15.12.2026</span>
+        </div>
 
-        <aside v-if="recent.length" class="ls-side" aria-labelledby="ls-recent-title">
-          <div class="ls-recent">
-            <div class="ls-recent__head">
-              <h2 id="ls-recent-title" class="ls-recent__title">Недавние проверки</h2>
-              <button type="button" class="ls-link-btn" @click="clearRecent">Очистить</button>
-            </div>
-            <ul class="ls-recent__list">
-              <li v-for="item in recent" :key="item.inn">
-                <NuxtLink
-                  :to="reportPath({ inn: item.inn })"
-                  class="ls-recent__link"
-                  @click="rememberRecent(item)"
-                >
-                  <span class="ls-recent__name">{{ item.name }}</span>
-                  <span class="ls-recent__meta">
-                    ИНН {{ item.inn }}<template v-if="item.ogrn"> · ОГРН {{ item.ogrn }}</template>
-                  </span>
-                </NuxtLink>
-              </li>
-            </ul>
+        <dl class="ls-appframe__facts">
+          <div>
+            <dt>Выручка · 2025</dt>
+            <dd>185 000 000 ₽</dd>
           </div>
-        </aside>
+          <div>
+            <dt>Суды</dt>
+            <dd>0 дел</dd>
+          </div>
+          <div>
+            <dt>Реестр МСП</dt>
+            <dd>Микропредприятие</dd>
+          </div>
+        </dl>
+
+        <figure class="ls-appframe__chart">
+          <figcaption>Выручка, 2023–2025</figcaption>
+          <svg viewBox="0 0 360 108" role="img" aria-label="Выручка: 2023 — 140 млн ₽, 2024 — 162 млн ₽, 2025 — 185 млн ₽">
+            <line x1="16" y1="88" x2="344" y2="88" stroke="var(--line)" stroke-width="1" />
+            <rect x="46" y="49" width="58" height="39" fill="var(--teal)" />
+            <rect x="151" y="36" width="58" height="52" fill="var(--brass-bright)" />
+            <rect x="256" y="19" width="58" height="69" fill="var(--brand)" />
+            <text x="75" y="103" text-anchor="middle">2023</text>
+            <text x="180" y="103" text-anchor="middle">2024</text>
+            <text x="285" y="103" text-anchor="middle">2025</text>
+            <text x="75" y="42" text-anchor="middle">140</text>
+            <text x="180" y="29" text-anchor="middle">162</text>
+            <text x="285" y="12" text-anchor="middle">185 млн ₽</text>
+          </svg>
+        </figure>
+
+        <div class="ls-appframe__sources">
+          <SourceBadge source="ЕГРЮЛ / ЕГРИП" updated-at="2026-12-14T18:00:00Z" />
+          <SourceBadge source="ГИР БО" as-of="2026-12-15" />
+          <SourceBadge source="Реестр МСП" updated-at="2026-12-12T23:00:00Z" />
+        </div>
+      </div>
+    </aside>
       </div>
     </section>
 
@@ -1051,24 +1073,25 @@ onBeforeUnmount(() => {
         </div>
         <ol class="ls-index">
           <li v-for="(item, index) in [
-            ['Реквизиты', 'ЕГРЮЛ, ОПФ, ОКВЭД, руководитель'],
-            ['Риски и надёжность', 'факторы с evidence и источником'],
-            ['Финансы', 'все годы БФО, графики и таблица'],
-            ['Налоги', 'режимы, ССЧР, недоимка'],
-            ['Суды', 'роли, суммы, карточки дел'],
-            ['Исполнительные производства', 'ФССП, суммы, предмет'],
-            ['Банкротство', 'Федресурс, сообщения и даты'],
-            ['Проверки', 'ЕРП / ЕРКНМ, органы и результаты'],
-            ['Госзакупки', 'ЕИС, роли, контрагенты'],
-            ['РНП', 'реестр недобросовестных поставщиков'],
-            ['Лицензии', 'ведомства, сроки, ЦБ РФ'],
-            ['Коды статистики', 'Росстат, ОКПО, ОКТМО'],
-            ['Прочие реестры', 'Минцифры, Росаккредитация и др.'],
-            ['Связи', 'учредители, руководители, аффилированные'],
-            ['История', 'изменения ЕГРЮЛ и события'],
-            ['Источники', 'методология, даты, дисклеймер'],
+            ['Реквизиты', 'ЕГРЮЛ, ОПФ, ОКВЭД, руководитель', 'i-lucide-building-2'],
+            ['Риски и надёжность', 'факторы с evidence и источником', 'i-lucide-shield-alert'],
+            ['Финансы', 'все годы БФО, графики и таблица', 'i-lucide-chart-column'],
+            ['Налоги', 'режимы, ССЧР, недоимка', 'i-lucide-receipt-text'],
+            ['Суды', 'роли, суммы, карточки дел', 'i-lucide-gavel'],
+            ['Исполнительные производства', 'ФССП, суммы, предмет', 'i-lucide-file-text'],
+            ['Банкротство', 'Федресурс, сообщения и даты', 'i-lucide-scale'],
+            ['Проверки', 'ЕРП / ЕРКНМ, органы и результаты', 'i-lucide-search-check'],
+            ['Госзакупки', 'ЕИС, роли, контрагенты', 'i-lucide-file-signature'],
+            ['РНП', 'реестр недобросовестных поставщиков', 'i-lucide-ban'],
+            ['Лицензии', 'ведомства, сроки, ЦБ РФ', 'i-lucide-badge-check'],
+            ['Коды статистики', 'Росстат, ОКПО, ОКТМО', 'i-lucide-hash'],
+            ['Прочие реестры', 'Минцифры, Росаккредитация и др.', 'i-lucide-database'],
+            ['Связи', 'учредители, руководители, аффилированные', 'i-lucide-network'],
+            ['История', 'изменения ЕГРЮЛ и события', 'i-lucide-history'],
+            ['Источники', 'методология, даты, дисклеймер', 'i-lucide-library'],
           ]" :key="item[0]" class="ls-index__item">
             <span class="ls-index__num" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
+            <UIcon :name="item[2]" class="ls-index__icon" aria-hidden="true" />
             <span class="ls-index__body">
               <span class="ls-index__name">{{ item[0] }}</span>
               <span class="ls-index__desc">{{ item[1] }}</span>
@@ -1090,10 +1113,10 @@ onBeforeUnmount(() => {
             а полный перечень с периодами и ИНН дублируется таблицей.
           </p>
           <ul class="ls-graph__list">
-            <li><span class="ls-graph__dot ls-graph__dot--brand" aria-hidden="true" />Учредители и доли в капитале</li>
-            <li><span class="ls-graph__dot ls-graph__dot--teal" aria-hidden="true" />Руководители и органы управления</li>
-            <li><span class="ls-graph__dot ls-graph__dot--brass" aria-hidden="true" />Дочерние и зависимые компании</li>
-            <li><span class="ls-graph__dot ls-graph__dot--coral" aria-hidden="true" />Связи через общих лиц и директоров</li>
+            <li><span class="ls-graph__ico ls-graph__ico--brand" aria-hidden="true"><UIcon name="i-lucide-users" /></span>Учредители и доли в капитале</li>
+            <li><span class="ls-graph__ico ls-graph__ico--teal" aria-hidden="true"><UIcon name="i-lucide-user-cog" /></span>Руководители и органы управления</li>
+            <li><span class="ls-graph__ico ls-graph__ico--brass" aria-hidden="true"><UIcon name="i-lucide-building" /></span>Дочерние и зависимые компании</li>
+            <li><span class="ls-graph__ico ls-graph__ico--coral" aria-hidden="true"><UIcon name="i-lucide-link" /></span>Связи через общих лиц и директоров</li>
           </ul>
           <NuxtLink to="/products/party-check" class="ls-text-link">
             Посмотреть пример отчёта
@@ -1216,70 +1239,102 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.ls { background: var(--bg); }
+.ls { background: var(--bg-page); }
 
 .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 24px; }
 
-/* ===== Hero ===== */
+/* ===== Hero как у Rusprofile: деловой фон, заголовок, форма, иконки ===== */
 .ls-hero {
-  padding: 36px 0 36px;
-  background: var(--bg-tint);
-  border-bottom: 1px solid var(--line);
+  position: relative;
+  overflow: hidden;
+  padding: 58px 0 26px;
+  background: var(--bg-page);
+  border-bottom: 1px solid #ECEEF2;
 }
-.ls-hero__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
-  gap: 56px;
-  align-items: center;
+.ls-hero__decor {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
 }
-.ls-hero__copy { min-width: 0; }
-
+.ls-hero__decor--left {
+  left: 0;
+  top: 128px;
+  width: 230px;
+  height: auto;
+}
+.ls-hero__decor--right {
+  right: 0;
+  top: 0;
+  width: 380px;
+  height: auto;
+}
+.ls-hero__inner {
+  position: relative;
+  z-index: 1;
+  max-width: 1010px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
 .ls-eyebrow {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  margin: 0 0 18px;
+  gap: 7px;
+  margin: 0 0 14px;
   color: var(--brand);
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.1em;
-
+  letter-spacing: 0.01em;
 }
-.ls-eyebrow__rule { width: 26px; height: 1px; background: var(--brass); }
+.ls-eyebrow .iconify, .ls-eyebrow :deep(svg) { width: 15px; height: 15px; }
 
 .ls-title {
+  margin: 0 0 22px;
+  max-width: 840px;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.ls-hero__intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 14px 40px;
+  max-width: 800px;
+  margin: 0 0 24px;
+}
+.ls-lead {
+  max-width: none;
   margin: 0;
   color: var(--text);
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 3.8vw, 3.1rem);
-  font-weight: 600;
-  line-height: 1.04;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-  max-width: 15ch;
+  font-size: 15.5px;
+  line-height: 1.55;
+  font-weight: 500;
 }
+.ls-lead--muted { color: var(--text-soft); font-weight: 400; }
 
-.ls-lead {
-  max-width: 52ch;
-  margin: 20px 0 0;
-  color: var(--text-soft);
-  font-size: 16px;
-  line-height: 1.58;
-}
-
-.ls-form { margin-top: 28px; }
+.ls-form { position: relative; margin: 0; max-width: 960px; }
 .ls-label {
   display: block;
   margin-bottom: 8px;
   color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.05em;
-
 }
-.ls-row { display: flex; align-items: stretch; gap: 0; }
+.ls-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  background: var(--surface);
+  border: 1px solid var(--brand);
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(31, 41, 55, 0.06);
+}
 .ls-field { position: relative; flex: 1; min-width: 0; }
 .ls-field__icon {
   position: absolute;
@@ -1294,26 +1349,21 @@ onBeforeUnmount(() => {
 }
 .ls-input {
   width: 100%;
-  min-height: 58px;
+  min-height: 56px;
   padding: 0 52px 0 46px;
-  border: 1px solid var(--line-strong);
-  border-right: 0;
-  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
-  background: var(--surface);
+  border: 0;
+  border-radius: 6px 0 0 6px;
+  background: transparent;
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.4;
-  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+  transition: background var(--dur-fast) ease;
 }
 .ls-input::placeholder { color: var(--text-mute); opacity: 1; }
-.ls-input:hover { border-color: var(--text); }
-.ls-input:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-  border-color: var(--brand);
-}
-.ls-input[aria-invalid='true'] { border-color: var(--bad); }
+.ls-input:hover { background: var(--surface); }
+.ls-input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
+.ls-input[aria-invalid='true'] { color: var(--bad); }
 
 .ls-spinner {
   position: absolute;
@@ -1347,7 +1397,7 @@ onBeforeUnmount(() => {
   width: 44px;
   height: 44px;
   border: 0;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-mute);
   cursor: pointer;
@@ -1362,8 +1412,8 @@ onBeforeUnmount(() => {
   right: 0;
   z-index: 20;
   overflow: hidden;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
   background: var(--surface);
   box-shadow: var(--shadow-md);
 }
@@ -1374,12 +1424,10 @@ onBeforeUnmount(() => {
   gap: 2px;
   padding: 10px 12px;
   border-left: 2px solid transparent;
+  border-radius: var(--radius-xs);
   cursor: pointer;
 }
-.ls-suggest__item--active, .ls-suggest__item:hover {
-  background: var(--brand-bg);
-  border-left-color: var(--brand);
-}
+.ls-suggest__item--active, .ls-suggest__item:hover { background: var(--brand-bg); border-left-color: var(--brand); }
 .ls-suggest__name { color: var(--text); font-size: var(--text-sm); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
 .ls-suggest__meta {
   display: flex;
@@ -1393,23 +1441,22 @@ onBeforeUnmount(() => {
 }
 .ls-suggest__note { margin: 0; padding: 14px 16px; color: var(--text-soft); font-size: var(--text-sm); line-height: 1.5; }
 
-.ls-submit { flex: none; }
 .ls-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
   min-height: 48px;
-  padding: 0 22px;
+  padding: 0 20px;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   font-family: var(--font-sans);
   font-size: var(--text-md);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
-  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
+  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) ease;
 }
 .ls-btn:active { transform: translateY(1px); }
 .ls-btn:disabled { cursor: wait; opacity: 0.72; }
@@ -1421,65 +1468,104 @@ onBeforeUnmount(() => {
 .ls-btn--ghost:hover { border-color: var(--line-strong); background: var(--bg-subtle); color: var(--text); }
 
 .ls-submit {
-  min-height: 58px;
-  padding: 0 26px;
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  flex: none;
+  min-height: 54px;
+  padding: 0 28px;
+  border-radius: 0 5px 5px 0;
   border-left: 0;
+  font-size: 16px;
 }
+.ls-submit .iconify, .ls-submit :deep(svg) { width: 17px; height: 17px; }
 
 .ls-hint, .ls-field-error {
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  margin: 10px 0 0;
-  font-size: 13px;
-  line-height: 1.5;
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
 }
 .ls-hint { color: var(--text-mute); }
 .ls-field-error { color: var(--bad); font-weight: 500; }
-.ls-field-error :deep(svg), .ls-field-error .iconify { flex: none; margin-top: 2px; }
+.ls-field-error :deep(svg), .ls-field-error .iconify { flex: none; margin-top: 1px; }
 
-.ls-examples { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 16px; }
-.ls-examples__label { color: var(--text-mute); font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.03em; }
+.ls-examples { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
+.ls-examples__label { color: var(--text-mute); font-size: 12px; }
 .ls-example {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  gap: 5px;
+  min-height: 34px;
   padding: 4px 10px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-xs);
+  border-radius: 999px;
   background: var(--surface);
-  color: var(--text-soft);
+  color: var(--brand);
   font-family: var(--font-sans);
   font-size: 12.5px;
   font-weight: 500;
   line-height: 1.3;
   cursor: pointer;
-  transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease, color var(--dur-fast) ease;
+  transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) ease;
 }
-.ls-example { transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) ease; }
+.ls-example .iconify, .ls-example :deep(svg) { width: 13px; height: 13px; color: var(--brand); }
 .ls-example:hover { border-color: var(--brand); background: var(--brand-bg); color: var(--brand); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(36, 95, 216, 0.12); }
 
-.ls-hero__facts {
+.ls-features {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
-  margin: 26px 0 0;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin: 34px 0 0;
+  padding: 0;
+  list-style: none;
+  max-width: 960px;
 }
-.ls-hero__facts > div { padding-right: 14px; }
-.ls-hero__facts > div + div { padding-left: 14px; border-left: 1px solid var(--line); }
-.ls-hero__facts dt {
-  color: var(--text-mute);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.05em;
-
+.ls-features li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: center;
+  transition: transform var(--dur-base) var(--ease-out), color var(--dur-fast) ease;
 }
-.ls-hero__facts dd { margin: 4px 0 0; color: var(--text); font-size: 13px; font-weight: 500; line-height: 1.4; }
+.ls-features li:hover { transform: translateY(-3px); color: var(--brand); }
+.ls-features__ico {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--brand);
+  font-size: 30px;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.ls-features__ico :deep(svg), .ls-features__ico .iconify { width: 30px; height: 30px; stroke-width: 1.35; }
+.ls-features li:hover .ls-features__ico { transform: scale(1.08) translateY(-1px); }
 
-/* app-frame */
+/* ===== Результаты под hero и пример отчёта ===== */
+.ls-search-panel {
+  padding: 24px 0 8px;
+  background: var(--bg-page);
+}
+.ls-search-panel .ls-layout { max-width: 1040px; margin: 0 auto; }
+.ls-preview {
+  padding: 34px 0 42px;
+  background: var(--bg-page);
+  border-bottom: 1px solid var(--line);
+}
+.ls-preview__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  gap: 40px;
+  align-items: center;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.ls-preview__copy { min-width: 0; }
+
 .ls-appframe {
   min-width: 0;
   background: var(--surface);
@@ -1495,7 +1581,7 @@ onBeforeUnmount(() => {
   gap: 12px;
   min-height: 40px;
   padding: 0 16px;
-  background: var(--text);
+  background: var(--brand-dark);
   color: var(--code-text);
   font-family: var(--font-mono);
   font-size: 10.5px;
@@ -1524,8 +1610,8 @@ onBeforeUnmount(() => {
 .ls-appframe__name {
   margin: 0;
   color: var(--text);
-  font-family: var(--font-display);
-  font-size: clamp(20px, 2.1vw, 26px);
+  font-family: var(--font-sans);
+  font-size: clamp(18px, 2vw, 24px);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
@@ -1689,11 +1775,11 @@ onBeforeUnmount(() => {
 .ls-h2 {
   margin: 0;
   color: var(--text);
-  font-family: var(--font-display);
-  font-size: clamp(1.9rem, 3.4vw, 2.8rem);
-  font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+  font-family: var(--font-sans);
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 .ls-h2--light { color: var(--text); }
@@ -1717,7 +1803,7 @@ onBeforeUnmount(() => {
 .ls-text-link:hover .iconify, .ls-text-link:hover :deep(svg) { transform: translateX(3px); }
 
 /* ===== 2. Report index ===== */
-.ls-sections { padding: 44px 0; background: var(--bg); }
+.ls-sections { padding: 44px 0; background: var(--bg-page); }
 .ls-sections__grid { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); gap: 36px; align-items: start; padding: 24px 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-sm); }
 .ls-sections__intro { min-width: 0; }
 .ls-index {
@@ -1743,26 +1829,34 @@ onBeforeUnmount(() => {
 .ls-index__item:nth-child(4n+4) .ls-index__num { color: var(--coral); }
 .ls-index__item:hover { background: var(--brand-bg); transform: translateX(4px); }
 .ls-index__item:hover .ls-index__name { color: var(--brand); }
+.ls-index__icon { flex: none; width: 15px; height: 15px; color: var(--text-mute); transition: color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out); }
+.ls-index__item:hover .ls-index__icon { color: var(--brand); transform: translateX(2px); }
 .ls-index__num { flex: none; color: var(--brand); font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.04em; }
 .ls-index__body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .ls-index__name { color: var(--text); font-size: var(--text-sm); font-weight: 600; line-height: 1.35; }
 .ls-index__desc { color: var(--text-mute); font-size: 12px; line-height: 1.4; }
 
 /* ===== 2b. Graph ===== */
-.ls-graph { padding: 44px 0; background: var(--bg); }
+.ls-graph { padding: 44px 0; background: var(--bg-page); }
 .ls-graph__grid { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: 36px; align-items: center; }
 .ls-graph__copy { min-width: 0; }
 .ls-graph__visual { min-width: 0; }
 .ls-graph__list { display: flex; flex-direction: column; gap: 8px; margin: 20px 0 0; padding: 0; list-style: none; }
 .ls-graph__list li { display: flex; align-items: center; gap: 9px; color: var(--text-soft); font-size: 14px; line-height: 1.5; }
 .ls-graph__dot { width: 9px; height: 9px; flex: none; border-radius: 50%; }
+.ls-graph__ico { display: inline-grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 6px; background: var(--bg-subtle); font-size: 14px; }
+.ls-graph__ico .iconify, .ls-graph__ico :deep(svg) { width: 14px; height: 14px; }
+.ls-graph__ico--brand { color: var(--brand); background: var(--brand-bg); }
+.ls-graph__ico--teal { color: var(--teal); background: var(--teal-bg); }
+.ls-graph__ico--brass { color: var(--brass); background: var(--brass-bg); }
+.ls-graph__ico--coral { color: var(--coral); background: var(--coral-bg); }
 .ls-graph__dot--brand { background: var(--brand); }
 .ls-graph__dot--teal { background: var(--teal); }
 .ls-graph__dot--brass { background: var(--brass-bright); }
 .ls-graph__dot--coral { background: var(--coral); }
 
 /* ===== 3. Methodology ===== */
-.ls-method { padding: 44px 0; background: var(--bg); color: var(--text); }
+.ls-method { padding: 44px 0; background: var(--bg-page); color: var(--text); }
 .ls-method__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 36px; align-items: start; padding: 24px 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-sm); }
 .ls-method__lead { max-width: 54ch; margin: 16px 0 0; color: var(--text-soft); font-size: 15.5px; line-height: 1.65; }
 .ls-principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 26px 0 0; border-top: 1px solid var(--line); }
@@ -1809,7 +1903,7 @@ onBeforeUnmount(() => {
 .ls-method__disclaimer { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--brand-200); color: var(--text-soft); font-size: 12px; line-height: 1.6; }
 
 /* ===== 4. Pricing teaser ===== */
-.ls-pricing { padding: 44px 0; background: var(--bg); }
+.ls-pricing { padding: 44px 0; background: var(--bg-page); }
 .ls-pricing__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 20px; }
 .ls-pricing__head .ls-kicker { margin-bottom: 12px; }
 .ls-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -1846,13 +1940,16 @@ onBeforeUnmount(() => {
 @keyframes ls-frame-in { from { opacity: 0; transform: translateY(20px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes ls-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @keyframes ls-bar-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes ls-decor-drift { from { transform: translateY(0); } to { transform: translateY(-8px); } }
 @media (prefers-reduced-motion: no-preference) {
+  .ls-hero__decor--left { animation: ls-decor-drift 9s ease-in-out infinite alternate; }
+  .ls-hero__decor--right { animation: ls-decor-drift 11s 0.6s ease-in-out infinite alternate-reverse; }
   .ls-eyebrow { animation: ls-rise 0.5s var(--ease-out) both; }
   .ls-title { animation: ls-rise 0.65s 0.05s var(--ease-out) both; }
-  .ls-lead { animation: ls-rise 0.6s 0.12s var(--ease-out) both; }
+  .ls-hero__intro { animation: ls-rise 0.6s 0.12s var(--ease-out) both; }
   .ls-form { animation: ls-rise 0.6s 0.2s var(--ease-out) both; }
   .ls-examples { animation: ls-rise 0.6s 0.28s var(--ease-out) both; }
-  .ls-hero__facts { animation: ls-rise 0.6s 0.36s var(--ease-out) both; }
+  .ls-features { animation: ls-rise 0.6s 0.36s var(--ease-out) both; }
   .ls-appframe { animation: ls-frame-in 0.75s 0.16s var(--ease-out) both, ls-float 7s 1.1s ease-in-out infinite; }
   .ls-appframe__chart rect { transform-box: fill-box; transform-origin: bottom; animation: ls-bar-grow 0.8s 0.55s var(--ease-out) both; }
   .ls-appframe__chart rect:nth-of-type(2) { animation-delay: 0.68s; }
@@ -1865,23 +1962,28 @@ onBeforeUnmount(() => {
 @keyframes ls-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
   .ls-spinner, .ls-btn__spinner { animation: none; }
-  .ls-eyebrow, .ls-title, .ls-lead, .ls-form, .ls-examples, .ls-hero__facts,
-  .ls-appframe, .ls-appframe__chart rect, .ls-btn, .ls-card, .ls-example,
-  .ls-index__item, .ls-plan, .ls-idle__item, .ls-text-link .iconify,
-  .ls-plan__link .iconify, .ls-sources a .iconify { animation: none; transition: none; }
+  .ls-eyebrow, .ls-title, .ls-lead, .ls-hero__intro, .ls-form, .ls-examples,
+  .ls-features, .ls-hero__decor, .ls-appframe, .ls-appframe__chart rect,
+  .ls-btn, .ls-card, .ls-example, .ls-index__item, .ls-plan, .ls-idle__item,
+  .ls-text-link .iconify, .ls-plan__link .iconify, .ls-sources a .iconify,
+  .ls-features__ico, .ls-features li { animation: none; transition: none; }
   .ls-btn:active, .ls-btn:hover, .ls-card:hover, .ls-example:hover,
   .ls-index__item:hover, .ls-plan:hover, .ls-idle__item:hover { transform: none; box-shadow: none; }
-  .ls-text-link:hover .iconify, .ls-plan__link:hover .iconify, .ls-sources a:hover .iconify { transform: none; }
+  .ls-text-link:hover .iconify, .ls-plan__link:hover .iconify, .ls-sources a:hover .iconify,
+  .ls-features li:hover, .ls-features li:hover .ls-features__ico { transform: none; }
 }
 
-@media (max-width: 1100px) {
-  .ls-hero__grid { gap: 32px; }
-  .ls-appframe { box-shadow: 6px 6px 0 var(--brass-bright); }
+@media (max-width: 1180px) {
+  .ls-hero__decor--right { width: 320px; opacity: 0.85; }
+  .ls-hero__decor--left { width: 190px; opacity: 0.85; }
 }
 
 @media (max-width: 960px) {
-  .ls-hero { padding: 32px 0 36px; }
-  .ls-hero__grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .ls-hero { padding: 28px 0 24px; }
+  .ls-hero__decor { display: none; }
+  .ls-hero__intro { grid-template-columns: minmax(0, 1fr); max-width: 640px; }
+  .ls-features { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 8px; }
+  .ls-preview__grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .ls-title { max-width: 20ch; }
   .ls-layout:has(.ls-side) { grid-template-columns: minmax(0, 1fr); }
   .ls-side { order: 2; }
@@ -1896,15 +1998,18 @@ onBeforeUnmount(() => {
 
 @media (max-width: 640px) {
   .container { padding: 0 16px; }
-  .ls-hero { padding: 24px 0 32px; }
-  .ls-title { font-size: clamp(2rem, 8.6vw, 2.55rem); }
-  .ls-lead { font-size: 15.5px; }
-  .ls-row { flex-direction: column; gap: 8px; }
-  .ls-input { border-right: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
-  .ls-submit { width: 100%; min-height: 50px; border-radius: var(--radius-sm); border-left: 1px solid var(--brand); }
-  .ls-example { min-height: 44px; }
-  .ls-hero__facts { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .ls-hero__facts > div, .ls-hero__facts > div + div { padding: 0; border-left: 0; }
+  .ls-hero { padding: 22px 0 20px; }
+  .ls-hero__inner { padding: 0 2px; }
+  .ls-title { font-size: clamp(1.75rem, 8vw, 2.2rem); margin-bottom: 14px; }
+  .ls-lead { font-size: 14.5px; }
+  .ls-hero__intro { gap: 8px; margin-bottom: 18px; }
+  .ls-row { flex-direction: column; gap: 8px; border: 0; background: transparent; box-shadow: none; }
+  .ls-input { min-height: 54px; border: 1px solid var(--brand); border-radius: 6px; background: var(--surface); padding-left: 44px; }
+  .ls-submit { width: 100%; min-height: 50px; border-radius: 6px; border-left: 1px solid var(--brand); }
+  .ls-example { min-height: 40px; }
+  .ls-features { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 24px; }
+  .ls-features__ico { width: 38px; height: 38px; font-size: 26px; }
+  .ls-features__ico :deep(svg), .ls-features__ico .iconify { width: 26px; height: 26px; }
   .ls-appframe { box-shadow: 4px 4px 0 var(--brass-bright); }
   .ls-appframe__body { padding: 14px; }
   .ls-appframe__facts { grid-template-columns: minmax(0, 1fr); }
