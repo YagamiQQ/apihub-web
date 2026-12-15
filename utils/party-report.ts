@@ -179,6 +179,152 @@ export const REPORT_GROUPS: Array<{ id: string; title: string; keys: string[] }>
   { id: 'events', title: 'История', keys: ['events'] },
 ]
 
+const TAX_BY_TYPE_LABELS: Record<string, string> = {
+  vat: 'НДС',
+  profit_tax: 'Налог на прибыль',
+  ndfl: 'НДФЛ',
+  property: 'Налог на имущество',
+  transport: 'Транспортный налог',
+  social: 'Страховые взносы',
+  other: 'Прочие',
+}
+
+function mapTaxByType(raw: unknown): Array<{ type: string; amount: number | null }> {
+  if (Array.isArray(raw)) {
+    return raw.map((item: any) => ({
+      type: String(item?.type ?? item?.name ?? 'Платёж'),
+      amount: item?.amount ?? null,
+    }))
+  }
+  if (raw && typeof raw === 'object') {
+    return Object.entries(raw as Record<string, unknown>)
+      .filter(([, value]) => value !== null && value !== undefined)
+      .map(([key, value]) => ({
+        type: TAX_BY_TYPE_LABELS[key] ?? key,
+        amount: typeof value === 'number' ? value : Number(value),
+      }))
+  }
+  return []
+}
+
+/**
+ * Приводит ответ реального backend к форме секций для B3/B4: backend отдаёт
+ * бесплатные данные верхнеуровневыми полями (finance/taxes/headcount/debt/
+ * msp/risks), а также секции — мок/контракт кладёт те же данные в sections.
+ * Нормализация не перезаписывает уже пришедшие sections (совместимость с моком).
+ */
+export function normalizePartyReport(report: PartyCheck): PartyCheck {
+  const raw = report as any
+  const sections: Record<string, PartySection> = { ...(report.sections || {}) }
+
+  if (!sections.risks) {
+    sections.risks = {
+      available: true,
+      locked: false,
+      source: 'rules',
+      updated_at: report.checked_at,
+      as_of: report.checked_at ? String(report.checked_at).slice(0, 10) : null,
+      data: { rules_version: report.rules_version, factors: report.risks || [] },
+    }
+  }
+
+  if (!sections.msp && (raw.msp || report.identity?.is_msp !== undefined)) {
+    const m = raw.msp || {}
+    const included = m.is_msp ?? report.identity?.is_msp ?? false
+    sections.msp = {
+      available: m.available !== false,
+      locked: false,
+      source: m.source || 'msp',
+      updated_at: m.updatedAt || null,
+      as_of: null,
+      data: {
+        included: Boolean(included),
+        category: m.category ?? report.identity?.msp_category ?? null,
+        included_date: m.included_date ?? null,
+        excluded_date: m.excluded_date ?? null,
+      },
+    }
+  }
+
+  if (!sections.finance && raw.finance) {
+    const f = raw.finance || {}
+    const years = (Array.isArray(f.years) ? f.years : []).map((y: any) => ({
+      year: y?.year,
+      revenue: y?.revenue ?? y?.income ?? null,
+      expenses: y?.expenses ?? y?.expense ?? null,
+      profit: y?.profit ?? y?.net_profit ?? null,
+      debt: y?.debt ?? y?.debts ?? y?.loans ?? null,
+      currency: y?.currency || f.currency || 'RUB',
+      source: y?.source || f.source || 'bfo',
+      as_of: y?.as_of || y?.asOf || null,
+      updated_at: y?.updated_at || y?.updatedAt || null,
+    }))
+    const latestYear = years.length
+      ? Math.max(...years.map((y: any) => Number(y.year)).filter((n: number) => Number.isFinite(n)))
+      : null
+    sections.finance = {
+      available: f.available !== false,
+      locked: false,
+      source: f.source || 'bfo',
+      updated_at: f.updatedAt || f.updated_at || null,
+      as_of: f.asOf || f.as_of || years.find((y: any) => y.year === latestYear)?.as_of || null,
+      data: {
+        currency: years[0]?.currency || f.currency || 'RUB',
+        years,
+        latest_year: latestYear,
+        reporting_note: f.reporting_note ?? f.reportingNote ?? null,
+      },
+    }
+  }
+
+  if (!sections.taxes && raw.taxes) {
+    const t = raw.taxes || {}
+    sections.taxes = {
+      available: t.available !== false,
+      locked: false,
+      source: t.source || 'paytax',
+      updated_at: t.updatedAt || t.updated_at || null,
+      as_of: t.as_of || (t.year ? `${t.year}-12-31` : null),
+      data: {
+        year: t.year ?? null,
+        total: t.total ?? null,
+        by_type: mapTaxByType(t.by_type ?? t.byType),
+        tax_modes: Array.isArray(t.tax_modes) ? t.tax_modes : (Array.isArray(t.taxModes) ? t.taxModes : []),
+      },
+    }
+  }
+
+  if (!sections.headcount && raw.headcount) {
+    const h = raw.headcount || {}
+    sections.headcount = {
+      available: h.available !== false,
+      locked: false,
+      source: h.source || 'sshr',
+      updated_at: h.updatedAt || h.updated_at || null,
+      as_of: h.as_of || (h.year ? `${h.year}-12-31` : null),
+      data: { year: h.year ?? null, count: h.count ?? null, avg_salary: h.avg_salary ?? h.avgSalary ?? null },
+    }
+  }
+
+  if (!sections.debt && raw.debt) {
+    const d = raw.debt || {}
+    sections.debt = {
+      available: d.available !== false,
+      locked: false,
+      source: d.source || 'debtam',
+      updated_at: d.updatedAt || d.updated_at || null,
+      as_of: d.as_of || d.asOf || null,
+      data: {
+        amount: d.total ?? d.amount ?? null,
+        items: Array.isArray(d.items) ? d.items : [],
+        has_debt: d.hasDebt ?? d.has_debt ?? null,
+      },
+    }
+  }
+
+  return { ...report, sections }
+}
+
 export function getSection(report: PartyCheck | null | undefined, key: string): PartySection | null {
   if (!report?.sections) return null
   return report.sections[key] ?? null

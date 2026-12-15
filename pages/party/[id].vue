@@ -14,6 +14,7 @@ import {
   stateBadgeLabel,
   stateTone,
   formatDateTimeRu,
+  normalizePartyReport,
 } from '~/utils/party-report'
 
 type LoadState = 'loading' | 'success' | 'error'
@@ -160,7 +161,7 @@ async function loadReport() {
 
     await loadDictionaries()
     if (seq !== requestSeq || local.signal.aborted) return
-    report.value = json.data as PartyCheck
+    report.value = normalizePartyReport(json.data as PartyCheck)
     state.value = 'success'
   } catch {
     if (seq !== requestSeq) return
