@@ -262,7 +262,7 @@ const conflicts = computed(() => {
 </template>
 
 <style scoped>
-.peg { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.peg { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .peg__conflict {
   padding: 12px 14px;
   border: 1px solid var(--brass-border);
@@ -282,8 +282,9 @@ const conflicts = computed(() => {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0;
   margin: 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
 }
 .peg__row { min-width: 0; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); }
 .peg__row:nth-child(even) { padding-left: 14px; border-left: 1px solid var(--line); }
@@ -314,8 +315,8 @@ const conflicts = computed(() => {
   gap: 8px;
   margin: 0 0 8px;
   color: var(--text);
-  font-family: var(--font-display);
-  font-size: var(--text-md);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
   font-weight: 600;
   line-height: 1.3;
 }

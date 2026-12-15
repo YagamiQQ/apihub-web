@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T17:10:28.884Z",
+  "generatedAt": "2026-12-15T17:25:19.618Z",
   "base": "http://127.0.0.1:3101",
   "metrics": [
     {
@@ -19,7 +19,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5909
+      "bodyTextLength": 5888
     },
     {
       "state": "suggestions",
@@ -38,7 +38,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 6312
+      "bodyTextLength": 6291
     },
     {
       "state": "results",
@@ -57,7 +57,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5704
+      "bodyTextLength": 5683
     },
     {
       "state": "invalid-inn",
@@ -76,7 +76,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5854
+      "bodyTextLength": 5833
     },
     {
       "state": "not-found",
@@ -95,7 +95,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5700
+      "bodyTextLength": 5679
     },
     {
       "state": "empty",
@@ -114,7 +114,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5684
+      "bodyTextLength": 5663
     },
     {
       "state": "server-error-503",
@@ -133,7 +133,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5705
+      "bodyTextLength": 5684
     },
     {
       "state": "server-400",
@@ -152,7 +152,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5693
+      "bodyTextLength": 5672
     },
     {
       "state": "slow-loading",
@@ -171,7 +171,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5591
+      "bodyTextLength": 5570
     },
     {
       "state": "initial",
@@ -190,7 +190,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5909
+      "bodyTextLength": 5888
     },
     {
       "state": "suggestions",
@@ -209,7 +209,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 6312
+      "bodyTextLength": 6291
     },
     {
       "state": "results",
@@ -228,7 +228,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5704
+      "bodyTextLength": 5683
     },
     {
       "state": "invalid-inn",
@@ -247,7 +247,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5854
+      "bodyTextLength": 5833
     },
     {
       "state": "not-found",
@@ -266,7 +266,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5700
+      "bodyTextLength": 5679
     },
     {
       "state": "empty",
@@ -285,7 +285,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5684
+      "bodyTextLength": 5663
     },
     {
       "state": "server-error-503",
@@ -304,7 +304,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5705
+      "bodyTextLength": 5684
     },
     {
       "state": "server-400",
@@ -323,7 +323,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5693
+      "bodyTextLength": 5672
     },
     {
       "state": "slow-loading",
@@ -342,7 +342,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5591
+      "bodyTextLength": 5570
     },
     {
       "state": "initial",
@@ -361,7 +361,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5909
+      "bodyTextLength": 5888
     },
     {
       "state": "suggestions",
@@ -380,7 +380,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 6312
+      "bodyTextLength": 6291
     },
     {
       "state": "results",
@@ -399,7 +399,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5704
+      "bodyTextLength": 5683
     },
     {
       "state": "invalid-inn",
@@ -418,7 +418,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5854
+      "bodyTextLength": 5833
     },
     {
       "state": "not-found",
@@ -437,7 +437,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5700
+      "bodyTextLength": 5679
     },
     {
       "state": "empty",
@@ -456,7 +456,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5684
+      "bodyTextLength": 5663
     },
     {
       "state": "server-error-503",
@@ -475,7 +475,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5705
+      "bodyTextLength": 5684
     },
     {
       "state": "server-400",
@@ -494,7 +494,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5693
+      "bodyTextLength": 5672
     },
     {
       "state": "slow-loading",
@@ -513,7 +513,7 @@
         "footer": true
       },
       "hiddenProductLinks": [],
-      "bodyTextLength": 5591
+      "bodyTextLength": 5570
     }
   ],
   "checks": {
