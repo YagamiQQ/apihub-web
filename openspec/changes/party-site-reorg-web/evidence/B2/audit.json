@@ -1,0 +1,802 @@
+{
+  "base": "http://127.0.0.1:3001",
+  "generatedAt": "2026-12-15T12:09:34.727Z",
+  "axe": [
+    {
+      "state": "initial",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/initial-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "suggestions",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/suggestions-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "results",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/results-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "invalid-inn",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/invalid-inn-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "not-found",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/not-found-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "empty",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/empty-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "server-error-503",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/server-error-503-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "server-400",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/server-400-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "slow-loading",
+      "viewport": "1440",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/slow-loading-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "initial",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/initial-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "suggestions",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/suggestions-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "results",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/results-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "invalid-inn",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/invalid-inn-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "not-found",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/not-found-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "empty",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/empty-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "server-error-503",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/server-error-503-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "server-400",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/server-400-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "slow-loading",
+      "viewport": "768",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/slow-loading-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "initial",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/initial-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "suggestions",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/suggestions-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "results",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/results-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "invalid-inn",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/invalid-inn-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "not-found",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/not-found-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "empty",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/empty-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "server-error-503",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/server-error-503-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "server-400",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/server-400-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "state": "slow-loading",
+      "viewport": "375",
+      "file": "openspec/changes/party-site-reorg-web/evidence/B2/axe/slow-loading-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    }
+  ],
+  "metrics": [
+    {
+      "state": "initial",
+      "viewport": "1440",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 2927
+    },
+    {
+      "state": "suggestions",
+      "viewport": "1440",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 3330
+    },
+    {
+      "state": "results",
+      "viewport": "1440",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 2734
+    },
+    {
+      "state": "invalid-inn",
+      "viewport": "1440",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 2872
+    },
+    {
+      "state": "not-found",
+      "viewport": "1440",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 2730
+    },
+    {
+      "state": "empty",
+      "viewport": "1440",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 2714
+    },
+    {
+      "state": "server-error-503",
+      "viewport": "1440",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 2735
+    },
+    {
+      "state": "server-400",
+      "viewport": "1440",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 2723
+    },
+    {
+      "state": "slow-loading",
+      "viewport": "1440",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 2621
+    },
+    {
+      "state": "initial",
+      "viewport": "768",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 2927
+    },
+    {
+      "state": "suggestions",
+      "viewport": "768",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 3330
+    },
+    {
+      "state": "results",
+      "viewport": "768",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 2734
+    },
+    {
+      "state": "invalid-inn",
+      "viewport": "768",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 2872
+    },
+    {
+      "state": "not-found",
+      "viewport": "768",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 2730
+    },
+    {
+      "state": "empty",
+      "viewport": "768",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 2714
+    },
+    {
+      "state": "server-error-503",
+      "viewport": "768",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 2735
+    },
+    {
+      "state": "server-400",
+      "viewport": "768",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 2723
+    },
+    {
+      "state": "slow-loading",
+      "viewport": "768",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 2621
+    },
+    {
+      "state": "initial",
+      "viewport": "375",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 2927
+    },
+    {
+      "state": "suggestions",
+      "viewport": "375",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 3330
+    },
+    {
+      "state": "results",
+      "viewport": "375",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 2734
+    },
+    {
+      "state": "invalid-inn",
+      "viewport": "375",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 2872
+    },
+    {
+      "state": "not-found",
+      "viewport": "375",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 2730
+    },
+    {
+      "state": "empty",
+      "viewport": "375",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 2714
+    },
+    {
+      "state": "server-error-503",
+      "viewport": "375",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 2735
+    },
+    {
+      "state": "server-400",
+      "viewport": "375",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 2723
+    },
+    {
+      "state": "slow-loading",
+      "viewport": "375",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "landmarks": {
+        "header": true,
+        "nav": true,
+        "main": true,
+        "footer": true
+      },
+      "hiddenProductLinks": [],
+      "bodyTextLength": 2621
+    }
+  ],
+  "e2e": [
+    {
+      "name": "01 initial: h1, форма, примеры, источники, нет старых текстов/скрытых продуктов",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "02 переход по ИНН 7017097811 → отчёт загружен, не белый экран",
+      "ok": true,
+      "detail": "report rendered"
+    },
+    {
+      "name": "03 переход по названию (результаты поиска) → отчёт 7017099865",
+      "ok": true,
+      "detail": "ООО \"АгроТрейд\""
+    },
+    {
+      "name": "04 подсказки: клавиатура ArrowDown/Escape/Enter → отчёт",
+      "ok": true,
+      "detail": "ls-opt-0"
+    },
+    {
+      "name": "05 переход по ОГРН 5077746329876 → отчёт 7721581040",
+      "ok": true,
+      "detail": "ogrn resolved"
+    },
+    {
+      "name": "06 невалидный ИНН 5001007327 → inline 400 без перехода",
+      "ok": true,
+      "detail": "Некорректный ИНН: проверьте 10 цифр и контрольную сумму."
+    },
+    {
+      "name": "07 не найдено 7017102194 → состояние 404/не найдено",
+      "ok": true,
+      "detail": "not-found handled"
+    },
+    {
+      "name": "08 пустая выдача → «Ничего не найдено»",
+      "ok": true,
+      "detail": "empty handled"
+    },
+    {
+      "name": "09 медленный ответ: loading виден, затем результаты (без белого экрана)",
+      "ok": true,
+      "detail": "loading → results"
+    },
+    {
+      "name": "10 ошибка 503 и повтор (retry) → результаты",
+      "ok": true,
+      "detail": "error → retry → results"
+    },
+    {
+      "name": "11 недавние проверки: сохранение и очистка",
+      "ok": true,
+      "detail": "had 3 items"
+    }
+  ],
+  "checks": {
+    "e2ePassed": 11,
+    "e2eTotal": 11,
+    "axeChecks": 27,
+    "axeSeriousCritical": 0,
+    "overflowStates": [],
+    "oldFallbackTextFound": false
+  }
+}

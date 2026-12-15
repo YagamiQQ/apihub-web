@@ -1,0 +1,11 @@
+{
+  "success": false,
+  "error": {
+    "code": "INVALID_INN",
+    "message": "Некорректный ИНН/ОГРН: проверьте длину и контрольную сумму",
+    "details": {
+      "field": "inn"
+    }
+  },
+  "timestamp": "2026-12-15T09:00:00Z"
+}

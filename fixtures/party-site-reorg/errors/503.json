@@ -1,0 +1,14 @@
+{
+  "success": false,
+  "error": {
+    "code": "SOURCES_UNAVAILABLE",
+    "message": "Официальные источники данных временно недоступны. Повторите запрос позже.",
+    "details": {
+      "sources": [
+        "egrul",
+        "bfo"
+      ]
+    }
+  },
+  "timestamp": "2026-12-15T09:00:00Z"
+}

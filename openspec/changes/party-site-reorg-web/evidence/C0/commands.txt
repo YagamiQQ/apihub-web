@@ -1,0 +1,696 @@
+$ GATEWAY_BASE=http://127.0.0.1:4010 API_BASE=http://127.0.0.1:4010 npm run build
+
+> build
+> nuxt build
+
+┌  Building Nuxt for production...
+│
+●  Nuxt 3.21.2 (with Nitro 2.13.3, Vite 7.3.2 and Vue 3.5.32)
+
+ ERROR  (node:89240) [DEP0205] DeprecationWarning: module.register() is deprecated. Use module.registerHooks() instead.
+(Use node --trace-deprecation ... to show where the warning was created)
+
+ℹ Nuxt Icon server bundle mode is set to local
+✔ Nuxt Icon discovered local-installed 1 collections: lucide
+│
+●  Nitro preset: node-server
+
+ WARN  Browserslist: browsers data (caniuse-lite) is 8 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+ℹ Building client...
+ℹ vite v7.3.2 building client environment for production...
+ℹ transforming...
+ℹ ✓ 974 modules transformed.
+ℹ rendering chunks...
+ℹ computing gzip size...
+ℹ .nuxt/dist/client/_nuxt/JetBrains_Mono-normal-400-cyrillic.Buze_B52.woff2        8.87 kB
+ℹ .nuxt/dist/client/_nuxt/JetBrains_Mono-normal-400-latin-ext.DIC32ArD.woff2      11.62 kB
+ℹ .nuxt/dist/client/manifest.json                                                 12.40 kB │ gzip:   1.50 kB
+ℹ .nuxt/dist/client/_nuxt/Plus_Jakarta_Sans-normal-400-latin-ext.DmpS2jIq.woff2   21.73 kB
+ℹ .nuxt/dist/client/_nuxt/Plus_Jakarta_Sans-normal-400-latin.eXO_dkmS.woff2       27.35 kB
+ℹ .nuxt/dist/client/_nuxt/JetBrains_Mono-normal-400-latin.6fWv1k7M.woff2          31.43 kB
+ℹ .nuxt/dist/client/_nuxt/status.DEWOpK6c.css                                      0.19 kB │ gzip:   0.16 kB
+ℹ .nuxt/dist/client/_nuxt/faq.nK88LTvC.css                                         0.33 kB │ gzip:   0.20 kB
+ℹ .nuxt/dist/client/_nuxt/email-company.DaKUi5Q6.css                               0.70 kB │ gzip:   0.38 kB
+ℹ .nuxt/dist/client/_nuxt/legal.BXySLyeM.css                                       1.24 kB │ gzip:   0.47 kB
+ℹ .nuxt/dist/client/_nuxt/error-500.I1Dtv2V5.css                                   1.88 kB │ gzip:   0.72 kB
+ℹ .nuxt/dist/client/_nuxt/reset-password.Cb9ilNHJ.css                              2.85 kB │ gzip:   0.95 kB
+ℹ .nuxt/dist/client/_nuxt/error-404.DL_4WIao.css                                   3.53 kB │ gzip:   1.10 kB
+ℹ .nuxt/dist/client/_nuxt/default.KSfiB-pC.css                                     4.59 kB │ gzip:   1.27 kB
+ℹ .nuxt/dist/client/_nuxt/entry.CZN9GNSw.css                                       6.76 kB │ gzip:   1.65 kB
+ℹ .nuxt/dist/client/_nuxt/monitoring.BonZcL6W.css                                  7.46 kB │ gzip:   1.65 kB
+ℹ .nuxt/dist/client/_nuxt/pricing.DgsJ9HhJ.css                                    13.91 kB │ gzip:   2.52 kB
+ℹ .nuxt/dist/client/_nuxt/find-party.CNRFob6X.css                                 14.59 kB │ gzip:   2.92 kB
+ℹ .nuxt/dist/client/_nuxt/account.Tw2o0dXW.css                                    15.50 kB │ gzip:   2.82 kB
+ℹ .nuxt/dist/client/_nuxt/suggestions.BOInfoyF.css                                15.90 kB │ gzip:   3.15 kB
+ℹ .nuxt/dist/client/_nuxt/index.DapLqSSY.css                                      23.91 kB │ gzip:   3.90 kB
+ℹ .nuxt/dist/client/_nuxt/_slug_.DpG-SX-Z.css                                     24.69 kB │ gzip:   3.72 kB
+ℹ .nuxt/dist/client/_nuxt/catalog.9rFH3WBa.css                                    28.42 kB │ gzip:   4.12 kB
+ℹ .nuxt/dist/client/_nuxt/party-check.CU3CzK0S.css                                65.42 kB │ gzip:   9.26 kB
+ℹ .nuxt/dist/client/_nuxt/CPyF1yJG.js                                              0.06 kB │ gzip:   0.08 kB
+ℹ .nuxt/dist/client/_nuxt/Dx7FIJnL.js                                              0.14 kB │ gzip:   0.15 kB
+ℹ .nuxt/dist/client/_nuxt/ZNK0nhLR.js                                              0.16 kB │ gzip:   0.16 kB
+ℹ .nuxt/dist/client/_nuxt/BUC40Xtu.js                                              0.16 kB │ gzip:   0.16 kB
+ℹ .nuxt/dist/client/_nuxt/3Rzd4KQ2.js                                              0.19 kB │ gzip:   0.18 kB
+ℹ .nuxt/dist/client/_nuxt/CXixX2y6.js                                              0.34 kB │ gzip:   0.28 kB
+ℹ .nuxt/dist/client/_nuxt/Bb-I2BrY.js                                              0.34 kB │ gzip:   0.26 kB
+ℹ .nuxt/dist/client/_nuxt/C1Rc3O2N.js                                              0.35 kB │ gzip:   0.30 kB
+ℹ .nuxt/dist/client/_nuxt/CCDChAdm.js                                              0.36 kB │ gzip:   0.30 kB
+ℹ .nuxt/dist/client/_nuxt/CqDI4Cet.js                                              3.37 kB │ gzip:   1.53 kB
+ℹ .nuxt/dist/client/_nuxt/728tRRn0.js                                              3.71 kB │ gzip:   1.68 kB
+ℹ .nuxt/dist/client/_nuxt/V_BlF20_.js                                              3.82 kB │ gzip:   1.74 kB
+ℹ .nuxt/dist/client/_nuxt/B6kqiZ7l.js                                              3.83 kB │ gzip:   1.33 kB
+ℹ .nuxt/dist/client/_nuxt/Dibmjtsq.js                                              4.31 kB │ gzip:   2.11 kB
+ℹ .nuxt/dist/client/_nuxt/BB9PfQTM.js                                              6.31 kB │ gzip:   2.87 kB
+ℹ .nuxt/dist/client/_nuxt/B35iGmRQ.js                                              8.97 kB │ gzip:   3.79 kB
+ℹ .nuxt/dist/client/_nuxt/BnlHmq-1.js                                             12.15 kB │ gzip:   5.11 kB
+ℹ .nuxt/dist/client/_nuxt/B8LwaRJV.js                                             14.59 kB │ gzip:   4.75 kB
+ℹ .nuxt/dist/client/_nuxt/C_GbgPq6.js                                             15.39 kB │ gzip:   5.63 kB
+ℹ .nuxt/dist/client/_nuxt/B9_-MNAF.js                                             15.44 kB │ gzip:   5.39 kB
+ℹ .nuxt/dist/client/_nuxt/BJwNpW1b.js                                             18.53 kB │ gzip:   5.38 kB
+ℹ .nuxt/dist/client/_nuxt/D5oWqOKE.js                                             21.61 kB │ gzip:   7.59 kB
+ℹ .nuxt/dist/client/_nuxt/DhMeVgme.js                                             21.73 kB │ gzip:   6.90 kB
+ℹ .nuxt/dist/client/_nuxt/CaR0zAIi.js                                             24.51 kB │ gzip:   7.85 kB
+ℹ .nuxt/dist/client/_nuxt/Bm8k5N-F.js                                             27.61 kB │ gzip:   8.85 kB
+ℹ .nuxt/dist/client/_nuxt/ChNdGRnM.js                                             28.64 kB │ gzip:   9.83 kB
+ℹ .nuxt/dist/client/_nuxt/_Dy2zPzC.js                                            103.18 kB │ gzip:  45.02 kB
+ℹ .nuxt/dist/client/_nuxt/D-XhfsFW.js                                            136.32 kB │ gzip:  37.47 kB
+ℹ .nuxt/dist/client/_nuxt/0MZcu7jg.js                                            433.64 kB │ gzip: 143.56 kB
+ℹ ✓ built in 5.79s
+✔ Client built in 5804ms
+ℹ Building server...
+ℹ vite v7.3.2 building ssr environment for production...
+ℹ transforming...
+ℹ ✓ 254 modules transformed.
+ℹ rendering chunks...
+
+ WARN  [plugin @tailwindcss/vite:generate:build] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help
+
+
+ WARN  [plugin @tailwindcss/vite:generate:build] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help (x2)
+
+
+ WARN  [plugin @tailwindcss/vite:generate:build] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help (x3)
+
+
+ WARN  [plugin @tailwindcss/vite:generate:build] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help (x4)
+
+
+ WARN  [plugin @tailwindcss/vite:generate:build] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help (x5)
+
+
+ WARN  [plugin @tailwindcss/vite:generate:build] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help (x6)
+
+
+ WARN  [plugin @tailwindcss/vite:generate:build] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help (x7)
+
+
+ WARN  [plugin @tailwindcss/vite:generate:build] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help (x8)
+
+
+ WARN  [plugin @tailwindcss/vite:generate:build] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help (x9)
+
+
+ WARN  [plugin @tailwindcss/vite:generate:build] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help (x10)
+
+
+ WARN  [plugin @tailwindcss/vite:generate:build] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help (x11)
+
+
+ WARN  [plugin @tailwindcss/vite:generate:build] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help (x12)
+
+
+ WARN  [plugin @tailwindcss/vite:generate:build] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help (x13)
+
+
+ WARN  [plugin @tailwindcss/vite:generate:build] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help (x14)
+
+
+ WARN  [plugin @tailwindcss/vite:generate:build] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help (x15)
+
+
+ WARN  [plugin @tailwindcss/vite:generate:build] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help (x16)
+
+
+ WARN  [plugin @tailwindcss/vite:generate:build] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help (x17)
+
+
+ WARN  [plugin @tailwindcss/vite:generate:build] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help (x18)
+
+
+ WARN  [plugin @tailwindcss/vite:generate:build] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help (x19)
+
+
+ WARN  [plugin @tailwindcss/vite:generate:build] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help (x20)
+
+
+ WARN  [plugin @tailwindcss/vite:generate:build] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help (x21)
+
+
+ WARN  [plugin @tailwindcss/vite:generate:build] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help (x22)
+
+
+ WARN  [plugin @tailwindcss/vite:generate:build] Sourcemap is likely to be incorrect: a plugin (@tailwindcss/vite:generate:build) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help (x23)
+
+ℹ ✓ built in 4.58s
+✔ Server built in 4591ms
+[nitro] ✔ Generated public .output/public
+[nitro] ℹ Building Nuxt Nitro server (preset: node-server, compatibility date: 2024-12-01)
+[nitro] ✔ Nuxt Nitro server built
+  ├─ .output/server/chunks/_/error-500.mjs (4.9 kB) (2.06 kB gzip)
+  ├─ .output/server/chunks/_/error-500.mjs.map (182 B) (156 B gzip)
+  ├─ .output/server/chunks/_/icons.mjs (539 kB) (82.5 kB gzip)
+  ├─ .output/server/chunks/_/icons.mjs.map (6.06 kB) (102 B gzip)
+  ├─ .output/server/chunks/build/_slug_-Bol4RMIM.mjs (16.1 kB) (4.63 kB gzip)
+  ├─ .output/server/chunks/build/_slug_-Bol4RMIM.mjs.map (14.8 kB) (3.03 kB gzip)
+  ├─ .output/server/chunks/build/_slug_-styles.O9aBZHWp.mjs (25.6 kB) (3.99 kB gzip)
+  ├─ .output/server/chunks/build/_slug_-styles.O9aBZHWp.mjs.map (1.04 kB) (365 B gzip)
+  ├─ .output/server/chunks/build/account-BKYDW2jd.mjs (37.8 kB) (7.09 kB gzip)
+  ├─ .output/server/chunks/build/account-BKYDW2jd.mjs.map (20.5 kB) (4.01 kB gzip)
+  ├─ .output/server/chunks/build/account-styles.DNNDxSEi.mjs (15.8 kB) (2.92 kB gzip)
+  ├─ .output/server/chunks/build/account-styles.DNNDxSEi.mjs.map (294 B) (196 B gzip)
+  ├─ .output/server/chunks/build/admin-1wWF3Adm.mjs (1.45 kB) (631 B gzip)
+  ├─ .output/server/chunks/build/admin-1wWF3Adm.mjs.map (613 B) (312 B gzip)
+  ├─ .output/server/chunks/build/AppFooter-styles.CVuwXaVw.mjs (643 B) (363 B gzip)
+  ├─ .output/server/chunks/build/AppFooter-styles.CVuwXaVw.mjs.map (299 B) (195 B gzip)
+  ├─ .output/server/chunks/build/AppHeader-styles.CIP2W9fe.mjs (4.16 kB) (1.19 kB gzip)
+  ├─ .output/server/chunks/build/AppHeader-styles.CIP2W9fe.mjs.map (300 B) (199 B gzip)
+  ├─ .output/server/chunks/build/auth-DkHI2U4q.mjs (984 B) (445 B gzip)
+  ├─ .output/server/chunks/build/auth-DkHI2U4q.mjs.map (332 B) (219 B gzip)
+  ├─ .output/server/chunks/build/AuthModal-styles.BabIZLm1.mjs (319 B) (208 B gzip)
+  ├─ .output/server/chunks/build/AuthModal-styles.BabIZLm1.mjs.map (198 B) (157 B gzip)
+  ├─ .output/server/chunks/build/auto-viHiKmGI.mjs (1.4 kB) (627 B gzip)
+  ├─ .output/server/chunks/build/auto-viHiKmGI.mjs.map (785 B) (365 B gzip)
+  ├─ .output/server/chunks/build/catalog-C6SAZz6C.mjs (22.3 kB) (4.88 kB gzip)
+  ├─ .output/server/chunks/build/catalog-C6SAZz6C.mjs.map (11.7 kB) (2.59 kB gzip)
+  ├─ .output/server/chunks/build/catalog-styles.bsxiAzjS.mjs (29.4 kB) (4.39 kB gzip)
+  ├─ .output/server/chunks/build/catalog-styles.bsxiAzjS.mjs.map (1.05 kB) (375 B gzip)
+  ├─ .output/server/chunks/build/clean-YvvRrfj0.mjs (1.4 kB) (629 B gzip)
+  ├─ .output/server/chunks/build/clean-YvvRrfj0.mjs.map (787 B) (365 B gzip)
+  ├─ .output/server/chunks/build/client.precomputed.mjs (25.2 kB) (2.39 kB gzip)
+  ├─ .output/server/chunks/build/client.precomputed.mjs.map (24.4 kB) (1.11 kB gzip)
+  ├─ .output/server/chunks/build/default-Cpx1K2j2.mjs (35 kB) (5.99 kB gzip)
+  ├─ .output/server/chunks/build/default-Cpx1K2j2.mjs.map (22.7 kB) (3.77 kB gzip)
+  ├─ .output/server/chunks/build/default-styles.BaHN7YbK.mjs (604 B) (360 B gzip)
+  ├─ .output/server/chunks/build/default-styles.BaHN7YbK.mjs.map (293 B) (196 B gzip)
+  ├─ .output/server/chunks/build/email-company-Bm6Nkskk.mjs (12 kB) (3.03 kB gzip)
+  ├─ .output/server/chunks/build/email-company-Bm6Nkskk.mjs.map (4.92 kB) (1.28 kB gzip)
+  ├─ .output/server/chunks/build/email-company-styles.Dj06RBKe.mjs (985 B) (517 B gzip)
+  ├─ .output/server/chunks/build/email-company-styles.Dj06RBKe.mjs.map (312 B) (202 B gzip)
+  ├─ .output/server/chunks/build/entry-styles-4.mjs-CjZVSbOz.mjs (6.96 kB) (1.75 kB gzip)
+  ├─ .output/server/chunks/build/entry-styles-4.mjs-CjZVSbOz.mjs.map (185 B) (152 B gzip)
+  ├─ .output/server/chunks/build/entry-styles.NkgazLS2.mjs (209 kB) (30.5 kB gzip)
+  ├─ .output/server/chunks/build/entry-styles.NkgazLS2.mjs.map (2.59 kB) (618 B gzip)
+  ├─ .output/server/chunks/build/error-404-D93ozJOs.mjs (5.82 kB) (2.32 kB gzip)
+  ├─ .output/server/chunks/build/error-404-D93ozJOs.mjs.map (2.25 kB) (749 B gzip)
+  ├─ .output/server/chunks/build/error-404-styles.CiJjK6WX.mjs (3.81 kB) (1.22 kB gzip)
+  ├─ .output/server/chunks/build/error-404-styles.CiJjK6WX.mjs.map (300 B) (199 B gzip)
+  ├─ .output/server/chunks/build/error-500-DaQAkeYx.mjs (4.96 kB) (2.04 kB gzip)
+  ├─ .output/server/chunks/build/error-500-DaQAkeYx.mjs.map (1.63 kB) (563 B gzip)
+  ├─ .output/server/chunks/build/error-500-styles.ulHNpcF1.mjs (2.16 kB) (853 B gzip)
+  ├─ .output/server/chunks/build/error-500-styles.ulHNpcF1.mjs.map (300 B) (195 B gzip)
+  ├─ .output/server/chunks/build/faq-D27sc8xt.mjs (10.9 kB) (2.69 kB gzip)
+  ├─ .output/server/chunks/build/faq-D27sc8xt.mjs.map (2.73 kB) (835 B gzip)
+  ├─ .output/server/chunks/build/faq-styles.DS-I1brQ.mjs (573 B) (318 B gzip)
+  ├─ .output/server/chunks/build/faq-styles.DS-I1brQ.mjs.map (281 B) (193 B gzip)
+  ├─ .output/server/chunks/build/fetch-dASxpsI3.mjs (3.52 kB) (1.26 kB gzip)
+  ├─ .output/server/chunks/build/fetch-dASxpsI3.mjs.map (4.11 kB) (1.13 kB gzip)
+  ├─ .output/server/chunks/build/find-party-Dzm1ScJ6.mjs (34.6 kB) (6.42 kB gzip)
+  ├─ .output/server/chunks/build/find-party-Dzm1ScJ6.mjs.map (12.9 kB) (2.79 kB gzip)
+  ├─ .output/server/chunks/build/find-party-styles.Cl5q5lNL.mjs (14.9 kB) (3.02 kB gzip)
+  ├─ .output/server/chunks/build/find-party-styles.Cl5q5lNL.mjs.map (303 B) (198 B gzip)
+  ├─ .output/server/chunks/build/index-Drdn4LFa.mjs (7.36 kB) (2.3 kB gzip)
+  ├─ .output/server/chunks/build/index-Drdn4LFa.mjs.map (8.53 kB) (2.1 kB gzip)
+  ├─ .output/server/chunks/build/index-edUu2OjS.mjs (49.1 kB) (7.9 kB gzip)
+  ├─ .output/server/chunks/build/index-edUu2OjS.mjs.map (20.2 kB) (3.76 kB gzip)
+  ├─ .output/server/chunks/build/index-styles.P3bDrD9H.mjs (24.2 kB) (3.98 kB gzip)
+  ├─ .output/server/chunks/build/index-styles.P3bDrD9H.mjs.map (289 B) (195 B gzip)
+  ├─ .output/server/chunks/build/legal-D0b_eEeC.mjs (8.64 kB) (1.89 kB gzip)
+  ├─ .output/server/chunks/build/legal-D0b_eEeC.mjs.map (984 B) (439 B gzip)
+  ├─ .output/server/chunks/build/legal-styles.DJsWc1ij.mjs (1.49 kB) (592 B gzip)
+  ├─ .output/server/chunks/build/legal-styles.DJsWc1ij.mjs.map (288 B) (193 B gzip)
+  ├─ .output/server/chunks/build/login-Pbm6l6JT.mjs (1.71 kB) (767 B gzip)
+  ├─ .output/server/chunks/build/login-Pbm6l6JT.mjs.map (1.03 kB) (444 B gzip)
+  ├─ .output/server/chunks/build/monitoring-B9eym5DE.mjs (26.1 kB) (4.78 kB gzip)
+  ├─ .output/server/chunks/build/monitoring-B9eym5DE.mjs.map (13 kB) (2.76 kB gzip)
+  ├─ .output/server/chunks/build/monitoring-styles.BGy_2RAy.mjs (7.74 kB) (1.77 kB gzip)
+  ├─ .output/server/chunks/build/monitoring-styles.BGy_2RAy.mjs.map (303 B) (199 B gzip)
+  ├─ .output/server/chunks/build/party-check-Jrfr-Hm7.mjs (253 kB) (39.1 kB gzip)
+  ├─ .output/server/chunks/build/party-check-Jrfr-Hm7.mjs.map (181 kB) (27.3 kB gzip)
+  ├─ .output/server/chunks/build/party-check-styles.2H4A2-8h.mjs (65.3 kB) (9.06 kB gzip)
+  ├─ .output/server/chunks/build/party-check-styles.2H4A2-8h.mjs.map (307 B) (199 B gzip)
+  ├─ .output/server/chunks/build/PartyNoDataNote-styles.CluhJ1TA.mjs (720 B) (396 B gzip)
+  ├─ .output/server/chunks/build/PartyNoDataNote-styles.CluhJ1TA.mjs.map (317 B) (202 B gzip)
+  ├─ .output/server/chunks/build/pricing-DoV4Xa3D.mjs (39.1 kB) (6.51 kB gzip)
+  ├─ .output/server/chunks/build/pricing-DoV4Xa3D.mjs.map (14.6 kB) (2.79 kB gzip)
+  ├─ .output/server/chunks/build/pricing-styles.DV3aie3l.mjs (14.2 kB) (2.62 kB gzip)
+  ├─ .output/server/chunks/build/pricing-styles.DV3aie3l.mjs.map (294 B) (197 B gzip)
+  ├─ .output/server/chunks/build/reset-password-CbdNrIvE.mjs (8.24 kB) (2.11 kB gzip)
+  ├─ .output/server/chunks/build/reset-password-CbdNrIvE.mjs.map (4.75 kB) (1.23 kB gzip)
+  ├─ .output/server/chunks/build/reset-password-styles.CZbj_R7k.mjs (3.14 kB) (1.09 kB gzip)
+  ├─ .output/server/chunks/build/reset-password-styles.CZbj_R7k.mjs.map (315 B) (201 B gzip)
+  ├─ .output/server/chunks/build/server.mjs (226 kB) (42.5 kB gzip)
+  ├─ .output/server/chunks/build/server.mjs.map (204 B) (159 B gzip)
+  ├─ .output/server/chunks/build/signup-qGYyzj_K.mjs (1.75 kB) (784 B gzip)
+  ├─ .output/server/chunks/build/signup-qGYyzj_K.mjs.map (1.04 kB) (444 B gzip)
+  ├─ .output/server/chunks/build/status-CWMl-4cj.mjs (41.7 kB) (7.1 kB gzip)
+  ├─ .output/server/chunks/build/status-CWMl-4cj.mjs.map (36.7 kB) (5.17 kB gzip)
+  ├─ .output/server/chunks/build/status-styles.CMcPkxmx.mjs (449 B) (282 B gzip)
+  ├─ .output/server/chunks/build/status-styles.CMcPkxmx.mjs.map (290 B) (192 B gzip)
+  ├─ .output/server/chunks/build/styles.mjs (5.46 kB) (997 B gzip)
+  ├─ .output/server/chunks/build/styles.mjs.map (3.19 kB) (495 B gzip)
+  ├─ .output/server/chunks/build/suggestions-CGriaXqF.mjs (52.8 kB) (10.7 kB gzip)
+  ├─ .output/server/chunks/build/suggestions-CGriaXqF.mjs.map (33.8 kB) (6.15 kB gzip)
+  ├─ .output/server/chunks/build/suggestions-styles.B3n4sMF5.mjs (16.2 kB) (3.25 kB gzip)
+  ├─ .output/server/chunks/build/suggestions-styles.B3n4sMF5.mjs.map (306 B) (197 B gzip)
+  ├─ .output/server/chunks/build/useApi-BZ4Zep0F.mjs (710 B) (395 B gzip)
+  ├─ .output/server/chunks/build/useApi-BZ4Zep0F.mjs.map (911 B) (395 B gzip)
+  ├─ .output/server/chunks/build/useCatalog-VwLDYQbX.mjs (378 B) (274 B gzip)
+  ├─ .output/server/chunks/build/useCatalog-VwLDYQbX.mjs.map (414 B) (243 B gzip)
+  ├─ .output/server/chunks/nitro/nitro.mjs (236 kB) (56 kB gzip)
+  ├─ .output/server/chunks/nitro/nitro.mjs.map (3.81 kB) (959 B gzip)
+  ├─ .output/server/chunks/routes/api/_...path_.mjs (573 B) (301 B gzip)
+  ├─ .output/server/chunks/routes/api/_...path_.mjs.map (319 B) (182 B gzip)
+  ├─ .output/server/chunks/routes/api/_ping.mjs (424 B) (238 B gzip)
+  ├─ .output/server/chunks/routes/api/_ping.mjs.map (234 B) (155 B gzip)
+  ├─ .output/server/chunks/routes/content/admin/catalog.get.mjs (1.14 kB) (560 B gzip)
+  ├─ .output/server/chunks/routes/content/admin/catalog.get.mjs.map (898 B) (308 B gzip)
+  ├─ .output/server/chunks/routes/content/admin/catalog.put.mjs (1.28 kB) (632 B gzip)
+  ├─ .output/server/chunks/routes/content/admin/catalog.put.mjs.map (1.03 kB) (338 B gzip)
+  ├─ .output/server/chunks/routes/content/admin/docs/_slug_.put.mjs (1.58 kB) (738 B gzip)
+  ├─ .output/server/chunks/routes/content/admin/docs/_slug_.put.mjs.map (1.34 kB) (376 B gzip)
+  ├─ .output/server/chunks/routes/content/catalog.get.mjs (592 B) (319 B gzip)
+  ├─ .output/server/chunks/routes/content/catalog.get.mjs.map (323 B) (181 B gzip)
+  ├─ .output/server/chunks/routes/content/catalog/_slug_.get.mjs (1.19 kB) (581 B gzip)
+  ├─ .output/server/chunks/routes/content/catalog/_slug_.get.mjs.map (1.11 kB) (345 B gzip)
+  ├─ .output/server/chunks/routes/renderer.mjs (16.7 kB) (5.66 kB gzip)
+  ├─ .output/server/chunks/routes/renderer.mjs.map (768 B) (267 B gzip)
+  ├─ .output/server/chunks/virtual/_virtual_spa-template.mjs (94 B) (100 B gzip)
+  ├─ .output/server/chunks/virtual/_virtual_spa-template.mjs.map (90 B) (98 B gzip)
+  ├─ .output/server/index.mjs (396 B) (224 B gzip)
+  └─ .output/server/package.json (1.64 kB) (623 B gzip)
+Σ Total size: 7.96 MB (1.97 MB gzip)
+[nitro] ✔ You can preview this build using node .output/server/index.mjs
+│
+└  ✨ Build complete!
+
+$ PORT=4010 node scripts/party-mock.mjs &
+[party-mock] listening on http://127.0.0.1:4010
+[party-mock] fixtures: 10 INN entries
+[party-mock] web: GATEWAY_BASE=http://127.0.0.1:4010 API_BASE=http://127.0.0.1:4010 npm run dev
+
+$ PORT=3001 GATEWAY_BASE=http://127.0.0.1:4010 API_BASE=http://127.0.0.1:4010 node .output/server/index.mjs &
+Listening on http://[::]:3001
+[request error] [unhandled] [GET] http://127.0.0.1:3001/content/catalog
+ FetchError: [GET] "http://127.0.0.1:4010/api/v1/catalog": 404 Not Found
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    ... 7 lines matching cause stack trace ...
+    at async $fetch2 (file:///Users/bogdan/IdeaProjects/apihub-web/.output/server/chunks/nitro/nitro.mjs:2813:15) {
+
+$ curl -sS http://127.0.0.1:4010/health
+{"status":"ok","service":"party-mock","fixtures":10,"timestamp":"2026-12-15T11:36:52.705Z"}
+
+$ curl -sS "http://127.0.0.1:4010/api/v1/party/check?inn=7017097811" | jq '{success, timestamp, data: {inn: .data.inn, ogrn: .data.ogrn, identity: .data.identity, status: .data.status, risk_level: .data.risk_level, risk_count: (.data.risks|length), sources_count: (.data.sources|length), sections: (.data.sections|keys)}}'
+{
+  "success": true,
+  "timestamp": "2026-12-15T11:36:52.718Z",
+  "data": {
+    "inn": "7017097811",
+    "ogrn": "1187017000001",
+    "identity": {
+      "type": "LEGAL",
+      "name": {
+        "short_with_opf": "ООО \"Северный Ветер\"",
+        "full_with_opf": "Общество с ограниченной ответственностью \"Северный Ветер\""
+      },
+      "inn": "7017097811",
+      "ogrn": "1187017000001",
+      "kpp": "701701001",
+      "opf": "Общество с ограниченной ответственностью",
+      "okved": "63.11",
+      "okved_name": "Деятельность по обработке данных, предоставление услуг по размещению информации и связанная с этим деятельность",
+      "region": "Томская область",
+      "address": "634050, Томская область, г. Томск, пр-кт Ленина, д. 40, офис 12",
+      "is_msp": true,
+      "msp_category": "MICRO"
+    },
+    "status": {
+      "code": "ACTIVE",
+      "label": "Действующая",
+      "active": true,
+      "source": "egrul",
+      "updated_at": "2026-12-14T18:00:00Z"
+    },
+    "risk_level": "LOW",
+    "risk_count": 0,
+    "sources_count": 15,
+    "sections": [
+      "bankruptcy",
+      "cbr",
+      "contracts",
+      "courts",
+      "debt",
+      "egrul",
+      "events",
+      "finance",
+      "fssp",
+      "headcount",
+      "inspections",
+      "licenses",
+      "msp",
+      "registries",
+      "relations",
+      "risks",
+      "rnp",
+      "rosstat",
+      "taxes"
+    ]
+  }
+}
+
+$ curl -sS -H "X-Plan: free" "http://127.0.0.1:4010/api/v1/party/check?inn=7017097811" | jq '{success, timestamp, data: {inn: .data.inn, sections: (.data.sections | to_entries | map({section: .key, available: .value.available, locked: .value.locked, data_is_null: (.value.data == null), has_preview: ((.value.preview // "") | length > 0)}))}}'
+{
+  "success": true,
+  "timestamp": "2026-12-15T11:36:52.733Z",
+  "data": {
+    "inn": "7017097811",
+    "sections": [
+      {
+        "section": "egrul",
+        "available": true,
+        "locked": false,
+        "data_is_null": false,
+        "has_preview": false
+      },
+      {
+        "section": "msp",
+        "available": true,
+        "locked": false,
+        "data_is_null": false,
+        "has_preview": false
+      },
+      {
+        "section": "risks",
+        "available": true,
+        "locked": false,
+        "data_is_null": false,
+        "has_preview": false
+      },
+      {
+        "section": "finance",
+        "available": true,
+        "locked": true,
+        "data_is_null": true,
+        "has_preview": true
+      },
+      {
+        "section": "taxes",
+        "available": true,
+        "locked": true,
+        "data_is_null": true,
+        "has_preview": true
+      },
+      {
+        "section": "headcount",
+        "available": true,
+        "locked": true,
+        "data_is_null": true,
+        "has_preview": true
+      },
+      {
+        "section": "debt",
+        "available": true,
+        "locked": true,
+        "data_is_null": true,
+        "has_preview": true
+      },
+      {
+        "section": "courts",
+        "available": true,
+        "locked": true,
+        "data_is_null": true,
+        "has_preview": true
+      },
+      {
+        "section": "fssp",
+        "available": true,
+        "locked": true,
+        "data_is_null": true,
+        "has_preview": true
+      },
+      {
+        "section": "bankruptcy",
+        "available": true,
+        "locked": true,
+        "data_is_null": true,
+        "has_preview": true
+      },
+      {
+        "section": "inspections",
+        "available": true,
+        "locked": true,
+        "data_is_null": true,
+        "has_preview": true
+      },
+      {
+        "section": "contracts",
+        "available": true,
+        "locked": true,
+        "data_is_null": true,
+        "has_preview": true
+      },
+      {
+        "section": "rnp",
+        "available": true,
+        "locked": true,
+        "data_is_null": true,
+        "has_preview": true
+      },
+      {
+        "section": "cbr",
+        "available": true,
+        "locked": true,
+        "data_is_null": true,
+        "has_preview": true
+      },
+      {
+        "section": "licenses",
+        "available": true,
+        "locked": true,
+        "data_is_null": true,
+        "has_preview": true
+      },
+      {
+        "section": "rosstat",
+        "available": true,
+        "locked": true,
+        "data_is_null": true,
+        "has_preview": true
+      },
+      {
+        "section": "registries",
+        "available": true,
+        "locked": true,
+        "data_is_null": true,
+        "has_preview": true
+      },
+      {
+        "section": "relations",
+        "available": true,
+        "locked": true,
+        "data_is_null": true,
+        "has_preview": true
+      },
+      {
+        "section": "events",
+        "available": true,
+        "locked": true,
+        "data_is_null": true,
+        "has_preview": true
+      }
+    ]
+  }
+}
+
+$ curl -sS -i -H "X-Plan: limit" "http://127.0.0.1:4010/api/v1/party/check?inn=7017097811"
+HTTP/1.1 402 Payment Required
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, OPTIONS
+Access-Control-Allow-Headers: Content-Type, X-Plan, X-Mock-Scenario, X-Limit-Exceeded, X-Gateway-Auth, X-Entitlements
+Content-Type: application/json; charset=utf-8
+Content-Length: 304
+Cache-Control: no-store
+Date: Tue, 15 Dec 2026 11:36:52 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"success":false,"error":{"code":"LIMIT_EXCEEDED","message":"Превышен лимит проверок по тарифу. Оформите подписку PRO или дождитесь следующего периода.","details":{"limit":5,"period":"day"}},"timestamp":"2026-12-15T11:36:52.750Z"}
+
+$ curl -sS -i "http://127.0.0.1:4010/api/v1/party/check?inn=7017102194"
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, OPTIONS
+Access-Control-Allow-Headers: Content-Type, X-Plan, X-Mock-Scenario, X-Limit-Exceeded, X-Gateway-Auth, X-Entitlements
+Content-Type: application/json; charset=utf-8
+Content-Length: 254
+Cache-Control: no-store
+Date: Tue, 15 Dec 2026 11:36:52 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"success":false,"error":{"code":"PARTY_NOT_FOUND","message":"Компания с указанным ИНН/ОГРН не найдена в официальных реестрах","details":{"query":"7017102194"}},"timestamp":"2026-12-15T11:36:52.763Z"}
+
+$ curl -sS -i "http://127.0.0.1:4010/api/v1/party/check?inn=5001007327"
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, OPTIONS
+Access-Control-Allow-Headers: Content-Type, X-Plan, X-Mock-Scenario, X-Limit-Exceeded, X-Gateway-Auth, X-Entitlements
+Content-Type: application/json; charset=utf-8
+Content-Length: 263
+Cache-Control: no-store
+Date: Tue, 15 Dec 2026 11:36:52 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"success":false,"error":{"code":"INVALID_INN","message":"Некорректный ИНН: проверьте длину (10/12 цифр) и контрольную сумму","details":{"field":"inn","value":"5001007327"}},"timestamp":"2026-12-15T11:36:52.775Z"}
+
+$ curl -sS "http://127.0.0.1:4010/api/v1/party/check?inn=7017097836" | jq '{success, timestamp, data: {inn: .data.inn, finance_section: (.data.sections.finance | {available, locked, source, updated_at, as_of, error, data}), bfo_source: (.data.sources[] | select(.source=="bfo"))}}'
+{
+  "success": true,
+  "timestamp": "2026-12-15T11:36:52.787Z",
+  "data": {
+    "inn": "7017097836",
+    "finance_section": {
+      "available": false,
+      "locked": false,
+      "source": "bfo",
+      "updated_at": null,
+      "as_of": null,
+      "error": "Источник временно недоступен: превышен таймаут загрузки ГИР БО",
+      "data": null
+    },
+    "bfo_source": {
+      "source": "bfo",
+      "available": false,
+      "updated_at": null,
+      "as_of": null,
+      "url": "https://bo.nalog.ru/",
+      "error": "timeout"
+    }
+  }
+}
+
+$ curl -sS --get --data-urlencode "q=ООО" --data-urlencode "limit=3" "http://127.0.0.1:4010/api/v1/party/search" | jq '{success, timestamp, data}'
+{
+  "success": true,
+  "timestamp": "2026-12-15T11:36:52.799Z",
+  "data": {
+    "items": [
+      {
+        "inn": "7017097811",
+        "ogrn": "1187017000001",
+        "name": "ООО \"Северный Ветер\"",
+        "type": "LEGAL",
+        "status": "ACTIVE",
+        "region": "Томская область",
+        "okved": "63.11",
+        "is_msp": true,
+        "source": "egrul"
+      },
+      {
+        "inn": "7017098759",
+        "ogrn": "1187017000002",
+        "name": "ООО \"Волга-Логистик\"",
+        "type": "LEGAL",
+        "status": "ACTIVE",
+        "region": "Нижегородская область",
+        "okved": "49.41",
+        "is_msp": true,
+        "source": "egrul"
+      },
+      {
+        "inn": "7017098484",
+        "ogrn": "1187017000003",
+        "name": "ООО \"Гранит-Строй\"",
+        "type": "LEGAL",
+        "status": "ACTIVE",
+        "region": "Свердловская область",
+        "okved": "41.20",
+        "is_msp": true,
+        "source": "egrul"
+      }
+    ],
+    "total": 8,
+    "degraded": false
+  }
+}
+
+$ curl -sS -D "/private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/party-export-headers.txt" -o "/private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/party-export.pdf" "http://127.0.0.1:4010/api/v1/party/7721581040/export?format=pdf"
+$ cat "/private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/party-export-headers.txt"
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, OPTIONS
+Access-Control-Allow-Headers: Content-Type, X-Plan, X-Mock-Scenario, X-Limit-Exceeded, X-Gateway-Auth, X-Entitlements
+Content-Type: application/pdf
+Content-Length: 1116
+Content-Disposition: attachment; filename="party-report-7721581040.pdf"
+Cache-Control: no-store
+Date: Tue, 15 Dec 2026 11:36:52 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+$ wc -c "/private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/party-export.pdf"
+    1116 /private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/party-export.pdf
+$ xxd -l 16 "/private/var/folders/ns/vcrk9vmj26vg2mdh93cjcj3r0000gn/T/opencode/party-export.pdf"
+00000000: 2550 4446 2d31 2e34 0a31 2030 206f 626a  %PDF-1.4.1 0 obj
+
+$ curl -sS "http://127.0.0.1:4010/api/v1/dictionaries/okved2"
+{"name":"okved2","version":"2026.1","updated_at":"2026-12-15T09:00:00Z","items":[{"code":"63.11","label":"Деятельность по обработке данных, предоставление услуг по размещению информации и связанная с этим деятельность"},{"code":"66.11.3","label":"Деятельность регистраторов по ведению реестра владельцев ценных бумаг"},{"code":"41.20","label":"Строительство жилых и нежилых зданий"},{"code":"49.41","label":"Деятельность автомобильного грузового транспорта"},{"code":"46.90","label":"Торговля оптовая неспециализированная"}]}
+
+$ curl -sS -o /dev/null -w "HTTP %{http_code} %{content_type}\n" "http://127.0.0.1:3001/"
+HTTP 200 text/html;charset=utf-8
+
+$ curl -sS "http://127.0.0.1:3001/api/v1/party/check?inn=7017097811" | jq '{success, timestamp, inn: .data.inn, name: .data.identity.name.short_with_opf, risk_level: .data.risk_level, sections_count: (.data.sections|length)}'
+{
+  "success": true,
+  "timestamp": "2026-12-15T11:36:52.875Z",
+  "inn": "7017097811",
+  "name": "ООО \"Северный Ветер\"",
+  "risk_level": "LOW",
+  "sections_count": 19
+}
+
+$ WEB_BASE=http://127.0.0.1:3001 npm run verify:party-web-mock
+
+> verify:party-web-mock
+> node scripts/verify-party-web-mock.mjs
+
+PASS web root / отвечает 200 (Nuxt запущен)
+PASS check 7017097811 (clean / МСП) через web → 200
+PASS check 7017098759 (REVENUE_DROP + суды) через web → 200
+PASS check 7017098484 (LOSS) через web → 200
+PASS check 7017099270 (LOSS + TAX_DEBT + NO_HEADCOUNT) через web → 200
+PASS check 7017097836 (недоступный источник BFO) через web → 200
+PASS check 7721581040 (full PRO (суды/ФССП/ЕИС/лицензии)) через web → 200
+PASS check 7017099865 (не в МСП + TAX_DEBT) через web → 200
+PASS check 7017100260 (нет БФО) через web → 200
+PASS check 7017102194 (404) через web
+PASS check 5001007327 (400) через web
+PASS 7017097836: finance.available=false и sources[bfo].available=false
+PASS 7017100260: finance.available=true, years=[] (не 0)
+PASS 7017099865: is_msp=false
+PASS free (X-Plan/plan=free) через web: locked+preview без data
+PASS limit (plan=limit) через web → 402 LIMIT_EXCEEDED
+PASS sources-unavailable через web → 503 SOURCES_UNAVAILABLE
+PASS search ?q=ООО&limit=5 через web → 200
+PASS search is_msp=false через web находит 7017099865
+PASS search degraded=true через web
+PASS search q<2 через web → 400
+PASS dictionaries/okved2 через web → 200
+PASS dictionaries/unknown через web → 404
+PASS export PDF (контракт/мок) через web → 200 %PDF
+PASS export PDF free через web → 402
+
+OK: 25 scenario checks passed via web proxy http://127.0.0.1:3001 → mock (contract fields strictly validated, 2915 assertions)

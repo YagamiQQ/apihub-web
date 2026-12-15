@@ -1,0 +1,23 @@
+{
+  "name": "status_codes",
+  "version": "2026.1",
+  "updated_at": "2026-12-15T09:00:00Z",
+  "items": [
+    {
+      "code": "ACTIVE",
+      "label": "Действующая"
+    },
+    {
+      "code": "LIQUIDATED",
+      "label": "Ликвидирована"
+    },
+    {
+      "code": "BANKRUPTCY",
+      "label": "В процессе банкротства"
+    },
+    {
+      "code": "REORGANIZING",
+      "label": "В процессе реорганизации"
+    }
+  ]
+}

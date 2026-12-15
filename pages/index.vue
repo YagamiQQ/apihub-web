@@ -1,1492 +1,1565 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
 useHead({
-  title: 'Проверка контрагентов по ИНН — APIHub',
+  title: 'Проверка контрагента по ИНН, ОГРН или названию — ApiHub',
   meta: [
     {
       name: 'description',
       content:
-        'Проверка контрагентов по ИНН и ОГРН: карточка компании из ЕГРЮЛ, руководитель, статус и адрес. JSON API без SDK, 10 000 запросов в день бесплатно.',
+        'Проверка компаний (ЮЛ) по ИНН, ОГРН или названию: реквизиты ЕГРЮЛ, риски, финансы, суды и проверки с источником и датой. Бесплатно без регистрации.',
     },
   ],
 })
 
-const { openSignup } = useAuthModal()
+interface SearchItem {
+  inn: string
+  ogrn?: string | null
+  name: string
+  type?: 'LEGAL' | 'INDIVIDUAL'
+  status?: string | null
+  region?: string | null
+  okved?: string | null
+  is_msp: boolean
+  source?: string | null
+}
+
+interface RecentItem {
+  inn: string
+  ogrn?: string
+  name: string
+  status?: string
+  savedAt: string
+}
+
+interface SubmitError {
+  title: string
+  message: string
+  hint: string
+}
+
+type ParsedQuery =
+  | { kind: 'inn'; value: string }
+  | { kind: 'ogrn'; value: string }
+  | { kind: 'text'; value: string }
+  | { kind: 'invalid'; message: string }
+
+type ResultState = 'idle' | 'loading' | 'results' | 'empty' | 'not-found' | 'error' | 'degraded'
+
+const RECENT_KEY = 'apihub-recent-checks-v1'
+const REQUEST_TIMEOUT_MS = 12000
+const SLOW_HINT_MS = 2500
+
+const EXAMPLES: Array<{ label: string; hint: string; query: string }> = [
+  { label: 'ООО «Северный Ветер»', hint: 'ИНН 7017097811', query: '7017097811' },
+  { label: 'ООО «ДЕЙТА КЬЮ»', hint: 'ИНН 7721581040', query: '7721581040' },
+  { label: 'ООО «АгроТрейд»', hint: 'ИНН 7017099865', query: '7017099865' },
+  { label: 'Поиск по названию: Агро', hint: 'подсказки и список результатов', query: 'Агро' },
+]
+
+const SOURCE_LINKS = [
+  { label: 'ЕГРЮЛ / ЕГРИП — ФНС', href: 'https://egrul.nalog.ru/' },
+  { label: 'ГИР БО — Росстат / ФНС', href: 'https://bo.nalog.ru/' },
+  { label: 'ЕИС закупки', href: 'https://zakupki.gov.ru/' },
+  { label: 'Федресурс / ЕФРСБ', href: 'https://fedresurs.ru/' },
+  { label: 'ФССП России', href: 'https://fssp.gov.ru/' },
+  { label: 'ЕРП / ЕРКНМ — Генпрокуратура', href: 'https://proverki.gov.ru/' },
+]
+
 const { accessToken } = useAuth()
+const router = useRouter()
 
-// ===================== DEMO =====================
-interface DemoCompany {
-  name: string
-  status: string
-  inn: string
-  kpp: string
-  ogrn: string
-  manager: string
-  address: string
-  employees: string
-}
+const query = ref('')
+const inputRef = ref<HTMLInputElement | null>(null)
+const formRef = ref<HTMLFormElement | null>(null)
 
-interface DemoFixture extends DemoCompany {
-  aliases: string[]
-}
+const fieldError = ref('')
 
-interface DemoSuggestion {
-  name: string
-  inn: string
-  meta: string
-  fixture?: DemoFixture
-}
+const suggestions = ref<SearchItem[]>([])
+const suggestionsOpen = ref(false)
+const suggestionsLoading = ref(false)
+const suggestionsError = ref('')
+const activeIndex = ref(-1)
 
-interface DemoExample {
-  label: string
-  query: string
-}
+const resultState = ref<ResultState>('idle')
+const results = ref<SearchItem[]>([])
+const resultTotal = ref(0)
+const submitError = ref<SubmitError | null>(null)
+const slowHint = ref(false)
+const lastSubmitted = ref('')
+const notFoundQuery = ref('')
+const emptyQuery = ref('')
 
-type DemoState = 'empty' | 'loading' | 'suggestions' | 'card' | 'not-found' | 'error'
-type DemoRequestResult =
-  | { ok: true; payload: unknown }
-  | { ok: false; reason: 'not-found' | 'error' | 'aborted' }
+const recent = ref<RecentItem[]>([])
 
-const FIXTURES: DemoFixture[] = [
-  {
-    name: 'ООО «Ромашка»',
-    status: 'ACTIVE',
-    inn: '7701234567',
-    kpp: '770101001',
-    ogrn: '1027700123456',
-    manager: 'Иванов Иван Иванович',
-    address: '125009, г Москва, ул Тверская, д 7',
-    employees: '42',
-    aliases: ['ромашка', 'ооо ромашка', 'ооо «ромашка»'],
-  },
-  {
-    name: 'ООО «Вектор»',
-    status: 'ACTIVE',
-    inn: '7802345678',
-    kpp: '780201001',
-    ogrn: '1027800234567',
-    manager: 'Петрова Анна Сергеевна',
-    address: '191025, г Санкт-Петербург, Невский пр-кт, д 28',
-    employees: '128',
-    aliases: ['вектор', 'ооо вектор', 'ооо «вектор»'],
-  },
-  {
-    name: 'ПАО «Сбербанк России»',
-    status: 'ACTIVE',
-    inn: '7707083893',
-    kpp: '773601001',
-    ogrn: '1027700132195',
-    manager: 'Греф Герман Оскарович',
-    address: '117312, г Москва, ул Вавилова, д 19',
-    employees: '286 700',
-    aliases: ['сбербанк', 'сбер', 'пао сбербанк', 'пао «сбербанк россии»'],
-  },
-]
+let suggestTimer: ReturnType<typeof setTimeout> | null = null
+let blurTimer: ReturnType<typeof setTimeout> | null = null
+let suggestController: AbortController | null = null
+let submitController: AbortController | null = null
+let suggestSeq = 0
+let submitSeq = 0
 
-const demoExamples: DemoExample[] = [
-  { label: 'ИНН 7701234567', query: '7701234567' },
-  { label: 'ООО «Вектор»', query: 'Вектор' },
-  { label: 'ИНН 7707083893', query: '7707083893' },
-]
-
-const demoQuery = ref('')
-const demoInput = ref<HTMLInputElement | null>(null)
-const demoLoading = ref(false)
-const demoCard = ref<DemoCompany | null>(null)
-const demoSuggestions = ref<DemoSuggestion[]>([])
-const demoFallback = ref(false)
-const demoNotFound = ref(false)
-const demoError = ref('')
-const demoActive = ref(0)
-
-let demoTimer: ReturnType<typeof setTimeout> | null = null
-let demoController: AbortController | null = null
-
-const demoState = computed<DemoState>(() => {
-  if (demoLoading.value) return 'loading'
-  if (demoCard.value) return 'card'
-  if (demoError.value) return 'error'
-  if (demoNotFound.value) return 'not-found'
-  if (demoSuggestions.value.length) return 'suggestions'
-  return 'empty'
-})
-
-const demoStateLabel = computed(() => {
-  switch (demoState.value) {
-    case 'loading':
-      return 'запрос…'
-    case 'suggestions':
-      return 'подсказки'
-    case 'card':
-      return 'ответ получен'
-    case 'not-found':
-      return 'не найдено'
-    case 'error':
-      return 'ошибка'
-    default:
-      return 'готов к запросу'
-  }
-})
-
-const demoStateTone = computed(() => {
-  if (demoState.value === 'card') return 'ok'
-  if (demoState.value === 'not-found' || demoState.value === 'error') return 'bad'
-  if (demoState.value === 'loading') return 'brand'
-  return 'muted'
-})
-
-const demoActiveId = computed(() =>
-  demoState.value === 'suggestions'
-    ? `home-demo-option-${demoActive.value}`
-    : undefined,
-)
-
-const demoStatusText = computed(() => {
-  if (demoState.value === 'loading') return 'Ищем компанию'
-  if (demoState.value === 'suggestions') return `Найдено вариантов: ${demoSuggestions.value.length}`
-  if (demoState.value === 'card') return `Карточка компании: ${demoCard.value?.name ?? ''}`
-  if (demoState.value === 'not-found') return 'Компания не найдена'
-  if (demoState.value === 'error') return 'Не удалось получить данные'
-  return ''
-})
-
-const demoHint = computed(() => {
-  const query = demoQuery.value.trim()
-  if (!query) {
-    return 'Введите ИНН, ОГРН или название компании — покажем карточку из ЕГРЮЛ.'
-  }
-  if (/^\d+$/.test(query) && query.length < 10) {
-    return 'ИНН — 10 цифр, ОГРН — 13. Продолжите ввод или укажите название компании.'
-  }
-  if (query.length < 2) {
-    return 'Введите минимум 2 символа названия компании.'
-  }
-  return 'Введите ИНН, ОГРН или название компании — покажем карточку из ЕГРЮЛ.'
-})
-
-function pickString(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : ''
-}
-
-function statusText(status?: string): string {
-  const value = (status ?? '').toUpperCase()
-  if (value === 'ACTIVE' || value === 'ДЕЙСТВУЮЩАЯ' || value === 'ДЕЙСТВУЕТ') {
-    return 'Действующая'
-  }
-  if (
-    value === 'LIQUIDATED' ||
-    value === 'CLOSED' ||
-    value === 'BANKRUPT' ||
-    value === 'ЛИКВИДИРОВАНА'
+class SearchRequestError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
   ) {
-    return 'Ликвидирована'
-  }
-  return 'Статус не указан'
-}
-
-function statusTone(status?: string): 'ok' | 'bad' | 'muted' {
-  const text = statusText(status)
-  if (text === 'Действующая') return 'ok'
-  if (text === 'Ликвидирована') return 'bad'
-  return 'muted'
-}
-
-function demoHeaders(): Record<string, string> {
-  const headers: Record<string, string> = { Accept: 'application/json' }
-  if (accessToken.value) headers.Authorization = `Bearer ${accessToken.value}`
-  return headers
-}
-
-function normalizeCompany(payload: unknown): DemoCompany | null {
-  const source = payload as any
-  const root = source?.data?.data ?? source?.data ?? source
-  if (!root || typeof root !== 'object') return null
-
-  const nameNode = root.name
-  const name =
-    typeof nameNode === 'string'
-      ? nameNode.trim()
-      : pickString(nameNode?.short_with_opf) ||
-        pickString(nameNode?.full_with_opf) ||
-        pickString(nameNode?.full) ||
-        pickString(nameNode?.short)
-  if (!name) return null
-
-  const employeesNode = root.employees?.count ?? root.employee_count ?? root.employees
-  const employees =
-    typeof employeesNode === 'number'
-      ? employeesNode.toLocaleString('ru-RU')
-      : pickString(employeesNode)
-
-  const addressNode = root.address
-  const address =
-    typeof addressNode === 'string'
-      ? addressNode.trim()
-      : pickString(addressNode?.value) || pickString(addressNode?.unrestricted_value)
-
-  const managerNode = root.management ?? root.manager
-  const manager =
-    typeof managerNode === 'string'
-      ? managerNode.trim()
-      : pickString(managerNode?.name) ||
-        [
-          pickString(managerNode?.surname),
-          pickString(managerNode?.name),
-          pickString(managerNode?.patronymic),
-        ]
-          .filter(Boolean)
-          .join(' ')
-
-  return {
-    name,
-    status: pickString(root.state?.status) || pickString(root.status),
-    inn: pickString(root.inn),
-    kpp: pickString(root.kpp),
-    ogrn: pickString(root.ogrn),
-    manager,
-    address,
-    employees,
+    super(message)
   }
 }
 
-function normalizeSuggestions(payload: unknown): DemoSuggestion[] {
-  const source = payload as any
-  const root = source?.data?.suggestions ?? source?.suggestions ?? source?.data ?? source
-  if (!Array.isArray(root)) return []
+function abortError(): Error {
+  const error = new Error('Aborted')
+  error.name = 'AbortError'
+  return error
+}
 
-  return root
-    .map((item: any) => {
-      const data = item?.data ?? item ?? {}
-      const name =
-        pickString(item?.value) ||
-        pickString(data?.name?.short_with_opf) ||
-        pickString(data?.name?.full_with_opf) ||
-        pickString(data?.name?.full) ||
-        pickString(data?.name) ||
-        pickString(item?.name)
-      const inn = pickString(data?.inn) || pickString(item?.inn)
-      const address = pickString(data?.address?.value) || pickString(data?.address)
-      return {
-        name,
-        inn,
-        meta: [inn ? `ИНН ${inn}` : '', address].filter(Boolean).join(' · '),
+function normalizeDigits(value: string): string {
+  return value.replace(/\D/g, '')
+}
+
+function isValidInn10(inn: string): boolean {
+  if (!/^\d{10}$/.test(inn)) return false
+  const digits = inn.split('').map(Number)
+  const weights = [2, 4, 10, 3, 5, 9, 4, 6, 8]
+  const sum = weights.reduce((acc, weight, index) => acc + weight * digits[index], 0)
+  return (sum % 11) % 10 === digits[9]
+}
+
+function isValidOgrn13(ogrn: string): boolean {
+  if (!/^\d{13}$/.test(ogrn)) return false
+  const control = Number(ogrn.slice(-1))
+  const body = BigInt(ogrn.slice(0, -1))
+  return Number(body % 11n) % 10 === control
+}
+
+function parseQuery(raw: string): ParsedQuery {
+  const value = raw.trim()
+  if (!value) {
+    return { kind: 'invalid', message: 'Введите ИНН, ОГРН или название компании.' }
+  }
+  if (/^[\d\s-]+$/.test(value)) {
+    const digits = normalizeDigits(value)
+    if (digits.length === 10) {
+      if (!isValidInn10(digits)) {
+        return {
+          kind: 'invalid',
+          message: 'Некорректный ИНН: проверьте 10 цифр и контрольную сумму.',
+        }
       }
-    })
-    .filter(item => Boolean(item.name))
-    .slice(0, 5)
-}
-
-function findFixture(value: string): DemoFixture | null {
-  const normalized = value.trim()
-  if (!normalized) return null
-  return FIXTURES.find(item => item.inn === normalized || item.ogrn === normalized) ?? null
-}
-
-function searchFixtures(query: string): DemoFixture[] {
-  const needle = query
-    .toLowerCase()
-    .replace(/[«»"'`]/g, '')
-    .trim()
-  if (!needle) return []
-  const digits = needle.replace(/\D/g, '')
-  return FIXTURES.filter(item => {
-    if (digits.length >= 3 && (item.inn.includes(digits) || item.ogrn.includes(digits))) {
-      return true
+      return { kind: 'inn', value: digits }
     }
-    const haystack = [item.name, item.inn, item.ogrn, item.address, ...item.aliases]
-      .join(' ')
-      .toLowerCase()
-      .replace(/[«»"'`]/g, '')
-    return haystack.includes(needle)
+    if (digits.length === 13) {
+      if (!isValidOgrn13(digits)) {
+        return {
+          kind: 'invalid',
+          message: 'Некорректный ОГРН: проверьте 13 цифр и контрольную сумму.',
+        }
+      }
+      return { kind: 'ogrn', value: digits }
+    }
+    if (digits.length === 12 || digits.length === 15) {
+      return {
+        kind: 'invalid',
+        message: 'В v1 проверяются только компании (ЮЛ): укажите 10-значный ИНН или 13-значный ОГРН.',
+      }
+    }
+    return {
+      kind: 'invalid',
+      message: 'ИНН компании содержит 10 цифр, ОГРН — 13. Проверьте номер.',
+    }
+  }
+  if (value.length < 2) {
+    return { kind: 'invalid', message: 'Введите минимум 2 символа названия компании.' }
+  }
+  return { kind: 'text', value }
+}
+
+function sourceLabel(source?: string | null): string {
+  if (!source) return 'ЕГРЮЛ'
+  const map: Record<string, string> = {
+    egrul: 'ЕГРЮЛ',
+    egrul_msp: 'ЕГРЮЛ',
+    msp: 'Реестр МСП',
+    bfo: 'БФО',
+  }
+  return map[source.toLowerCase()] ?? source
+}
+
+function statusLabel(status?: string | null): string {
+  const value = (status ?? '').toUpperCase()
+  if (['ACTIVE', 'ДЕЙСТВУЮЩАЯ', 'ДЕЙСТВУЮЩЕЕ', 'ДЕЙСТВУЕТ'].includes(value)) return 'Действующая'
+  if (['LIQUIDATED', 'CLOSED', 'ЛИКВИДИРОВАНА'].includes(value)) return 'Ликвидирована'
+  if (['LIQUIDATING', 'В ПРОЦЕССЕ ЛИКВИДАЦИИ'].includes(value)) return 'В процессе ликвидации'
+  if (['BANKRUPT', 'БАНКРОТ'].includes(value)) return 'Банкрот'
+  return status?.trim() || 'Статус не указан'
+}
+
+function statusTone(status?: string | null): 'ok' | 'bad' | 'neutral' {
+  const value = statusLabel(status)
+  if (value === 'Действующая') return 'ok'
+  if (value === 'Ликвидирована' || value === 'В процессе ликвидации' || value === 'Банкрот') return 'bad'
+  return 'neutral'
+}
+
+function reportPath(item: { inn?: string | null; ogrn?: string | null }): string {
+  const id = item.inn || item.ogrn
+  return id ? `/party/${encodeURIComponent(id)}` : '/'
+}
+
+function isSearchItem(value: unknown): value is SearchItem {
+  if (!value || typeof value !== 'object') return false
+  const item = value as Record<string, unknown>
+  return typeof item.inn === 'string' && item.inn.length > 0 && typeof item.name === 'string' && item.name.length > 0
+}
+
+function loadRecent() {
+  if (!import.meta.client) return
+  try {
+    const raw = window.localStorage.getItem(RECENT_KEY)
+    if (!raw) return
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return
+    recent.value = parsed
+      .filter(
+        (item: unknown): item is RecentItem =>
+          !!item &&
+          typeof item === 'object' &&
+          typeof (item as RecentItem).inn === 'string' &&
+          typeof (item as RecentItem).name === 'string',
+      )
+      .slice(0, 5)
+  } catch {
+    recent.value = []
+  }
+}
+
+function saveRecent() {
+  if (!import.meta.client) return
+  try {
+    window.localStorage.setItem(RECENT_KEY, JSON.stringify(recent.value))
+  } catch {
+    // localStorage может быть недоступен — недавние проверки просто не сохранятся
+  }
+}
+
+function rememberRecent(item: { inn?: string | null; ogrn?: string | null; name?: string | null; status?: string | null }) {
+  if (!item?.inn) return
+  const entry: RecentItem = {
+    inn: item.inn,
+    ogrn: item.ogrn ?? '',
+    name: item.name || item.inn,
+    status: item.status ?? '',
+    savedAt: new Date().toISOString(),
+  }
+  const rest = recent.value.filter(existing => existing.inn !== entry.inn)
+  recent.value = [entry, ...rest].slice(0, 5)
+  saveRecent()
+}
+
+function clearRecent() {
+  recent.value = []
+  saveRecent()
+}
+
+function headers(): Record<string, string> {
+  const result: Record<string, string> = { Accept: 'application/json' }
+  if (accessToken.value) result.Authorization = `Bearer ${accessToken.value}`
+  return result
+}
+
+async function requestSearch(
+  raw: string,
+  options: { limit?: number; autocomplete?: boolean; signal?: AbortSignal } = {},
+): Promise<{ items: SearchItem[]; total: number; degraded: boolean }> {
+  const q = raw.trim()
+  const params = new URLSearchParams({
+    q,
+    limit: String(options.limit ?? 10),
+    type: 'LEGAL',
   })
-}
+  if (options.autocomplete) params.set('autocomplete', 'true')
 
-function fixtureSuggestion(fixture: DemoFixture): DemoSuggestion {
-  return {
-    name: fixture.name,
-    inn: fixture.inn,
-    meta: `ИНН ${fixture.inn} · ${fixture.address}`,
-    fixture,
-  }
-}
-
-function resetDemoState() {
-  demoLoading.value = false
-  demoCard.value = null
-  demoSuggestions.value = []
-  demoFallback.value = false
-  demoNotFound.value = false
-  demoError.value = ''
-  demoActive.value = 0
-}
-
-function startDemoLoading() {
-  demoLoading.value = true
-  demoCard.value = null
-  demoSuggestions.value = []
-  demoFallback.value = false
-  demoNotFound.value = false
-  demoError.value = ''
-  demoActive.value = 0
-}
-
-function showFixture(fixture: DemoFixture) {
-  demoLoading.value = false
-  demoCard.value = { ...fixture }
-  demoFallback.value = true
-  demoNotFound.value = false
-  demoError.value = ''
-  demoSuggestions.value = []
-  demoActive.value = 0
-}
-
-function stopDemoRequest() {
-  if (demoTimer) {
-    clearTimeout(demoTimer)
-    demoTimer = null
-  }
-  if (demoController) {
-    demoController.abort()
-    demoController = null
-  }
-}
-
-async function requestJson(url: string, controller: AbortController): Promise<DemoRequestResult> {
+  const controller = new AbortController()
   let timedOut = false
   const timeout = setTimeout(() => {
     timedOut = true
     controller.abort()
-  }, 6000)
+  }, REQUEST_TIMEOUT_MS)
+  const abortListener = () => controller.abort()
+  if (options.signal) {
+    if (options.signal.aborted) {
+      clearTimeout(timeout)
+      throw abortError()
+    }
+    options.signal.addEventListener('abort', abortListener, { once: true })
+  }
 
   try {
-    const response = await fetch(url, { headers: demoHeaders(), signal: controller.signal })
-    if (response.status === 404) return { ok: false, reason: 'not-found' }
-    if (!response.ok) return { ok: false, reason: 'error' }
-    return { ok: true, payload: await response.json() }
-  } catch {
-    return {
-      ok: false,
-      reason: controller.signal.aborted && !timedOut ? 'aborted' : 'error',
+    const response = await fetch(`/api/v1/party/search?${params.toString()}`, {
+      headers: headers(),
+      signal: controller.signal,
+    })
+    if (!response.ok) {
+      let payload: any = null
+      try {
+        payload = await response.json()
+      } catch {
+        payload = null
+      }
+      const code = typeof payload?.error?.code === 'string' ? payload.error.code : `HTTP_${response.status}`
+      const message =
+        typeof payload?.error?.message === 'string'
+          ? payload.error.message
+          : response.status === 404
+            ? 'По запросу ничего не найдено.'
+            : response.status === 400
+              ? 'Некорректный поисковый запрос.'
+              : `Сервис вернул ошибку ${response.status}.`
+      throw new SearchRequestError(response.status, code, message)
     }
+    const json = await response.json().catch(() => null)
+    if (!json || json.success !== true || !json.data) {
+      throw new SearchRequestError(502, 'BAD_RESPONSE', 'Не удалось разобрать ответ сервиса.')
+    }
+    const items = Array.isArray(json.data.items) ? json.data.items.filter(isSearchItem) : []
+    const total = Number.isInteger(json.data.total) ? json.data.total : items.length
+    return { items, total, degraded: json.data.degraded === true }
+  } catch (error) {
+    if (error instanceof SearchRequestError) throw error
+    if (timedOut) {
+      throw new SearchRequestError(0, 'TIMEOUT', 'Сервис отвечает слишком долго. Попробуйте ещё раз.')
+    }
+    if (options.signal?.aborted) throw abortError()
+    throw new SearchRequestError(0, 'NETWORK', 'Не удалось связаться с сервисом. Проверьте подключение и повторите запрос.')
   } finally {
     clearTimeout(timeout)
+    options.signal?.removeEventListener('abort', abortListener)
   }
 }
 
-async function lookupByInn(inn: string) {
-  const controller = new AbortController()
-  demoController = controller
-  startDemoLoading()
+function resetSuggestions() {
+  suggestions.value = []
+  suggestionsOpen.value = false
+  suggestionsLoading.value = false
+  suggestionsError.value = ''
+  activeIndex.value = -1
+}
 
-  const result = await requestJson(
-    `/api/v1/find-party/${encodeURIComponent(inn)}`,
-    controller,
-  )
+function stopSuggestions(close = true) {
+  if (suggestTimer) {
+    clearTimeout(suggestTimer)
+    suggestTimer = null
+  }
+  suggestController?.abort()
+  suggestController = null
+  suggestSeq += 1
+  suggestionsLoading.value = false
+  if (close) {
+    suggestionsOpen.value = false
+    activeIndex.value = -1
+  }
+}
 
-  if (demoController !== controller) return
-  demoController = null
-  demoLoading.value = false
-
-  if (result.ok) {
-    const company = normalizeCompany(result.payload)
-    if (company) {
-      demoCard.value = company
-      demoFallback.value = false
+async function loadSuggestions(raw: string) {
+  const q = raw.trim()
+  if (q.length < 2) return
+  const seq = ++suggestSeq
+  suggestController?.abort()
+  const local = new AbortController()
+  suggestController = local
+  suggestionsLoading.value = true
+  suggestionsError.value = ''
+  try {
+    const response = await requestSearch(q, { limit: 6, autocomplete: true, signal: local.signal })
+    if (seq !== suggestSeq || local.signal.aborted) return
+    if (response.degraded) {
+      suggestions.value = []
+      suggestionsError.value = 'Поиск подсказок временно ограничен. Введите ИНН или ОГРН и нажмите «Проверить».'
+      suggestionsOpen.value = true
+      activeIndex.value = -1
       return
     }
-  } else if (result.reason === 'aborted') {
-    return
-  }
-
-  const fixture = findFixture(inn)
-  if (fixture) {
-    showFixture(fixture)
-    return
-  }
-
-  if (result.ok || result.reason === 'not-found') {
-    demoNotFound.value = true
-    return
-  }
-
-  demoError.value = 'Сервис проверки недоступен. Проверьте подключение и повторите запрос.'
-}
-
-async function lookupSuggestions(query: string) {
-  const controller = new AbortController()
-  demoController = controller
-  startDemoLoading()
-
-  const params = new URLSearchParams({ q: query, limit: '5' })
-  const result = await requestJson(
-    `/api/v1/suggest/party?${params.toString()}`,
-    controller,
-  )
-
-  if (demoController !== controller) return
-  demoController = null
-  demoLoading.value = false
-
-  if (result.ok) {
-    const items = normalizeSuggestions(result.payload)
-    if (items.length) {
-      demoSuggestions.value = items
-      demoActive.value = 0
-      return
+    suggestions.value = response.items
+    suggestionsOpen.value = true
+    activeIndex.value = -1
+  } catch (error) {
+    if (seq !== suggestSeq || local.signal.aborted || (error as Error)?.name === 'AbortError') return
+    suggestions.value = []
+    if (error instanceof SearchRequestError && error.status === 400) {
+      suggestionsError.value = 'Уточните запрос: минимум 2 символа.'
+    } else if (error instanceof SearchRequestError && error.status === 404) {
+      suggestionsError.value = ''
+    } else {
+      suggestionsError.value = 'Поиск подсказок временно недоступен. Проверьте ИНН/ОГРН или повторите позже.'
     }
-  } else if (result.reason === 'aborted') {
+    suggestionsOpen.value = true
+    activeIndex.value = -1
+  } finally {
+    if (seq === suggestSeq && !local.signal.aborted) suggestionsLoading.value = false
+  }
+}
+
+function scheduleSuggestions(raw: string) {
+  if (suggestTimer) {
+    clearTimeout(suggestTimer)
+    suggestTimer = null
+  }
+  suggestController?.abort()
+  suggestController = null
+  suggestSeq += 1
+  suggestionsLoading.value = false
+
+  const q = raw.trim()
+  if (q.length < 2) {
+    resetSuggestions()
+    return
+  }
+  const isNumeric = /^[\d\s-]+$/.test(q)
+  if (isNumeric && normalizeDigits(q).length >= 10) {
+    suggestionsOpen.value = false
+    suggestions.value = []
+    suggestionsError.value = ''
+    activeIndex.value = -1
     return
   }
 
-  const local = searchFixtures(query)
-  if (local.length) {
-    demoSuggestions.value = local.slice(0, 5).map(fixtureSuggestion)
-    demoActive.value = 0
-    demoFallback.value = true
-    return
-  }
-
-  demoError.value = 'Подсказки сейчас недоступны. Введите ИНН — проверим компанию напрямую.'
+  suggestTimer = setTimeout(() => {
+    suggestTimer = null
+    void loadSuggestions(q)
+  }, 220)
 }
 
-function scheduleDemoLookup() {
-  stopDemoRequest()
-  resetDemoState()
-
-  const query = demoQuery.value.trim()
-  if (!query) return
-  if (/^\d+$/.test(query) ? query.length < 10 : query.length < 2) return
-
-  demoLoading.value = true
-  demoTimer = setTimeout(() => {
-    demoTimer = null
-    if (/^\d+$/.test(query)) {
-      if (query.length >= 10) void lookupByInn(query)
-      else resetDemoState()
-      return
-    }
-    void lookupSuggestions(query)
-  }, 200)
+function resetResult() {
+  submitController?.abort()
+  submitController = null
+  submitSeq += 1
+  resultState.value = 'idle'
+  results.value = []
+  resultTotal.value = 0
+  submitError.value = null
+  slowHint.value = false
+  notFoundQuery.value = ''
+  emptyQuery.value = ''
 }
 
-function runDemoNow() {
-  stopDemoRequest()
-
-  const query = demoQuery.value.trim()
-  if (!query) {
-    resetDemoState()
-    return
-  }
-  if (/^\d+$/.test(query)) {
-    if (query.length >= 10) void lookupByInn(query)
-    else resetDemoState()
-    return
-  }
-  if (query.length >= 2) void lookupSuggestions(query)
+function onInput(event: Event) {
+  const target = event.target as HTMLInputElement | null
+  if (!target) return
+  query.value = target.value.slice(0, 100)
+  fieldError.value = ''
+  if (resultState.value !== 'idle') resetResult()
+  scheduleSuggestions(query.value)
 }
 
-function onDemoInput(event: Event) {
-  const target = event.target as HTMLInputElement
-  demoQuery.value = target.value
-  scheduleDemoLookup()
-}
-
-function clearDemo() {
-  stopDemoRequest()
-  demoQuery.value = ''
-  resetDemoState()
-  demoInput.value?.focus()
-}
-
-function applyExample(example: DemoExample) {
-  stopDemoRequest()
-  demoQuery.value = example.query
-  demoInput.value?.focus()
-  runDemoNow()
-}
-
-function selectSuggestion(item: DemoSuggestion) {
-  stopDemoRequest()
-
-  if (item.fixture) {
-    demoQuery.value = item.fixture.inn
-    showFixture(item.fixture)
-    return
-  }
-
-  if (!item.inn) {
-    demoQuery.value = item.name
-    demoError.value = 'Не удалось определить ИНН. Введите ИНН компании вручную.'
-    demoSuggestions.value = []
-    demoLoading.value = false
-    return
-  }
-
-  demoQuery.value = item.inn
-  void lookupByInn(item.inn)
-}
-
-function onDemoKeydown(event: KeyboardEvent) {
+function onInputKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') {
-    if (demoSuggestions.value.length) {
+    if (suggestionsOpen.value || suggestionsLoading.value) {
       event.preventDefault()
-      demoSuggestions.value = []
-      demoActive.value = 0
+      stopSuggestions(true)
     }
     return
   }
-
-  if (demoState.value === 'suggestions') {
-    const total = demoSuggestions.value.length
-    if (event.key === 'ArrowDown') {
-      event.preventDefault()
-      demoActive.value = (demoActive.value + 1) % total
-      return
-    }
-    if (event.key === 'ArrowUp') {
-      event.preventDefault()
-      demoActive.value = (demoActive.value - 1 + total) % total
-      return
-    }
-    if (event.key === 'Enter') {
-      event.preventDefault()
-      const item = demoSuggestions.value[demoActive.value]
-      if (item) selectSuggestion(item)
-      return
-    }
-  }
-
-  if (event.key === 'Enter') {
+  if (!suggestionsOpen.value || !suggestions.value.length) return
+  if (event.key === 'ArrowDown') {
     event.preventDefault()
-    runDemoNow()
+    activeIndex.value = (activeIndex.value + 1) % suggestions.value.length
+  } else if (event.key === 'ArrowUp') {
+    event.preventDefault()
+    activeIndex.value = activeIndex.value <= 0 ? suggestions.value.length - 1 : activeIndex.value - 1
+  } else if (event.key === 'Enter' && activeIndex.value >= 0) {
+    event.preventDefault()
+    const item = suggestions.value[activeIndex.value]
+    if (item) selectSuggestion(item)
   }
 }
 
-onUnmounted(() => {
-  stopDemoRequest()
+function onInputFocus() {
+  if (blurTimer) {
+    clearTimeout(blurTimer)
+    blurTimer = null
+  }
+  if (query.value.trim().length >= 2 && (suggestions.value.length || suggestionsError.value)) {
+    suggestionsOpen.value = true
+  }
+}
+
+function onInputBlur() {
+  if (blurTimer) clearTimeout(blurTimer)
+  blurTimer = setTimeout(() => {
+    suggestionsOpen.value = false
+    activeIndex.value = -1
+  }, 160)
+}
+
+function selectSuggestion(item: SearchItem) {
+  stopSuggestions(true)
+  query.value = item.inn || item.name
+  fieldError.value = ''
+  rememberRecent(item)
+  void router.push(reportPath(item))
+}
+
+async function runSubmit(rawQuery: string) {
+  const raw = rawQuery.trim()
+  stopSuggestions(true)
+  if (resultState.value === 'loading') {
+    submitController?.abort()
+    submitController = null
+  }
+  const parsed = parseQuery(raw)
+  if (parsed.kind === 'invalid') {
+    fieldError.value = parsed.message
+    resetResult()
+    await nextTick()
+    inputRef.value?.focus()
+    return
+  }
+
+  fieldError.value = ''
+  lastSubmitted.value = raw
+  submitController?.abort()
+  const local = new AbortController()
+  submitController = local
+  const seq = ++submitSeq
+
+  resultState.value = 'loading'
+  results.value = []
+  resultTotal.value = 0
+  submitError.value = null
+  slowHint.value = false
+  notFoundQuery.value = ''
+  emptyQuery.value = ''
+
+  const slowTimer = setTimeout(() => {
+    if (seq === submitSeq && resultState.value === 'loading') slowHint.value = true
+  }, SLOW_HINT_MS)
+
+  try {
+    const response = await requestSearch(raw, { limit: 10, signal: local.signal })
+    if (seq !== submitSeq || local.signal.aborted) return
+
+    if (response.degraded) {
+      resultState.value = 'degraded'
+      submitError.value = {
+        title: 'Поиск временно ограничен',
+        message: 'Сервис вернул неполный ответ: результаты могут быть неполными. Попробуйте повторить запрос.',
+        hint: 'Также можно ввести ИНН или ОГРН и проверить компанию напрямую.',
+      }
+      return
+    }
+
+    if (parsed.kind === 'inn' || parsed.kind === 'ogrn') {
+      const match = response.items.find(item =>
+        parsed.kind === 'inn' ? item.inn === parsed.value : item.ogrn === parsed.value,
+      )
+      if (match) {
+        rememberRecent(match)
+        await router.push(`/party/${encodeURIComponent(parsed.value)}`)
+        return
+      }
+      notFoundQuery.value = raw
+      resultState.value = 'not-found'
+      return
+    }
+
+    if (response.items.length) {
+      results.value = response.items
+      resultTotal.value = response.total
+      resultState.value = 'results'
+      return
+    }
+    emptyQuery.value = raw
+    resultState.value = 'empty'
+  } catch (error) {
+    if (seq !== submitSeq || local.signal.aborted || (error as Error)?.name === 'AbortError') return
+    if (error instanceof SearchRequestError) {
+      if (error.status === 404) {
+        notFoundQuery.value = raw
+        resultState.value = 'not-found'
+        return
+      }
+      if (error.status === 400 && parsed.kind !== 'text') {
+        fieldError.value = error.message
+        resultState.value = 'idle'
+        await nextTick()
+        inputRef.value?.focus()
+        return
+      }
+      if (error.code === 'TIMEOUT') {
+        submitError.value = {
+          title: 'Сервис отвечает слишком долго',
+          message: error.message,
+          hint: 'Попробуйте повторить запрос через несколько секунд.',
+        }
+        resultState.value = 'error'
+        return
+      }
+      if (error.status === 400) {
+        submitError.value = {
+          title: 'Проверьте запрос',
+          message: error.message,
+          hint: 'Укажите минимум 2 символа названия или 10-значный ИНН / 13-значный ОГРН.',
+        }
+        resultState.value = 'error'
+        return
+      }
+      submitError.value = {
+        title: error.status >= 500 ? 'Сервис временно недоступен' : 'Не удалось выполнить поиск',
+        message: error.message,
+        hint: 'Попробуйте повторить запрос или введите ИНН/ОГРН.',
+      }
+      resultState.value = 'error'
+      return
+    }
+    submitError.value = {
+      title: 'Нет связи с сервисом',
+      message: 'Не удалось получить ответ от сервиса поиска.',
+      hint: 'Проверьте подключение к интернету и повторите запрос.',
+    }
+    resultState.value = 'error'
+  } finally {
+    clearTimeout(slowTimer)
+  }
+}
+
+function submit() {
+  void runSubmit(query.value)
+}
+
+function retry() {
+  const raw = lastSubmitted.value || query.value
+  if (!raw.trim()) return
+  void runSubmit(raw)
+}
+
+function clearQuery() {
+  resetResult()
+  stopSuggestions(true)
+  query.value = ''
+  fieldError.value = ''
+  void nextTick(() => inputRef.value?.focus())
+}
+
+function editQuery() {
+  resetResult()
+  fieldError.value = ''
+  void nextTick(() => {
+    inputRef.value?.focus()
+    inputRef.value?.select()
+  })
+}
+
+function applyExample(example: { query: string }) {
+  resetResult()
+  fieldError.value = ''
+  query.value = example.query
+  void nextTick(() => inputRef.value?.focus())
+  void runSubmit(example.query)
+}
+
+const activeOptionId = computed(() =>
+  suggestionsOpen.value && activeIndex.value >= 0 ? `ls-opt-${activeIndex.value}` : undefined,
+)
+
+const describedBy = computed(() => {
+  if (fieldError.value) return 'ls-field-error'
+  return 'ls-hint'
 })
 
-// ===================== CONTENT =====================
-const landingProducts = [
-  {
-    name: 'Проверка контрагентов',
-    desc: 'Карточка компании из ЕГРЮЛ по ИНН или ОГРН: реквизиты, руководитель, статус и адрес.',
-    bullets: [
-      'Реквизиты и статус компании',
-      'Руководитель, ОКВЭД, численность',
-      'Ответ для договора и KYC',
-    ],
-    to: '/products/find-party',
-    icon: 'i-lucide-building-2',
-    tone: 'brand',
-    chip: 'Основной продукт',
-    main: true,
-  },
-]
+const isSubmitting = computed(() => resultState.value === 'loading')
 
-const infraCards = [
-  {
-    icon: 'i-lucide-key-round',
-    title: 'Один ключ',
-    text: 'Все API и реестры — через один base URL и один токен.',
-  },
-  {
-    icon: 'i-lucide-receipt',
-    title: 'Прозрачные цены',
-    text: 'Лимит и стоимость запроса видны в кабинете, без скрытых списаний.',
-  },
-  {
-    icon: 'i-lucide-activity',
-    title: 'SLA и статус',
-    text: 'Публичная страница статуса и мониторинг доступности API.',
-  },
-  {
-    icon: 'i-lucide-life-buoy',
-    title: 'Поддержка инженеров',
-    text: 'Почта и Telegram, ответы в рабочие часы — Пн–Пт, 9:00–19:00 МСК.',
-  },
-]
+onMounted(() => {
+  loadRecent()
+})
 
-const pricingPlans = [
-  {
-    name: 'Бесплатный',
-    price: '0 ₽',
-    period: 'навсегда',
-    limit: '10 000 запросов в день',
-    features: [
-      'Проверка контрагентов по ИНН',
-      'Компания по ИНН: все поля',
-      'До 10 запросов в секунду',
-    ],
-    free: true,
-  },
-  {
-    name: 'Лёгкий',
-    price: '9 900 ₽',
-    period: 'в год',
-    limit: '50 000 запросов в день',
-    features: ['Без ограничения скорости', 'Расширенные поля компании', 'Приоритет поддержки'],
-    free: false,
-  },
-  {
-    name: 'Расширенный',
-    price: '19 900 ₽',
-    period: 'в год',
-    limit: '100 000 запросов в день',
-    features: ['Все коды ОКВЭД', 'Бухотчётность за последние годы', 'История и связи компании'],
-    free: false,
-  },
-]
-
-const codeRequest = `"https://api.apihub.ru/v1/find-party/7701234567" \\
-  -H "Authorization: Bearer $APIHUB_API_KEY"`
-
-const codeResponse = `{
-  "success": true,
-  "data": {
-    "name": "ООО «Ромашка»",
-    "inn": "7701234567",
-    "kpp": "770101001",
-    "ogrn": "1027700123456",
-    "status": "ACTIVE",
-    "address": "125009, г Москва, ул Тверская, д 7",
-    "management": { "name": "Иванов Иван Иванович" },
-    "employees": { "count": 42 }
-  }
-}`
+onBeforeUnmount(() => {
+  if (suggestTimer) clearTimeout(suggestTimer)
+  if (blurTimer) clearTimeout(blurTimer)
+  suggestController?.abort()
+  submitController?.abort()
+})
 </script>
 
 <template>
-  <div class="home-page">
-    <!-- ==================== HERO ==================== -->
-    <section class="home-hero">
-      <div class="container">
-        <div class="home-hero__grid">
-          <div class="home-hero__left">
-            <div class="home-hero__copy">
-              <span class="eyebrow">Данные о контрагентах</span>
-              <h1 class="home-hero__title">Проверка контрагентов по ИНН</h1>
-              <p class="home-hero__lead">
-                Реквизиты, статус и руководитель компании из ЕГРЮЛ — одним запросом.
-                JSON-ответ, без SDK.
-              </p>
+  <div class="ls">
+    <div class="container">
+      <!-- Hero: только компании (ЮЛ), поиск ИНН/ОГРН/название -->
+      <section class="ls-hero" aria-labelledby="ls-title">
+        <p class="ls-eyebrow">Проверка контрагентов</p>
+        <h1 id="ls-title" class="ls-title">Проверка контрагента по ИНН, ОГРН или названию</h1>
+        <p class="ls-lead">
+          Только компании (ЮЛ): реквизиты ЕГРЮЛ, риски, финансы, суды и проверки —
+          с источником и датой у каждого факта. Базовые сведения доступны бесплатно.
+        </p>
+
+        <form ref="formRef" class="ls-form" role="search" novalidate @submit.prevent="submit">
+          <label class="ls-label" for="ls-query">ИНН, ОГРН или название компании</label>
+          <div class="ls-row">
+            <div class="ls-field">
+              <UIcon name="i-lucide-search" class="ls-field__icon" aria-hidden="true" />
+              <input
+                id="ls-query"
+                ref="inputRef"
+                :value="query"
+                class="ls-input"
+                type="text"
+                name="q"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                maxlength="100"
+                placeholder="Например, 7017097811, 5077746329876 или «Агро»"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-haspopup="listbox"
+                aria-controls="ls-suggestions"
+                :aria-expanded="suggestionsOpen && !suggestionsLoading"
+                :aria-activedescendant="activeOptionId"
+                :aria-invalid="fieldError ? 'true' : undefined"
+                :aria-describedby="describedBy"
+                :disabled="false"
+                @input="onInput"
+                @keydown="onInputKeydown"
+                @focus="onInputFocus"
+                @blur="onInputBlur"
+              />
+              <span v-if="suggestionsLoading" class="ls-spinner" aria-hidden="true"></span>
+              <button
+                v-else-if="query"
+                type="button"
+                class="ls-clear"
+                aria-label="Очистить запрос"
+                @mousedown.prevent
+                @click="clearQuery"
+              >
+                <UIcon name="i-lucide-x" aria-hidden="true" />
+              </button>
+
+              <div
+                v-show="suggestionsOpen && !suggestionsLoading"
+                id="ls-suggestions"
+                class="ls-suggest"
+              >
+                <ul
+                  v-if="suggestionsOpen && !suggestionsLoading && suggestions.length"
+                  class="ls-suggest__list"
+                  role="listbox"
+                  aria-label="Найденные компании"
+                >
+                  <li
+                    v-for="(item, index) in suggestions"
+                    :id="`ls-opt-${index}`"
+                    :key="`${item.inn}-${index}`"
+                    class="ls-suggest__item"
+                    :class="{ 'ls-suggest__item--active': activeIndex === index }"
+                    role="option"
+                    :aria-selected="activeIndex === index"
+                    @mousedown.prevent
+                    @click="selectSuggestion(item)"
+                    @mouseenter="activeIndex = index"
+                  >
+                    <span class="ls-suggest__name">{{ item.name }}</span>
+                    <span class="ls-suggest__meta">
+                      <span>ИНН {{ item.inn }}</span>
+                      <template v-if="item.ogrn"><span>ОГРН {{ item.ogrn }}</span></template>
+                      <template v-if="item.region"><span>{{ item.region }}</span></template>
+                    </span>
+                  </li>
+                </ul>
+                <p
+                  v-else-if="suggestionsOpen && !suggestionsLoading"
+                  class="ls-suggest__note"
+                  role="status"
+                >
+                  {{ suggestionsError || 'Ничего не найдено — уточните запрос или введите ИНН/ОГРН.' }}
+                </p>
+              </div>
             </div>
 
-            <div class="home-hero__actions">
-              <div class="home-hero__cta">
-                <button type="button" class="btn btn--warm btn--lg" @click="openSignup">
-                  Начать бесплатно
-                </button>
-                <NuxtLink to="/products/find-party" class="btn btn--outline btn--lg">
-                  Проверить компанию
-                </NuxtLink>
-              </div>
-              <p class="home-hero__trust">
-                <UIcon name="i-lucide-check" class="home-hero__trust-icon" aria-hidden="true" />
-                Без карты · Ключ за минуту · Документы для бухгалтерии
-              </p>
-            </div>
+            <button type="submit" class="ls-btn ls-btn--primary ls-submit" :disabled="isSubmitting">
+              <span v-if="isSubmitting" class="ls-btn__spinner" aria-hidden="true"></span>
+              {{ isSubmitting ? 'Ищем…' : 'Проверить' }}
+            </button>
           </div>
 
-          <aside class="home-demo" aria-label="Демонстрация проверки контрагента">
-            <div class="home-demo__head">
-              <span class="home-demo__title">Проверка контрагента</span>
-              <span class="home-demo__state" :class="'home-demo__state--' + demoStateTone">
-                <span class="visually-hidden">Статус запроса:</span>
-                {{ demoStateLabel }}
-              </span>
-            </div>
-
-            <div class="home-demo__search">
-              <div class="home-demo__field">
-                <label class="visually-hidden" for="home-demo-query">
-                  ИНН, ОГРН или название компании
-                </label>
-                <UIcon
-                  name="i-lucide-search"
-                  class="home-demo__field-icon"
-                  aria-hidden="true"
-                />
-                <input
-                  id="home-demo-query"
-                  ref="demoInput"
-                  class="home-demo__input"
-                  type="text"
-                  role="combobox"
-                  aria-autocomplete="list"
-                  aria-controls="home-demo-listbox"
-                  :aria-expanded="demoState === 'suggestions'"
-                  :aria-activedescendant="demoActiveId"
-                  placeholder="ИНН, ОГРН или название компании"
-                  autocomplete="off"
-                  spellcheck="false"
-                  :value="demoQuery"
-                  @input="onDemoInput"
-                  @keydown="onDemoKeydown"
-                />
-                <span v-if="demoLoading" class="home-demo__spinner" aria-hidden="true"></span>
-                <button
-                  v-else-if="demoQuery"
-                  type="button"
-                  class="home-demo__clear"
-                  aria-label="Очистить поле"
-                  @click="clearDemo"
-                >
-                  <UIcon name="i-lucide-x" class="home-demo__clear-icon" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-
-            <p class="visually-hidden" role="status" aria-live="polite">{{ demoStatusText }}</p>
-
-            <div
-              class="home-demo__body"
-              tabindex="0"
-              role="region"
-              aria-label="Результат проверки контрагента"
-              :aria-busy="demoLoading"
-            >
-              <div v-if="demoState === 'loading'" class="home-demo__loading">
-                <p class="home-demo__loading-label">Ищем компанию…</p>
-                <div class="home-demo__skeleton" aria-hidden="true">
-                  <span></span><span></span><span></span><span></span>
-                </div>
-              </div>
-
-              <ul
-                v-else-if="demoState === 'suggestions'"
-                id="home-demo-listbox"
-                class="home-demo__list"
-                role="listbox"
-                aria-label="Найденные компании"
-              >
-                <li
-                  v-for="(item, index) in demoSuggestions"
-                  :id="'home-demo-option-' + index"
-                  :key="item.inn + item.name"
-                  class="home-demo__item"
-                  :class="{ 'home-demo__item--active': demoActive === index }"
-                  role="option"
-                  :aria-selected="demoActive === index"
-                  @click="selectSuggestion(item)"
-                  @mouseenter="demoActive = index"
-                >
-                  <span class="home-demo__item-name">{{ item.name }}</span>
-                  <span v-if="item.meta" class="home-demo__item-meta">{{ item.meta }}</span>
-                </li>
-              </ul>
-
-              <article v-else-if="demoState === 'card' && demoCard" class="home-demo__card">
-                <p class="home-demo__card-name">{{ demoCard.name }}</p>
-                <StatusBadge :label="statusText(demoCard.status)" :tone="statusTone(demoCard.status)" />
-
-                <dl class="home-demo__card-grid">
-                  <div v-if="demoCard.inn" class="home-demo__card-cell">
-                    <dt>ИНН</dt>
-                    <dd>{{ demoCard.inn }}</dd>
-                  </div>
-                  <div v-if="demoCard.kpp" class="home-demo__card-cell">
-                    <dt>КПП</dt>
-                    <dd>{{ demoCard.kpp }}</dd>
-                  </div>
-                  <div v-if="demoCard.ogrn" class="home-demo__card-cell">
-                    <dt>ОГРН</dt>
-                    <dd>{{ demoCard.ogrn }}</dd>
-                  </div>
-                  <div v-if="demoCard.employees" class="home-demo__card-cell">
-                    <dt>Численность</dt>
-                    <dd>{{ demoCard.employees }}</dd>
-                  </div>
-                  <div
-                    v-if="demoCard.manager"
-                    class="home-demo__card-cell home-demo__card-cell--wide"
-                  >
-                    <dt>Руководитель</dt>
-                    <dd>{{ demoCard.manager }}</dd>
-                  </div>
-                  <div
-                    v-if="demoCard.address"
-                    class="home-demo__card-cell home-demo__card-cell--wide"
-                  >
-                    <dt>Адрес</dt>
-                    <dd>{{ demoCard.address }}</dd>
-                  </div>
-                </dl>
-
-                <p v-if="demoFallback" class="home-demo__card-note">
-                  API сейчас недоступен — показаны сохранённые данные.
-                </p>
-              </article>
-
-              <div v-else-if="demoState === 'not-found'" class="home-demo__state-block">
-                <UIcon
-                  name="i-lucide-search"
-                  class="home-demo__state-icon"
-                  aria-hidden="true"
-                />
-                <p class="home-demo__state-title">Компания не найдена</p>
-                <p class="home-demo__state-text">
-                  Проверьте ИНН или попробуйте другое название компании.
-                </p>
-                <button
-                  type="button"
-                  class="home-demo__retry"
-                  @click="applyExample(demoExamples[0])"
-                >
-                  Попробовать пример
-                </button>
-              </div>
-
-              <div v-else-if="demoState === 'error'" class="home-demo__state-block">
-                <UIcon
-                  name="i-lucide-circle-alert"
-                  class="home-demo__state-icon home-demo__state-icon--bad"
-                  aria-hidden="true"
-                />
-                <p class="home-demo__state-title">Не удалось получить данные</p>
-                <p class="home-demo__state-text">{{ demoError }}</p>
-                <button type="button" class="home-demo__retry" @click="runDemoNow">
-                  Повторить
-                </button>
-              </div>
-
-              <div v-else class="home-demo__empty">
-                <UIcon
-                  name="i-lucide-building-2"
-                  class="home-demo__empty-icon"
-                  aria-hidden="true"
-                />
-                <p class="home-demo__empty-title">Карточка компании из ЕГРЮЛ</p>
-                <p class="home-demo__empty-text">{{ demoHint }}</p>
-                <div class="home-demo__examples">
-                  <button
-                    v-for="example in demoExamples"
-                    :key="example.query"
-                    type="button"
-                    class="home-demo__example"
-                    @click="applyExample(example)"
-                  >
-                    {{ example.label }}
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div class="home-demo__foot">
-              <span>Так выглядит ответ API</span>
-              <span v-if="demoFallback" class="home-demo__fallback-tag">демо-пример</span>
-              <span v-else class="home-demo__foot-note">JSON</span>
-            </div>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TRUST STRIP ==================== -->
-    <section class="home-trust" aria-label="Ключевые факты сервиса">
-      <div class="container">
-        <ul class="home-trust__grid">
-          <li class="home-trust__item">
-            <span class="home-trust__value">10 000</span>
-            <span class="home-trust__label">запросов в день бесплатно</span>
-          </li>
-          <li class="home-trust__item">
-            <span class="home-trust__value">99.8%</span>
-            <span class="home-trust__label">uptime SLA</span>
-          </li>
-          <li class="home-trust__item">
-            <span class="home-trust__value">от 5 ₽</span>
-            <span class="home-trust__label">за запрос</span>
-          </li>
-          <li class="home-trust__item">
-            <span class="home-trust__value">5+</span>
-            <span class="home-trust__label">источников данных</span>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- ==================== PRODUCTS ==================== -->
-    <section class="home-products">
-      <div class="container">
-        <header class="section-head">
-          <span class="eyebrow">Продукты</span>
-          <h2 class="section-title">Проверка контрагентов — главный продукт</h2>
-          <p class="section-lead">
-            Один ключ на проверку контрагентов: карточка компании по ИНН/ОГРН,
-            риски, финансы и API без SDK.
+          <p v-if="fieldError" id="ls-field-error" class="ls-field-error" role="alert">
+            <UIcon name="i-lucide-circle-alert" aria-hidden="true" />
+            {{ fieldError }}
           </p>
-        </header>
+          <p v-else id="ls-hint" class="ls-hint">
+            ИНН компании — 10 цифр, ОГРН — 13 цифр. Для поиска по названию начните
+            вводить — покажем подсказки из реестра.
+          </p>
+        </form>
 
-        <div class="product-grid">
-          <NuxtLink
-            v-for="product in landingProducts"
-            :key="product.to"
-            :to="product.to"
-            class="product-card"
-            :class="{ 'product-card--main': product.main }"
+        <div class="ls-examples" aria-label="Примеры запросов">
+          <span class="ls-examples__label">Примеры:</span>
+          <button
+            v-for="example in EXAMPLES"
+            :key="example.query"
+            type="button"
+            class="ls-example"
+            :title="example.hint"
+            @click="applyExample(example)"
           >
-            <div class="product-card__intro">
-              <div class="product-card__top">
-                <span
-                  class="product-tile"
-                  :class="'product-tile--' + product.tone"
-                  aria-hidden="true"
-                >
-                  <UIcon :name="product.icon" class="product-tile__icon" />
-                </span>
-                <span v-if="product.chip" class="product-chip">{{ product.chip }}</span>
-              </div>
-              <h3 class="product-card__title">{{ product.name }}</h3>
-              <p class="product-card__desc">{{ product.desc }}</p>
-            </div>
+            {{ example.label }}
+          </button>
+        </div>
+      </section>
 
-            <ul class="product-card__list">
-              <li v-for="item in product.bullets" :key="item">
-                <UIcon
-                  name="i-lucide-check"
-                  class="product-card__check"
-                  aria-hidden="true"
-                />
-                {{ item }}
+      <div class="ls-layout">
+        <section class="ls-result" aria-label="Результаты проверки" :aria-busy="isSubmitting">
+          <p class="visually-hidden" role="status" aria-live="polite">
+            <template v-if="resultState === 'loading'">Ищем компанию…</template>
+            <template v-else-if="resultState === 'results'">Найдено компаний: {{ resultTotal }}</template>
+            <template v-else-if="resultState === 'not-found'">Компания не найдена</template>
+            <template v-else-if="resultState === 'empty'">Ничего не найдено</template>
+            <template v-else-if="resultState === 'error' || resultState === 'degraded'">
+              {{ submitError?.title || 'Ошибка поиска' }}
+            </template>
+          </p>
+
+          <div v-if="resultState === 'loading'" class="ls-state ls-loading">
+            <LoadingSkeleton variant="card" :rows="4" label="Ищем компанию…" />
+            <p class="ls-loading__text" role="status" aria-live="polite">
+              {{ slowHint
+                ? 'Запрос занимает больше времени, чем обычно. Продолжаем искать…'
+                : 'Ищем компанию по официальным реестрам…' }}
+            </p>
+          </div>
+
+          <ErrorState
+            v-else-if="resultState === 'error' || resultState === 'degraded'"
+            :title="submitError?.title || 'Не удалось выполнить поиск'"
+            :message="submitError?.message || 'Попробуйте повторить запрос.'"
+            :hint="submitError?.hint || ''"
+            retry-label="Повторить"
+            :show-retry="true"
+            @retry="retry"
+          />
+
+          <EmptyState
+            v-else-if="resultState === 'not-found'"
+            title="Компания не найдена"
+            :description="`По запросу «${notFoundQuery}» компания не найдена в официальных реестрах. Проверьте ИНН/ОГРН или уточните название.`"
+            icon="i-lucide-building-2"
+          >
+            <button type="button" class="ls-btn ls-btn--secondary" @click="editQuery">Изменить запрос</button>
+            <button type="button" class="ls-btn ls-btn--ghost" @click="retry">Повторить</button>
+          </EmptyState>
+
+          <EmptyState
+            v-else-if="resultState === 'empty'"
+            title="Ничего не найдено"
+            :description="`По запросу «${emptyQuery}» компании не найдены. Уточните название или введите ИНН/ОГРН.`"
+            icon="i-lucide-search"
+          >
+            <button type="button" class="ls-btn ls-btn--secondary" @click="editQuery">Изменить запрос</button>
+            <button type="button" class="ls-btn ls-btn--ghost" @click="retry">Повторить</button>
+          </EmptyState>
+
+          <div v-else-if="resultState === 'results'" class="ls-results">
+            <div class="ls-results__head">
+              <h2 class="ls-results__title">Результаты поиска</h2>
+              <p class="ls-results__count">Найдено компаний: {{ resultTotal }}</p>
+            </div>
+            <ul class="ls-results__list">
+              <li v-for="item in results" :key="item.inn">
+                <NuxtLink :to="reportPath(item)" class="ls-card" @click="rememberRecent(item)">
+                  <span class="ls-card__top">
+                    <span class="ls-card__name">{{ item.name }}</span>
+                    <StatusBadge :label="statusLabel(item.status)" :tone="statusTone(item.status)" />
+                  </span>
+                  <span class="ls-card__meta">
+                    <span>ИНН {{ item.inn }}</span>
+                    <template v-if="item.ogrn"><span>ОГРН {{ item.ogrn }}</span></template>
+                    <template v-if="item.region"><span>{{ item.region }}</span></template>
+                    <template v-if="item.okved"><span>ОКВЭД {{ item.okved }}</span></template>
+                  </span>
+                  <span class="ls-card__badges">
+                    <span class="ls-chip" :class="{ 'ls-chip--muted': !item.is_msp }">
+                      {{ item.is_msp ? 'В реестре МСП' : 'Не входит в МСП' }}
+                    </span>
+                    <SourceBadge v-if="item.source" :source="sourceLabel(item.source)" />
+                  </span>
+                  <span class="ls-card__go">
+                    Открыть отчёт
+                    <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
+                  </span>
+                </NuxtLink>
               </li>
             </ul>
-
-            <span class="product-card__more">
-              Подробнее
-              <UIcon
-                name="i-lucide-arrow-right"
-                class="product-card__more-icon"
-                aria-hidden="true"
-              />
-            </span>
-          </NuxtLink>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== INFRASTRUCTURE ==================== -->
-    <section class="home-infra">
-      <div class="container">
-        <div class="infra-grid">
-          <div class="infra-intro">
-            <span class="eyebrow">Инфраструктура</span>
-            <h2 class="section-title">Инфраструктура, а не ещё один вендор</h2>
-            <p class="section-lead">
-              Один договор, один ключ и предсказуемые лимиты. Всё, что нужно, чтобы получать
-              данные и не думать о поддержке.
-            </p>
-            <NuxtLink to="/pricing" class="infra-link">Смотреть условия →</NuxtLink>
           </div>
 
-          <ul class="infra-cards">
-            <li v-for="card in infraCards" :key="card.title" class="infra-card">
-              <span class="infra-card__icon" aria-hidden="true">
-                <UIcon :name="card.icon" class="infra-card__icon-svg" />
-              </span>
-              <h3 class="infra-card__title">{{ card.title }}</h3>
-              <p class="infra-card__text">{{ card.text }}</p>
+          <div v-else class="ls-idle">
+            <h2 class="ls-idle__title">Что показывает проверка</h2>
+            <dl class="ls-idle__grid">
+              <div class="ls-idle__item">
+                <dt>Реквизиты и статус</dt>
+                <dd>ЕГРЮЛ/ЕГРИП, ИНН, ОГРН, КПП, ОКВЭД, адрес, руководитель и учредители.</dd>
+              </div>
+              <div class="ls-idle__item">
+                <dt>Финансы и налоги</dt>
+                <dd>Бухгалтерская отчётность по годам, налоги, численность и задолженность.</dd>
+              </div>
+              <div class="ls-idle__item">
+                <dt>Риски и надёжность</dt>
+                <dd>Машинные факторы риска с severity, источником и evidence — без ИИ-оценок.</dd>
+              </div>
+              <div class="ls-idle__item">
+                <dt>Суды и реестры</dt>
+                <dd>Арбитраж, ФССП, банкротство, проверки, госзакупки, РНП и лицензии.</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+
+        <aside v-if="recent.length" class="ls-side" aria-labelledby="ls-recent-title">
+          <div class="ls-recent">
+            <div class="ls-recent__head">
+              <h2 id="ls-recent-title" class="ls-recent__title">Недавние проверки</h2>
+              <button type="button" class="ls-link-btn" @click="clearRecent">Очистить</button>
+            </div>
+            <ul class="ls-recent__list">
+              <li v-for="item in recent" :key="item.inn">
+                <NuxtLink
+                  :to="reportPath({ inn: item.inn })"
+                  class="ls-recent__link"
+                  @click="rememberRecent(item)"
+                >
+                  <span class="ls-recent__name">{{ item.name }}</span>
+                  <span class="ls-recent__meta">
+                    ИНН {{ item.inn }}<template v-if="item.ogrn"> · ОГРН {{ item.ogrn }}</template>
+                  </span>
+                </NuxtLink>
+              </li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+
+      <section id="methodology" class="ls-info" aria-labelledby="ls-method-title">
+        <div class="ls-info__copy">
+          <h2 id="ls-method-title" class="ls-info__title">Источники и методология</h2>
+          <p class="ls-info__text">
+            Сервис использует только официальные реестры и открытые данные. У каждого
+            факта в отчёте указаны источник и дата актуальности; недоступный источник
+            помечается как «источник недоступен», а «нет данных» не приравнивается к нулю.
+            Сервис не является официальной выпиской из ЕГРЮЛ/ЕГРИП.
+          </p>
+          <p class="ls-info__text">
+            Проверяются только компании (ЮЛ). ИИ-аналитика и оценочные пересказы не
+            используются: риски строятся по версионируемым правилам с evidence.
+          </p>
+          <p class="ls-info__links">
+            <NuxtLink to="/docs/find-party">Документация API</NuxtLink>
+            <NuxtLink to="/faq">Вопросы и ответы</NuxtLink>
+            <NuxtLink to="/legal#policy">Политика обработки ПД (152-ФЗ)</NuxtLink>
+            <NuxtLink to="/pricing">Тарифы и доступ</NuxtLink>
+          </p>
+        </div>
+        <div class="ls-info__sources">
+          <h3 class="ls-info__subtitle">Официальные источники</h3>
+          <ul class="ls-sources">
+            <li v-for="source in SOURCE_LINKS" :key="source.href">
+              <a :href="source.href" target="_blank" rel="noopener noreferrer">
+                {{ source.label }}
+                <UIcon name="i-lucide-external-link" aria-hidden="true" />
+              </a>
             </li>
           </ul>
         </div>
-      </div>
-    </section>
-
-    <!-- ==================== CODE ==================== -->
-    <section class="home-code">
-      <div class="container">
-        <div class="code-grid">
-          <div class="code-copy">
-            <span class="eyebrow">Для разработчиков</span>
-            <h2 class="section-title">HTTP, JSON. Без SDK.</h2>
-            <p class="section-lead">
-              Один GET-запрос к API и JSON-ответ с полями компании. Ключ выдаётся сразу после
-              регистрации, лимиты и расход видны в кабинете.
-            </p>
-            <ul class="code-points">
-              <li>
-                <UIcon name="i-lucide-check" class="code-points__icon" aria-hidden="true" />
-                Один endpoint — один понятный контракт
-              </li>
-              <li>
-                <UIcon name="i-lucide-check" class="code-points__icon" aria-hidden="true" />
-                Коды ошибок и заголовки описаны в документации
-              </li>
-              <li>
-                <UIcon name="i-lucide-check" class="code-points__icon" aria-hidden="true" />
-                Примеры для cURL и JS на странице каждого API
-              </li>
-            </ul>
-            <div class="code-actions">
-              <NuxtLink to="/docs/find-party" class="btn btn--primary">Документация</NuxtLink>
-              <NuxtLink to="/pricing" class="btn btn--ghost">Тарифы и лимиты</NuxtLink>
-            </div>
-          </div>
-
-          <div class="code-panel">
-            <div class="code-panel__bar">
-              <span class="code-panel__label">Запрос</span>
-              <span class="code-panel__lang">curl</span>
-            </div>
-            <pre
-              tabindex="0"
-              role="region"
-              aria-label="Пример запроса cURL"
-              class="code-panel__pre"
-            ><code><span class="code-panel__cmd">curl</span> {{ codeRequest }}</code></pre>
-
-            <div class="code-panel__bar code-panel__bar--response">
-              <span class="code-panel__label">Ответ</span>
-              <span class="code-panel__status">
-                <span class="code-panel__status-dot" aria-hidden="true"></span>
-                200 OK
-              </span>
-            </div>
-            <pre
-              tabindex="0"
-              role="region"
-              aria-label="Пример ответа API в JSON"
-              class="code-panel__pre"
-            ><code>{{ codeResponse }}</code></pre>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== PRICING TEASER ==================== -->
-    <section class="home-pricing">
-      <div class="container">
-        <header class="section-head section-head--row">
-          <div>
-            <span class="eyebrow">Тарифы</span>
-            <h2 class="section-title">Прозрачные лимиты</h2>
-            <p class="section-lead">
-              Бесплатный тариф — 10 000 запросов в день. Платные снимают ограничение скорости
-              и открывают расширенные поля.
-            </p>
-          </div>
-          <NuxtLink to="/pricing" class="section-link">Все тарифы →</NuxtLink>
-        </header>
-
-        <div class="plan-grid">
-          <article
-            v-for="plan in pricingPlans"
-            :key="plan.name"
-            class="plan-card"
-            :class="{ 'plan-card--free': plan.free }"
-          >
-            <div class="plan-card__head">
-              <h3 class="plan-card__name">{{ plan.name }}</h3>
-              <span v-if="plan.free" class="plan-chip">10 000 в день</span>
-            </div>
-
-            <p class="plan-card__price">
-              <span class="plan-card__amount">{{ plan.price }}</span>
-              <span class="plan-card__period">{{ plan.period }}</span>
-            </p>
-            <p class="plan-card__limit">{{ plan.limit }}</p>
-
-            <ul class="plan-card__features">
-              <li v-for="feature in plan.features" :key="feature">
-                <span class="plan-card__check" aria-hidden="true">✓</span>
-                {{ feature }}
-              </li>
-            </ul>
-
-            <button
-              v-if="plan.free"
-              type="button"
-              class="plan-card__cta plan-card__cta--warm"
-              @click="openSignup"
-            >
-              Начать бесплатно
-            </button>
-            <NuxtLink v-else to="/pricing" class="plan-card__cta plan-card__cta--ghost">
-              Подробнее
-            </NuxtLink>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== FINAL CTA ==================== -->
-    <section class="home-final">
-      <div class="container">
-        <div class="home-final__inner">
-          <div class="home-final__text">
-            <span class="eyebrow">Старт</span>
-            <h2 class="home-final__title">10 000 запросов бесплатно</h2>
-            <p class="home-final__lead">
-              Зарегистрируйтесь, получите ключ и проверьте первую компанию. Карта не нужна.
-            </p>
-          </div>
-
-          <div class="home-final__actions">
-            <NuxtLink to="/signup" class="btn btn--primary btn--lg">
-              Получить API-ключ
-            </NuxtLink>
-            <NuxtLink to="/faq" class="home-final__link">
-              Частые вопросы <span aria-hidden="true">→</span>
-            </NuxtLink>
-          </div>
-        </div>
-
-        <p class="home-final__note">
-          Без карты · 10 000 запросов в день · Документы для бухгалтерии
-        </p>
-      </div>
-    </section>
+      </section>
+    </div>
   </div>
 </template>
 
 <style scoped>
-/* ═══════════════ Base ═══════════════ */
-.home-page {
-  background: var(--bg);
+.ls {
+  padding: 36px 0 64px;
 }
 
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  border: 1px solid var(--brand-soft);
-  border-radius: 999px;
-  background: var(--brand-bg);
-  color: var(--brand-hover);
-  font-size: 11px;
-  font-weight: 700;
+.ls-hero {
+  max-width: 880px;
+  margin: 0 auto 32px;
+  padding: 0;
+  text-align: center;
+}
+
+.ls-eyebrow {
+  margin: 0 0 10px;
+  color: var(--brand);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-heavy);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.section-head {
-  margin-bottom: 32px;
-}
-
-.section-head .section-title {
-  margin-top: 12px;
-}
-
-.section-head--row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-}
-
-.section-title {
-  margin: 0 0 10px;
-  color: var(--text);
-  font-size: clamp(1.65rem, 2.6vw, 2.25rem);
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-}
-
-.section-lead {
-  max-width: 62ch;
+.ls-title {
   margin: 0;
-  color: var(--text-soft);
-  font-size: 16px;
-  line-height: 1.6;
-}
-
-.section-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  margin-bottom: 4px;
-  color: var(--brand);
-  font-size: 14px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.section-link:hover {
-  color: var(--brand-hover);
-}
-
-/* ═══════════════ Warm CTA ═══════════════ */
-.btn--warm {
-  border-color: var(--accent-warm);
-  background: var(--accent-warm);
-  color: var(--on-accent-warm);
-}
-
-.btn--warm:hover {
-  border-color: var(--accent-warm-hover);
-  background: var(--accent-warm-hover);
-  box-shadow: none;
-}
-
-/* ═══════════════ Hero ═══════════════ */
-.home-hero {
-  padding: 56px 0 48px;
-}
-
-.home-hero__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  align-items: center;
-  gap: 48px;
-}
-
-.home-hero__left {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.home-hero__title {
-  margin: 18px 0 16px;
   color: var(--text);
-  font-size: clamp(2.5rem, 3.4vw, 2.8rem);
-  font-weight: 800;
-  line-height: 1.06;
+  font-size: clamp(2rem, 4.4vw, 3rem);
+  font-weight: var(--weight-heavy);
+  line-height: 1.08;
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
-.home-hero__lead {
-  max-width: 46ch;
-  margin: 0;
+.ls-lead {
+  max-width: 64ch;
+  margin: 16px auto 0;
   color: var(--text-soft);
-  font-size: 18px;
-  line-height: 1.6;
+  font-size: var(--text-lg);
+  line-height: 1.55;
 }
 
-.home-hero__actions {
-  margin-top: 30px;
+.ls-form {
+  margin-top: 28px;
+  text-align: left;
 }
 
-.home-hero__cta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.home-hero__trust {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 16px 0 0;
-  color: var(--text-mute);
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.home-hero__trust-icon {
-  flex-shrink: 0;
-  width: 16px;
-  height: 16px;
-  color: var(--ok);
-}
-
-/* ═══════════════ Hero demo panel ═══════════════ */
-.home-demo {
-  display: flex;
-  flex-direction: column;
-  height: 486px;
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: var(--bg);
-  box-shadow: var(--shadow-lg);
-}
-
-.home-demo__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-shrink: 0;
-  padding: 16px 20px 0;
-}
-
-.home-demo__title {
+.ls-label {
+  display: block;
+  margin-bottom: 8px;
   color: var(--text);
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
 }
 
-.home-demo__state {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-mute);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.home-demo__state::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.home-demo__state--ok { color: var(--ok); }
-.home-demo__state--bad { color: var(--bad); }
-.home-demo__state--brand { color: var(--brand); }
-.home-demo__state--muted { color: var(--text-mute); }
-
-.home-demo__search {
-  flex-shrink: 0;
-  padding: 14px 20px 0;
-}
-
-.home-demo__field {
-  position: relative;
+.ls-row {
   display: flex;
-  align-items: center;
+  align-items: stretch;
+  gap: 10px;
 }
 
-.home-demo__field-icon {
+.ls-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.ls-field__icon {
   position: absolute;
-  left: 14px;
+  top: 50%;
+  left: 16px;
   z-index: 1;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   color: var(--text-mute);
+  transform: translateY(-50%);
   pointer-events: none;
 }
 
-/*
- * legacy.css задаёт инпутам глобальные правила с очень высокой
- * специфичностью, поэтому размеры и цвет границы демо-поля
- * задаём точечно.
- */
-.home-demo__input {
-  height: 48px !important;
-  padding-left: 42px !important;
-  padding-right: 42px !important;
-  border-color: var(--line-strong) !important;
-  border-radius: 10px !important;
-  font-size: 15px !important;
+.ls-input {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 52px 0 46px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--text-lg);
+  line-height: 1.4;
+  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 
-.home-demo__input:focus {
-  border-color: var(--brand) !important;
+.ls-input::placeholder {
+  color: var(--text-mute);
+  opacity: 1;
 }
 
-.home-demo__spinner {
+.ls-input:hover {
+  border-color: var(--text);
+}
+
+.ls-input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-color: var(--brand);
+}
+
+.ls-input[aria-invalid='true'] {
+  border-color: var(--bad);
+}
+
+.ls-spinner {
   position: absolute;
-  right: 14px;
-  width: 16px;
-  height: 16px;
+  top: 50%;
+  right: 18px;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
   border: 2px solid var(--line);
   border-top-color: var(--brand);
   border-radius: 50%;
-  animation: home-spin 0.7s linear infinite;
+  animation: ls-spin 0.8s linear infinite;
 }
 
-.home-demo__clear {
-  position: absolute;
-  right: 8px;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 0;
+.ls-btn__spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  vertical-align: -2px;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-top-color: var(--on-brand);
   border-radius: 50%;
-  background: var(--bg-muted);
-  color: var(--text-soft);
-  cursor: pointer;
-  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+  animation: ls-spin 0.8s linear infinite;
 }
 
-.home-demo__clear:hover {
-  background: var(--line);
+.ls-clear {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-mute);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.ls-clear:hover {
+  background: var(--bg-subtle);
   color: var(--text);
 }
 
-.home-demo__clear-icon {
-  width: 13px;
-  height: 13px;
-}
-
-.home-demo__body {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  min-height: 0;
-  padding: 16px 20px;
-  overflow-y: auto;
-}
-
-.home-demo__body:focus-visible {
-  outline-offset: -2px;
-}
-
-.home-demo__foot {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 20px;
-  border-top: 1px solid var(--line);
-  background: var(--bg-subtle);
-  color: var(--text-mute);
-  font-size: 12px;
-}
-
-.home-demo__fallback-tag {
-  padding: 2px 8px;
+.ls-suggest {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--bg-muted);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.ls-suggest__list {
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+}
+
+.ls-suggest__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.ls-suggest__item--active,
+.ls-suggest__item:hover {
+  background: var(--brand-bg);
+}
+
+.ls-suggest__name {
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.ls-suggest__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  color: var(--text-mute);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.ls-suggest__note {
+  margin: 0;
+  padding: 14px 16px;
   color: var(--text-soft);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  line-height: 1.5;
 }
 
-.home-demo__foot-note {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+.ls-submit {
+  flex: none;
 }
 
-/* States */
-.home-demo__loading {
+.ls-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+
+.ls-btn:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.ls-btn--primary {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.ls-btn--primary:hover:not(:disabled) {
+  border-color: var(--brand-hover);
+  background: var(--brand-hover);
+}
+
+.ls-btn--secondary {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.ls-btn--secondary:hover {
+  border-color: var(--brand);
+  background: var(--bg-subtle);
+  color: var(--brand);
+}
+
+.ls-btn--ghost {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--text-soft);
+}
+
+.ls-btn--ghost:hover {
+  border-color: var(--line-strong);
+  background: var(--bg-subtle);
+  color: var(--text);
+}
+
+.ls-hint,
+.ls-field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.ls-hint {
+  color: var(--text-mute);
+}
+
+.ls-field-error {
+  color: var(--bad);
+  font-weight: var(--weight-semibold);
+}
+
+.ls-field-error :deep(svg),
+.ls-field-error .iconify {
+  flex: none;
+  margin-top: 2px;
+}
+
+.ls-examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.ls-examples__label {
+  color: var(--text-mute);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.ls-example {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  color: var(--text-soft);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+
+.ls-example:hover {
+  border-color: var(--brand);
+  background: var(--brand-bg);
+  color: var(--brand);
+}
+
+.ls-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.ls-layout:has(.ls-side) {
+  grid-template-columns: minmax(0, 1fr) 300px;
+}
+
+.ls-result {
+  min-width: 0;
+}
+
+.ls-state {
+  min-width: 0;
+}
+
+.ls-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ls-loading__text {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.ls-result :deep(.ds-error__retry) {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+}
+
+.ls-result :deep(.ds-error),
+.ls-result :deep(.ds-empty) {
+  border-radius: var(--radius-lg);
+}
+
+.ls-results__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.ls-results__title {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.ls-results__count {
+  margin: 0;
+  color: var(--text-mute);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.ls-results__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ls-card {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 
-.home-demo__loading-label {
-  margin: 0 0 4px;
-  color: var(--text-mute);
-  font-size: 13px;
+.ls-card:hover {
+  border-color: var(--brand);
+  box-shadow: var(--shadow-sm);
 }
 
-.home-demo__skeleton {
+.ls-card__top {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.home-demo__skeleton span {
-  height: 12px;
-  border-radius: 6px;
+.ls-card__name {
+  color: var(--text);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.ls-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--text-soft);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.ls-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ls-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 2px 9px;
+  border: 1px solid var(--ok-border);
+  border-radius: var(--radius-pill);
+  background: var(--ok-bg);
+  color: var(--ok);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  line-height: 1.4;
+}
+
+.ls-chip--muted {
+  border-color: var(--line);
   background: var(--bg-muted);
-  animation: home-pulse 1.2s ease-in-out infinite;
+  color: var(--text-soft);
 }
 
-.home-demo__skeleton span:nth-child(1) { width: 72%; height: 18px; }
-.home-demo__skeleton span:nth-child(2) { width: 46%; }
-.home-demo__skeleton span:nth-child(3) { width: 88%; }
-.home-demo__skeleton span:nth-child(4) { width: 64%; }
+.ls-card__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--brand);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
 
-.home-demo__list {
+.ls-idle {
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--bg-subtle);
+}
+
+.ls-idle__title {
+  margin: 0 0 12px;
+  color: var(--text);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
+}
+
+.ls-idle__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+  margin: 0;
+}
+
+.ls-idle__item {
+  min-width: 0;
+}
+
+.ls-idle__item dt {
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
+.ls-idle__item dd {
+  margin: 2px 0 0;
+  color: var(--text-soft);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.ls-side {
+  min-width: 0;
+}
+
+.ls-recent {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.ls-recent__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ls-recent__title {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
+}
+
+.ls-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--brand);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.ls-link-btn:hover {
+  background: var(--brand-bg);
+  color: var(--brand-hover);
+}
+
+.ls-recent__list {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -1495,1128 +1568,184 @@ const codeResponse = `{
   list-style: none;
 }
 
-.home-demo__item {
+.ls-recent__link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   min-height: 44px;
-  padding: 9px 12px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
 }
 
-.home-demo__item:hover,
-.home-demo__item--active {
-  border-color: var(--brand-soft);
-  background: var(--brand-bg);
+.ls-recent__link:hover {
+  background: var(--bg-subtle);
 }
 
-.home-demo__item-name {
-  display: block;
+.ls-recent__name {
   color: var(--text);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
-.home-demo__item-meta {
-  display: block;
-  margin-top: 2px;
+.ls-recent__meta {
   color: var(--text-mute);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.home-demo__card {
-  display: flex;
-  flex-direction: column;
-}
-
-.home-demo__card-name {
-  margin: 0;
-  color: var(--text);
-  font-size: 17px;
-  font-weight: 800;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-  overflow-wrap: anywhere;
-}
-
-.home-demo__card-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 6px;
-  font-size: 12.5px;
-  font-weight: 700;
-}
-
-.home-demo__card-status--ok { color: var(--ok); }
-.home-demo__card-status--bad { color: var(--bad); }
-.home-demo__card-status--muted { color: var(--text-mute); }
-
-.home-demo__card-status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-  flex-shrink: 0;
-}
-
-.home-demo__card-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 14px;
-  margin: 16px 0 0;
-  padding: 0;
-}
-
-.home-demo__card-cell {
-  min-width: 0;
-}
-
-.home-demo__card-cell--wide {
-  grid-column: 1 / -1;
-}
-
-.home-demo__card-cell dt {
-  margin: 0;
-  color: var(--text-mute);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.home-demo__card-cell dd {
-  margin: 3px 0 0;
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.home-demo__card-note {
-  margin: 16px 0 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-  color: var(--text-mute);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.home-demo__state-block {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  margin: auto 0;
-}
-
-.home-demo__state-icon {
-  width: 28px;
-  height: 28px;
-  color: var(--text-mute);
-}
-
-.home-demo__state-icon--bad {
-  color: var(--bad);
-}
-
-.home-demo__state-title {
-  margin: 0;
-  color: var(--text);
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.home-demo__state-text {
-  margin: 0;
-  color: var(--text-mute);
-  font-size: 13.5px;
-  line-height: 1.5;
-}
-
-.home-demo__retry {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  margin-top: 4px;
-  padding: 0 14px;
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  background: var(--bg);
-  color: var(--text);
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease,
-    background var(--dur-fast) ease;
-}
-
-.home-demo__retry:hover {
-  border-color: var(--brand);
-  color: var(--brand);
-  background: var(--bg-subtle);
-}
-
-.home-demo__empty {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  margin: auto 0;
-}
-
-.home-demo__empty-icon {
-  width: 34px;
-  height: 34px;
-  margin-bottom: 2px;
-  color: var(--brand);
-}
-
-.home-demo__empty-title {
-  margin: 0;
-  color: var(--text);
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.home-demo__empty-text {
-  max-width: 42ch;
-  margin: 0;
-  color: var(--text-mute);
-  font-size: 13.5px;
-  line-height: 1.5;
-}
-
-.home-demo__examples {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 6px;
-}
-
-.home-demo__example {
-  min-height: 30px;
-  padding: 5px 11px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--bg-subtle);
-  color: var(--text-soft);
-  font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease,
-    background var(--dur-fast) ease;
-}
-
-.home-demo__example:hover {
-  border-color: var(--brand);
-  color: var(--brand);
-  background: var(--bg);
-}
-
-/* ═══════════════ Trust strip ═══════════════ */
-.home-trust {
-  padding: 24px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-
-.home-trust__grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.home-trust__item {
-  padding: 0 24px;
-  border-left: 1px solid var(--line);
-}
-
-.home-trust__item:first-child {
-  padding-left: 0;
-  border-left: 0;
-}
-
-.home-trust__item:last-child {
-  padding-right: 0;
-}
-
-.home-trust__value {
-  display: block;
-  color: var(--text);
-  font-size: 28px;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
-.home-trust__label {
-  display: block;
-  margin-top: 4px;
-  color: var(--text-mute);
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-/* ═══════════════ Products ═══════════════ */
-.home-products {
-  padding: 80px 0 72px;
-}
-
-.product-grid {
+.ls-info {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-}
-
-.product-card {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--bg);
-  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease,
-    transform var(--dur-fast) var(--ease-out);
-}
-
-.product-card:hover {
-  border-color: var(--brand-soft);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
-}
-
-.product-card--main {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  align-items: center;
-  column-gap: 40px;
-  padding: 28px 32px;
-}
-
-.product-card__intro {
-  min-width: 0;
-}
-
-.product-card__top {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 40px;
-  margin-bottom: 18px;
-}
-
-.product-tile {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  flex-shrink: 0;
-}
-
-.product-tile--brand {
-  background: var(--brand-bg);
-  color: var(--brand);
-}
-
-.product-tile--soft {
-  background: var(--brand-soft);
-  color: var(--brand-hover);
-}
-
-.product-tile--muted {
-  background: var(--bg-muted);
-  color: var(--text-soft);
-}
-
-.product-tile__icon {
-  width: 20px;
-  height: 20px;
-}
-
-.product-chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-  padding: 3px 10px;
-  border: 1px solid var(--brand-soft);
-  border-radius: 999px;
-  background: var(--brand-bg);
-  color: var(--brand-hover);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.product-card__title {
-  margin: 0 0 8px;
-  color: var(--text);
-  font-size: 21px;
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-}
-
-.product-card__desc {
-  margin: 0;
-  color: var(--text-soft);
-  font-size: 15px;
-  line-height: 1.55;
-}
-
-.product-card__list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 18px 0 22px;
-  padding: 0;
-  list-style: none;
-}
-
-.product-card__list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  color: var(--text-soft);
-  font-size: 14px;
-  line-height: 1.45;
-}
-
-.product-card__check {
-  flex-shrink: 0;
-  width: 16px;
-  height: 16px;
-  margin-top: 1px;
-  color: var(--brand);
-}
-
-.product-card--main .product-card__list {
-  margin: 0;
-  padding: 20px 22px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--bg-subtle);
-}
-
-.product-card--main .product-card__more {
-  grid-column: 2;
-  margin-top: 16px;
-}
-
-.product-card__more {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: auto;
-  color: var(--brand);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.product-card__more-icon {
-  width: 15px;
-  height: 15px;
-  transition: transform var(--dur-fast) var(--ease-out);
-}
-
-.product-card:hover .product-card__more-icon {
-  transform: translateX(3px);
-}
-
-/* Main card layout: intro слева, список и ссылка справа */
-.product-card--main .product-card__intro {
-  grid-column: 1;
-  grid-row: 1 / span 2;
-}
-
-.product-card--main .product-card__list {
-  grid-column: 2;
-  grid-row: 1;
-}
-
-/* ═══════════════ Infrastructure ═══════════════ */
-.home-infra {
-  padding: 72px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  background: var(--bg-subtle);
-}
-
-.infra-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  align-items: start;
-  gap: 48px;
-}
-
-.infra-intro {
-  min-width: 0;
-}
-
-.infra-intro .section-title {
-  margin-top: 12px;
-}
-
-.infra-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  margin-top: 18px;
-  color: var(--brand);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.infra-link:hover {
-  color: var(--brand-hover);
-}
-
-.infra-cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.infra-card {
-  padding: 22px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--bg);
-}
-
-.infra-card__icon {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  margin-bottom: 14px;
-  border-radius: 10px;
-  background: var(--brand-bg);
-  color: var(--brand);
-}
-
-.infra-card__icon-svg {
-  width: 18px;
-  height: 18px;
-}
-
-.infra-card__title {
-  margin: 0 0 6px;
-  color: var(--text);
-  font-size: 16px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-}
-
-.infra-card__text {
-  margin: 0;
-  color: var(--text-soft);
-  font-size: 14px;
-  line-height: 1.55;
-}
-
-/* ═══════════════ Code ═══════════════ */
-.home-code {
-  padding: 80px 0;
-}
-
-.code-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  align-items: center;
-  gap: 48px;
-}
-
-.code-copy {
-  min-width: 0;
-}
-
-.code-copy .section-title {
-  margin-top: 12px;
-}
-
-.code-points {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  margin: 20px 0 24px;
-  padding: 0;
-  list-style: none;
-}
-
-.code-points li {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  color: var(--text-soft);
-  font-size: 14px;
-  line-height: 1.45;
-}
-
-.code-points__icon {
-  flex-shrink: 0;
-  width: 16px;
-  height: 16px;
-  margin-top: 1px;
-  color: var(--brand);
-}
-
-.code-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.code-panel {
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--bg-subtle);
-}
-
-.code-panel__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--line);
-  color: var(--text-mute);
-  font-size: 12px;
-}
-
-.code-panel__label {
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.code-panel__lang {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.code-panel__status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--ok);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.code-panel__status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--ok);
-}
-
-.code-panel__pre {
-  max-width: 100%;
-  margin: 0;
-  padding: 16px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  color: var(--text-soft);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 1.7;
-  white-space: pre;
-  tab-size: 2;
-}
-
-.code-panel__pre:focus-visible {
-  outline-offset: -2px;
-}
-
-.code-panel__pre code {
-  font-family: var(--font-mono);
-  font-size: 13px;
-}
-
-.code-panel__cmd {
-  color: var(--brand);
-  font-weight: 600;
-}
-
-.code-panel__bar--response {
-  border-top: 1px solid var(--line);
-}
-
-/* ═══════════════ Pricing teaser ═══════════════ */
-.home-pricing {
-  padding: 80px 0;
-}
-
-.plan-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-}
-
-.plan-card {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 26px 24px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--bg);
-}
-
-.plan-card--free {
-  border-color: var(--brand-soft);
-  box-shadow: var(--shadow-sm);
-}
-
-.plan-card__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.plan-card__name {
-  margin: 0;
-  color: var(--text);
-  font-size: 16px;
-  font-weight: 800;
-}
-
-.plan-chip {
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--bg-muted);
-  color: var(--text-soft);
-  font-size: 11px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.plan-card__price {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  margin: 14px 0 0;
-}
-
-.plan-card__amount {
-  color: var(--text);
-  font-size: 32px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-
-.plan-card__period {
-  color: var(--text-mute);
-  font-size: 13px;
-}
-
-.plan-card__limit {
-  margin: 8px 0 0;
-  color: var(--text-soft);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.plan-card__features {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 18px 0 22px;
-  padding: 0;
-  list-style: none;
-}
-
-.plan-card__features li {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  color: var(--text-soft);
-  font-size: 13.5px;
-  line-height: 1.45;
-}
-
-.plan-card__check {
-  color: var(--ok);
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.plan-card__cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  margin-top: auto;
-  padding: 0 16px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  text-align: center;
-  cursor: pointer;
-  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease,
-    color var(--dur-fast) ease;
-}
-
-.plan-card__cta--warm {
-  border-color: var(--accent-warm);
-  background: var(--accent-warm);
-  color: var(--on-accent-warm);
-}
-
-.plan-card__cta--warm:hover {
-  border-color: var(--accent-warm-hover);
-  background: var(--accent-warm-hover);
-}
-
-.plan-card__cta--ghost {
-  border-color: var(--line-strong);
-  background: var(--bg);
-  color: var(--text);
-}
-
-.plan-card__cta--ghost:hover {
-  border-color: var(--brand);
-  background: var(--bg-subtle);
-  color: var(--brand);
-}
-
-/* ═══════════════ Final CTA ═══════════════ */
-.home-final {
-  padding: 56px 0;
-  border-top: 1px solid var(--line);
-  background: var(--bg-subtle);
-}
-
-.home-final__inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   gap: 28px;
+  margin-top: 36px;
+  padding: 24px 0 0;
+  border-top: 1px solid var(--line);
 }
 
-.home-final__text {
+.ls-info__copy,
+.ls-info__sources {
   min-width: 0;
 }
 
-.home-final__title {
-  margin: 12px 0 10px;
+.ls-info__title {
+  margin: 0 0 10px;
   color: var(--text);
-  font-size: clamp(1.8rem, 3.2vw, 2.6rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
-.home-final__lead {
-  max-width: 52ch;
-  margin: 0;
+.ls-info__text {
+  margin: 0 0 10px;
   color: var(--text-soft);
-  font-size: 16px;
+  font-size: var(--text-sm);
   line-height: 1.6;
 }
 
-.home-final__actions {
+.ls-info__links {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 18px;
+  gap: 4px 16px;
+  margin: 12px 0 0;
 }
 
-.home-final__link {
+.ls-info__links a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   color: var(--brand);
-  font-size: 14.5px;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
 }
 
-.home-final__link:hover {
+.ls-info__links a:hover {
   color: var(--brand-hover);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
-.home-final__note {
-  margin: 22px 0 0;
+.ls-info__subtitle {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
+}
+
+.ls-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ls-sources a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  color: var(--text-soft);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+.ls-sources a:hover {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ls-sources a .iconify,
+.ls-sources a :deep(svg) {
+  flex: none;
+  width: 14px;
+  height: 14px;
   color: var(--text-mute);
-  font-size: 13px;
 }
 
-/* ═══════════════ Motion ═══════════════ */
-@keyframes home-spin {
+@keyframes ls-spin {
   to { transform: rotate(360deg); }
 }
 
-@keyframes home-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .home-demo__spinner {
+  .ls-spinner,
+  .ls-btn__spinner {
     animation: none;
-  }
-
-  .home-demo__skeleton span {
-    animation: none;
-  }
-
-  .product-card,
-  .product-card__more-icon {
-    transition: none;
-  }
-
-  .product-card:hover {
-    transform: none;
-  }
-
-  .product-card:hover .product-card__more-icon {
-    transform: none;
   }
 }
 
-/* ═══════════════ Responsive ═══════════════ */
-@media (max-width: 1024px) {
-  .home-hero {
-    padding: 44px 0 40px;
-  }
-
-  .home-hero__grid {
+@media (max-width: 960px) {
+  .ls-layout:has(.ls-side) {
     grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
   }
 
-  /* На узком экране порядок: H1 → демо → CTA. */
-  .home-hero__left {
-    display: contents;
-  }
-
-  .home-hero__copy {
-    order: 1;
-  }
-
-  .home-demo {
+  .ls-side {
     order: 2;
-    width: 100%;
-    max-width: 720px;
   }
 
-  .home-hero__actions {
-    order: 3;
-    margin-top: 4px;
-  }
-
-  .product-grid {
+  .ls-info {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .product-card--main {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 6px;
-  }
-
-  .product-card--main .product-card__intro,
-  .product-card--main .product-card__list,
-  .product-card--main .product-card__more {
-    grid-column: 1;
-    grid-row: auto;
-  }
-
-  .product-card--main .product-card__list {
-    margin-top: 18px;
-  }
-
-  .infra-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
-  }
-
-  .code-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
-  }
-
-  .section-head--row {
-    align-items: flex-start;
-  }
-}
-
-@media (max-width: 900px) {
-  .plan-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .plan-card {
-    padding: 24px;
-  }
-
-  .infra-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
   }
 }
 
 @media (max-width: 640px) {
-  .home-hero {
-    padding: 36px 0 32px;
+  .ls {
+    padding: 24px 0 48px;
   }
 
-  .home-hero__title {
-    font-size: clamp(2rem, 8.4vw, 2.6rem);
-  }
-
-  .home-hero__lead {
-    font-size: 16.5px;
-  }
-
-  .home-hero__cta {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .home-hero__cta .btn {
-    width: 100%;
-  }
-
-  .home-demo {
-    height: 464px;
-  }
-
-  .home-demo__head,
-  .home-demo__search,
-  .home-demo__body,
-  .home-demo__foot {
-    padding-left: 16px;
-    padding-right: 16px;
-  }
-
-  .home-trust {
-    padding: 20px 0;
-  }
-
-  .home-trust__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px 16px;
-  }
-
-  .home-trust__item {
-    padding: 0;
-    border-left: 0;
-  }
-
-  .home-trust__value {
-    font-size: 24px;
-  }
-
-  .home-trust__label {
-    font-size: 12.5px;
-  }
-
-  .home-products {
-    padding: 56px 0 48px;
-  }
-
-  .section-head {
+  .ls-hero {
     margin-bottom: 24px;
   }
 
-  .section-head--row {
+  .ls-title {
+    font-size: clamp(1.85rem, 8vw, 2.35rem);
+  }
+
+  .ls-lead {
+    font-size: var(--text-md);
+  }
+
+  .ls-row {
     flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
   }
 
-  .section-title {
-    font-size: clamp(1.5rem, 6.4vw, 1.9rem);
+  .ls-submit {
+    width: 100%;
   }
 
-  .section-lead {
-    font-size: 15px;
-  }
-
-  .product-card,
-  .product-card--main {
-    padding: 20px;
-  }
-
-  .product-card__title {
-    font-size: 19px;
-  }
-
-  .home-infra {
-    padding: 56px 0;
-  }
-
-  .infra-cards {
+  .ls-idle__grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .home-code {
-    padding: 56px 0;
-  }
-
-  .code-panel__pre {
-    padding: 14px;
-  }
-
-  .home-pricing {
-    padding: 56px 0;
-  }
-
-  .home-demo__card-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .home-final {
-    padding: 44px 0;
-  }
-
-  .home-final__inner {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 20px;
-  }
-
-  .home-final__actions {
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
-  }
-
-  .home-final__actions .btn {
-    width: 100%;
-  }
-
-  .home-final__link {
-    justify-content: center;
+  .ls-sources a {
+    min-height: 44px;
   }
 }
 </style>

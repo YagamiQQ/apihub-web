@@ -1,0 +1,534 @@
+{
+  "success": true,
+  "data": {
+    "inn": "7017100260",
+    "ogrn": "1187017000007",
+    "checked_at": "2026-12-15T09:00:00Z",
+    "rules_version": "2026.12",
+    "identity": {
+      "type": "LEGAL",
+      "name": {
+        "short_with_opf": "ООО \"Новая Точка\"",
+        "full_with_opf": "Общество с ограниченной ответственностью \"Новая Точка\""
+      },
+      "inn": "7017100260",
+      "ogrn": "1187017000007",
+      "kpp": "701701001",
+      "opf": "Общество с ограниченной ответственностью",
+      "okved": "63.11",
+      "okved_name": "Деятельность по обработке данных, предоставление услуг по размещению информации и связанная с этим деятельность",
+      "region": "Новосибирская область",
+      "address": "630000, Новосибирская область, г. Новосибирск, ул. Ленина, д. 3, офис 1",
+      "is_msp": true,
+      "msp_category": "MICRO"
+    },
+    "status": {
+      "code": "ACTIVE",
+      "label": "Действующая",
+      "active": true,
+      "source": "egrul",
+      "updated_at": "2026-12-14T18:00:00Z"
+    },
+    "risk_level": "LOW",
+    "scoring": {
+      "score": 72,
+      "grade": "LOW",
+      "rules_version": "2026.12",
+      "factors": [
+        {
+          "code": "NO_FINANCIAL_REPORTING",
+          "severity": "LOW"
+        }
+      ]
+    },
+    "risks": [
+      {
+        "code": "NO_FINANCIAL_REPORTING",
+        "severity": "LOW",
+        "message": "Бухгалтерская отчётность в ГИР БО не найдена",
+        "source": "bfo",
+        "evidence": {
+          "years": []
+        }
+      }
+    ],
+    "sources": [
+      {
+        "source": "egrul",
+        "available": true,
+        "updated_at": "2026-12-14T18:00:00Z",
+        "as_of": "2026-12-15",
+        "url": "https://api-fns.ru/egrul",
+        "error": null
+      },
+      {
+        "source": "msp",
+        "available": true,
+        "updated_at": "2026-12-12T23:00:00Z",
+        "as_of": "2026-12-10",
+        "url": "https://rmsp.nalog.ru/",
+        "error": null
+      },
+      {
+        "source": "bfo",
+        "available": true,
+        "updated_at": "2026-12-12T23:30:00Z",
+        "as_of": "2025-12-31",
+        "url": "https://bo.nalog.ru/",
+        "error": null
+      },
+      {
+        "source": "paytax",
+        "available": true,
+        "updated_at": "2026-04-28T13:00:00Z",
+        "as_of": "2025-12-31",
+        "url": "https://www.nalog.gov.ru/",
+        "error": null
+      },
+      {
+        "source": "sshr",
+        "available": true,
+        "updated_at": "2026-12-12T23:40:00Z",
+        "as_of": "2025-12-31",
+        "url": "https://www.nalog.gov.ru/",
+        "error": null
+      },
+      {
+        "source": "debtam",
+        "available": true,
+        "updated_at": "2026-12-12T23:40:00Z",
+        "as_of": "2026-12-15",
+        "url": "https://www.nalog.gov.ru/",
+        "error": null
+      },
+      {
+        "source": "kad",
+        "available": true,
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "url": "https://kad.arbitr.ru/",
+        "error": null
+      },
+      {
+        "source": "fssp",
+        "available": true,
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "url": "https://fssp.gov.ru/",
+        "error": null
+      },
+      {
+        "source": "fedresurs",
+        "available": true,
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "url": "https://fedresurs.ru/",
+        "error": null
+      },
+      {
+        "source": "erp",
+        "available": true,
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "url": "https://proverki.gov.ru/",
+        "error": null
+      },
+      {
+        "source": "eis",
+        "available": true,
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "url": "https://zakupki.gov.ru/",
+        "error": null
+      },
+      {
+        "source": "rnp",
+        "available": true,
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "url": "https://zakupki.gov.ru/rnp/",
+        "error": null
+      },
+      {
+        "source": "cbr",
+        "available": true,
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "url": "https://www.cbr.ru/",
+        "error": null
+      },
+      {
+        "source": "licenses",
+        "available": true,
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "url": "https://www.cbr.ru/registries/",
+        "error": null
+      },
+      {
+        "source": "rosstat",
+        "available": true,
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "url": "https://rosstat.gov.ru/",
+        "error": null
+      }
+    ],
+    "sections": {
+      "egrul": {
+        "available": true,
+        "locked": false,
+        "source": "egrul",
+        "updated_at": "2026-12-14T18:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "inn": "7017100260",
+          "ogrn": "1187017000007",
+          "kpp": "701701001",
+          "opf": "Общество с ограниченной ответственностью",
+          "opf_code": "12300",
+          "okved": "63.11",
+          "okved_name": "Деятельность по обработке данных, предоставление услуг по размещению информации и связанная с этим деятельность",
+          "address": "630000, Новосибирская область, г. Новосибирск, ул. Ленина, д. 3, офис 1",
+          "region": "Новосибирская область",
+          "registration_date": "2018-04-12",
+          "capital": 100000,
+          "manager": {
+            "position": "Генеральный директор",
+            "name": "Иванов Иван Иванович",
+            "inn": "701701234567",
+            "since": "2021-02-01"
+          },
+          "founders": [
+            {
+              "name": "Иванов Иван Иванович",
+              "inn": "701701234567",
+              "share_percent": 100,
+              "share_amount": 100000
+            }
+          ],
+          "name_history": [
+            {
+              "date_from": "2018-04-12",
+              "name": "ООО \"Новая Точка\"",
+              "name_full": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"\"Новая Точка\"\""
+            }
+          ],
+          "address_history": [],
+          "branches": []
+        }
+      },
+      "msp": {
+        "available": true,
+        "locked": false,
+        "source": "msp",
+        "updated_at": "2026-12-12T23:00:00Z",
+        "as_of": "2026-12-10",
+        "preview": null,
+        "error": null,
+        "data": {
+          "included": true,
+          "category": "MICRO",
+          "included_date": "2019-08-01",
+          "excluded_date": null
+        }
+      },
+      "risks": {
+        "available": true,
+        "locked": false,
+        "source": "rules",
+        "updated_at": "2026-12-15T09:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "rules_version": "2026.12",
+          "factors": [
+            {
+              "code": "NO_FINANCIAL_REPORTING",
+              "severity": "LOW"
+            }
+          ]
+        }
+      },
+      "finance": {
+        "available": true,
+        "locked": false,
+        "source": "bfo",
+        "updated_at": "2026-12-12T23:30:00Z",
+        "as_of": "2025-12-31",
+        "preview": null,
+        "error": null,
+        "data": {
+          "currency": "RUB",
+          "years": [],
+          "latest_year": null,
+          "reporting_note": "Бухгалтерская отчётность в ГИР БО не найдена"
+        }
+      },
+      "taxes": {
+        "available": true,
+        "locked": false,
+        "source": "paytax",
+        "updated_at": "2026-04-28T13:00:00Z",
+        "as_of": "2025-12-31",
+        "preview": null,
+        "error": null,
+        "data": {
+          "year": 2025,
+          "total": 9307220,
+          "by_type": [
+            {
+              "type": "НДС",
+              "amount": 3722888
+            },
+            {
+              "type": "Налог на прибыль",
+              "amount": 3257527
+            },
+            {
+              "type": "Страховые взносы",
+              "amount": 2326805
+            }
+          ],
+          "tax_modes": [
+            "usn"
+          ]
+        }
+      },
+      "headcount": {
+        "available": true,
+        "locked": false,
+        "source": "sshr",
+        "updated_at": "2026-12-12T23:40:00Z",
+        "as_of": "2025-12-31",
+        "preview": null,
+        "error": null,
+        "data": {
+          "year": 2025,
+          "count": 4,
+          "avg_salary": 71000
+        }
+      },
+      "debt": {
+        "available": true,
+        "locked": false,
+        "source": "debtam",
+        "updated_at": "2026-12-12T23:40:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "amount": 0,
+          "items": []
+        }
+      },
+      "courts": {
+        "available": true,
+        "locked": false,
+        "source": "kad",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "summary": {
+            "total": 0,
+            "as_defendant": 0,
+            "as_plaintiff": 0,
+            "as_other": 0,
+            "total_amount": 0
+          },
+          "roles": {
+            "all": {
+              "total": 0,
+              "amount": 0
+            },
+            "defendant": {
+              "total": 0,
+              "amount": 0
+            },
+            "plaintiff": {
+              "total": 0,
+              "amount": 0
+            },
+            "other": {
+              "total": 0,
+              "amount": 0
+            }
+          },
+          "items": []
+        }
+      },
+      "fssp": {
+        "available": true,
+        "locked": false,
+        "source": "fssp",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "total": 0,
+          "amount": 0,
+          "items": []
+        }
+      },
+      "bankruptcy": {
+        "available": true,
+        "locked": false,
+        "source": "fedresurs",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "has_bankruptcy": false,
+          "messages": []
+        }
+      },
+      "inspections": {
+        "available": true,
+        "locked": false,
+        "source": "erp",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "total": 0,
+          "planned": 0,
+          "unplanned": 0,
+          "violations": 0,
+          "items": []
+        }
+      },
+      "contracts": {
+        "available": true,
+        "locked": false,
+        "source": "eis",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "total": 0,
+          "amount": 0,
+          "as_supplier_count": 0,
+          "as_supplier_amount": 0,
+          "as_customer_count": 0,
+          "as_customer_amount": 0,
+          "items": []
+        }
+      },
+      "rnp": {
+        "available": true,
+        "locked": false,
+        "source": "rnp",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "in_rnp": false,
+          "records": []
+        }
+      },
+      "cbr": {
+        "available": true,
+        "locked": false,
+        "source": "cbr",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "warning_list": false,
+          "bank": {
+            "bik": "044525225",
+            "name": "ПАО Сбербанк"
+          }
+        }
+      },
+      "licenses": {
+        "available": true,
+        "locked": false,
+        "source": "licenses",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "items": []
+        }
+      },
+      "rosstat": {
+        "available": true,
+        "locked": false,
+        "source": "rosstat",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "okpo": "12345678",
+          "okato": "45286560000",
+          "oktmo": "45376000000",
+          "okfs": "16",
+          "okogu": "4210014",
+          "okopf": "12300"
+        }
+      },
+      "registries": {
+        "available": true,
+        "locked": false,
+        "source": "registries",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "items": []
+        }
+      },
+      "relations": {
+        "available": true,
+        "locked": false,
+        "source": "egrul",
+        "updated_at": "2026-12-14T18:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "total": 0,
+          "items": []
+        }
+      },
+      "events": {
+        "available": true,
+        "locked": false,
+        "source": "fedresurs",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "items": []
+        }
+      }
+    },
+    "completeness": {
+      "sections_total": 19,
+      "sections_available": 19,
+      "sections_unavailable": 0
+    },
+    "disclaimer": "Сервис агрегирует открытые официальные источники. Отчёт не является официальной выпиской из ЕГРЮЛ/ЕГРИП и носит информационный характер.",
+    "upgrade": {
+      "plan": "PRO",
+      "url": "/subscribe"
+    }
+  },
+  "timestamp": "2026-12-15T09:00:00Z"
+}

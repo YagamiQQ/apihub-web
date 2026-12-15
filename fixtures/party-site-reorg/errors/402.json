@@ -1,0 +1,12 @@
+{
+  "success": false,
+  "error": {
+    "code": "LIMIT_EXCEEDED",
+    "message": "Превышен лимит проверок по тарифу. Оформите подписку PRO или дождитесь следующего периода.",
+    "details": {
+      "limit": 5,
+      "period": "day"
+    }
+  },
+  "timestamp": "2026-12-15T09:00:00Z"
+}

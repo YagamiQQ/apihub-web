@@ -1,0 +1,11 @@
+{
+  "success": false,
+  "error": {
+    "code": "PARTY_NOT_FOUND",
+    "message": "Компания с указанным ИНН/ОГРН не найдена в официальных реестрах",
+    "details": {
+      "query": "7017102194"
+    }
+  },
+  "timestamp": "2026-12-15T09:00:00Z"
+}

@@ -1,0 +1,590 @@
+{
+  "success": true,
+  "data": {
+    "inn": "7017099270",
+    "ogrn": "1187017000004",
+    "checked_at": "2026-12-15T09:00:00Z",
+    "rules_version": "2026.12",
+    "identity": {
+      "type": "LEGAL",
+      "name": {
+        "short_with_opf": "ООО \"ТехноПарк-Инвест\"",
+        "full_with_opf": "Общество с ограниченной ответственностью \"ТехноПарк-Инвест\""
+      },
+      "inn": "7017099270",
+      "ogrn": "1187017000004",
+      "kpp": "165501001",
+      "opf": "Общество с ограниченной ответственностью",
+      "okved": "46.90",
+      "okved_name": "Торговля оптовая неспециализированная",
+      "region": "Республика Татарстан",
+      "address": "420000, Республика Татарстан, г. Казань, ул. Баумана, д. 7, офис 3",
+      "is_msp": true,
+      "msp_category": "MICRO"
+    },
+    "status": {
+      "code": "ACTIVE",
+      "label": "Действующая",
+      "active": true,
+      "source": "egrul",
+      "updated_at": "2026-12-14T18:00:00Z"
+    },
+    "risk_level": "HIGH",
+    "scoring": {
+      "score": 32,
+      "grade": "HIGH",
+      "rules_version": "2026.12",
+      "factors": [
+        {
+          "code": "LOSS",
+          "severity": "MEDIUM"
+        },
+        {
+          "code": "TAX_DEBT",
+          "severity": "HIGH"
+        },
+        {
+          "code": "NO_HEADCOUNT",
+          "severity": "LOW"
+        }
+      ]
+    },
+    "risks": [
+      {
+        "code": "LOSS",
+        "severity": "MEDIUM",
+        "message": "По данным БФО за 2025 год получен чистый убыток",
+        "source": "bfo",
+        "evidence": {
+          "year": 2025,
+          "profit": -17000000
+        }
+      },
+      {
+        "code": "TAX_DEBT",
+        "severity": "HIGH",
+        "message": "Есть задолженность по налогам и сборам",
+        "source": "debtam",
+        "evidence": {
+          "amount": 4250000,
+          "as_of": "2026-12-15"
+        }
+      },
+      {
+        "code": "NO_HEADCOUNT",
+        "severity": "LOW",
+        "message": "Среднесписочная численность менее 10 человек",
+        "source": "sshr",
+        "evidence": {
+          "year": 2025,
+          "count": 7
+        }
+      }
+    ],
+    "sources": [
+      {
+        "source": "egrul",
+        "available": true,
+        "updated_at": "2026-12-14T18:00:00Z",
+        "as_of": "2026-12-15",
+        "url": "https://api-fns.ru/egrul",
+        "error": null
+      },
+      {
+        "source": "msp",
+        "available": true,
+        "updated_at": "2026-12-12T23:00:00Z",
+        "as_of": "2026-12-10",
+        "url": "https://rmsp.nalog.ru/",
+        "error": null
+      },
+      {
+        "source": "bfo",
+        "available": true,
+        "updated_at": "2026-12-12T23:30:00Z",
+        "as_of": "2025-12-31",
+        "url": "https://bo.nalog.ru/",
+        "error": null
+      },
+      {
+        "source": "paytax",
+        "available": true,
+        "updated_at": "2026-04-28T13:00:00Z",
+        "as_of": "2025-12-31",
+        "url": "https://www.nalog.gov.ru/",
+        "error": null
+      },
+      {
+        "source": "sshr",
+        "available": true,
+        "updated_at": "2026-12-12T23:40:00Z",
+        "as_of": "2025-12-31",
+        "url": "https://www.nalog.gov.ru/",
+        "error": null
+      },
+      {
+        "source": "debtam",
+        "available": true,
+        "updated_at": "2026-12-12T23:40:00Z",
+        "as_of": "2026-12-15",
+        "url": "https://www.nalog.gov.ru/",
+        "error": null
+      },
+      {
+        "source": "kad",
+        "available": true,
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "url": "https://kad.arbitr.ru/",
+        "error": null
+      },
+      {
+        "source": "fssp",
+        "available": true,
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "url": "https://fssp.gov.ru/",
+        "error": null
+      },
+      {
+        "source": "fedresurs",
+        "available": true,
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "url": "https://fedresurs.ru/",
+        "error": null
+      },
+      {
+        "source": "erp",
+        "available": true,
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "url": "https://proverki.gov.ru/",
+        "error": null
+      },
+      {
+        "source": "eis",
+        "available": true,
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "url": "https://zakupki.gov.ru/",
+        "error": null
+      },
+      {
+        "source": "rnp",
+        "available": true,
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "url": "https://zakupki.gov.ru/rnp/",
+        "error": null
+      },
+      {
+        "source": "cbr",
+        "available": true,
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "url": "https://www.cbr.ru/",
+        "error": null
+      },
+      {
+        "source": "licenses",
+        "available": true,
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "url": "https://www.cbr.ru/registries/",
+        "error": null
+      },
+      {
+        "source": "rosstat",
+        "available": true,
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "url": "https://rosstat.gov.ru/",
+        "error": null
+      }
+    ],
+    "sections": {
+      "egrul": {
+        "available": true,
+        "locked": false,
+        "source": "egrul",
+        "updated_at": "2026-12-14T18:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "inn": "7017099270",
+          "ogrn": "1187017000004",
+          "kpp": "165501001",
+          "opf": "Общество с ограниченной ответственностью",
+          "opf_code": "12300",
+          "okved": "46.90",
+          "okved_name": "Торговля оптовая неспециализированная",
+          "address": "420000, Республика Татарстан, г. Казань, ул. Баумана, д. 7, офис 3",
+          "region": "Республика Татарстан",
+          "registration_date": "2018-04-12",
+          "capital": 100000,
+          "manager": {
+            "position": "Генеральный директор",
+            "name": "Иванов Иван Иванович",
+            "inn": "701701234567",
+            "since": "2021-02-01"
+          },
+          "founders": [
+            {
+              "name": "Иванов Иван Иванович",
+              "inn": "701701234567",
+              "share_percent": 100,
+              "share_amount": 100000
+            }
+          ],
+          "name_history": [
+            {
+              "date_from": "2018-04-12",
+              "name": "ООО \"ТехноПарк-Инвест\"",
+              "name_full": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"\"ТехноПарк-Инвест\"\""
+            }
+          ],
+          "address_history": [],
+          "branches": []
+        }
+      },
+      "msp": {
+        "available": true,
+        "locked": false,
+        "source": "msp",
+        "updated_at": "2026-12-12T23:00:00Z",
+        "as_of": "2026-12-10",
+        "preview": null,
+        "error": null,
+        "data": {
+          "included": true,
+          "category": "MICRO",
+          "included_date": "2019-08-01",
+          "excluded_date": null
+        }
+      },
+      "risks": {
+        "available": true,
+        "locked": false,
+        "source": "rules",
+        "updated_at": "2026-12-15T09:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "rules_version": "2026.12",
+          "factors": [
+            {
+              "code": "LOSS",
+              "severity": "MEDIUM"
+            },
+            {
+              "code": "TAX_DEBT",
+              "severity": "HIGH"
+            },
+            {
+              "code": "NO_HEADCOUNT",
+              "severity": "LOW"
+            }
+          ]
+        }
+      },
+      "finance": {
+        "available": true,
+        "locked": false,
+        "source": "bfo",
+        "updated_at": "2026-12-12T23:30:00Z",
+        "as_of": "2025-12-31",
+        "preview": null,
+        "error": null,
+        "data": {
+          "currency": "RUB",
+          "years": [
+            {
+              "year": 2025,
+              "revenue": 74000000,
+              "expenses": 91000000,
+              "profit": -17000000
+            },
+            {
+              "year": 2024,
+              "revenue": 81000000,
+              "expenses": 84000000,
+              "profit": -3000000
+            }
+          ],
+          "latest_year": 2025,
+          "reporting_note": null
+        }
+      },
+      "taxes": {
+        "available": true,
+        "locked": false,
+        "source": "paytax",
+        "updated_at": "2026-04-28T13:00:00Z",
+        "as_of": "2025-12-31",
+        "preview": null,
+        "error": null,
+        "data": {
+          "year": 2025,
+          "total": 5120000,
+          "by_type": [
+            {
+              "type": "НДС",
+              "amount": 2048000
+            },
+            {
+              "type": "Налог на прибыль",
+              "amount": 1792000
+            },
+            {
+              "type": "Страховые взносы",
+              "amount": 1280000
+            }
+          ],
+          "tax_modes": [
+            "usn"
+          ]
+        }
+      },
+      "headcount": {
+        "available": true,
+        "locked": false,
+        "source": "sshr",
+        "updated_at": "2026-12-12T23:40:00Z",
+        "as_of": "2025-12-31",
+        "preview": null,
+        "error": null,
+        "data": {
+          "year": 2025,
+          "count": 7,
+          "avg_salary": 64000
+        }
+      },
+      "debt": {
+        "available": true,
+        "locked": false,
+        "source": "debtam",
+        "updated_at": "2026-12-12T23:40:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "amount": 4250000,
+          "items": [
+            {
+              "kind": "Недоимка по налогам",
+              "amount": 4250000,
+              "as_of": "2026-12-15"
+            }
+          ]
+        }
+      },
+      "courts": {
+        "available": true,
+        "locked": false,
+        "source": "kad",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "summary": {
+            "total": 0,
+            "as_defendant": 0,
+            "as_plaintiff": 0,
+            "as_other": 0,
+            "total_amount": 0
+          },
+          "roles": {
+            "all": {
+              "total": 0,
+              "amount": 0
+            },
+            "defendant": {
+              "total": 0,
+              "amount": 0
+            },
+            "plaintiff": {
+              "total": 0,
+              "amount": 0
+            },
+            "other": {
+              "total": 0,
+              "amount": 0
+            }
+          },
+          "items": []
+        }
+      },
+      "fssp": {
+        "available": true,
+        "locked": false,
+        "source": "fssp",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "total": 0,
+          "amount": 0,
+          "items": []
+        }
+      },
+      "bankruptcy": {
+        "available": true,
+        "locked": false,
+        "source": "fedresurs",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "has_bankruptcy": false,
+          "messages": []
+        }
+      },
+      "inspections": {
+        "available": true,
+        "locked": false,
+        "source": "erp",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "total": 0,
+          "planned": 0,
+          "unplanned": 0,
+          "violations": 0,
+          "items": []
+        }
+      },
+      "contracts": {
+        "available": true,
+        "locked": false,
+        "source": "eis",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "total": 0,
+          "amount": 0,
+          "as_supplier_count": 0,
+          "as_supplier_amount": 0,
+          "as_customer_count": 0,
+          "as_customer_amount": 0,
+          "items": []
+        }
+      },
+      "rnp": {
+        "available": true,
+        "locked": false,
+        "source": "rnp",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "in_rnp": false,
+          "records": []
+        }
+      },
+      "cbr": {
+        "available": true,
+        "locked": false,
+        "source": "cbr",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "warning_list": false,
+          "bank": {
+            "bik": "044525225",
+            "name": "ПАО Сбербанк"
+          }
+        }
+      },
+      "licenses": {
+        "available": true,
+        "locked": false,
+        "source": "licenses",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "items": []
+        }
+      },
+      "rosstat": {
+        "available": true,
+        "locked": false,
+        "source": "rosstat",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "okpo": "12345678",
+          "okato": "45286560000",
+          "oktmo": "45376000000",
+          "okfs": "16",
+          "okogu": "4210014",
+          "okopf": "12300"
+        }
+      },
+      "registries": {
+        "available": true,
+        "locked": false,
+        "source": "registries",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "items": []
+        }
+      },
+      "relations": {
+        "available": true,
+        "locked": false,
+        "source": "egrul",
+        "updated_at": "2026-12-14T18:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "total": 0,
+          "items": []
+        }
+      },
+      "events": {
+        "available": true,
+        "locked": false,
+        "source": "fedresurs",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": null,
+        "error": null,
+        "data": {
+          "items": []
+        }
+      }
+    },
+    "completeness": {
+      "sections_total": 19,
+      "sections_available": 19,
+      "sections_unavailable": 0
+    },
+    "disclaimer": "Сервис агрегирует открытые официальные источники. Отчёт не является официальной выпиской из ЕГРЮЛ/ЕГРИП и носит информационный характер.",
+    "upgrade": {
+      "plan": "PRO",
+      "url": "/subscribe"
+    }
+  },
+  "timestamp": "2026-12-15T09:00:00Z"
+}

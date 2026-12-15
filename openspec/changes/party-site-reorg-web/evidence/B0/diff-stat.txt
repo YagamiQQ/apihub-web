@@ -1,0 +1,90 @@
+$ git status --short
+ M package.json
+?? fixtures/party-site-reorg/
+?? openspec/changes/party-site-reorg-web/
+?? scripts/party-mock.mjs
+?? scripts/validate-party-fixtures.mjs
+?? scripts/verify-party-web-mock.mjs
+
+$ git diff --stat
+ package.json | 3 +++
+ 1 file changed, 3 insertions(+)
+
+$ git ls-files --others --exclude-standard
+fixtures/party-site-reorg/check/7017097811.json
+fixtures/party-site-reorg/check/7017097836.json
+fixtures/party-site-reorg/check/7017098484.json
+fixtures/party-site-reorg/check/7017098759.json
+fixtures/party-site-reorg/check/7017099270.json
+fixtures/party-site-reorg/check/7017099865.json
+fixtures/party-site-reorg/check/7017100260.json
+fixtures/party-site-reorg/check/7721581040.json
+fixtures/party-site-reorg/dictionaries/bfo_lines.json
+fixtures/party-site-reorg/dictionaries/bik.json
+fixtures/party-site-reorg/dictionaries/gar.json
+fixtures/party-site-reorg/dictionaries/okfs.json
+fixtures/party-site-reorg/dictionaries/okopf.json
+fixtures/party-site-reorg/dictionaries/okpd2.json
+fixtures/party-site-reorg/dictionaries/okved2.json
+fixtures/party-site-reorg/dictionaries/status_codes.json
+fixtures/party-site-reorg/errors/400.json
+fixtures/party-site-reorg/errors/402.json
+fixtures/party-site-reorg/errors/404.json
+fixtures/party-site-reorg/errors/503.json
+fixtures/party-site-reorg/manifest.json
+openspec/changes/party-site-reorg-web/design-brief.md
+openspec/changes/party-site-reorg-web/design.md
+openspec/changes/party-site-reorg-web/evidence/B0/commands.txt
+openspec/changes/party-site-reorg-web/evidence/B0/diff-stat.txt
+openspec/changes/party-site-reorg-web/evidence/B0/report.md
+openspec/changes/party-site-reorg-web/evidence/B0/rusprofile-excerpts.md
+openspec/changes/party-site-reorg-web/evidence/B0/subscribe-price-check.txt
+openspec/changes/party-site-reorg-web/evidence/C0/commands.txt
+openspec/changes/party-site-reorg-web/evidence/C0/diff-stat.txt
+openspec/changes/party-site-reorg-web/evidence/C0/report.md
+openspec/changes/party-site-reorg-web/proposal.md
+openspec/changes/party-site-reorg-web/specs/party-report-ui/spec.md
+openspec/changes/party-site-reorg-web/tasks.md
+scripts/party-mock.mjs
+scripts/validate-party-fixtures.mjs
+scripts/verify-party-web-mock.mjs
+
+$ wc -l <untracked files>
+     533 fixtures/party-site-reorg/check/7017097811.json
+     529 fixtures/party-site-reorg/check/7017097836.json
+     548 fixtures/party-site-reorg/check/7017098484.json
+     575 fixtures/party-site-reorg/check/7017098759.json
+     590 fixtures/party-site-reorg/check/7017099270.json
+     571 fixtures/party-site-reorg/check/7017099865.json
+     534 fixtures/party-site-reorg/check/7017100260.json
+     598 fixtures/party-site-reorg/check/7721581040.json
+      27 fixtures/party-site-reorg/dictionaries/bfo_lines.json
+      15 fixtures/party-site-reorg/dictionaries/bik.json
+      15 fixtures/party-site-reorg/dictionaries/gar.json
+      19 fixtures/party-site-reorg/dictionaries/okfs.json
+      19 fixtures/party-site-reorg/dictionaries/okopf.json
+      15 fixtures/party-site-reorg/dictionaries/okpd2.json
+      27 fixtures/party-site-reorg/dictionaries/okved2.json
+      23 fixtures/party-site-reorg/dictionaries/status_codes.json
+      11 fixtures/party-site-reorg/errors/400.json
+      12 fixtures/party-site-reorg/errors/402.json
+      11 fixtures/party-site-reorg/errors/404.json
+      14 fixtures/party-site-reorg/errors/503.json
+     145 fixtures/party-site-reorg/manifest.json
+     321 openspec/changes/party-site-reorg-web/design-brief.md
+      43 openspec/changes/party-site-reorg-web/design.md
+     310 openspec/changes/party-site-reorg-web/evidence/B0/commands.txt
+      84 openspec/changes/party-site-reorg-web/evidence/B0/diff-stat.txt
+     135 openspec/changes/party-site-reorg-web/evidence/B0/report.md
+      71 openspec/changes/party-site-reorg-web/evidence/B0/rusprofile-excerpts.md
+      20 openspec/changes/party-site-reorg-web/evidence/B0/subscribe-price-check.txt
+     696 openspec/changes/party-site-reorg-web/evidence/C0/commands.txt
+      84 openspec/changes/party-site-reorg-web/evidence/C0/diff-stat.txt
+      74 openspec/changes/party-site-reorg-web/evidence/C0/report.md
+      36 openspec/changes/party-site-reorg-web/proposal.md
+      64 openspec/changes/party-site-reorg-web/specs/party-report-ui/spec.md
+     107 openspec/changes/party-site-reorg-web/tasks.md
+     377 scripts/party-mock.mjs
+     381 scripts/validate-party-fixtures.mjs
+     338 scripts/verify-party-web-mock.mjs
+    7972 total

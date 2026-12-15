@@ -1,0 +1,8 @@
+# B2 — поиск и лендинг (web)
+cd /Users/bogdan/IdeaProjects/apihub-web
+npm run build                     # GATEWAY_BASE=http://127.0.0.1:4010 API_BASE=http://127.0.0.1:4010 -> Build complete!, exit 0
+npm run validate:party-fixtures   # OK: 43 checks passed
+node scripts/party-mock.mjs      # мок на 127.0.0.1:4010
+PORT=3001 HOST=127.0.0.1 GATEWAY_BASE=http://127.0.0.1:4010 API_BASE=http://127.0.0.1:4010 node .output/server/index.mjs
+WEB_BASE=http://127.0.0.1:3001 OUT_DIR=openspec/changes/party-site-reorg-web/evidence/B2 node scripts/party-reorg-b2-audit.mjs
+# -> Axe checks: 27, serious/critical: 0; Overflow: none; E2E: 11/11 passed; AUDIT_EXIT=0
