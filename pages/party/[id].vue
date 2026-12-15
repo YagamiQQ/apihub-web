@@ -279,6 +279,32 @@ const navItems = computed<ReportNavItem[]>(() => {
 const sourcesState = computed<SectionState>(() =>
   report.value?.sources?.length ? 'has-data' : 'no-data',
 )
+
+const SHORT_SOURCES: Record<string, string> = {
+  egrul: 'ЕГРЮЛ',
+  msp: 'МСП',
+  bfo: 'ГИР БО',
+  paytax: 'ФНС',
+  sshr: 'Росстат',
+  debtam: 'ФНС',
+  kad: 'КАД',
+  fssp: 'ФССП',
+  fedresurs: 'Федресурс',
+  erp: 'ЕРП',
+  eis: 'ЕИС',
+  rnp: 'РНП',
+  cbr: 'ЦБ РФ',
+  licenses: 'Лицензии',
+  rosstat: 'Росстат',
+  registries: 'Реестры',
+  rules: 'Правила',
+  fns_opendata: 'ФНС',
+}
+
+function sourceShortLabel(source?: string | null): string {
+  if (!source) return 'Источник'
+  return SHORT_SOURCES[source.toLowerCase()] || sourceLabel(source)
+}
 </script>
 
 <template>
@@ -355,7 +381,7 @@ const sourcesState = computed<SectionState>(() =>
                     <template v-else>{{ sourceLabel(source.source) }}</template>
                   </span>
                   <SourceBadge
-                    :source="sourceLabel(source.source)"
+                    :source="sourceShortLabel(source.source)"
                     :updated-at="source.updated_at"
                     :as-of="source.as_of"
                     :available="source.available"
