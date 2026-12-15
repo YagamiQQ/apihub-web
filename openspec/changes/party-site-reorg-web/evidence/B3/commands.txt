@@ -1,0 +1,32 @@
+# B3 — первый экран отчёта и sticky-навигация (web, ветка party-site-reorg-web-B3)
+cd /Users/bogdan/IdeaProjects/apihub-worktrees/web-B3
+
+# зависимости: в worktree node_modules отсутствовал, использован симлинк
+# ln -s /Users/bogdan/IdeaProjects/apihub-web/node_modules node_modules
+
+GATEWAY_BASE=http://127.0.0.1:4010 API_BASE=http://127.0.0.1:4010 npm run build
+# -> Build complete!, exit 0
+
+npm run validate:party-fixtures
+# -> OK: 43 checks passed (10 INN manifest, fixtures, free/PRO/limit/400/404/503, export, dictionaries, live mock)
+
+openspec validate party-site-reorg-web --strict
+# -> Change 'party-site-reorg-web' is valid
+
+node scripts/party-mock.mjs
+# мок на 127.0.0.1:4010
+
+PORT=3001 HOST=127.0.0.1 GATEWAY_BASE=http://127.0.0.1:4010 API_BASE=http://127.0.0.1:4010 node .output/server/index.mjs
+# прод-сборка Nuxt на 127.0.0.1:3001
+
+WEB_BASE=http://127.0.0.1:3001 OUT_DIR=openspec/changes/party-site-reorg-web/evidence/B3 node scripts/party-reorg-b3-audit.mjs
+# -> PASS 01..09 (E2E 9/9 passed); Axe checks: 15, serious/critical: 0;
+#    Overflow: none; Export controls: 0, export requests: 0; Max CLS: 0; AUDIT_EXIT=0
+
+# быстрый регресс B2 (evidence B2 не перезаписывался, OUT_DIR во временной каталог)
+WEB_BASE=http://127.0.0.1:3001 OUT_DIR=/tmp/b2-b3-regress node scripts/party-reorg-b2-audit.mjs
+# -> Axe checks: 27, serious/critical: 0; Overflow: none; E2E: 11/11 passed; B2_EXIT=0
+
+# проверка запрета hex в новых UI-файлах (правило B1)
+grep -rnE "#[0-9a-fA-F]{3,8}\b" pages components layouts utils
+# -> совпадений нет
