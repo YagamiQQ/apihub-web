@@ -162,7 +162,7 @@ export const SECTION_BLOCK_LABELS: Record<string, string> = {
 }
 
 export const REPORT_GROUPS: Array<{ id: string; title: string; keys: string[] }> = [
-  { id: 'egrul', title: 'Реквизиты', keys: ['egrul'] },
+  { id: 'egrul', title: 'Реквизиты', keys: ['egrul', 'msp'] },
   { id: 'risks', title: 'Риски и надёжность', keys: ['risks'] },
   { id: 'finance', title: 'Финансы', keys: ['finance'] },
   { id: 'taxes', title: 'Налоги', keys: ['taxes', 'headcount', 'debt'] },
@@ -531,4 +531,182 @@ export function buildSectionSummary(key: string, section: PartySection | null | 
     default:
       return items
   }
+}
+
+/* ===== B4: помощники секций отчёта ===== */
+
+export type PartyDictionaries = Record<string, Record<string, string>>
+
+export function normalizeDisplayName(value?: string | null): string {
+  if (!value) return ''
+  return String(value)
+    .replace(/\s+/g, ' ')
+    .replace(/""/g, '"')
+    .replace(/"\s*"/g, '"')
+    .trim()
+}
+
+export function dictionaryLabel(
+  dictionaries: PartyDictionaries | null | undefined,
+  dictionary: string,
+  code?: string | null,
+): string | null {
+  if (!code) return null
+  return dictionaries?.[dictionary]?.[String(code)] ?? null
+}
+
+export function codeWithLabel(
+  dictionaries: PartyDictionaries | null | undefined,
+  dictionary: string,
+  code?: string | null,
+  explicitLabel?: string | null,
+): string {
+  if (!code) return explicitLabel || 'Нет данных'
+  const label = explicitLabel || dictionaryLabel(dictionaries, dictionary, code)
+  return label ? `${label} (код ${code})` : `код ${code}`
+}
+
+export const TAX_MODE_LABELS: Record<string, string> = {
+  usn: 'УСН',
+  osno: 'ОСНО',
+  envd: 'ЕНВД',
+  eshn: 'ЕСХН',
+  patent: 'Патент',
+  npd: 'НПД',
+}
+
+export function taxModeLabel(mode?: string | null): string {
+  if (!mode) return 'Нет данных'
+  const key = String(mode).toLowerCase()
+  return TAX_MODE_LABELS[key] ?? mode
+}
+
+export const COURT_ROLE_LABELS: Record<string, string> = {
+  all: 'Все роли',
+  defendant: 'Ответчик',
+  plaintiff: 'Истец',
+  other: 'Иные роли',
+}
+
+export function courtRoleLabel(role?: string | null): string {
+  if (!role) return 'Роль не указана'
+  return COURT_ROLE_LABELS[String(role).toLowerCase()] ?? role
+}
+
+export const CONTRACT_ROLE_LABELS: Record<string, string> = {
+  supplier: 'Поставщик',
+  customer: 'Заказчик',
+  contractor: 'Исполнитель',
+}
+
+export function contractRoleLabel(role?: string | null): string {
+  if (!role) return 'Роль не указана'
+  return CONTRACT_ROLE_LABELS[String(role).toLowerCase()] ?? role
+}
+
+export function formatRubString(value: unknown): string {
+  if (value === null || value === undefined || value === '') return 'Нет данных'
+  const numeric = typeof value === 'number' ? value : Number(String(value).replace(/\s/g, '').replace(',', '.'))
+  if (!Number.isFinite(numeric)) return String(value)
+  return new Intl.NumberFormat('ru-RU', {
+    style: 'currency',
+    currency: 'RUB',
+    maximumFractionDigits: 0,
+  }).format(numeric)
+}
+
+export function formatCompactRub(value: number): string {
+  return new Intl.NumberFormat('ru-RU', {
+    style: 'currency',
+    currency: 'RUB',
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  }).format(value)
+}
+
+export function riskSeverityLabel(severity?: string | null): string {
+  if (!severity) return 'Не указан'
+  return RISK_SEVERITY_LABELS[String(severity).toUpperCase()] ?? String(severity)
+}
+
+export function riskSeverityTone(severity?: string | null): 'ok' | 'warn' | 'bad' | 'neutral' {
+  const code = String(severity || '').toUpperCase()
+  if (code === 'HIGH') return 'bad'
+  if (code === 'MEDIUM') return 'warn'
+  if (code === 'LOW') return 'ok'
+  return 'neutral'
+}
+
+export interface EvidenceItem {
+  label: string
+  text: string
+}
+
+const EVIDENCE_KEY_LABELS: Record<string, string> = {
+  metric: 'Показатель',
+  year: 'Год',
+  value: 'Значение',
+  previous: 'Предыдущее значение',
+  profit: 'Прибыль',
+  amount: 'Сумма',
+  as_of: 'На дату',
+  count: 'Количество',
+  excluded_date: 'Дата исключения',
+  error: 'Ошибка источника',
+  factor: 'Фактор',
+  years: 'Отчётные годы',
+}
+
+const EVIDENCE_METRIC_LABELS: Record<string, string> = {
+  revenue: 'Выручка',
+  profit: 'Прибыль',
+  expenses: 'Расходы',
+}
+
+export function riskEvidenceItems(evidence: unknown): EvidenceItem[] {
+  if (evidence === null || evidence === undefined) return []
+  if (typeof evidence !== 'object') return [{ label: 'Данные', text: String(evidence) }]
+  if (Array.isArray(evidence)) {
+    if (!evidence.length) return [{ label: 'Данные', text: 'пустой список' }]
+    return [{ label: 'Данные', text: evidence.map(v => String(v)).join(', ') }]
+  }
+  const record = evidence as Record<string, unknown>
+  const items: EvidenceItem[] = []
+  const keys = Object.keys(record).filter(k => record[k] !== null && record[k] !== undefined && record[k] !== '')
+  if (keys.includes('metric') && typeof record.metric === 'string') {
+    const metricKey = keys.indexOf('metric')
+    const metricLabel = EVIDENCE_METRIC_LABELS[record.metric] ?? record.metric
+    items.push({ label: 'Показатель', text: metricLabel })
+    keys.splice(metricKey, 1)
+  }
+  for (const key of keys) {
+    const value = record[key]
+    let text: string
+    if (key === 'profit' || key === 'amount' || key === 'value' || key === 'previous') {
+      text = formatRubString(value)
+    } else if (key === 'year' || key === 'count') {
+      text = formatNumberRu(typeof value === 'number' ? value : Number(value))
+    } else if (Array.isArray(value)) {
+      text = value.length ? value.map(v => String(v)).join(', ') : 'нет данных'
+    } else if (typeof value === 'object') {
+      text = JSON.stringify(value)
+    } else {
+      text = String(value)
+    }
+    items.push({ label: EVIDENCE_KEY_LABELS[key] ?? key, text })
+  }
+  return items
+}
+
+export function sectionSourceUrl(report: PartyCheck | null | undefined, source?: string | null): string {
+  if (!report || !source) return ''
+  const key = source.toLowerCase()
+  const found = report.sources.find(s => s.source.toLowerCase() === key)
+  return found?.url || ''
+}
+
+export function paginate<T>(items: T[], page: number, pageSize: number): T[] {
+  const safePage = Math.max(1, Math.min(page, Math.max(1, Math.ceil(items.length / pageSize))))
+  const start = (safePage - 1) * pageSize
+  return items.slice(start, start + pageSize)
 }

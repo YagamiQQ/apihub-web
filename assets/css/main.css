@@ -70,3 +70,213 @@ input.border-0 {
   width: 14px;
   height: 14px;
 }
+
+/* ===== B4: общие таблицы, фильтры и состояния секций отчёта ===== */
+.b4-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  -webkit-overflow-scrolling: touch;
+}
+
+.b4-table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.b4-table th,
+.b4-table td {
+  padding: 8px 11px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.b4-table thead th {
+  background: var(--bg-subtle);
+  color: var(--text-mute);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.b4-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.b4-table td {
+  color: var(--text-soft);
+}
+
+.b4-table td strong {
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+}
+
+.b4-table a {
+  color: var(--brand);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.b4-table a:hover {
+  color: var(--brand-hover);
+}
+
+.b4-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+
+.b4-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.b4-filter__label {
+  color: var(--text-mute);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
+}
+
+.b4-select {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+}
+
+.b4-select:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.b4-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.b4-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-soft);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+.b4-chip:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.b4-chip[aria-pressed="true"] {
+  border-color: var(--brand);
+  background: var(--brand-bg);
+  color: var(--brand-dark);
+  font-weight: var(--weight-bold);
+}
+
+.b4-chip:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.b4-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0 20px;
+  margin: 0 0 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.b4-summary-card {
+  min-width: 0;
+  padding: 4px 0;
+}
+
+.b4-summary-card dt {
+  color: var(--text-mute);
+  font-size: var(--text-xs);
+  line-height: 1.35;
+}
+
+.b4-summary-card dd {
+  margin: 2px 0 0;
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.b4-note {
+  margin: 0 0 10px;
+  color: var(--text-soft);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.b4-warn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0 0 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--warn-border);
+  border-radius: var(--radius-md);
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  line-height: 1.45;
+}
+
+.b4-warn__text {
+  color: var(--text);
+  font-weight: var(--weight-regular);
+}
+
+@media (max-width: 640px) {
+  .b4-table {
+    min-width: 480px;
+  }
+}
+
+.b4-table-wrap:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}

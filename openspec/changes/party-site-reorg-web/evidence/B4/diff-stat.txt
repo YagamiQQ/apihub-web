@@ -1,0 +1,66 @@
+ assets/css/main.css                                |   210 +
+ components/PartyBankruptcySection.vue              |   106 +
+ components/PartyCbrLicensesSection.vue             |   161 +
+ components/PartyContractsSection.vue               |   135 +
+ components/PartyCourtsSection.vue                  |   148 +
+ components/PartyEgrulSection.vue                   |   405 +
+ components/PartyEventsSection.vue                  |   129 +
+ components/PartyFinanceChart.vue                   |   229 +
+ components/PartyFinanceSection.vue                 |   194 +
+ components/PartyFsspSection.vue                    |    82 +
+ components/PartyInspectionsSection.vue             |   152 +
+ components/PartyPager.vue                          |   113 +
+ components/PartyRegistriesSection.vue              |   127 +
+ components/PartyRelationsSection.vue               |   125 +
+ components/PartyReportSection.vue                  |   170 +-
+ components/PartyRisksSection.vue                   |   182 +
+ components/PartyRnpSection.vue                     |    94 +
+ components/PartyRosstatSection.vue                 |   106 +
+ components/PartyTaxesSection.vue                   |   147 +
+ openspec/changes/party-site-reorg-web/design.md    |    32 +
+ .../party-site-reorg-web/evidence/B4/audit.json    |  2760 ++
+ .../evidence/B4/axe/free-locked-1440.json          | 26542 ++++++++++++++
+ .../evidence/B4/axe/free-locked-375.json           | 26280 ++++++++++++++
+ .../evidence/B4/axe/free-locked-768.json           | 26262 ++++++++++++++
+ .../evidence/B4/axe/full-pro-1440.json             | 34806 +++++++++++++++++++
+ .../evidence/B4/axe/full-pro-375.json              | 34692 ++++++++++++++++++
+ .../evidence/B4/axe/full-pro-768.json              | 34526 ++++++++++++++++++
+ .../evidence/B4/axe/high-risk-1440.json            | 31721 +++++++++++++++++
+ .../evidence/B4/axe/high-risk-375.json             | 31513 +++++++++++++++++
+ .../evidence/B4/axe/high-risk-768.json             | 31441 +++++++++++++++++
+ .../evidence/B4/axe/loss-finance-1440.json         | 32885 ++++++++++++++++++
+ .../evidence/B4/axe/loss-finance-375.json          | 32706 +++++++++++++++++
+ .../evidence/B4/axe/loss-finance-768.json          | 32605 +++++++++++++++++
+ .../evidence/B4/axe/no-data-1440.json              | 28728 +++++++++++++++
+ .../evidence/B4/axe/no-data-375.json               | 28484 +++++++++++++++
+ .../evidence/B4/axe/no-data-768.json               | 28448 +++++++++++++++
+ .../evidence/B4/axe/source-unavailable-1440.json   | 28728 +++++++++++++++
+ .../evidence/B4/axe/source-unavailable-375.json    | 28484 +++++++++++++++
+ .../evidence/B4/axe/source-unavailable-768.json    | 28448 +++++++++++++++
+ .../party-site-reorg-web/evidence/B4/commands.txt  |    39 +
+ .../party-site-reorg-web/evidence/B4/metrics.json  |  2572 ++
+ .../party-site-reorg-web/evidence/B4/report.md     |   140 +
+ .../evidence/B4/screenshots/free-locked-1440.png   |   Bin 0 -> 970995 bytes
+ .../evidence/B4/screenshots/free-locked-375.png    |   Bin 0 -> 882793 bytes
+ .../evidence/B4/screenshots/free-locked-768.png    |   Bin 0 -> 906175 bytes
+ .../evidence/B4/screenshots/full-pro-1440.png      |   Bin 0 -> 1055759 bytes
+ .../evidence/B4/screenshots/full-pro-375.png       |   Bin 0 -> 946747 bytes
+ .../evidence/B4/screenshots/full-pro-768.png       |   Bin 0 -> 980156 bytes
+ .../evidence/B4/screenshots/high-risk-1440.png     |   Bin 0 -> 1038635 bytes
+ .../evidence/B4/screenshots/high-risk-375.png      |   Bin 0 -> 946279 bytes
+ .../evidence/B4/screenshots/high-risk-768.png      |   Bin 0 -> 959926 bytes
+ .../evidence/B4/screenshots/loss-finance-1440.png  |   Bin 0 -> 1033608 bytes
+ .../evidence/B4/screenshots/loss-finance-375.png   |   Bin 0 -> 934792 bytes
+ .../evidence/B4/screenshots/loss-finance-768.png   |   Bin 0 -> 957858 bytes
+ .../evidence/B4/screenshots/no-data-1440.png       |   Bin 0 -> 930953 bytes
+ .../evidence/B4/screenshots/no-data-375.png        |   Bin 0 -> 859654 bytes
+ .../evidence/B4/screenshots/no-data-768.png        |   Bin 0 -> 859310 bytes
+ .../B4/screenshots/source-unavailable-1440.png     |   Bin 0 -> 955384 bytes
+ .../B4/screenshots/source-unavailable-375.png      |   Bin 0 -> 879919 bytes
+ .../B4/screenshots/source-unavailable-768.png      |   Bin 0 -> 880872 bytes
+ .../specs/party-report-ui/spec.md                  |    48 +
+ openspec/changes/party-site-reorg-web/tasks.md     |    32 +-
+ pages/party/[id].vue                               |    32 +
+ scripts/party-reorg-b4-audit.mjs                   |   525 +
+ utils/party-report.ts                              |   180 +-
+ 65 files changed, 556609 insertions(+), 65 deletions(-)

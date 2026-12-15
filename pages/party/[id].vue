@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   type PartyCheck,
+  type PartyDictionaries,
   type SectionState,
   type ReportNavItem,
   REPORT_GROUPS,
@@ -22,6 +23,8 @@ const { accessToken } = useAuth()
 
 const state = ref<LoadState>('loading')
 const report = ref<PartyCheck | null>(null)
+const dictionaries = ref<PartyDictionaries>({})
+let dictionariesLoaded = false
 const errorTitle = ref('')
 const errorMessage = ref('')
 const errorHint = ref('')
@@ -155,6 +158,7 @@ async function loadReport() {
       return
     }
 
+    await loadDictionaries()
     if (seq !== requestSeq || local.signal.aborted) return
     report.value = json.data as PartyCheck
     state.value = 'success'
@@ -180,6 +184,33 @@ async function loadReport() {
     clearTimeout(slowTimer)
     clearTimeout(timeout)
   }
+}
+
+async function loadDictionaries() {
+  if (dictionariesLoaded) return
+  const names = ['okved2', 'okopf', 'okfs', 'bik', 'status_codes', 'gar']
+  const entries = await Promise.all(names.map(async (name) => {
+    try {
+      const res = await fetch(`/api/v1/dictionaries/${name}`, { headers: { Accept: 'application/json' } })
+      if (!res.ok) return [name, {}] as const
+      const json: any = await res.json()
+      const map: Record<string, string> = {}
+      if (Array.isArray(json?.items)) {
+        for (const item of json.items) {
+          if (item && item.code !== undefined && item.label !== undefined) {
+            map[String(item.code)] = String(item.label)
+          }
+        }
+      }
+      return [name, map] as const
+    } catch {
+      return [name, {}] as const
+    }
+  }))
+  const next: PartyDictionaries = {}
+  for (const [name, map] of entries) next[name] = map
+  dictionaries.value = next
+  dictionariesLoaded = true
 }
 
 function retry() {
@@ -297,6 +328,7 @@ const sourcesState = computed<SectionState>(() =>
               :title="group.title"
               :keys="group.keys"
               :report="report"
+              :dictionaries="dictionaries"
             />
 
             <section

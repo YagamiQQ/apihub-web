@@ -2,11 +2,13 @@
 import { computed } from 'vue'
 import {
   type PartyCheck,
+  type PartyDictionaries,
   type PartySection,
   SECTION_BLOCK_LABELS,
   buildSectionSummary,
   groupState,
   noDataReason,
+  sectionSourceUrl,
   sectionState,
   sourceLabel,
   stateBadgeLabel,
@@ -18,6 +20,7 @@ const props = defineProps<{
   title: string
   keys: string[]
   report: PartyCheck
+  dictionaries?: PartyDictionaries
 }>()
 
 interface Block {
@@ -27,6 +30,7 @@ interface Block {
   state: ReturnType<typeof sectionState>
   summary: ReturnType<typeof buildSectionSummary>
   reason: string
+  sourceUrl: string
 }
 
 const blocks = computed<Block[]>(() =>
@@ -39,6 +43,7 @@ const blocks = computed<Block[]>(() =>
       state: sectionState(key, section),
       summary: buildSectionSummary(key, section),
       reason: section?.error || '',
+      sourceUrl: sectionSourceUrl(props.report, section?.source),
     }
   }),
 )
@@ -86,15 +91,23 @@ const overallState = computed(() =>
             :label="stateBadgeLabel(block.state)"
             :tone="stateTone(block.state)"
           />
-          <SourceBadge
-            v-if="block.section?.source"
-            class="pr-block__source"
-            :source="sourceLabel(block.section.source)"
-            :updated-at="block.section.updated_at"
-            :as-of="block.section.as_of"
-            :available="block.section.available !== false && !block.section.locked"
-            :reason="block.section.error || ''"
-          />
+          <div class="pr-block__provenance">
+            <SourceBadge
+              v-if="block.section?.source"
+              :source="sourceLabel(block.section.source)"
+              :updated-at="block.section.updated_at"
+              :as-of="block.section.as_of"
+              :available="block.section.available !== false && !block.section.locked"
+              :reason="block.section.error || ''"
+            />
+            <a
+              v-if="block.sourceUrl && block.state === 'has-data'"
+              class="pr-block__source-link"
+              :href="block.sourceUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Официальный источник<span class="visually-hidden"> — {{ block.label }}</span></a>
+          </div>
         </div>
 
         <template v-if="block.state === 'pro'">
@@ -121,19 +134,74 @@ const overallState = computed(() =>
         </template>
 
         <template v-else>
-          <template v-if="block.key === 'risks'">
-            <ul v-if="props.report.risks.length" class="pr-risk-list">
-              <li v-for="risk in props.report.risks" :key="risk.code + risk.message" class="pr-risk-item">
-                <StatusBadge
-                  :label="risk.severity"
-                  :tone="risk.severity === 'HIGH' ? 'bad' : risk.severity === 'MEDIUM' ? 'warn' : 'neutral'"
-                />
-                <span class="pr-risk-item__message">{{ risk.message }}</span>
-                <span class="pr-risk-item__meta">Источник: {{ sourceLabel(risk.source) }}</span>
-              </li>
-            </ul>
-            <p v-else class="pr-block__text">Рисков не выявлено по доступным правилам.</p>
-          </template>
+          <PartyEgrulSection
+            v-if="block.key === 'egrul'"
+            :section="block.section!"
+            :report="props.report"
+            :dictionaries="props.dictionaries"
+          />
+          <PartyRisksSection
+            v-else-if="block.key === 'risks'"
+            :section="block.section!"
+            :report="props.report"
+          />
+          <PartyFinanceSection
+            v-else-if="block.key === 'finance'"
+            :section="block.section!"
+            :report="props.report"
+          />
+          <PartyTaxesSection
+            v-else-if="block.key === 'taxes' || block.key === 'headcount' || block.key === 'debt'"
+            :kind="block.key"
+            :section="block.section!"
+          />
+          <PartyCourtsSection
+            v-else-if="block.key === 'courts'"
+            :section="block.section!"
+          />
+          <PartyFsspSection
+            v-else-if="block.key === 'fssp'"
+            :section="block.section!"
+          />
+          <PartyBankruptcySection
+            v-else-if="block.key === 'bankruptcy'"
+            :section="block.section!"
+          />
+          <PartyInspectionsSection
+            v-else-if="block.key === 'inspections'"
+            :section="block.section!"
+          />
+          <PartyContractsSection
+            v-else-if="block.key === 'contracts'"
+            :section="block.section!"
+          />
+          <PartyRnpSection
+            v-else-if="block.key === 'rnp'"
+            :section="block.section!"
+          />
+          <PartyCbrLicensesSection
+            v-else-if="block.key === 'cbr' || block.key === 'licenses'"
+            :kind="block.key"
+            :section="block.section!"
+            :dictionaries="props.dictionaries"
+          />
+          <PartyRosstatSection
+            v-else-if="block.key === 'rosstat'"
+            :section="block.section!"
+            :dictionaries="props.dictionaries"
+          />
+          <PartyRegistriesSection
+            v-else-if="block.key === 'registries'"
+            :section="block.section!"
+          />
+          <PartyRelationsSection
+            v-else-if="block.key === 'relations'"
+            :section="block.section!"
+          />
+          <PartyEventsSection
+            v-else-if="block.key === 'events'"
+            :section="block.section!"
+          />
 
           <dl v-else-if="block.summary.length" class="pr-kv">
             <div v-for="item in block.summary" :key="item.label" class="pr-kv__row">
@@ -223,8 +291,30 @@ const overallState = computed(() =>
   line-height: 1.35;
 }
 
-.pr-block__source {
+.pr-block__provenance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
   margin-left: auto;
+  min-width: 0;
+}
+
+.pr-block__source-link {
+  color: var(--brand);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.pr-block__source-link:hover {
+  color: var(--brand-hover);
+}
+
+.pr-block__source-link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .pr-kv {
@@ -270,38 +360,6 @@ const overallState = computed(() =>
   line-height: 1.5;
 }
 
-.pr-risk-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pr-risk-item {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 4px 8px;
-  color: var(--text-soft);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-}
-
-.pr-risk-item__message {
-  color: var(--text);
-  font-weight: var(--weight-semibold);
-  overflow-wrap: anywhere;
-}
-
-.pr-risk-item__meta {
-  display: block;
-  width: 100%;
-  color: var(--text-mute);
-  font-size: var(--text-xs);
-}
-
 @media (max-width: 640px) {
   .pr-section {
     padding: 14px 12px;
@@ -315,7 +373,7 @@ const overallState = computed(() =>
     border-right: none;
   }
 
-  .pr-block__source {
+  .pr-block__provenance {
     margin-left: 0;
   }
 }
