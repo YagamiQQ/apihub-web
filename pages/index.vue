@@ -1242,7 +1242,9 @@ onBeforeUnmount(() => {
 /* ===== Hero как у Rusprofile: деловой фон, заголовок, форма, иконки ===== */
 .ls-hero {
   position: relative;
-  overflow: hidden;
+  z-index: 20;
+  isolation: isolate;
+  overflow: visible;
   padding: 58px 0 26px;
   background: var(--bg-page);
   border-bottom: 1px solid #ECEEF2;
@@ -1311,7 +1313,7 @@ onBeforeUnmount(() => {
 }
 .ls-lead--muted { color: var(--text-soft); font-weight: 400; }
 
-.ls-form { position: relative; margin: 0; max-width: 960px; }
+.ls-form { position: relative; z-index: 30; margin: 0; max-width: 960px; }
 .ls-label {
   display: block;
   margin-bottom: 8px;
@@ -1403,12 +1405,14 @@ onBeforeUnmount(() => {
   top: calc(100% + 6px);
   left: 0;
   right: 0;
-  z-index: 20;
+  z-index: 40;
   overflow: hidden;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
   background: var(--surface);
-  box-shadow: var(--shadow-md);
+  background-image: none;
+  color: var(--text);
+  box-shadow: 0 12px 28px rgba(16, 24, 40, 0.16), 0 2px 6px rgba(16, 24, 40, 0.08);
 }
 .ls-suggest__list { margin: 0; padding: 4px; list-style: none; }
 .ls-suggest__item {

@@ -351,6 +351,98 @@ try {
     singleInput.legacyInn.pathname === '/party/7017097811' &&
     singleInput.legacyInn.inputs === 0
 
+  // ── Выпадающие подсказки поиска: поверх контента, непрозрачный белый фон, не обрезаны hero ──
+  const suggestionDropdown = {}
+  for (const vp of [{ name: '1440', width: 1440, height: 900 }, { name: '375', width: 375, height: 844 }]) {
+    for (const mode of ['no-preference', 'reduce']) {
+      const c = await browser.newContext({
+        viewport: { width: vp.width, height: vp.height },
+        reducedMotion: mode,
+      })
+      const p = await c.newPage()
+      await p.goto(`${base}/`, { waitUntil: 'domcontentloaded' })
+      await p.waitForSelector('#ls-query')
+      await p.waitForFunction(() => !!document.querySelector('#__nuxt')?.__vue_app__, { timeout: 10000 }).catch(() => {})
+      await p.waitForTimeout(350)
+      await p.locator('#ls-query').fill('ООО')
+      await p.waitForSelector('.ls-suggest__item', { timeout: 8000 })
+      await p.waitForTimeout(250)
+      const info = await p.evaluate(() => {
+        const el = document.querySelector('.ls-suggest')
+        const r = el.getBoundingClientRect()
+        const cs = getComputedStyle(el)
+        const hero = document.querySelector('.ls-hero')
+        const heroCs = getComputedStyle(hero)
+        const formCs = getComputedStyle(document.querySelector('.ls-form'))
+        const points = [0.05, 0.25, 0.5, 0.75, 0.92]
+        const hits = points.map((f) => {
+          const x = Math.min(window.innerWidth - 1, Math.max(0, r.left + r.width / 2))
+          const y = Math.min(window.innerHeight - 1, Math.max(0, r.top + r.height * f))
+          const hit = document.elementFromPoint(x, y)
+          return {
+            f,
+            inSuggest: !!(hit && hit.closest('.ls-suggest')),
+            hit: hit ? `${hit.tagName}.${(hit.className || '').toString().split(' ')[0]}` : null,
+          }
+        })
+        return {
+          rect: {
+            top: Math.round(r.top), bottom: Math.round(r.bottom),
+            left: Math.round(r.left), right: Math.round(r.right),
+            width: Math.round(r.width), height: Math.round(r.height),
+          },
+          backgroundColor: cs.backgroundColor,
+          backgroundImage: cs.backgroundImage,
+          color: cs.color,
+          opacity: cs.opacity,
+          position: cs.position,
+          zIndex: cs.zIndex,
+          borderWidth: cs.borderTopWidth,
+          borderStyle: cs.borderTopStyle,
+          boxShadow: cs.boxShadow,
+          hero: {
+            overflow: heroCs.overflow,
+            zIndex: heroCs.zIndex,
+            position: heroCs.position,
+            bottom: Math.round(hero.getBoundingClientRect().bottom),
+          },
+          form: { zIndex: formCs.zIndex, position: formCs.position },
+          hits,
+          scrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
+        }
+      })
+      const opaqueWhite = info.backgroundColor === 'rgb(255, 255, 255)' && info.opacity === '1' &&
+        info.backgroundImage === 'none'
+      const hitsOk = info.hits.every(h => h.inSuggest)
+      const styleOk = info.position === 'absolute' && Number(info.zIndex) >= 30 &&
+        parseFloat(info.borderWidth) >= 1 && info.borderStyle === 'solid' &&
+        info.boxShadow !== 'none' && info.form.position === 'relative' && Number(info.form.zIndex) >= 30 &&
+        info.hero.overflow === 'visible'
+      const rectOk = info.rect.width > 200 && info.rect.height > 40 &&
+        info.rect.left >= 0 && info.rect.right <= info.innerWidth + 1
+      const auditKey = `${vp.name}-${mode}`
+      suggestionDropdown[auditKey] = {
+        ...info,
+        opaqueWhite,
+        hitsOk,
+        styleOk,
+        rectOk,
+        ok: opaqueWhite && hitsOk && styleOk && rectOk && info.scrollWidth <= info.innerWidth + 1,
+      }
+      if (mode === 'no-preference') {
+        await p.screenshot({
+          path: path.join(shotDir, `home-dropdown-${vp.name}.png`),
+          fullPage: false,
+        })
+      }
+      await p.close()
+      await c.close()
+    }
+  }
+  const suggestionDropdownOk = Object.values(suggestionDropdown).length === 4 &&
+    Object.values(suggestionDropdown).every(x => x.ok)
+
   const serious = summary.axe.filter(a => a.seriousCritical > 0)
   const overflow = summary.metrics.filter(m => m.horizontalOverflow)
   const externalFonts = summary.externalFontRequests.length
@@ -483,6 +575,8 @@ try {
     mobileDrawer,
     singleInputOk,
     singleInput,
+    suggestionDropdownOk,
+    suggestionDropdown,
   }
 } catch (error) {
   summary.error = error?.message || String(error)
@@ -498,7 +592,7 @@ const failed = summary.error ||
   c.axeSeriousCritical > 0 || (c.overflowStates && c.overflowStates.length) ||
   c.consoleErrors > 0 || c.externalFontRequests > 0 ||
   !c.tokensOk || !c.fontsOk || !c.fontFamiliesOk || !c.appFrameOk ||
-  !c.freeOk || !c.pricingOk || !c.drawerOk || !c.reportOk || !c.navLayoutOk || !c.graphOk || !c.motionOk || !c.singleInputOk || c.exportControls > 0
+  !c.freeOk || !c.pricingOk || !c.drawerOk || !c.reportOk || !c.navLayoutOk || !c.graphOk || !c.motionOk || !c.singleInputOk || !c.suggestionDropdownOk || c.exportControls > 0
 
 console.log(`Axe checks: ${c.axeChecks}, serious/critical: ${c.axeSeriousCritical}`)
 console.log(`Overflow: ${(c.overflowStates || []).join(', ') || 'none'}`)
@@ -506,6 +600,7 @@ console.log(`Console errors: ${c.consoleErrors}, external font requests: ${c.ext
 console.log(`Tokens: ${c.tokensOk}, fonts: ${c.fontsOk}, font families: ${c.fontFamiliesOk}, app-frame: ${c.appFrameOk}`)
 console.log(`Free: ${c.freeOk}, pricing: ${c.pricingOk}, drawer: ${c.drawerOk}, report nav: ${c.reportOk}, nav layout: ${c.navLayoutOk}, graph: ${c.graphOk}, motion: ${c.motionOk}, export controls: ${c.exportControls}`)
 console.log(`Single input: ${c.singleInputOk} ${JSON.stringify(c.singleInput || {})}`)
+console.log(`Suggestion dropdown: ${c.suggestionDropdownOk} ${Object.entries(c.suggestionDropdown || {}).map(([k, v]) => `${k}:${v.ok ? 'ok' : 'FAIL'}`).join(', ')}`)
 if (summary.error) console.log(`ERROR: ${summary.error}`)
 if (failed) {
   console.error('REDESIGN_AUDIT_FAILED')
