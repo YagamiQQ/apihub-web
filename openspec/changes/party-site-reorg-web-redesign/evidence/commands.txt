@@ -82,3 +82,19 @@ WEB_BASE=http://127.0.0.1:3101 OUT_DIR=/tmp/single-input-B2 node scripts/party-r
 # -> E2E: 11/11 passed; Axe checks: 27, serious/critical: 0; Overflow: none
 openspec validate party-site-reorg-web-redesign --strict
 # -> Change 'party-site-reorg-web-redesign' is valid
+
+## Очередь: dropdown подсказок поверх контента и с белым фоном (task 11)
+GATEWAY_BASE=http://127.0.0.1:4010 API_BASE=http://127.0.0.1:4010 npm run build
+# -> Build complete!, exit 0
+PORT=4010 node scripts/party-mock.mjs
+PORT=3101 HOST=127.0.0.1 GATEWAY_BASE=http://127.0.0.1:4010 API_BASE=http://127.0.0.1:4010 node .output/server/index.mjs
+npm run validate:party-fixtures
+# -> OK: 43 checks passed
+WEB_BASE=http://127.0.0.1:3101 OUT_DIR=/tmp/dropdown-audit node scripts/party-site-reorg-redesign-audit.mjs
+# -> Axe checks: 35, serious/critical: 0; Overflow: none; Console errors: 0; external fonts: 0
+# -> Suggestion dropdown: true 1440-no-preference:ok, 1440-reduce:ok, 375-no-preference:ok, 375-reduce:ok
+# -> REDESIGN_AUDIT_OK
+WEB_BASE=http://127.0.0.1:3101 OUT_DIR=/tmp/dropdown-b2 node scripts/party-reorg-b2-audit.mjs
+# -> E2E: 11/11 passed; Axe checks: 27, serious/critical: 0; Overflow: none
+openspec validate party-site-reorg-web-redesign --strict
+# -> Change 'party-site-reorg-web-redesign' is valid

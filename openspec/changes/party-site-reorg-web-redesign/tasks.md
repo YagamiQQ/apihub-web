@@ -47,3 +47,18 @@
   на канонический `/party/[id]`), дублирующий input удалён; в
   `party-site-reorg-redesign-audit.mjs` добавлена проверка `singleInputOk`
   (evidence: `evidence/single-input/metrics.json`, `commands.txt`, `report.md`).
+
+- [x] 11. Поправить выпадающие подсказки поиска на главной: dropdown должен
+  быть поверх контента (hero/соседних секций), с непрозрачным белым фоном,
+  рамкой/тенью, корректным stacking context/z-index; проверить desktop (1440)
+  и mobile (375), состояния loading/error/empty/results, не сломать
+  клавиатуру/aria/axe. Сделано: `.ls-hero` больше не режет dropdown
+  (`overflow: visible`, `z-index: 20`, `isolation: isolate`), `.ls-form`
+  поднят (`z-index: 30`) над анимированными соседями, `.ls-suggest` получил
+  `z-index: 40`, белый непрозрачный фон, рамку и тень; в
+  `party-site-reorg-redesign-audit.mjs` добавлена проверка
+  `suggestionDropdownOk` (1440/375 × no-preference/reduce, computed styles,
+  elementFromPoint, скриншоты). Evidence:
+  `evidence/suggestion-dropdown/{metrics.json,report.md,commands.txt,home-dropdown-1440.png,home-dropdown-375.png}`;
+  B2 e2e 11/11, axe 0 serious/critical.
+
