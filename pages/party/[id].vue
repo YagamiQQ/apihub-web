@@ -323,6 +323,13 @@ const TAB_ALIASES: Record<string, string> = {
 
 const activeTab = ref('summary')
 
+const relationsKeys = computed<string[]>(() => {
+  const sections = report.value?.sections || {}
+  if (sections.relations) return ['relations']
+  const keys = ['links', 'graph', 'affiliations', 'graph_risks'].filter(k => Boolean((sections as any)[k]))
+  return keys.length ? keys : ['relations']
+})
+
 function normalizeTab(raw: unknown): string {
   const value = String(raw ?? '').trim().toLowerCase()
   if (!value) return ''
@@ -524,8 +531,16 @@ const tabs = computed<PartyTabItem[]>(() => {
       }
       case 'finance':
         return tabFromSectionKeys(['finance'])
-      case 'relations':
+      case 'relations': {
+        const sections = report.value?.sections || {}
+        const liveKeys = ['links', 'graph', 'affiliations', 'graph_risks'].filter(k => Boolean((sections as any)[k]))
+        if (liveKeys.length && !sections.relations) {
+          const first = (sections as any)[liveKeys[0]]
+          const st = sectionState(liveKeys[0], first)
+          return { state: st, countLabel: st === 'pro' ? 'PRO' : undefined }
+        }
         return tabFromSectionKeys(['relations'])
+      }
       case 'courts-general':
         return { state: generalCourtsState.value }
       case 'trademarks':
@@ -1021,7 +1036,7 @@ const riskList = computed(() => report.value?.risks || [])
             <PartyReportSection
               id="relations"
               title="Связи"
-              :keys="['relations']"
+              :keys="relationsKeys"
               :report="report"
               :dictionaries="dictionaries"
             />
