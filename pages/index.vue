@@ -16,12 +16,56 @@ interface SearchItem {
   inn: string
   ogrn?: string | null
   name: string
+  short_name?: string | null
   type?: 'LEGAL' | 'INDIVIDUAL'
   status?: string | null
   region?: string | null
+  region_name?: string | null
   okved?: string | null
   is_msp: boolean
   source?: string | null
+}
+
+const OPF_SHORT_UI: Record<string, string> = {
+  'ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ': 'ООО',
+  'ОТКРЫТОЕ АКЦИОНЕРНОЕ ОБЩЕСТВО': 'ОАО',
+  'ЗАКРЫТОЕ АКЦИОНЕРНОЕ ОБЩЕСТВО': 'ЗАО',
+  'ПУБЛИЧНОЕ АКЦИОНЕРНОЕ ОБЩЕСТВО': 'ПАО',
+  'АКЦИОНЕРНОЕ ОБЩЕСТВО': 'АО',
+  'ИНДИВИДУАЛЬНЫЙ ПРЕДПРИНИМАТЕЛЬ': 'ИП',
+  'ИНДИВИДУАЛЬНОЕ ЧАСТНОЕ ПРЕДПРИЯТИЕ': 'ИЧП',
+  'ТОВАРИЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ': 'ТОО',
+  'ТОВАРИЩЕСТВО НА ВЕРЕ': 'ТНВ',
+  'ГОСУДАРСТВЕННОЕ УНИТАРНОЕ ПРЕДПРИЯТИЕ': 'ГУП',
+  'МУНИЦИПАЛЬНОЕ УНИТАРНОЕ ПРЕДПРИЯТИЕ': 'МУП',
+  'КРЕСТЬЯНСКОЕ (ФЕРМЕРСКОЕ) ХОЗЯЙСТВО': 'КФХ',
+}
+
+function searchDisplayName(item: SearchItem): string {
+  const raw = String(item.name || '').trim()
+  if (!raw) return item.inn || ''
+  if (item.type === 'INDIVIDUAL' || (item.inn || '').length === 12) {
+    return /^ИП\s/i.test(raw) ? raw : `ИП ${raw}`
+  }
+  const upper = raw.toUpperCase()
+  for (const [full, short] of Object.entries(OPF_SHORT_UI).sort((a, b) => b[0].length - a[0].length)) {
+    if (upper === full) return short
+    if (upper.startsWith(`${full} `)) {
+      const rest = raw.slice(full.length).trim()
+      return rest ? `${short} ${rest}` : short
+    }
+  }
+  return raw
+}
+
+function searchRegionName(item: SearchItem): string {
+  return String(item.region_name || '').trim()
+}
+
+function searchSecondLine(item: SearchItem): string {
+  const id = item.inn ? `ИНН ${item.inn}` : (item.ogrn ? `ОГРН ${item.ogrn}` : '')
+  const region = searchRegionName(item)
+  return [id, region].filter(Boolean).join(' · ')
 }
 
 interface RecentItem {
@@ -960,11 +1004,9 @@ onBeforeUnmount(() => {
                     @click="selectSuggestion(item)"
                     @mouseenter="activeIndex = index"
                   >
-                    <span class="ls-suggest__name">{{ item.name }}</span>
-                    <span class="ls-suggest__meta">
-                      <span>ИНН {{ item.inn }}</span>
-                      <template v-if="item.ogrn"><span>ОГРН {{ item.ogrn }}</span></template>
-                      <template v-if="item.region"><span>{{ item.region }}</span></template>
+                    <span class="ls-suggest__name">{{ searchDisplayName(item) }}</span>
+                    <span class="ls-suggest__meta ls-suggest__meta--cell">
+                      <span>{{ searchSecondLine(item) }}</span>
                     </span>
                   </li>
                 </ul>
@@ -1091,13 +1133,12 @@ onBeforeUnmount(() => {
               <li v-for="item in results" :key="item.inn">
                 <NuxtLink :to="reportPath(item)" class="ls-card" @click="rememberRecent(item)">
                   <span class="ls-card__top">
-                    <span class="ls-card__name">{{ item.name }}</span>
+                    <span class="ls-card__name">{{ searchDisplayName(item) }}</span>
                     <StatusBadge :label="statusLabel(item.status)" :tone="statusTone(item.status)" />
                   </span>
                   <span class="ls-card__meta">
-                    <span>ИНН {{ item.inn }}</span>
-                    <template v-if="item.ogrn"><span>ОГРН {{ item.ogrn }}</span></template>
-                    <template v-if="item.region"><span>{{ item.region }}</span></template>
+                    <span>{{ item.inn ? `ИНН ${item.inn}` : (item.ogrn ? `ОГРН ${item.ogrn}` : '') }}</span>
+                    <template v-if="searchRegionName(item)"><span>{{ searchRegionName(item) }}</span></template>
                     <template v-if="item.okved"><span>ОКВЭД {{ item.okved }}</span></template>
                   </span>
                   <span class="ls-card__badges">
@@ -1886,6 +1927,7 @@ onBeforeUnmount(() => {
 .ls-suggest__popular-item:hover, .ls-suggest__popular-item:focus-visible { background: var(--brand-bg); color: var(--brand); outline: none; }
 .ls-suggest__popular-item .iconify { color: var(--brand); flex: 0 0 auto; }
 @media (max-width: 640px) { .ls-suggest__popular-list { grid-template-columns: minmax(0, 1fr); } }
+.ls-suggest__meta--cell { font-family: var(--font-sans); font-size: 13px; line-height: 18px; color: var(--text-soft); }
 .ls-suggest__note { margin: 0; padding: 14px 16px; color: var(--text-soft); font-size: 14px; line-height: 1.5; }
 
 .ls-btn {
