@@ -2,11 +2,13 @@
 import { computed, ref } from 'vue'
 import {
   type PartyCheck,
+  type PartyDictionaries,
   type PartyMaskedField,
   type PartySection,
   type SectionState,
   MSP_CATEGORY_LABELS,
   courtRoleLabel,
+  dictionaryLabel,
   formatDateRu,
   formatDateTimeRu,
   formatNumberRu,
@@ -25,6 +27,7 @@ import {
 
 const props = defineProps<{
   report: PartyCheck
+  dictionaries?: PartyDictionaries
 }>()
 
 const emit = defineEmits<{
@@ -36,6 +39,8 @@ const { openPaywall } = usePaywallModal()
 function showTab(id: string) {
   emit('open-tab', id)
 }
+
+const isIndividual = computed(() => props.report.identity?.type === 'INDIVIDUAL')
 
 function sec(key: string): PartySection | null {
   return getSection(props.report, key)
@@ -249,7 +254,9 @@ const company = computed(() => {
   const regDate = formatDateAny(ed.registration_date || ed.dateReg || ed.dateOgrn || ed.date_reg || pub.registration_date || '')
   const inn = String(ed.inn || id.inn || props.report.inn || '')
   const kpp = String(ed.kpp || id.kpp || '')
-  const innKpp = pub.inn_kpp || (inn && kpp ? `${inn} / ${kpp}` : (inn || kpp))
+  const innKpp = isIndividual.value
+    ? inn
+    : (pub.inn_kpp || (inn && kpp ? `${inn} / ${kpp}` : (inn || kpp)))
 
   let rawCapital: any = ed.capital ?? ed.charterCapital
   if (rawCapital && typeof rawCapital === 'object') {
@@ -263,7 +270,9 @@ const company = computed(() => {
   } else {
     capital = pub.capital || ''
   }
+  if (isIndividual.value) capital = ''
 
+  const personName = String(id.name?.full_with_opf || id.name?.short_with_opf || '')
   const address = String(ed.address || id.address || pub.address || '')
 
   let okvedCode = String(ed.okved || id.okved || '')
@@ -325,6 +334,11 @@ const company = computed(() => {
   }
 
   const statCodes: string[] = []
+  const statCodeLine = (label: string, dict: string, value: unknown): string => {
+    const code = String(value)
+    const decoded = dictionaryLabel(props.dictionaries, dict, code)
+    return decoded ? `${label} ${decoded} (код ${code})` : `${label} ${code}`
+  }
   const rosSec = sec('rosstat')
   if (rosSec && !rosSec.locked && rosSec.available !== false && rosSec.data && typeof rosSec.data === 'object') {
     const d = rosSec.data as Record<string, any>
@@ -332,7 +346,8 @@ const company = computed(() => {
       ['okpo', 'ОКПО'], ['okato', 'ОКАТО'], ['oktmo', 'ОКТМО'], ['okfs', 'ОКФС'], ['okogu', 'ОКОГУ'], ['okopf', 'ОКОПФ'],
     ]
     for (const [k, label] of pairs) {
-      if (d[k] !== null && d[k] !== undefined && d[k] !== '') statCodes.push(`${label} ${d[k]}`)
+      if (k === 'okopf' && isIndividual.value) continue
+      if (d[k] !== null && d[k] !== undefined && d[k] !== '') statCodes.push(statCodeLine(label, k, d[k]))
     }
   }
   if (!statCodes.length && pub.stat_codes) {
@@ -345,12 +360,15 @@ const company = computed(() => {
       ['okpo', 'ОКПО'], ['okato', 'ОКАТО'], ['oktmo', 'ОКТМО'], ['okfs', 'ОКФС'], ['okogu', 'ОКОГУ'], ['okopf', 'ОКОПФ'],
     ]
     for (const [k, label] of pairs) {
-      if (ed[k] !== null && ed[k] !== undefined && ed[k] !== '') statCodes.push(`${label} ${ed[k]}`)
+      if (k === 'okopf' && isIndividual.value) continue
+      if (ed[k] !== null && ed[k] !== undefined && ed[k] !== '') statCodes.push(statCodeLine(label, k, ed[k]))
     }
   }
 
+  if (isIndividual.value) manager = null
+
   return {
-    ogrn, regDate, innKpp, capital, address, okvedCode, okvedName, activitiesCount,
+    ogrn, regDate, innKpp, capital, personName, address, okvedCode, okvedName, activitiesCount,
     taxAuthority, taxMode, msp, manager, headcountText, salaryText, statCodes,
   }
 })
@@ -896,7 +914,7 @@ const briefText = computed(() => {
   if (c.okvedCode || c.okvedName) {
     extra.push(`Основной ОКВЭД ${c.okvedCode}${c.okvedName ? ` — ${c.okvedName}` : ''}.`)
   }
-  if (c.manager?.name) extra.push(`Руководитель: ${c.manager.position} ${c.manager.name}.`)
+  if (!isIndividual.value && c.manager?.name) extra.push(`Руководитель: ${c.manager.position} ${c.manager.name}.`)
   if (c.msp) extra.push(`Реестр МСП: ${c.msp}.`)
   return [text, ...extra].filter(Boolean).join(' ')
 })
@@ -906,24 +924,30 @@ const briefText = computed(() => {
   <div class="pr-tiles">
     <!-- Полноширинная плитка: основные сведения о компании (как company-info у Rusprofile) -->
     <section class="pr-tile pr-ci" data-tile="company" aria-labelledby="pr-ci-title">
-      <h2 id="pr-ci-title" class="visually-hidden">Основные сведения о компании</h2>
+      <h2 id="pr-ci-title" class="visually-hidden">
+        {{ isIndividual ? 'Основные сведения об индивидуальном предпринимателе' : 'Основные сведения о компании' }}
+      </h2>
       <div class="pr-ci__cols">
         <div class="pr-ci__col">
           <div class="pr-ci__grid2">
+            <div v-if="isIndividual && company.personName" class="pr-ci__row">
+              <div class="pr-ci__label">ФИО</div>
+              <div class="pr-ci__value pr-ci__value--name">{{ company.personName }}</div>
+            </div>
             <div v-if="company.ogrn || company.regDate" class="pr-ci__row">
-              <div class="pr-ci__label">ОГРН</div>
+              <div class="pr-ci__label">{{ isIndividual ? 'ОГРНИП' : 'ОГРН' }}</div>
               <div v-if="company.ogrn" class="pr-ci__value">{{ company.ogrn }}</div>
               <div v-if="company.regDate" class="pr-ci__sub">от {{ company.regDate }}</div>
             </div>
             <div v-if="company.innKpp" class="pr-ci__row">
-              <div class="pr-ci__label">ИНН/КПП</div>
+              <div class="pr-ci__label">{{ isIndividual ? 'ИНН' : 'ИНН/КПП' }}</div>
               <div class="pr-ci__value">{{ company.innKpp }}</div>
             </div>
             <div v-if="company.regDate" class="pr-ci__row">
-              <div class="pr-ci__label">Дата регистрации</div>
+              <div class="pr-ci__label">{{ isIndividual ? 'Дата регистрации ИП' : 'Дата регистрации' }}</div>
               <div class="pr-ci__value">{{ company.regDate }}</div>
             </div>
-            <div v-if="company.capital" class="pr-ci__row">
+            <div v-if="!isIndividual && company.capital" class="pr-ci__row">
               <div class="pr-ci__label">Уставный капитал</div>
               <div class="pr-ci__value">{{ company.capital }}</div>
             </div>
@@ -934,11 +958,11 @@ const briefText = computed(() => {
           </button>
 
           <div v-if="company.address" class="pr-ci__row pr-ci__row--section">
-            <div class="pr-ci__label">Юридический адрес</div>
+            <div class="pr-ci__label">{{ isIndividual ? 'Адрес' : 'Юридический адрес' }}</div>
             <div class="pr-ci__value pr-ci__value--light">{{ company.address }}</div>
           </div>
 
-          <div v-if="company.manager" class="pr-ci__row pr-ci__row--section">
+          <div v-if="!isIndividual && company.manager" class="pr-ci__row pr-ci__row--section">
             <div class="pr-ci__label">Руководитель</div>
             <div class="pr-ci__value pr-ci__value--light">{{ company.manager.position }}</div>
             <div class="pr-ci__value pr-ci__value--name">{{ company.manager.name }}</div>
@@ -1079,7 +1103,7 @@ const briefText = computed(() => {
           </section>
 
           <!-- Учредители и бенефициары -->
-          <section class="pr-tile" data-tile="founders" aria-labelledby="pr-founders-title">
+          <section v-if="!isIndividual" class="pr-tile" data-tile="founders" aria-labelledby="pr-founders-title">
             <h2 id="pr-founders-title" class="pr-tile__title">Учредители и бенефициары</h2>
             <template v-if="foundersState === 'has-data'">
               <p v-if="company.manager" class="pr-text">

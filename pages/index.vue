@@ -94,6 +94,9 @@ const RECENT_KEY = 'apihub-recent-checks-v1'
 const POPULAR_QUERIES = ['Газпром', 'Сбербанк', 'РЖД', 'Лукойл', 'Иванов', 'Ромашка', 'Вектор', 'Строй']
 const REQUEST_TIMEOUT_MS = 12000
 const SLOW_HINT_MS = 2500
+const SEARCH_LIMIT_INITIAL = 10
+const SEARCH_LIMIT_STEP = 10
+const SEARCH_LIMIT_MAX = 50
 
 const EXAMPLES: Array<{ label: string; hint: string; query: string }> = [
   { label: 'ООО «Северный Ветер»', hint: 'ИНН 7017097811', query: '7017097811' },
@@ -285,6 +288,9 @@ const activeIndex = ref(-1)
 const resultState = ref<ResultState>('idle')
 const results = ref<SearchItem[]>([])
 const resultTotal = ref(0)
+const searchLimit = ref(SEARCH_LIMIT_INITIAL)
+const loadMoreBusy = ref(false)
+const loadMoreError = ref('')
 const submitError = ref<SubmitError | null>(null)
 const slowHint = ref(false)
 const lastSubmitted = ref('')
@@ -297,6 +303,7 @@ let suggestTimer: ReturnType<typeof setTimeout> | null = null
 let blurTimer: ReturnType<typeof setTimeout> | null = null
 let suggestController: AbortController | null = null
 let submitController: AbortController | null = null
+let loadMoreController: AbortController | null = null
 let suggestSeq = 0
 let submitSeq = 0
 
@@ -328,17 +335,37 @@ function isValidInn10(inn: string): boolean {
   return (sum % 11) % 10 === digits[9]
 }
 
-function isValidOgrn13(ogrn: string): boolean {
-  if (!/^\d{13}$/.test(ogrn)) return false
+function isValidInn12(inn: string): boolean {
+  if (!/^\d{12}$/.test(inn)) return false
+  const digits = inn.split('').map(Number)
+  const weights11 = [7, 2, 4, 10, 3, 5, 9, 4, 6, 8]
+  const weights12 = [3, 7, 2, 4, 10, 3, 5, 9, 4, 6, 8]
+  const sum11 = weights11.reduce((acc, weight, index) => acc + weight * digits[index], 0)
+  const sum12 = weights12.reduce((acc, weight, index) => acc + weight * digits[index], 0)
+  return (sum11 % 11) % 10 === digits[10] && (sum12 % 11) % 10 === digits[11]
+}
+
+function isValidOgrn(ogrn: string, length: 13 | 15): boolean {
+  const pattern = length === 13 ? /^\d{13}$/ : /^\d{15}$/
+  if (!pattern.test(ogrn)) return false
   const control = Number(ogrn.slice(-1))
   const body = BigInt(ogrn.slice(0, -1))
-  return Number(body % 11n) % 10 === control
+  const divisor = length === 13 ? BigInt(11) : BigInt(13)
+  return Number(body % divisor) % 10 === control
+}
+
+function isValidOgrn13(ogrn: string): boolean {
+  return isValidOgrn(ogrn, 13)
+}
+
+function isValidOgrn15(ogrn: string): boolean {
+  return isValidOgrn(ogrn, 15)
 }
 
 function parseQuery(raw: string): ParsedQuery {
   const value = raw.trim()
   if (!value) {
-    return { kind: 'invalid', message: 'Введите ИНН, ОГРН или название компании.' }
+    return { kind: 'invalid', message: 'Введите ИНН, ОГРН, ОГРНИП или название компании.' }
   }
   if (/^[\d\s-]+$/.test(value)) {
     const digits = normalizeDigits(value)
@@ -346,7 +373,16 @@ function parseQuery(raw: string): ParsedQuery {
       if (!isValidInn10(digits)) {
         return {
           kind: 'invalid',
-          message: 'Некорректный ИНН: проверьте 10 цифр и контрольную сумму.',
+          message: 'Некорректный ИНН: проверьте 10 или 12 цифр и контрольную сумму.',
+        }
+      }
+      return { kind: 'inn', value: digits }
+    }
+    if (digits.length === 12) {
+      if (!isValidInn12(digits)) {
+        return {
+          kind: 'invalid',
+          message: 'Некорректный ИНН ИП: проверьте 12 цифр и контрольную сумму.',
         }
       }
       return { kind: 'inn', value: digits }
@@ -355,20 +391,23 @@ function parseQuery(raw: string): ParsedQuery {
       if (!isValidOgrn13(digits)) {
         return {
           kind: 'invalid',
-          message: 'Некорректный ОГРН: проверьте 13 цифр и контрольную сумму.',
+          message: 'Некорректный ОГРН/ОГРНИП: проверьте 13 или 15 цифр и контрольную сумму.',
         }
       }
       return { kind: 'ogrn', value: digits }
     }
-    if (digits.length === 12 || digits.length === 15) {
-      return {
-        kind: 'invalid',
-        message: 'В v1 проверяются только компании (ЮЛ): укажите 10-значный ИНН или 13-значный ОГРН.',
+    if (digits.length === 15) {
+      if (!isValidOgrn15(digits)) {
+        return {
+          kind: 'invalid',
+          message: 'Некорректный ОГРНИП: проверьте 15 цифр и контрольную сумму.',
+        }
       }
+      return { kind: 'ogrn', value: digits }
     }
     return {
       kind: 'invalid',
-      message: 'ИНН компании содержит 10 цифр, ОГРН — 13. Проверьте номер.',
+      message: 'ИНН содержит 10 или 12 цифр, ОГРН/ОГРНИП — 13 или 15. Проверьте номер.',
     }
   }
   if (value.length < 2) {
@@ -633,10 +672,15 @@ function scheduleSuggestions(raw: string) {
 function resetResult() {
   submitController?.abort()
   submitController = null
+  loadMoreController?.abort()
+  loadMoreController = null
   submitSeq += 1
   resultState.value = 'idle'
   results.value = []
   resultTotal.value = 0
+  searchLimit.value = SEARCH_LIMIT_INITIAL
+  loadMoreBusy.value = false
+  loadMoreError.value = ''
   submitError.value = null
   slowHint.value = false
   notFoundQuery.value = ''
@@ -738,6 +782,10 @@ async function runSubmit(rawQuery: string) {
   fieldError.value = ''
   lastSubmitted.value = raw
   submitController?.abort()
+  loadMoreController?.abort()
+  loadMoreController = null
+  loadMoreBusy.value = false
+  loadMoreError.value = ''
   const local = new AbortController()
   submitController = local
   const seq = ++submitSeq
@@ -745,6 +793,7 @@ async function runSubmit(rawQuery: string) {
   resultState.value = 'loading'
   results.value = []
   resultTotal.value = 0
+  searchLimit.value = SEARCH_LIMIT_INITIAL
   submitError.value = null
   slowHint.value = false
   notFoundQuery.value = ''
@@ -755,7 +804,7 @@ async function runSubmit(rawQuery: string) {
   }, SLOW_HINT_MS)
 
   try {
-    const response = await requestSearch(raw, { limit: 10, signal: local.signal })
+    const response = await requestSearch(raw, { limit: SEARCH_LIMIT_INITIAL, signal: local.signal })
     if (seq !== submitSeq || local.signal.aborted) return
 
     if (response.degraded && !response.items.length) {
@@ -784,7 +833,7 @@ async function runSubmit(rawQuery: string) {
 
     if (response.items.length) {
       results.value = response.items
-      resultTotal.value = response.total
+      resultTotal.value = Math.max(response.total, response.items.length)
       resultState.value = 'results'
       return
     }
@@ -818,7 +867,7 @@ async function runSubmit(rawQuery: string) {
         submitError.value = {
           title: 'Проверьте запрос',
           message: error.message,
-          hint: 'Укажите минимум 2 символа названия или 10-значный ИНН / 13-значный ОГРН.',
+          hint: 'Укажите минимум 2 символа названия, 10/12-значный ИНН или 13/15-значный ОГРН/ОГРНИП.',
         }
         resultState.value = 'error'
         return
@@ -844,6 +893,67 @@ async function runSubmit(rawQuery: string) {
 
 function submit() {
   void runSubmit(query.value)
+}
+
+const hasMoreResults = computed(() =>
+  resultState.value === 'results' && results.value.length < resultTotal.value,
+)
+const showResultsFooter = computed(() =>
+  resultState.value === 'results' && resultTotal.value > SEARCH_LIMIT_INITIAL,
+)
+const canLoadMore = computed(() =>
+  hasMoreResults.value && searchLimit.value < SEARCH_LIMIT_MAX,
+)
+const companiesSearchPath = computed(() => ({
+  path: '/companies',
+  query: { q: (lastSubmitted.value || query.value).trim() },
+}))
+
+async function loadMore() {
+  if (loadMoreBusy.value || resultState.value !== 'results') return
+  if (!canLoadMore.value) return
+  const raw = lastSubmitted.value.trim()
+  if (!raw) return
+  const nextLimit = Math.min(SEARCH_LIMIT_MAX, searchLimit.value + SEARCH_LIMIT_STEP)
+  loadMoreController?.abort()
+  const local = new AbortController()
+  loadMoreController = local
+  const seq = submitSeq
+  loadMoreBusy.value = true
+  loadMoreError.value = ''
+  try {
+    const response = await requestSearch(raw, { limit: nextLimit, signal: local.signal })
+    if (seq !== submitSeq || local.signal.aborted) return
+    if (response.degraded && !response.items.length) {
+      loadMoreError.value = 'Не удалось загрузить дополнительные результаты: поиск временно ограничен.'
+      return
+    }
+    const previousCount = results.value.length
+    const seen = new Set(results.value.map(item => `${item.inn}|${item.ogrn || ''}`))
+    const merged = [...results.value]
+    for (const item of response.items) {
+      const key = `${item.inn}|${item.ogrn || ''}`
+      if (!seen.has(key)) {
+        seen.add(key)
+        merged.push(item)
+      }
+    }
+    results.value = merged
+    resultTotal.value = Math.max(response.total, merged.length)
+    if (merged.length === previousCount && nextLimit < SEARCH_LIMIT_MAX) {
+      // API вернул тот же срез — дальнейшее увеличение limit не даст новых записей.
+      searchLimit.value = SEARCH_LIMIT_MAX
+    } else {
+      searchLimit.value = nextLimit
+    }
+  } catch (error) {
+    if (seq !== submitSeq || local.signal.aborted || (error as Error)?.name === 'AbortError') return
+    loadMoreError.value = error instanceof SearchRequestError
+      ? error.message
+      : 'Не удалось загрузить дополнительные результаты. Проверьте подключение и повторите попытку.'
+  } finally {
+    if (seq === submitSeq) loadMoreBusy.value = false
+  }
 }
 
 function retry() {
@@ -897,6 +1007,7 @@ onBeforeUnmount(() => {
   if (blurTimer) clearTimeout(blurTimer)
   suggestController?.abort()
   submitController?.abort()
+  loadMoreController?.abort()
 })
 </script>
 
@@ -1032,7 +1143,7 @@ onBeforeUnmount(() => {
             {{ fieldError }}
           </p>
           <p v-else id="ls-hint" class="ls-hint visually-hidden">
-            ИНН компании — 10 цифр, ОГРН — 13 цифр. Для поиска по названию начните
+            ИНН — 10 или 12 цифр, ОГРН/ОГРНИП — 13 или 15 цифр. Для поиска по названию начните
             вводить — покажем подсказки из реестра.
           </p>
         </form>
@@ -1154,6 +1265,24 @@ onBeforeUnmount(() => {
                 </NuxtLink>
               </li>
             </ul>
+            <div v-if="showResultsFooter" class="ls-results__more">
+              <button
+                v-if="canLoadMore"
+                type="button"
+                class="ls-btn ls-btn--secondary"
+                :disabled="loadMoreBusy"
+                :aria-busy="loadMoreBusy ? 'true' : undefined"
+                @click="loadMore"
+              >
+                <UIcon v-if="loadMoreBusy" name="i-lucide-loader-circle" class="ls-results__spin" aria-hidden="true" />
+                {{ loadMoreBusy ? 'Загружаем…' : 'Показать ещё' }}
+              </button>
+              <p v-if="loadMoreError" class="ls-results__more-error" role="alert">{{ loadMoreError }}</p>
+              <NuxtLink :to="companiesSearchPath" class="ls-results__all-link">
+                Все результаты{{ resultTotal ? ` (${resultTotal})` : '' }}
+                <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
+              </NuxtLink>
+            </div>
           </div>
 
           <div v-else class="ls-idle">
@@ -2151,6 +2280,34 @@ onBeforeUnmount(() => {
   overflow: hidden;
 }
 .ls-results__list > li + li { border-top: 1px solid var(--line); }
+.ls-results__more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 14px;
+}
+.ls-results__more :deep(.ls-btn) { display: inline-flex; align-items: center; gap: 8px; }
+.ls-results__more .ls-btn:disabled { cursor: wait; opacity: 0.72; }
+.ls-results__spin { animation: ls-more-spin 0.9s linear infinite; }
+@keyframes ls-more-spin { to { transform: rotate(360deg); } }
+.ls-results__more-error { flex-basis: 100%; margin: 0; color: #b42318; font-size: 13px; line-height: 1.4; }
+.ls-results__all-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ls-results__all-link :deep(.iconify) { width: 15px; height: 15px; }
+.ls-results__all-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .ls-results__spin { animation: none; }
+}
 .ls-card {
   display: flex;
   flex-direction: column;

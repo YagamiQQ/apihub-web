@@ -22,9 +22,22 @@ const props = defineProps<{
 }>()
 
 const data = computed<Record<string, any>>(() => props.section.data || {})
-const view = computed(() => buildEgrulView(data.value, props.dictionaries))
+const isIndividual = computed(() => props.report.identity?.type === 'INDIVIDUAL')
+const viewData = computed<Record<string, any>>(() => {
+  const base = data.value
+  if (!isIndividual.value) return base
+  return {
+    ...base,
+    shortName: base.shortName || base.nameShort || base.name_short || props.report.identity?.name?.short_with_opf,
+    fullName: base.fullName || base.nameFull || base.name_full || props.report.identity?.name?.full_with_opf,
+    inn: base.inn || props.report.inn || props.report.identity?.inn,
+    ogrn: base.ogrn || props.report.ogrn || props.report.identity?.ogrn,
+  }
+})
+const view = computed(() => buildEgrulView(viewData.value, props.dictionaries, { individual: isIndividual.value }))
 
 const managerText = computed(() => {
+  if (isIndividual.value) return ''
   const manager = data.value.manager
   if (!manager?.name) return ''
   const parts = [manager.position || 'Руководитель', normalizeDisplayName(manager.name)]
@@ -63,6 +76,7 @@ const addressHistory = computed(() => {
 })
 
 const managerHistory = computed(() => {
+  if (isIndividual.value) return []
   const list = Array.isArray(data.value.manager_history) ? data.value.manager_history : []
   return list.map((item: any) => ({
     date_from: item.date_from || item.date || '',
@@ -89,10 +103,14 @@ const conflicts = computed(() => {
     }
   }
   compare('Адрес', identity.address, data.value.address)
-  compare('ОПФ', identity.opf, data.value.opf)
+  if (!isIndividual.value) {
+    compare('ОПФ', identity.opf, data.value.opf)
+    compare('КПП', identity.kpp, data.value.kpp)
+    compare('ОГРН', identity.ogrn || props.report.ogrn, data.value.ogrn)
+  } else {
+    compare('ОГРНИП', identity.ogrn || props.report.ogrn, data.value.ogrn)
+  }
   compare('ОКВЭД', identity.okved, data.value.okved)
-  compare('КПП', identity.kpp, data.value.kpp)
-  compare('ОГРН', identity.ogrn || props.report.ogrn, data.value.ogrn)
   return checks
 })
 
@@ -187,7 +205,9 @@ const sections = computed<ViewSection[]>(() => {
     })
   }
 
-  addKv('corporate', 'Уставный капитал и корпоративные сведения', 'i-lucide-landmark', v.corporateRows)
+  if (!isIndividual.value) {
+    addKv('corporate', 'Уставный капитал и корпоративные сведения', 'i-lucide-landmark', v.corporateRows)
+  }
   addKv('stats', 'Коды статистики', 'i-lucide-hash', v.statRows)
 
   addCards(
@@ -203,12 +223,14 @@ const sections = computed<ViewSection[]>(() => {
     v.regFunds.map(a => ({ title: a.title, badges: [], rows: a.rows })),
   )
   addCards('managers', 'Руководители', 'i-lucide-user-round', v.managers, { limit: 4 })
-  addCards('founders', 'Учредители', 'i-lucide-users', v.founders, {
-    limit: 4,
-    always: true,
-    emptyText: 'Нет данных',
-    emptyReason: 'Учредители в выписке не указаны',
-  })
+  if (!isIndividual.value) {
+    addCards('founders', 'Учредители', 'i-lucide-users', v.founders, {
+      limit: 4,
+      always: true,
+      emptyText: 'Нет данных',
+      emptyReason: 'Учредители в выписке не указаны',
+    })
+  }
   addCards('licenses', 'Лицензии', 'i-lucide-badge-check', v.licenses, { limit: 4 })
   addCards('branches', 'Филиалы и представительства', 'i-lucide-building', v.branches, {
     limit: 4,
@@ -225,7 +247,7 @@ const sections = computed<ViewSection[]>(() => {
     list.push({
       key: 'history',
       kind: 'history',
-      title: 'История ЕГРЮЛ',
+      title: isIndividual.value ? 'История ЕГРИП' : 'История ЕГРЮЛ',
       icon: 'i-lucide-history',
       items: v.history,
     })
@@ -240,19 +262,21 @@ const sections = computed<ViewSection[]>(() => {
 <template>
   <div class="peg">
     <div v-if="conflicts.length" class="peg__conflict" role="note">
-      <p class="peg__conflict-title">Расхождения между карточкой компании и выпиской ЕГРЮЛ</p>
+      <p class="peg__conflict-title">
+        {{ isIndividual ? 'Расхождения между карточкой ИП и выпиской ЕГРИП' : 'Расхождения между карточкой компании и выпиской ЕГРЮЛ' }}
+      </p>
       <ul class="peg__conflict-list">
         <li v-for="c in conflicts" :key="c.field">
-          <strong>{{ c.field }}:</strong> карточка — {{ c.left }}; ЕГРЮЛ — {{ c.right }}.
+          <strong>{{ c.field }}:</strong> карточка — {{ c.left }}; {{ isIndividual ? 'ЕГРИП' : 'ЕГРЮЛ' }} — {{ c.right }}.
         </li>
       </ul>
-      <p class="peg__conflict-note">Приоритет у ЕГРЮЛ; показаны оба значения с источником.</p>
+      <p class="peg__conflict-note">Приоритет у {{ isIndividual ? 'ЕГРИП' : 'ЕГРЮЛ' }}; показаны оба значения с источником.</p>
     </div>
 
     <PartyNoDataNote
       v-if="!view.hasAny"
       text="Нет данных"
-      reason="Сведения ЕГРЮЛ в выписке отсутствуют"
+      :reason="isIndividual ? 'Сведения ЕГРИП в выписке отсутствуют' : 'Сведения ЕГРЮЛ в выписке отсутствуют'"
     />
 
     <template v-else>
@@ -460,7 +484,7 @@ const sections = computed<ViewSection[]>(() => {
                   <template v-else>Изменений адреса не зафиксировано.</template>
                 </dd>
               </div>
-              <div class="peg__history-item">
+              <div v-if="!isIndividual" class="peg__history-item">
                 <dt>Руководители</dt>
                 <dd>
                   <template v-if="managerHistory.length">

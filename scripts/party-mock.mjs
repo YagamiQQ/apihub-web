@@ -10,6 +10,7 @@
  *   GET /api/v1/party/search?q=...
  *   GET /api/v1/party/{id}/export?format=json|csv|xlsx|pdf
  *   GET /api/v1/dictionaries/{name}
+ *   GET/POST /api/v1/party/monitoring, DELETE /api/v1/party/monitoring/{id} (stateful mock)
  *   GET /health
  *
  * Сценарии (заголовки или query):
@@ -321,6 +322,29 @@ function handleExport(req, res, url, id) {
   )
 }
 
+function readJsonBody(req) {
+  return new Promise((resolve) => {
+    let raw = ''
+    req.on('data', (chunk) => {
+      raw += chunk
+      if (raw.length > 1_000_000) req.destroy()
+    })
+    req.on('end', () => {
+      try {
+        resolve(raw ? JSON.parse(raw) : {})
+      } catch {
+        resolve(null)
+      }
+    })
+    req.on('error', () => resolve(null))
+  })
+}
+
+function hasBearerAuth(req) {
+  const header = String(req.headers.authorization || '')
+  return /^Bearer\s+\S+/i.test(header)
+}
+
 function handleDictionary(req, res, url, name) {
   if (!DICTIONARY_NAMES.has(name)) {
     return sendJson(res, 404, errorEnvelope('DICTIONARY_NOT_FOUND', 'Справочник не найден', { name, available: [...DICTIONARY_NAMES] }))
@@ -333,22 +357,92 @@ function handleDictionary(req, res, url, name) {
 }
 
 export function createServer() {
-  return http.createServer((req, res) => {
+  const monitoringSubscriptions = []
+  let monitoringSeq = 0
+
+  async function handleMonitoring(req, res, url, path) {
+    const { plan } = parseRequestOptions(req, url)
+    if (!hasBearerAuth(req)) {
+      return sendJson(res, 401, errorEnvelope('UNAUTHORIZED', 'Требуется авторизация'))
+    }
+    if (plan === 'free' || plan === 'limit') {
+      return sendJson(res, 403, errorEnvelope('MONITORING_REQUIRES_PRO', 'Мониторинг доступен на тарифе PRO'))
+    }
+    if (path === '/api/v1/party/monitoring' && req.method === 'GET') {
+      const active = monitoringSubscriptions.filter((sub) => sub.active)
+      return sendJson(res, 200, envelope(active))
+    }
+    if (path === '/api/v1/party/monitoring' && req.method === 'POST') {
+      const body = await readJsonBody(req)
+      if (!body || typeof body !== 'object') {
+        return sendJson(res, 400, errorEnvelope('INVALID_REQUEST', 'Некорректное тело запроса'))
+      }
+      const inn = String(body.inn || '').trim()
+      const ogrn = String(body.ogrn || '').trim()
+      if ((!inn && !ogrn) || (inn && ogrn)) {
+        return sendJson(res, 400, errorEnvelope('INVALID_REQUEST', 'Укажите ровно один идентификатор: ИНН или ОГРН'))
+      }
+      if (inn && !isValidInn(inn)) {
+        return sendJson(res, 400, errorEnvelope('INVALID_INN', 'Некорректный ИНН: проверьте длину (10/12 цифр) и контрольную сумму', { field: 'inn', value: inn }))
+      }
+      if (ogrn && !isValidOgrn(ogrn)) {
+        return sendJson(res, 400, errorEnvelope('INVALID_OGRN', 'Некорректный ОГРН: проверьте длину (13/15 цифр) и контрольную сумму', { field: 'ogrn', value: ogrn }))
+      }
+      let sub = monitoringSubscriptions.find((item) => (inn && item.inn === inn) || (ogrn && item.ogrn === ogrn))
+      if (sub) {
+        sub.active = true
+      } else {
+        const entry = findEntryByInnOrOgrn(inn || ogrn)
+        sub = {
+          id: `mock-mon-${++monitoringSeq}`,
+          user_id: 'mock-user',
+          inn,
+          ogrn,
+          name: String(body.name || entry?.name || ''),
+          email: String(body.email || ''),
+          created_at: nowIso(),
+          active: true,
+          last_checked_at: null,
+          last_event_at: null,
+        }
+        monitoringSubscriptions.push(sub)
+      }
+      return sendJson(res, 200, envelope(sub))
+    }
+    const subMatch = path.match(/^\/api\/v1\/party\/monitoring\/([^/]+)$/)
+    if (subMatch && req.method === 'DELETE') {
+      const identifier = decodeURIComponent(subMatch[1])
+      let unsubscribed = false
+      for (const sub of monitoringSubscriptions) {
+        if (sub.active && (sub.inn === identifier || sub.ogrn === identifier || sub.id === identifier)) {
+          sub.active = false
+          unsubscribed = true
+        }
+      }
+      return sendJson(res, 200, envelope({ unsubscribed }))
+    }
+    return sendJson(res, 405, errorEnvelope('METHOD_NOT_ALLOWED', 'Метод не поддерживается для маршрута мониторинга'))
+  }
+
+  return http.createServer(async (req, res) => {
     const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`)
     res.setHeader('Access-Control-Allow-Origin', '*')
-    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS')
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Plan, X-Mock-Scenario, X-Limit-Exceeded, X-Gateway-Auth, X-Entitlements')
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS')
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Plan, X-Mock-Scenario, X-Limit-Exceeded, X-Gateway-Auth, X-Entitlements')
 
     if (req.method === 'OPTIONS') {
       res.writeHead(204)
       res.end()
       return
     }
-    if (req.method !== 'GET') {
-      return sendJson(res, 405, errorEnvelope('METHOD_NOT_ALLOWED', 'Поддерживается только GET'))
-    }
     try {
       const path = url.pathname
+      if (path === '/api/v1/party/monitoring' || path.startsWith('/api/v1/party/monitoring/')) {
+        return await handleMonitoring(req, res, url, path)
+      }
+      if (req.method !== 'GET') {
+        return sendJson(res, 405, errorEnvelope('METHOD_NOT_ALLOWED', 'Поддерживается только GET'))
+      }
       if (path === '/health') return sendJson(res, 200, { status: 'ok', service: 'party-mock', fixtures: manifest.entries.length, timestamp: nowIso() })
       if (path === '/api/v1/party/check') return handleCheck(req, res, url)
       if (path === '/api/v1/party/search') return handleSearch(req, res, url)

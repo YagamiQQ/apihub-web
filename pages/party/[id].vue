@@ -2,7 +2,6 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   type PartyCheck,
-  type PartyDictionaries,
   type PartySection,
   getMaskedFields,
   getPublicFields,
@@ -31,8 +30,7 @@ const { accessToken } = useAuth()
 
 const state = ref<LoadState>('loading')
 const report = ref<PartyCheck | null>(null)
-const dictionaries = ref<PartyDictionaries>({})
-let dictionariesLoaded = false
+const { dictionaries, loadDictionaries } = useDictionaries()
 const errorTitle = ref('')
 const errorMessage = ref('')
 const errorHint = ref('')
@@ -55,6 +53,9 @@ let controller: AbortController | null = null
 let requestSeq = 0
 
 const companyId = computed(() => String(route.params.id ?? '').trim())
+const isIndividual = computed(() =>
+  report.value?.identity?.type === 'INDIVIDUAL' || String(report.value?.ogrn || '').length === 15,
+)
 
 function parseIdentifier(value: string): { kind: 'inn' | 'ogrn'; value: string } | null {
   const digits = value.replace(/\s/g, '')
@@ -96,7 +97,7 @@ async function loadReport() {
       'bad',
       'Проверьте номер',
       'В адресе указан некорректный идентификатор компании.',
-      'ИНН компании содержит 10 цифр, ОГРН — 13. Вернитесь к поиску и укажите номер заново.',
+      'ИНН содержит 10 или 12 цифр, ОГРН/ОГРНИП — 13 или 15. Вернитесь к поиску и укажите номер заново.',
     )
     return
   }
@@ -154,7 +155,7 @@ async function loadReport() {
           'bad',
           'Проверьте номер',
           apiMessage || 'Номер не прошёл проверку. Проверьте длину и контрольную сумму ИНН/ОГРН.',
-          'ИНН компании содержит 10 цифр, ОГРН — 13. Вернитесь к поиску и укажите номер заново.',
+          'ИНН содержит 10 или 12 цифр, ОГРН/ОГРНИП — 13 или 15. Вернитесь к поиску и укажите номер заново.',
         )
       } else if (response.status === 404) {
         setError(
@@ -225,33 +226,6 @@ async function loadReport() {
     clearTimeout(slowTimer)
     clearTimeout(timeout)
   }
-}
-
-async function loadDictionaries() {
-  if (dictionariesLoaded) return
-  const names = ['okved2', 'okopf', 'okfs', 'bik', 'status_codes', 'gar']
-  const entries = await Promise.all(names.map(async (name) => {
-    try {
-      const res = await fetch(`/api/v1/dictionaries/${name}`, { headers: { Accept: 'application/json' } })
-      if (!res.ok) return [name, {}] as const
-      const json: any = await res.json()
-      const map: Record<string, string> = {}
-      if (Array.isArray(json?.items)) {
-        for (const item of json.items) {
-          if (item && item.code !== undefined && item.label !== undefined) {
-            map[String(item.code)] = String(item.label)
-          }
-        }
-      }
-      return [name, map] as const
-    } catch {
-      return [name, {}] as const
-    }
-  }))
-  const next: PartyDictionaries = {}
-  for (const [name, map] of entries) next[name] = map
-  dictionaries.value = next
-  dictionariesLoaded = true
 }
 
 function retry() {
@@ -614,7 +588,13 @@ const tabs = computed<PartyTabItem[]>(() => {
         return { state: 'no-data' }
     }
   }
-  return TABS.map(tab => ({ ...tab, ...meta(tab.id) }))
+  return TABS
+    .filter(tab => !(isIndividual.value && tab.id === 'founders'))
+    .map(tab => ({
+      ...tab,
+      label: tab.id === 'egrul' && isIndividual.value ? 'Выписка из ЕГРИП' : tab.label,
+      ...meta(tab.id),
+    }))
 })
 
 /**
@@ -910,6 +890,7 @@ const riskList = computed(() => report.value?.risks || [])
           <PartySummaryTiles
             v-if="activeTab === 'summary'"
             :report="report"
+            :dictionaries="dictionaries"
             @open-tab="goToTab"
           />
 
@@ -1190,7 +1171,7 @@ const riskList = computed(() => report.value?.risks || [])
           <div v-else-if="activeTab === 'egrul'" class="rp-tab-body">
             <PartyReportSection
               id="egrul-statement"
-              title="Выписка из ЕГРЮЛ"
+              :title="isIndividual ? 'Выписка из ЕГРИП' : 'Выписка из ЕГРЮЛ'"
               :keys="['egrul']"
               :report="report"
               :dictionaries="dictionaries"

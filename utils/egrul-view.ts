@@ -1134,7 +1134,12 @@ function statusToText(raw: any): string {
   return parts.length ? parts.join('; ') : detailedText(raw)
 }
 
-export function buildEgrulView(input: any, dictionaries?: PartyDictionaries): EgrulView {
+export function buildEgrulView(
+  input: any,
+  dictionaries?: PartyDictionaries,
+  options: { individual?: boolean } = {},
+): EgrulView {
+  const individual = Boolean(options.individual)
   const data: AnyObj = isPlainObject(input) ? input : {}
   const reader = makeReader(data)
 
@@ -1195,8 +1200,8 @@ export function buildEgrulView(input: any, dictionaries?: PartyDictionaries): Eg
   const shortName = displayName(shortNameRaw)
   const fullName = displayName(fullNameRaw)
   const englishName = displayName(englishNameRaw)
-  if (fullName) basicRows.push({ label: 'Наименование полное', text: fullName, wide: true })
-  if (shortName) basicRows.push({ label: 'Наименование сокращённое', text: shortName, wide: true })
+  if (fullName) basicRows.push({ label: individual ? 'ФИО' : 'Наименование полное', text: fullName, wide: true })
+  if (shortName) basicRows.push({ label: individual ? 'ФИО (сокращённо)' : 'Наименование сокращённое', text: shortName, wide: true })
   if (englishName) basicRows.push({ label: 'Наименование на английском', text: englishName, wide: true })
   const entityType = plainText(entityTypeRaw)
   if (entityType) basicRows.push({ label: 'Тип организации', text: entityType })
@@ -1204,12 +1209,12 @@ export function buildEgrulView(input: any, dictionaries?: PartyDictionaries): Eg
   const ogrn = plainText(ogrnRaw)
   const kpp = plainText(kppRaw)
   if (inn) basicRows.push({ label: 'ИНН', text: inn, mono: true })
-  if (ogrn) basicRows.push({ label: 'ОГРН', text: ogrn, mono: true })
-  if (kpp) basicRows.push({ label: 'КПП', text: kpp, mono: true })
-  if (opfText) basicRows.push({ label: 'ОПФ', text: opfText })
+  if (ogrn) basicRows.push({ label: individual ? 'ОГРНИП' : 'ОГРН', text: ogrn, mono: true })
+  if (kpp && !individual) basicRows.push({ label: 'КПП', text: kpp, mono: true })
+  if (opfText && !individual) basicRows.push({ label: 'ОПФ', text: opfText })
   const dateRegRow = dateRow('Дата регистрации', dateRegRaw)
   if (dateRegRow) basicRows.push(dateRegRow)
-  const dateOgrnRow = dateRow('Дата присвоения ОГРН', dateOgrnRaw)
+  const dateOgrnRow = dateRow(individual ? 'Дата присвоения ОГРНИП' : 'Дата присвоения ОГРН', dateOgrnRaw)
   if (dateOgrnRow) basicRows.push(dateOgrnRow)
   const region = plainText(regionRaw)
   if (region) basicRows.push({ label: 'Регион', text: region })
@@ -1414,16 +1419,20 @@ export function buildEgrulView(input: any, dictionaries?: PartyDictionaries): Eg
   /* ===== Прочие сведения ===== */
   const extraRowsList = extraRows(reader)
 
+  const outCorporateRows = individual ? [] : corporateRows
+  const outStatRows = individual ? statRows.filter(row => row.label !== 'ОКОПФ') : statRows
+  const outManagers = individual ? [] : managers
+  const outFounders = individual ? [] : founders
   const hasAny = [
     basicRows,
     addressRows,
-    corporateRows,
-    statRows,
+    outCorporateRows,
+    outStatRows,
     additionalOkved,
     authorities,
     regFunds,
-    managers,
-    founders,
+    outManagers,
+    outFounders,
     licenses,
     branchCards,
     predecessors,
@@ -1437,14 +1446,14 @@ export function buildEgrulView(input: any, dictionaries?: PartyDictionaries): Eg
   return {
     basicRows,
     addressRows,
-    corporateRows,
-    statRows,
+    corporateRows: outCorporateRows,
+    statRows: outStatRows,
     okvedMain,
     additionalOkved,
     authorities,
     regFunds,
-    managers,
-    founders,
+    managers: outManagers,
+    founders: outFounders,
     licenses,
     branches: branchCards,
     predecessors,
