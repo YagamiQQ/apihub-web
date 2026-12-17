@@ -285,19 +285,24 @@ export function handleSelection(url) {
   const sorted = scenario === 'empty' ? [] : sortItems(filtered, params)
   const limit = Math.min(Math.max(Number(params.get('limit') || 20), 1), 100)
   const offset = Math.max(Number(params.get('offset') || 0), 0)
-  const page = sorted.slice(offset, offset + limit)
+  const pageItems = sorted.slice(offset, offset + limit)
+  const total = scenario === 'empty' ? 0 : sorted.length
   return {
     status: 200,
     body: {
       success: true,
       data: {
         available: true,
-        total: scenario === 'empty' ? 0 : sorted.length,
+        total,
         total_all: counts.all,
         counts,
         limit,
         offset,
-        items: page,
+        page: Math.floor(offset / limit) + 1,
+        total_pages: total > 0 ? Math.ceil(total / limit) : 0,
+        counts_mode: 'exact',
+        counts_capped: false,
+        items: pageItems,
         unavailable_filters: fixture.unavailable_filters,
       },
     },

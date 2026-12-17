@@ -495,10 +495,13 @@ try {
   report.functional.sort = { url: decodeURIComponent(page.url()), first: (await page.locator('.csc__title').first().innerText()).trim() }
   await waitResponse(page, () => page.click('#cs-tab-all'))
   await waitResults(page, 1)
-  const beforeMore = await page.locator('.cs-list__item').count()
-  await waitResponse(page, () => page.click('.cs-more__btn'))
-  await waitResults(page, 21)
-  report.functional.pagination = { beforeMore, afterMore: await page.locator('.cs-list__item').count() }
+  const beforePagination = await page.locator('.cs-list__item').count()
+  report.functional.pagination = {
+    cards: beforePagination,
+    paginationBlocks: await page.locator('.cs-pagination').count(),
+    paginationText: (await page.locator('.cs-pagination').first().innerText()).replace(/\s+/g, ' ').trim(),
+    oldLoadMoreButtons: await page.locator('.cs-more__btn').count(),
+  }
   await page.fill('#cs-search-input', 'Сбербанк')
   await waitResponse(page, () => page.click('.cs-search__submit'))
   await waitResults(page, 1)
