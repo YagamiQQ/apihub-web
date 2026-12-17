@@ -39,7 +39,15 @@ const props = defineProps<{
   keys: string[]
   report: PartyCheck
   dictionaries?: PartyDictionaries
+  overrideSections?: Record<string, PartySection | null>
 }>()
+
+function resolveSection(key: string): PartySection | null {
+  if (props.overrideSections && Object.prototype.hasOwnProperty.call(props.overrideSections, key)) {
+    return props.overrideSections[key] ?? null
+  }
+  return props.report.sections?.[key] ?? null
+}
 
 interface Block {
   key: string
@@ -53,7 +61,7 @@ interface Block {
 
 const blocks = computed<Block[]>(() =>
   props.keys.map((key) => {
-    const section = props.report.sections?.[key] ?? null
+    const section = resolveSection(key)
     return {
       key,
       label: SECTION_BLOCK_LABELS[key] || key,
@@ -75,7 +83,7 @@ function paywallVariant(key: string): 'rows' | 'table' | 'chart' {
 const overallState = computed(() =>
   groupState(props.keys.map(key => ({
     key,
-    section: props.report.sections?.[key] ?? null,
+    section: resolveSection(key),
   }))),
 )
 </script>
@@ -263,11 +271,11 @@ const overallState = computed(() =>
 <style scoped>
 .pr-section {
   min-width: 0;
-  padding: 14px 18px 16px;
+  padding: 22px 24px 24px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: 8px;
   background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
   scroll-margin-top: calc(var(--header-h) + 16px);
 }
 .pr-section:focus { outline: none; }
@@ -277,43 +285,44 @@ const overallState = computed(() =>
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px 10px;
-  margin-bottom: 10px;
-  padding-bottom: 8px;
+  gap: 8px 12px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
 }
 .pr-section__title {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin: 0;
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.3;
-  letter-spacing: -0.008em;
+  letter-spacing: -0.01em;
 }
 .pr-section__icon {
-  width: 17px;
-  height: 17px;
+  width: 19px;
+  height: 19px;
   flex: none;
   color: var(--brand);
 }
-.pr-section__blocks { display: flex; flex-direction: column; gap: 12px; }
+.pr-section__blocks { display: flex; flex-direction: column; gap: 16px; }
 .pr-block { min-width: 0; }
-.pr-block--panel { padding: 12px 14px 13px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+.pr-block--panel { padding: 18px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }
+.pr-block--panel:first-child { padding-top: 0; border-top: 0; }
 .pr-block--panel + .pr-block--panel { margin-top: 0; }
-.pr-block__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 10px; }
-.pr-block__title { margin: 0; color: var(--text); font-family: var(--font-sans); font-size: 15px; font-weight: 600; line-height: 1.35; }
+.pr-block__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 12px; }
+.pr-block__title { margin: 0; color: var(--text); font-family: var(--font-sans); font-size: 16px; font-weight: 600; line-height: 1.35; }
 .pr-block__provenance { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-left: auto; min-width: 0; }
 .pr-block__source-link {
   color: var(--brand);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration: none;
 }
+.pr-block__source-link:hover { text-decoration: underline; text-underline-offset: 2px; }
 .pr-block__source-link:hover { color: var(--brand-hover); }
 .pr-block__source-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
@@ -322,21 +331,20 @@ const overallState = computed(() =>
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0;
   margin: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  background: var(--surface);
+  border-top: 1px solid var(--line);
+  background: transparent;
 }
-.pr-kv__row { min-width: 0; padding: 7px 10px; border-bottom: 1px solid var(--line); }
-.pr-kv__row:nth-child(odd) { border-right: 1px solid var(--line); }
-.pr-kv__row dt { color: var(--text-mute); font-family: var(--font-sans); font-size: 11px; line-height: 1.4; }
-.pr-kv__row dd { margin: 2px 0 0; color: var(--text); font-size: 13px; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.pr-kv__row { min-width: 0; padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); }
+.pr-kv__row:nth-child(even) { padding-left: 16px; padding-right: 0; border-left: 1px solid var(--line); }
+.pr-kv__row dt { color: var(--text-mute); font-family: var(--font-sans); font-size: 12px; line-height: 1.4; }
+.pr-kv__row dd { margin: 3px 0 0; color: var(--text); font-size: 14px; font-weight: 500; line-height: 1.45; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .pr-block__text { margin: 0; color: var(--text-soft); font-size: var(--text-sm); line-height: 1.5; }
 
 @media (max-width: 640px) {
-  .pr-section { padding: 12px 12px 14px; }
+  .pr-section { padding: 16px 14px 18px; border-radius: 8px; }
+  .pr-section__title { font-size: 18px; }
   .pr-kv { grid-template-columns: minmax(0, 1fr); }
-  .pr-kv__row, .pr-kv__row:nth-child(odd) { border-right: 0; padding: 7px 9px; }
+  .pr-kv__row, .pr-kv__row:nth-child(even) { padding: 9px 0; border-left: 0; }
   .pr-block__provenance { margin-left: 0; }
 }
 @media (max-width: 1023px) {

@@ -634,35 +634,70 @@ const summaryMetrics = computed(() => {
   return metrics
 })
 
-const latestEvents = computed(() => {
+interface FallbackEvent {
+  date: string
+  type: string
+  title: string
+  source: string
+}
+
+const fallbackEvents = computed<FallbackEvent[]>(() => {
+  const current = report.value
+  if (!current) return []
   const eventsSection = sectionFor('events')
   const items = Array.isArray(eventsSection?.data?.items) ? eventsSection.data.items : []
   if (items.length) {
-    return [...items]
-      .map((item: any) => ({
-        date: String(item.date || item.event_date || item.created_at || ''),
-        type: String(item.type || item.kind || item.event_type || 'Событие'),
-        text: String(item.title || item.event || item.description || item.message || 'Событие'),
-        source: item.source ? sourceLabel(item.source) : '',
-      }))
-      .sort((a, b) => b.date.localeCompare(a.date))
-      .slice(0, 5)
+    return items.map((item: any) => ({
+      date: String(item.date || item.event_date || item.created_at || ''),
+      type: String(item.type || item.kind || item.event_type || 'Событие'),
+      title: String(item.title || item.event || item.description || item.message || 'Событие'),
+      source: item.source ? sourceLabel(item.source) : '',
+    }))
   }
   const historySection = sectionFor('history')
   const historyEvents = Array.isArray(historySection?.data?.events) ? historySection.data.events : []
   const history = historyEvents.length
     ? historyEvents
     : (Array.isArray(egrulData.value.history) ? egrulData.value.history : [])
-  return [...history]
-    .map((item: any) => ({
-      date: String(item.date || item.event_date || ''),
-      type: String(item.type || 'Событие'),
-      text: String(item.description || item.title || item.event || 'Событие'),
-      source: item.source ? sourceLabel(item.source) : 'ЕГРЮЛ',
-    }))
+  return history.map((item: any) => ({
+    date: String(item.date || item.event_date || ''),
+    type: String(item.type || 'Событие'),
+    title: String(item.description || item.title || item.event || 'Событие'),
+    source: item.source ? sourceLabel(item.source) : 'ЕГРЮЛ',
+  }))
+})
+
+const eventsOverride = computed<Record<string, PartySection> | undefined>(() => {
+  const current = report.value
+  if (!current) return undefined
+  const existing = getSection(current, 'events')
+  if (existing && sectionState('events', existing) === 'has-data') return undefined
+  if (existing?.locked || existing?.available === false) return undefined
+  const items = fallbackEvents.value
+  if (!items.length) return undefined
+  return {
+    events: {
+      available: true,
+      locked: false,
+      source: existing?.source || 'egrul',
+      updated_at: existing?.updated_at || null,
+      as_of: existing?.as_of || null,
+      data: { items },
+    },
+  }
+})
+
+const latestEvents = computed(() =>
+  [...fallbackEvents.value]
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 5)
-})
+    .map(event => ({
+      date: event.date,
+      type: event.type,
+      text: event.title,
+      source: event.source,
+    })),
+)
 
 const scoringData = computed<Record<string, any>>(() => {
   const fromReport = report.value?.scoring
@@ -1138,6 +1173,7 @@ const riskList = computed(() => report.value?.risks || [])
               :keys="['events']"
               :report="report"
               :dictionaries="dictionaries"
+              :override-sections="eventsOverride"
             />
           </div>
 
@@ -1249,11 +1285,11 @@ const riskList = computed(() => report.value?.risks || [])
 
 .rp-card {
   min-width: 0;
-  padding: 14px 16px 16px;
+  padding: 22px 24px 24px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: 8px;
   background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
 }
 .rp-sources-card { scroll-margin-top: calc(var(--header-h) + 16px); }
 .rp-sources-card:focus { outline: none; }
@@ -1263,23 +1299,24 @@ const riskList = computed(() => report.value?.risks || [])
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px 10px;
-  margin-bottom: 8px;
-  padding-bottom: 8px;
+  gap: 8px 12px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
 }
 .rp-card__title {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin: 0;
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.3;
+  letter-spacing: -0.01em;
 }
-.rp-card__title :deep(.iconify) { width: 17px; height: 17px; color: var(--brand); }
+.rp-card__title :deep(.iconify) { width: 19px; height: 19px; color: var(--brand); }
 .rp-linkbtn {
   display: inline-flex;
   align-items: center;
@@ -1303,9 +1340,10 @@ const riskList = computed(() => report.value?.risks || [])
 .rp-metrics {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 8px;
+  gap: 0 20px;
   margin: 0;
-  padding: 0;
+  padding: 2px 0 14px;
+  border-bottom: 1px solid var(--line);
   list-style: none;
 }
 .rp-metric {
@@ -1313,15 +1351,12 @@ const riskList = computed(() => report.value?.risks || [])
   flex-direction: column;
   gap: 3px;
   min-width: 0;
-  padding: 10px 11px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--bg-subtle);
+  padding: 0;
 }
 .rp-metric--muted { opacity: 0.85; }
-.rp-metric__label { color: var(--text-mute); font-size: 11px; font-weight: 500; line-height: 1.3; }
-.rp-metric__value { color: var(--text); font-size: 15px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.rp-metric__caption { color: var(--text-soft); font-size: 10.5px; line-height: 1.35; }
+.rp-metric__label { color: var(--text-mute); font-size: 12px; font-weight: 500; line-height: 1.3; }
+.rp-metric__value { color: var(--text); font-size: 19px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.rp-metric__caption { color: var(--text-soft); font-size: 11.5px; line-height: 1.35; }
 
 .rp-summary-grid {
   display: grid;
@@ -1479,8 +1514,10 @@ const riskList = computed(() => report.value?.risks || [])
   .rp-summary-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
-  .rp-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .rp-card { padding: 12px 12px 14px; }
+  .rp-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+  .rp-card { padding: 16px 14px 18px; }
+  .rp-card__title { font-size: 18px; }
+  .rp-metric__value { font-size: 16px; }
   .rp-tabpanel :deep(.pr-section) { scroll-margin-top: calc(var(--header-h) + 78px); }
 }
 @media (prefers-reduced-motion: reduce) {

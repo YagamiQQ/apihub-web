@@ -236,11 +236,11 @@ const reasonText = computed(() => {
 <style scoped>
 .pss {
   min-width: 0;
-  padding: 14px 18px 16px;
+  padding: 22px 24px 24px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: 8px;
   background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
   scroll-margin-top: calc(var(--header-h) + 120px);
 }
 .pss:focus { outline: none; }
@@ -251,8 +251,8 @@ const reasonText = computed(() => {
   align-items: center;
   justify-content: space-between;
   gap: 6px 10px;
-  margin-bottom: 10px;
-  padding-bottom: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
 }
 .pss__title {
@@ -262,26 +262,25 @@ const reasonText = computed(() => {
   margin: 0;
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.3;
 }
-.pss__icon { width: 17px; height: 17px; flex: none; color: var(--brand); }
-.pss { display: flex; flex-direction: column; gap: 10px; }
+.pss__icon { width: 19px; height: 19px; flex: none; color: var(--brand); }
+.pss { display: flex; flex-direction: column; gap: 14px; }
 .pss__kv {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 0;
+  gap: 0 24px;
   margin: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  overflow: hidden;
+  border-top: 1px solid var(--line);
 }
-.pss__kv-row { min-width: 0; padding: 8px 11px; border-bottom: 1px solid var(--line); }
-.pss__kv-row dt { color: var(--text-mute); font-family: var(--font-mono); font-size: 10px; line-height: 1.4; }
-.pss__kv-row dd { margin: 2px 0 0; color: var(--text); font-size: 13px; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.pss__kv-row { min-width: 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.pss__kv-row dt { color: var(--text-mute); font-family: var(--font-sans); font-size: 12px; line-height: 1.4; }
+.pss__kv-row dd { margin: 3px 0 0; color: var(--text); font-size: 14px; font-weight: 500; line-height: 1.45; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .pss__source { margin: 0; }
 @media (max-width: 640px) {
-  .pss { padding: 12px 12px 14px; }
+  .pss { padding: 16px 14px 18px; }
+  .pss__title { font-size: 18px; }
 }
 </style>

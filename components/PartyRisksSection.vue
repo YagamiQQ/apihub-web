@@ -85,11 +85,11 @@ const rulesVersion = computed(() => data.value.rules_version || props.report.rul
 </template>
 
 <style scoped>
-.prs { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.prs { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .prs__summary { min-width: 0; }
 .prs__counts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
 .prs__list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.prs__item { min-width: 0; padding: 11px 12px; border: 1px solid var(--line); border-left: 3px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); }
+.prs__item { min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-left: 3px solid var(--line-strong); border-radius: 6px; background: var(--surface); }
 
 .prs__item:has(.ds-status--bad) { border-left-color: var(--bad); }
 .prs__item:has(.ds-status--warn) { border-left-color: var(--brass); }

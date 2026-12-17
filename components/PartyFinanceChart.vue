@@ -20,7 +20,7 @@ const props = withDefaults(defineProps<{
 
 const VIEW_W = 420
 const VIEW_H = 220
-const MARGIN = { top: 26, right: 16, bottom: 34, left: 58 }
+const MARGIN = { top: 26, right: 16, bottom: 40, left: 58 }
 const PLOT_W = VIEW_W - MARGIN.left - MARGIN.right
 const PLOT_H = VIEW_H - MARGIN.top - MARGIN.bottom
 
@@ -47,19 +47,23 @@ const safePoints = computed(() =>
     .sort((a, b) => a.year - b.year),
 )
 
+function withMinus(value: string): string {
+  return value.replace(/^-/, '−')
+}
+
 function compactValue(value: number): string {
-  if (isRub.value) return formatCompactRub(value)
+  if (isRub.value) return withMinus(formatCompactRub(value))
   const formatted = new Intl.NumberFormat('ru-RU', {
     notation: 'compact',
     maximumFractionDigits: 1,
   }).format(value)
-  return unitSuffix.value ? `${formatted} ${unitSuffix.value}` : formatted
+  return unitSuffix.value ? withMinus(`${formatted} ${unitSuffix.value}`) : withMinus(formatted)
 }
 
 function fullValue(value: number): string {
-  if (isRub.value) return formatRubString(value)
+  if (isRub.value) return withMinus(formatRubString(value))
   const formatted = new Intl.NumberFormat('ru-RU').format(value)
-  return unitSuffix.value ? `${formatted} ${unitSuffix.value}` : formatted
+  return unitSuffix.value ? withMinus(`${formatted} ${unitSuffix.value}`) : withMinus(formatted)
 }
 
 function axisTick(value: number): string {
@@ -114,20 +118,34 @@ const bars = computed(() => {
     const top = Math.min(valueY, zeroY.value)
     const height = Math.max(1, Math.abs(zeroY.value - valueY))
     const isNegative = point.value < 0
+    const x = centerX - barWidth / 2
+    let labelX = centerX
+    let labelAnchor: 'start' | 'middle' | 'end' = 'middle'
+    if (list.length > 1 && index === 0) {
+      labelAnchor = 'start'
+      labelX = Math.max(MARGIN.left, x)
+    } else if (list.length > 1 && index === list.length - 1) {
+      labelAnchor = 'end'
+      labelX = Math.min(VIEW_W - MARGIN.right, x + barWidth)
+    }
     return {
       ...point,
       index,
       centerX,
       slotX: MARGIN.left + slot * index,
       slotWidth: slot,
-      x: centerX - barWidth / 2,
+      x,
       y: top,
       width: barWidth,
       height,
       isNegative,
       compact: compactValue(point.value),
       full: fullValue(point.value),
-      labelY: isNegative ? top + height + 13 : top - 6,
+      labelX,
+      labelAnchor,
+      labelY: isNegative
+        ? Math.min(VIEW_H - 24, top + height + 13)
+        : Math.max(12, top - 6),
       color: isNegative ? 'var(--coral)' : 'var(--brand)',
     }
   })
@@ -270,9 +288,9 @@ function onKeydown(event: KeyboardEvent) {
               <text
                 class="pfc__value-label"
                 :class="{ 'pfc__value-label--negative': bar.isNegative }"
-                :x="bar.centerX"
+                :x="bar.labelX"
                 :y="bar.labelY"
-                text-anchor="middle"
+                :text-anchor="bar.labelAnchor"
                 aria-hidden="true"
               >{{ bar.compact }}</text>
               <rect
@@ -350,17 +368,16 @@ function onKeydown(event: KeyboardEvent) {
   position: relative;
   margin: 0;
   min-width: 0;
-  padding: 12px 14px 10px;
+  padding: 16px 18px 12px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: 8px;
   background: var(--surface);
-  box-shadow: var(--shadow-xs);
-  transition: border-color var(--dur-base) ease, box-shadow var(--dur-base) ease;
+  box-shadow: none;
+  transition: border-color var(--dur-base) ease;
 }
 .pfc:hover,
 .pfc:focus-within {
-  border-color: var(--brand-200);
-  box-shadow: 0 6px 18px rgba(31, 41, 55, 0.08);
+  border-color: var(--line-strong);
 }
 .pfc__head {
   display: flex;
@@ -373,7 +390,7 @@ function onKeydown(event: KeyboardEvent) {
 .pfc__title {
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 600;
   line-height: 1.35;
 }
@@ -535,6 +552,16 @@ function onKeydown(event: KeyboardEvent) {
   .pfc__bar, .pfc__value-label, .pfc__year-label { animation: none; }
   .pfc__tooltip { transform: translate(-50%, calc(-100% - 8px)); }
 }
-.pfc--compact { padding: 10px 12px 8px; }
+.pfc--compact { padding: 12px 14px 10px; }
 .pfc--compact .pfc__title { font-size: 12.5px; }
+@media (max-width: 640px) {
+  .pfc { padding: 12px 10px 10px; }
+  .pfc__tick-label { font-size: 13px; }
+  .pfc__unit { font-size: 12.5px; }
+  .pfc__value-label { font-size: 13px; }
+  .pfc__year-label { font-size: 13px; }
+  .pfc__legend-item { padding: 4px 5px; }
+  .pfc__legend-year { font-size: 11px; }
+  .pfc__legend-value { font-size: 12px; }
+}
 </style>

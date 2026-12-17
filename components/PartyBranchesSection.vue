@@ -73,11 +73,11 @@ const branches = computed<Array<Record<string, any>>>(() =>
 <style scoped>
 .pbr {
   min-width: 0;
-  padding: 14px 18px 16px;
+  padding: 22px 24px 24px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: 8px;
   background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
 }
 .pbr:focus { outline: none; }
 .pbr:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
@@ -87,8 +87,8 @@ const branches = computed<Array<Record<string, any>>>(() =>
   align-items: center;
   justify-content: space-between;
   gap: 6px 10px;
-  margin-bottom: 10px;
-  padding-bottom: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
 }
 .pbr__title {
@@ -98,12 +98,13 @@ const branches = computed<Array<Record<string, any>>>(() =>
   margin: 0;
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.3;
 }
-.pbr__icon { width: 17px; height: 17px; flex: none; color: var(--brand); }
+.pbr__icon { width: 19px; height: 19px; flex: none; color: var(--brand); }
 @media (max-width: 640px) {
-  .pbr { padding: 12px 12px 14px; }
+  .pbr { padding: 16px 14px 18px; }
+  .pbr__title { font-size: 18px; }
 }
 </style>

@@ -282,41 +282,39 @@ const conflicts = computed(() => {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0;
   margin: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  overflow: hidden;
+  border-top: 1px solid var(--line);
 }
-.peg__row { min-width: 0; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); }
-.peg__row:nth-child(even) { padding-left: 14px; border-left: 1px solid var(--line); }
-.peg__row--wide { grid-column: 1 / -1; padding-left: 0; border-left: 0; }
+.peg__row { min-width: 0; padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); }
+.peg__row:nth-child(even) { padding-left: 16px; padding-right: 0; border-left: 1px solid var(--line); }
+.peg__row--wide { grid-column: 1 / -1; padding-left: 0; border-left: 0; padding-right: 0; }
 .peg__row:last-child { border-bottom: 0; }
 .peg__row dt {
   color: var(--text-mute);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.03em;
-
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
   line-height: 1.4;
 }
 .peg__row dd {
   margin: 3px 0 0;
   color: var(--text);
-  font-size: var(--text-sm);
+  font-size: 14px;
   font-weight: 500;
   line-height: 1.45;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
 .peg__inn { color: var(--text-mute); font-weight: 400; font-family: var(--font-mono); font-size: 10.5px; }
-.peg__block { min-width: 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.peg__block { min-width: 0; padding-top: 18px; border-top: 1px solid var(--line); }
 .peg__subtitle {
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin: 0 0 9px;
+  gap: 8px;
+  margin: 0 0 12px;
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.3;
 }
@@ -326,26 +324,24 @@ const conflicts = computed(() => {
 .peg__history {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   margin: 0;
-  padding: 10px 0 0 14px;
-  border-left: 2px solid var(--line-strong);
+  padding: 4px 0 0 16px;
+  border-left: 2px solid var(--line);
 }
 .peg__history-item { min-width: 0; }
 .peg__history-item dt {
   color: var(--text-mute);
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-family: var(--font-sans);
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.03em;
-
 }
-.peg__history-item dd { margin: 3px 0 0; color: var(--text-soft); font-size: var(--text-sm); line-height: 1.5; overflow-wrap: anywhere; }
+.peg__history-item dd { margin: 3px 0 0; color: var(--text-soft); font-size: 13.5px; line-height: 1.55; overflow-wrap: anywhere; }
 .peg__history-list { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 0; list-style: none; }
 .peg__date { color: var(--text-mute); font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; }
 
 @media (max-width: 640px) {
   .peg__kv { grid-template-columns: minmax(0, 1fr); }
-  .peg__row, .peg__row:nth-child(even) { padding: 9px 0; border-left: 0; }
+  .peg__row, .peg__row:nth-child(even) { padding: 10px 0; border-left: 0; }
 }
 </style>

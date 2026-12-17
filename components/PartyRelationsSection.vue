@@ -131,5 +131,5 @@ const companyName = computed(() =>
 </template>
 
 <style scoped>
-.prl { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.prl { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 </style>

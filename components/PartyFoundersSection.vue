@@ -161,13 +161,13 @@ const managerHistory = computed<Array<Record<string, any>>>(() => {
 .pfo {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   min-width: 0;
-  padding: 14px 18px 16px;
+  padding: 22px 24px 24px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: 8px;
   background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
 }
 .pfo:focus { outline: none; }
 .pfo:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
@@ -187,39 +187,38 @@ const managerHistory = computed<Array<Record<string, any>>>(() => {
   margin: 0;
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.3;
 }
-.pfo__icon { width: 17px; height: 17px; flex: none; color: var(--brand); }
+.pfo__icon { width: 19px; height: 19px; flex: none; color: var(--brand); }
 .pfo__block { min-width: 0; }
 .pfo__subtitle {
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin: 0 0 8px;
+  gap: 8px;
+  margin: 0 0 12px;
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 600;
 }
 .pfo__subtitle::before { content: ""; width: 3px; height: 14px; border-radius: 2px; background: var(--brand); }
 .pfo__kv {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 0;
+  gap: 0 24px;
   margin: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  overflow: hidden;
+  border-top: 1px solid var(--line);
 }
-.pfo__kv-row { min-width: 0; padding: 8px 11px; border-bottom: 1px solid var(--line); }
-.pfo__kv-row dt { color: var(--text-mute); font-family: var(--font-mono); font-size: 10px; line-height: 1.4; }
-.pfo__kv-row dd { margin: 2px 0 0; color: var(--text); font-size: 13px; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
+.pfo__kv-row { min-width: 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.pfo__kv-row dt { color: var(--text-mute); font-family: var(--font-sans); font-size: 12px; line-height: 1.4; }
+.pfo__kv-row dd { margin: 3px 0 0; color: var(--text); font-size: 14px; font-weight: 500; line-height: 1.45; overflow-wrap: anywhere; }
 .pfo__mono { font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
 .pfo__history { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; color: var(--text-soft); font-size: 13px; line-height: 1.5; }
 .pfo__date { color: var(--text-mute); font-family: var(--font-mono); font-size: 11px; }
 @media (max-width: 640px) {
-  .pfo { padding: 12px 12px 14px; }
+  .pfo { padding: 16px 14px 18px; gap: 14px; }
+  .pfo__title { font-size: 18px; }
 }
 </style>

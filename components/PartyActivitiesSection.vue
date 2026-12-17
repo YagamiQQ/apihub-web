@@ -92,13 +92,13 @@ const additional = computed<Array<{ code: string; name: string }>>(() => {
 .pac {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   min-width: 0;
-  padding: 14px 18px 16px;
+  padding: 22px 24px 24px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: 8px;
   background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
 }
 .pac:focus { outline: none; }
 .pac:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
@@ -108,7 +108,7 @@ const additional = computed<Array<{ code: string; name: string }>>(() => {
   align-items: center;
   justify-content: space-between;
   gap: 6px 10px;
-  padding-bottom: 8px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
 }
 .pac__title {
@@ -118,11 +118,11 @@ const additional = computed<Array<{ code: string; name: string }>>(() => {
   margin: 0;
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.3;
 }
-.pac__icon { width: 17px; height: 17px; flex: none; color: var(--brand); }
+.pac__icon { width: 19px; height: 19px; flex: none; color: var(--brand); }
 .pac__main {
   display: flex;
   flex-wrap: wrap;
@@ -154,20 +154,21 @@ const additional = computed<Array<{ code: string; name: string }>>(() => {
 .pac__subtitle {
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin: 0 0 8px;
+  gap: 8px;
+  margin: 0 0 12px;
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 600;
 }
 .pac__subtitle::before { content: ""; width: 3px; height: 14px; border-radius: 2px; background: var(--brand); }
-.pac__list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
-.pac__item { display: flex; align-items: baseline; gap: 10px; padding: 8px 11px; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.45; }
+.pac__list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.pac__item { display: flex; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; line-height: 1.5; }
 .pac__item:last-child { border-bottom: 0; }
 .pac__item-name { color: var(--text); overflow-wrap: anywhere; }
 .pac__note { margin: 0; color: var(--text-soft); font-size: 13px; }
 @media (max-width: 640px) {
-  .pac { padding: 12px 12px 14px; }
+  .pac { padding: 16px 14px 18px; gap: 14px; }
+  .pac__title { font-size: 18px; }
 }
 </style>
