@@ -79,7 +79,7 @@ const edges = computed<Array<Record<string, any>>>(() => {
 })
 
 function nodeKey(node: Record<string, any>): string {
-  return String(node.id || node.key || node.nodeKey || '')
+  return String(node.entityKey || node.id || node.key || node.nodeKey || '')
 }
 function nodeInn(node: Record<string, any>): string {
   return String(node.inn || node.innul || node.companyInn || node.ogrn && '' || '')
@@ -131,7 +131,7 @@ interface CompanyItem {
 }
 
 const companies = computed<CompanyItem[]>(() => {
-  const self = key.value
+  const self = String(payload.value?.canonical_key || key.value)
   const byId = new Map<string, Record<string, any>>()
   for (const node of nodes.value) {
     const id = nodeKey(node)
@@ -141,7 +141,7 @@ const companies = computed<CompanyItem[]>(() => {
   const seen = new Set<string>()
   for (const node of nodes.value) {
     const id = nodeKey(node)
-    const type = String(node.type || '').toLowerCase()
+    const type = String(node.type || node.entityType || '').toLowerCase()
     const isCompany = type === 'company' || id.startsWith('company:')
     if (!isCompany || id === self) continue
     const dedupeKey = id || nodeInn(node) || String(node.name || '')

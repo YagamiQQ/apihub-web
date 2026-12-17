@@ -78,8 +78,8 @@ function graphItemsFor(value: Record<string, any>): Array<Record<string, any>> {
         : null,
       date: dateFrom,
       date_from: dateFrom,
-      entity_key: related.id || relatedId || '',
-      entity_type: related.type || (relatedId.startsWith('address:') ? 'address' : relatedId.startsWith('person:') ? 'person' : ''),
+      entity_key: related.entityKey || related.id || relatedId || '',
+      entity_type: related.type || related.entityType || (relatedId.startsWith('address:') ? 'address' : relatedId.startsWith('person:') ? 'person' : ''),
       address_normalized: evidence.normalized || '',
     })
   }
