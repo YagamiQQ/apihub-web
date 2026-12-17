@@ -1,25 +1,30 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   type PartyCheck,
   type PartyDictionaries,
-  type SectionState,
-  type ReportNavItem,
-  REPORT_GROUPS,
+  type PartySection,
   getSection,
   groupState,
   navCountLabel,
+  sectionCount,
   sectionState,
   sourceLabel,
   stateBadgeLabel,
   stateTone,
+  formatCompactRub,
+  formatDateRu,
   formatDateTimeRu,
+  formatRubString,
+  latestFinanceYear,
   normalizePartyReport,
 } from '~/utils/party-report'
+import type { PartyTabItem } from '~/components/PartyTabs.vue'
 
 type LoadState = 'loading' | 'success' | 'error'
 
 const route = useRoute()
+const router = useRouter()
 const { accessToken } = useAuth()
 
 const state = ref<LoadState>('loading')
@@ -231,58 +236,484 @@ onBeforeUnmount(() => {
   controller?.abort()
 })
 
-const navItems = computed<ReportNavItem[]>(() => {
-  const current = report.value
-  if (!current) return []
+/* ===== Вкладки в стиле Rusprofile ===== */
 
-  const items: ReportNavItem[] = [
-    {
-      id: 'summary',
-      label: 'Сводка',
-      state: 'has-data',
-      countLabel: current.risks.length ? String(current.risks.length) : '—',
-    },
-  ]
+const TABS: PartyTabItem[] = [
+  { id: 'summary', label: 'Сводка', icon: 'i-lucide-layout-dashboard' },
+  { id: 'arbitration', label: 'Арбитраж', icon: 'i-lucide-gavel' },
+  { id: 'finance', label: 'Финансы', icon: 'i-lucide-chart-column' },
+  { id: 'relations', label: 'Связи', icon: 'i-lucide-network' },
+  { id: 'courts-general', label: 'Суды общей юрисдикции', icon: 'i-lucide-scale' },
+  { id: 'trademarks', label: 'Товарные знаки', icon: 'i-lucide-badge' },
+  { id: 'pledges', label: 'Залоги', icon: 'i-lucide-landmark' },
+  { id: 'facts', label: 'Сущфакты', icon: 'i-lucide-file-check' },
+  { id: 'founders', label: 'Учредители', icon: 'i-lucide-users' },
+  { id: 'reliability', label: 'Надёжность', icon: 'i-lucide-shield-check' },
+  { id: 'sanctions', label: 'Санкции', icon: 'i-lucide-ban' },
+  { id: 'taxes', label: 'Налоги', icon: 'i-lucide-receipt-text' },
+  { id: 'procurement', label: 'Госзакупки', icon: 'i-lucide-file-signature' },
+  { id: 'fssp', label: 'Исполнительные производства', icon: 'i-lucide-file-text' },
+  { id: 'inspections', label: 'Проверки', icon: 'i-lucide-search-check' },
+  { id: 'licenses', label: 'Лицензии', icon: 'i-lucide-badge-check' },
+  { id: 'branches', label: 'Филиалы', icon: 'i-lucide-building' },
+  { id: 'history', label: 'История', icon: 'i-lucide-history' },
+  { id: 'requisites', label: 'Реквизиты', icon: 'i-lucide-building-2' },
+  { id: 'activities', label: 'Виды деятельности', icon: 'i-lucide-briefcase' },
+]
 
-  for (const group of REPORT_GROUPS) {
-    const members = group.keys.map(key => ({
-      key,
-      section: getSection(current, key),
-    }))
-    const overall = groupState(members)
-    let countLabel: string
-    if (overall !== 'has-data') {
-      countLabel = navCountLabel(members[0].key, members[0].section, current, overall)
-    } else {
-      const withData = members.find(m => sectionState(m.key, m.section) === 'has-data') ?? members[0]
-      countLabel = navCountLabel(withData.key, withData.section, current, 'has-data')
-    }
-    items.push({
-      id: group.id,
-      label: group.title,
-      state: overall,
-      countLabel,
+const TAB_IDS = new Set(TABS.map(tab => tab.id))
+const TAB_ALIASES: Record<string, string> = {
+  egrul: 'requisites',
+  risks: 'reliability',
+  events: 'history',
+  courts: 'arbitration',
+  'courts-general': 'courts-general',
+  'courts_general': 'courts-general',
+  'courts-obshaya': 'courts-general',
+  procurement: 'procurement',
+  contracts: 'procurement',
+  rnp: 'procurement',
+  fssp: 'fssp',
+  taxes: 'taxes',
+  banking: 'reliability',
+  bankruptcy: 'reliability',
+  finance: 'finance',
+  relations: 'relations',
+  founders: 'founders',
+  branches: 'branches',
+  history: 'history',
+  requisites: 'requisites',
+  activities: 'activities',
+}
+
+const activeTab = ref('summary')
+
+function normalizeTab(raw: unknown): string {
+  const value = String(raw ?? '').trim().toLowerCase()
+  if (!value) return ''
+  if (TAB_IDS.has(value)) return value
+  if (TAB_ALIASES[value] && TAB_IDS.has(TAB_ALIASES[value])) return TAB_ALIASES[value]
+  return ''
+}
+
+function readTabFromLocation(): string {
+  const queryTab = Array.isArray(route.query.tab) ? route.query.tab[0] : route.query.tab
+  const fromQuery = normalizeTab(queryTab)
+  if (fromQuery) return fromQuery
+  if (import.meta.client) {
+    const hash = decodeURIComponent(window.location.hash.replace(/^#/, ''))
+    const fromHash = normalizeTab(hash)
+    if (fromHash) return fromHash
+  }
+  return ''
+}
+
+function syncTabToUrl(id: string) {
+  if (!import.meta.client) return
+  const current = normalizeTab(Array.isArray(route.query.tab) ? route.query.tab[0] : route.query.tab)
+  const currentHashTab = normalizeTab(window.location.hash.replace(/^#/, ''))
+  if (current === id && !currentHashTab) return
+  void router.replace({
+    query: { ...route.query, tab: id },
+    hash: '',
+  })
+}
+
+function onTabChange(id: string) {
+  const normalized = normalizeTab(id) || 'summary'
+  activeTab.value = normalized
+  syncTabToUrl(normalized)
+}
+
+function goToTab(id: string) {
+  onTabChange(id)
+  if (import.meta.client) {
+    nextTick(() => {
+      document.getElementById(`tab-${id}`)?.focus({ preventScroll: true })
     })
   }
+}
 
-  const sourcesState: SectionState = current.sources.length ? 'has-data' : 'no-data'
-  items.push({
-    id: 'sources',
-    label: 'Источники и методология',
-    state: sourcesState,
-    countLabel: current.sources.length ? String(current.sources.length) : 'нет данных',
-  })
+function onWindowHashChange() {
+  const next = normalizeTab(window.location.hash.replace(/^#/, ''))
+  if (next) onTabChange(next)
+}
 
-  return items
+onMounted(() => {
+  const initial = readTabFromLocation()
+  if (initial) {
+    activeTab.value = initial
+    syncTabToUrl(initial)
+  }
+  window.addEventListener('hashchange', onWindowHashChange)
 })
 
-const SIDE_GROUP_IDS = ['rnp', 'rosstat', 'registries', 'events']
-const mainGroups = REPORT_GROUPS.filter(group => !SIDE_GROUP_IDS.includes(group.id))
-const sideGroups = REPORT_GROUPS.filter(group => SIDE_GROUP_IDS.includes(group.id))
+watch(() => route.query.tab, () => {
+  const next = normalizeTab(Array.isArray(route.query.tab) ? route.query.tab[0] : route.query.tab)
+  if (next && next !== activeTab.value) activeTab.value = next
+})
 
-const sourcesState = computed<SectionState>(() =>
-  report.value?.sources?.length ? 'has-data' : 'no-data',
+onBeforeUnmount(() => {
+  if (import.meta.client) window.removeEventListener('hashchange', onWindowHashChange)
+})
+
+function sectionFor(key: string): PartySection | null {
+  return getSection(report.value, key)
+}
+
+function tabFromSectionKeys(keys: string[], overrideLabel?: string): { state: PartyTabItem['state']; countLabel?: string } {
+  const current = report.value
+  if (!current) return { state: 'no-data' }
+  const members = keys.map(key => ({ key, section: sectionFor(key) }))
+  const overall = groupState(members)
+  if (overall !== 'has-data') {
+    return { state: overall, countLabel: overrideLabel ?? (overall === 'pro' ? 'PRO' : undefined) }
+  }
+  const withData = members.find(m => sectionState(m.key, m.section) === 'has-data') ?? members[0]
+  const label = navCountLabel(withData.key, withData.section, current, 'has-data')
+  return { state: 'has-data', countLabel: overrideLabel ?? label }
+}
+
+const egrulSection = computed(() => getSection(report.value, 'egrul'))
+const egrulData = computed<Record<string, any>>(() => egrulSection.value?.data || {})
+const foundersCount = computed(() => {
+  const founders = Array.isArray(egrulData.value.founders) ? egrulData.value.founders.length : 0
+  const manager = egrulData.value.manager ? 1 : 0
+  return founders + manager
+})
+const branchesCount = computed(() => Array.isArray(egrulData.value.branches) ? egrulData.value.branches.length : 0)
+const activitiesCount = computed(() => {
+  const extra = Array.isArray(egrulData.value.additionalOkved)
+    ? egrulData.value.additionalOkved.length
+    : (Array.isArray(egrulData.value.additional_okved) ? egrulData.value.additional_okved.length : 0)
+  const main = egrulData.value.okved || report.value?.identity?.okved ? 1 : 0
+  return main + extra
+})
+
+const courtsSection = computed<PartySection | null>(() => getSection(report.value, 'courts'))
+
+function isGeneralCourtItem(item: Record<string, any>): boolean {
+  const marker = `${item.court_type || item.type || item.court_system || item.court || ''}`.toLowerCase()
+  return /общей|general|soyu|суд общей|районн|миров/.test(marker)
+}
+
+const courtsSplit = computed(() => {
+  const section = courtsSection.value
+  if (!section?.data) return { arbitration: section, general: null as PartySection | null, split: false }
+  const data = section.data as Record<string, any>
+  const items = Array.isArray(data.items) ? data.items : []
+  const generalItems = items.filter(isGeneralCourtItem)
+  const arbitrationItems = items.filter((item: Record<string, any>) => !isGeneralCourtItem(item))
+  if (data.general && typeof data.general === 'object') {
+    const generalSection: PartySection = {
+      ...section,
+      data: data.general,
+    }
+    return { arbitration: section, general: generalSection, split: true }
+  }
+  if (generalItems.length) {
+    const generalSummary = data.general_summary || {
+      total: generalItems.length,
+      as_defendant: generalItems.filter((i: any) => String(i.role || '').toLowerCase() === 'defendant').length,
+      as_plaintiff: generalItems.filter((i: any) => String(i.role || '').toLowerCase() === 'plaintiff').length,
+      as_other: 0,
+      total_amount: generalItems.reduce((sum: number, i: any) => sum + Number(i.amount || 0), 0),
+    }
+    const generalSection: PartySection = {
+      ...section,
+      data: { ...data, items: generalItems, summary: generalSummary },
+    }
+    const arbitrationSummary = arbitrationItems.length && items.length !== arbitrationItems.length
+      ? {
+          total: arbitrationItems.length,
+          as_defendant: arbitrationItems.filter((i: any) => String(i.role || '').toLowerCase() === 'defendant').length,
+          as_plaintiff: arbitrationItems.filter((i: any) => String(i.role || '').toLowerCase() === 'plaintiff').length,
+          as_other: 0,
+          total_amount: arbitrationItems.reduce((sum: number, i: any) => sum + Number(i.amount || 0), 0),
+        }
+      : data.summary
+    const arbitrationSection: PartySection = {
+      ...section,
+      data: { ...data, items: arbitrationItems, summary: arbitrationSummary },
+    }
+    return { arbitration: arbitrationSection, general: generalSection, split: true }
+  }
+  return { arbitration: section, general: null as PartySection | null, split: false }
+})
+
+const generalCourtsState = computed(() => {
+  const section = courtsSection.value
+  if (!section) return 'no-data'
+  if (section.locked) return 'pro'
+  if (section.available === false) return 'unavailable'
+  return courtsSplit.value.general ? sectionState('courts', courtsSplit.value.general) : 'no-data'
+})
+
+const extraSection = (keys: string[]): PartySection | null => {
+  for (const key of keys) {
+    const section = getSection(report.value, key)
+    if (section) return section
+  }
+  return null
+}
+
+function extraTabState(keys: string[]): { state: PartyTabItem['state']; countLabel?: string } {
+  const section = extraSection(keys)
+  if (!section) return { state: 'no-data' }
+  if (section.locked) return { state: 'pro', countLabel: 'PRO' }
+  if (section.available === false) return { state: 'unavailable' }
+  const data = section.data
+  if (!data || typeof data !== 'object') return { state: 'no-data' }
+  const obj = data as Record<string, any>
+  const list = obj.items || obj.records || obj.matches || obj.events || obj.entries
+  const count = Array.isArray(list)
+    ? list.length
+    : (typeof obj.count === 'number' ? obj.count : (typeof obj.total === 'number' ? obj.total : null))
+  return { state: 'has-data', countLabel: count !== null ? String(count) : undefined }
+}
+
+const tabs = computed<PartyTabItem[]>(() => {
+  const current = report.value
+  if (!current) return TABS
+  const meta = (id: string): { state: PartyTabItem['state']; countLabel?: string } => {
+    switch (id) {
+      case 'summary':
+        return { state: 'has-data', countLabel: current.risks.length ? String(current.risks.length) : undefined }
+      case 'arbitration': {
+        const section = courtsSplit.value.arbitration
+        const st = sectionState('courts', section)
+        const count = st === 'has-data' ? sectionCount('courts', section, current) : null
+        return { state: st, countLabel: st === 'has-data' ? (count !== null ? String(count) : undefined) : (st === 'pro' ? 'PRO' : undefined) }
+      }
+      case 'finance':
+        return tabFromSectionKeys(['finance'])
+      case 'relations':
+        return tabFromSectionKeys(['relations'])
+      case 'courts-general':
+        return { state: generalCourtsState.value }
+      case 'trademarks':
+        return extraTabState(['trademarks'])
+      case 'pledges':
+        return extraTabState(['pledges', 'zalogi', 'pledge'])
+      case 'facts':
+        return extraTabState(['sf', 'facts', 'essential_facts', 'sud_facts'])
+      case 'founders':
+        return {
+          state: sectionState('egrul', egrulSection.value),
+          countLabel: sectionState('egrul', egrulSection.value) === 'has-data' ? String(foundersCount.value) : undefined,
+        }
+      case 'reliability': {
+        const risks = sectionFor('risks')
+        const st = sectionState('risks', risks)
+        return { state: st, countLabel: st === 'has-data' ? String(current.risks.length) : (st === 'pro' ? 'PRO' : undefined) }
+      }
+      case 'sanctions':
+        return extraTabState(['sanctions'])
+      case 'taxes':
+        return tabFromSectionKeys(['taxes', 'headcount', 'debt'])
+      case 'procurement':
+        return tabFromSectionKeys(['contracts', 'rnp'])
+      case 'fssp':
+        return tabFromSectionKeys(['fssp'])
+      case 'inspections':
+        return tabFromSectionKeys(['inspections'])
+      case 'licenses':
+        return tabFromSectionKeys(['licenses', 'cbr'])
+      case 'branches':
+        return {
+          state: sectionState('egrul', egrulSection.value),
+          countLabel: sectionState('egrul', egrulSection.value) === 'has-data' ? String(branchesCount.value) : undefined,
+        }
+      case 'history':
+        return tabFromSectionKeys(['events'])
+      case 'requisites':
+        return tabFromSectionKeys(['egrul', 'msp', 'rosstat', 'registries'])
+      case 'activities':
+        return {
+          state: sectionState('egrul', egrulSection.value),
+          countLabel: sectionState('egrul', egrulSection.value) === 'has-data' ? String(activitiesCount.value) : undefined,
+        }
+      default:
+        return { state: 'no-data' }
+    }
+  }
+  return TABS.map(tab => ({ ...tab, ...meta(tab.id) }))
+})
+
+/* ===== Сводка и графики ===== */
+
+const financeSection = computed(() => getSection(report.value, 'finance'))
+
+const revenuePoints = computed(() => {
+  const years = financeSection.value?.data?.years
+  if (!Array.isArray(years)) return []
+  return years
+    .filter((y: any) => y?.revenue !== null && y?.revenue !== undefined)
+    .map((y: any) => ({ year: Number(y.year), value: Number(y.revenue) }))
+    .filter(p => Number.isFinite(p.year) && Number.isFinite(p.value))
+    .sort((a, b) => a.year - b.year)
+})
+
+const latestFinance = computed(() => latestFinanceYear(financeSection.value))
+
+const summaryMetrics = computed(() => {
+  const current = report.value
+  if (!current) return []
+  const metrics: Array<{ key: string; label: string; value: string; caption: string; state?: string }> = []
+
+  const financeState = sectionState('finance', financeSection.value)
+  const latest = latestFinance.value
+  metrics.push({
+    key: 'revenue',
+    label: 'Выручка',
+    value: financeState === 'has-data' && latest?.revenue !== null && latest?.revenue !== undefined
+      ? formatCompactRub(Number(latest.revenue))
+      : (financeState === 'pro' ? 'PRO' : financeState === 'unavailable' ? 'Источник недоступен' : 'Нет данных'),
+    caption: latest?.year ? `за ${latest.year} год` : 'по данным ГИР БО',
+    state: financeState,
+  })
+  metrics.push({
+    key: 'profit',
+    label: 'Прибыль',
+    value: financeState === 'has-data' && latest?.profit !== null && latest?.profit !== undefined
+      ? formatCompactRub(Number(latest.profit))
+      : (financeState === 'pro' ? 'PRO' : financeState === 'unavailable' ? 'Источник недоступен' : 'Нет данных'),
+    caption: latest?.year ? `за ${latest.year} год` : 'по данным ГИР БО',
+    state: financeState,
+  })
+
+  const taxesSection = sectionFor('taxes')
+  const taxesState = sectionState('taxes', taxesSection)
+  const taxesTotal = taxesSection?.data?.total
+  metrics.push({
+    key: 'taxes',
+    label: 'Налоги',
+    value: taxesState === 'has-data' && taxesTotal !== null && taxesTotal !== undefined
+      ? formatCompactRub(Number(taxesTotal))
+      : (taxesState === 'pro' ? 'PRO' : taxesState === 'unavailable' ? 'Источник недоступен' : 'Нет данных'),
+    caption: taxesSection?.data?.year ? `начислено за ${taxesSection.data.year}` : 'по данным ФНС',
+    state: taxesState,
+  })
+
+  const headcountSection = sectionFor('headcount')
+  const headcountState = sectionState('headcount', headcountSection)
+  const count = headcountSection?.data?.count
+  metrics.push({
+    key: 'headcount',
+    label: 'Численность',
+    value: headcountState === 'has-data' && count !== null && count !== undefined
+      ? `${new Intl.NumberFormat('ru-RU').format(Number(count))} чел.`
+      : (headcountState === 'pro' ? 'PRO' : headcountState === 'unavailable' ? 'Источник недоступен' : 'Нет данных'),
+    caption: headcountSection?.data?.year ? `за ${headcountSection.data.year} год` : 'среднесписочная',
+    state: headcountState,
+  })
+
+  const risksSection = sectionFor('risks')
+  const risksState = sectionState('risks', risksSection)
+  metrics.push({
+    key: 'risks',
+    label: 'Факторы риска',
+    value: risksState === 'has-data'
+      ? (current.risks.length ? `${current.risks.length} ${current.risks.length === 1 ? 'фактор' : (current.risks.length < 5 ? 'фактора' : 'факторов')}` : 'Не выявлено')
+      : (risksState === 'pro' ? 'PRO' : risksState === 'unavailable' ? 'Источник недоступен' : 'Нет данных'),
+    caption: `уровень: ${current.risk_level || '—'}`,
+    state: risksState,
+  })
+
+  const scoring = current.scoring
+  metrics.push({
+    key: 'scoring',
+    label: 'Оценка надёжности',
+    value: scoring && (scoring.score !== null && scoring.score !== undefined)
+      ? `${scoring.grade ? `${scoring.grade} · ` : ''}${Math.round(Number(scoring.score))}/100`
+      : (scoring?.grade ? String(scoring.grade) : 'Нет данных'),
+    caption: scoring?.grade ? 'интегральная оценка' : 'скоринг не рассчитан',
+    state: scoring ? 'has-data' : 'no-data',
+  })
+
+  return metrics
+})
+
+interface FallbackEvent {
+  date: string
+  type: string
+  title: string
+  source: string
+}
+
+const fallbackEvents = computed<FallbackEvent[]>(() => {
+  const current = report.value
+  if (!current) return []
+  const eventsSection = sectionFor('events')
+  const items = Array.isArray(eventsSection?.data?.items) ? eventsSection.data.items : []
+  if (items.length) {
+    return items.map((item: any) => ({
+      date: String(item.date || item.event_date || item.created_at || ''),
+      type: String(item.type || item.kind || item.event_type || 'Событие'),
+      title: String(item.title || item.event || item.description || item.message || 'Событие'),
+      source: item.source ? sourceLabel(item.source) : '',
+    }))
+  }
+  const historySection = sectionFor('history')
+  const historyEvents = Array.isArray(historySection?.data?.events) ? historySection.data.events : []
+  const history = historyEvents.length
+    ? historyEvents
+    : (Array.isArray(egrulData.value.history) ? egrulData.value.history : [])
+  return history.map((item: any) => ({
+    date: String(item.date || item.event_date || ''),
+    type: String(item.type || 'Событие'),
+    title: String(item.description || item.title || item.event || 'Событие'),
+    source: item.source ? sourceLabel(item.source) : 'ЕГРЮЛ',
+  }))
+})
+
+const eventsOverride = computed<Record<string, PartySection> | undefined>(() => {
+  const current = report.value
+  if (!current) return undefined
+  const existing = getSection(current, 'events')
+  if (existing && sectionState('events', existing) === 'has-data') return undefined
+  if (existing?.locked || existing?.available === false) return undefined
+  const items = fallbackEvents.value
+  if (!items.length) return undefined
+  return {
+    events: {
+      available: true,
+      locked: false,
+      source: existing?.source || 'egrul',
+      updated_at: existing?.updated_at || null,
+      as_of: existing?.as_of || null,
+      data: { items },
+    },
+  }
+})
+
+const latestEvents = computed(() =>
+  [...fallbackEvents.value]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 5)
+    .map(event => ({
+      date: event.date,
+      type: event.type,
+      text: event.title,
+      source: event.source,
+    })),
 )
+
+const scoringData = computed<Record<string, any>>(() => {
+  const fromReport = report.value?.scoring
+  const fromSection = getSection(report.value, 'scoring')?.data
+  return (fromReport || fromSection || {}) as Record<string, any>
+})
+
+const scoringFactors = computed<Array<Record<string, any>>>(() => {
+  const d = scoringData.value
+  const list = Array.isArray(d.factors) ? d.factors : []
+  return list.slice(0, 20)
+})
+
+/* ===== Источники ===== */
+
+const sourcesState = computed(() => (report.value?.sources?.length ? 'has-data' : 'no-data') as const)
 
 const SHORT_SOURCES: Record<string, string> = {
   egrul: 'ЕГРЮЛ',
@@ -309,6 +740,23 @@ function sourceShortLabel(source?: string | null): string {
   if (!source) return 'Источник'
   return SHORT_SOURCES[source.toLowerCase()] || sourceLabel(source)
 }
+
+function formatRub(value: unknown): string {
+  if (value === null || value === undefined || value === '') return '—'
+  return formatRubString(value)
+}
+
+function financeYearValue(year: Record<string, any> | null, key: string): string {
+  if (!year) return 'Нет данных'
+  const value = year[key]
+  if (value === null || value === undefined) return 'Нет данных'
+  return formatRubString(value)
+}
+
+/* ===== Дополнительные вычисляемые поля для шаблона ===== */
+const hasRevenueChart = computed(() => revenuePoints.value.length > 0)
+const risksState = computed(() => sectionState('risks', sectionFor('risks')))
+const riskList = computed(() => report.value?.risks || [])
 </script>
 
 <template>
@@ -346,70 +794,440 @@ function sourceShortLabel(source?: string | null): string {
       <div v-else-if="state === 'success' && report" class="rp-report">
         <PartyReportHero :report="report" />
 
-        <div class="rp-layout">
-          <div class="rp-nav-col">
-            <PartyReportNav :items="navItems" />
-          </div>
+        <PartyTabs :items="tabs" :model-value="activeTab" @update:model-value="onTabChange" />
 
-          <div class="rp-content">
-            <PartyReportSection
-              v-for="group in mainGroups"
-              :id="group.id"
-              :key="group.id"
-              :title="group.title"
-              :keys="group.keys"
-              :report="report"
-              :dictionaries="dictionaries"
-            />
-          </div>
-
-          <aside class="rp-aside" aria-label="Дополнительные разделы и источники">
-            <PartyReportSection
-              v-for="group in sideGroups"
-              :id="group.id"
-              :key="group.id"
-              :title="group.title"
-              :keys="group.keys"
-              :report="report"
-              :dictionaries="dictionaries"
-            />
-
-            <section
-              id="sources"
-              class="rp-card rp-sources-card"
-              tabindex="-1"
-              aria-labelledby="rp-sources-title"
-            >
+        <div
+          :id="`panel-${activeTab}`"
+          class="rp-tabpanel"
+          role="tabpanel"
+          :aria-labelledby="`tab-${activeTab}`"
+          tabindex="0"
+        >
+          <!-- Сводка -->
+          <div v-if="activeTab === 'summary'" class="rp-summary">
+            <section class="rp-card" aria-labelledby="rp-metrics-title">
               <div class="rp-card__head">
-                <h2 id="rp-sources-title" class="rp-card__title">Источники и методология</h2>
-                <StatusBadge :label="stateBadgeLabel(sourcesState)" :tone="stateTone(sourcesState)" />
+                <h2 id="rp-metrics-title" class="rp-card__title">Ключевые показатели</h2>
+                <StatusBadge label="Сводка" tone="ok" />
               </div>
-              <p class="rp-small">
-                Проверено {{ formatDateTimeRu(report.checked_at) }} · источников: {{ report.sources.length }} ·
-                правил: {{ report.rules_version }}
-              </p>
-              <ul v-if="report.sources.length" class="rp-sources">
-                <li v-for="source in report.sources" :key="source.source" class="rp-source">
-                  <span class="rp-source__name">
-                    <a v-if="source.url" :href="source.url" target="_blank" rel="noopener noreferrer">
-                      {{ sourceLabel(source.source) }}
-                    </a>
-                    <template v-else>{{ sourceLabel(source.source) }}</template>
-                  </span>
-                  <SourceBadge
-                    :source="sourceShortLabel(source.source)"
-                    :updated-at="source.updated_at"
-                    :as-of="source.as_of"
-                    :available="source.available"
-                    :reason="source.error || ''"
-                  />
+              <ul class="rp-metrics">
+                <li
+                  v-for="metric in summaryMetrics"
+                  :key="metric.key"
+                  class="rp-metric"
+                  :class="metric.state && metric.state !== 'has-data' ? 'rp-metric--muted' : ''"
+                >
+                  <span class="rp-metric__label">{{ metric.label }}</span>
+                  <span class="rp-metric__value">{{ metric.value }}</span>
+                  <span class="rp-metric__caption">{{ metric.caption }}</span>
                 </li>
               </ul>
-              <PartyNoDataNote v-else text="Нет данных" reason="Список источников не передан" />
-              <p class="rp-disclaimer">{{ report.disclaimer }}</p>
             </section>
-          </aside>
+
+            <div class="rp-summary-grid">
+              <section class="rp-card" aria-labelledby="rp-mini-chart-title">
+                <div class="rp-card__head">
+                  <h2 id="rp-mini-chart-title" class="rp-card__title">Динамика выручки</h2>
+                  <button type="button" class="rp-linkbtn" @click="goToTab('finance')">
+                    Все финансы
+                    <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
+                  </button>
+                </div>
+                <PartyFinanceChart
+                  v-if="hasRevenueChart"
+                  id="summary-chart-revenue"
+                  title="Выручка, ₽"
+                  unit="RUB"
+                  :points="revenuePoints"
+                  compact
+                />
+                <PartyNoDataNote
+                  v-else
+                  text="Нет данных для графика"
+                  :reason="sectionFor('finance')?.error || 'Бухгалтерская отчётность в ГИР БО не найдена'"
+                />
+                <dl v-if="latestFinance" class="rp-mini-kv">
+                  <div>
+                    <dt>Выручка за {{ latestFinance.year }}</dt>
+                    <dd>{{ financeYearValue(latestFinance, 'revenue') }}</dd>
+                  </div>
+                  <div>
+                    <dt>Прибыль за {{ latestFinance.year }}</dt>
+                    <dd>{{ financeYearValue(latestFinance, 'profit') }}</dd>
+                  </div>
+                </dl>
+              </section>
+
+              <section class="rp-card" aria-labelledby="rp-summary-risks-title">
+                <div class="rp-card__head">
+                  <h2 id="rp-summary-risks-title" class="rp-card__title">Риски и надёжность</h2>
+                  <button type="button" class="rp-linkbtn" @click="goToTab('reliability')">
+                    Подробнее
+                    <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
+                  </button>
+                </div>
+                <div class="rp-risk-summary">
+                  <p class="rp-risk-summary__line">
+                    <RiskBadge
+                      :level="report.risk_level === 'LOW' ? 'low' : report.risk_level === 'MEDIUM' ? 'medium' : report.risk_level === 'HIGH' ? 'high' : 'unknown'"
+                      :label="report.risk_level === 'LOW' ? 'Низкий риск' : report.risk_level === 'MEDIUM' ? 'Средний риск' : report.risk_level === 'HIGH' ? 'Высокий риск' : 'Недостаточно данных'"
+                      :score="report.scoring?.score ?? null"
+                    />
+                    <StatusBadge
+                      v-if="report.scoring?.grade"
+                      :label="`Оценка ${report.scoring.grade}${report.scoring.score !== null && report.scoring.score !== undefined ? ` · ${Math.round(Number(report.scoring.score))}/100` : ''}`"
+                      tone="brand"
+                    />
+                  </p>
+                  <ul v-if="riskList.length" class="rp-risk-list">
+                    <li v-for="risk in riskList.slice(0, 4)" :key="risk.code + risk.message" class="rp-risk-item">
+                      <StatusBadge
+                        :label="risk.severity === 'HIGH' ? 'Высокий' : risk.severity === 'MEDIUM' ? 'Средний' : risk.severity === 'LOW' ? 'Низкий' : 'Инфо'"
+                        :tone="risk.severity === 'HIGH' ? 'bad' : risk.severity === 'MEDIUM' ? 'warn' : 'neutral'"
+                      />
+                      <span>{{ risk.message }}</span>
+                    </li>
+                  </ul>
+                  <PartyNoDataNote
+                    v-else-if="risksState !== 'has-data'"
+                    :text="risksState === 'pro' ? 'Доступно в PRO' : risksState === 'unavailable' ? 'Источник недоступен' : 'Нет данных'"
+                    :reason="sectionFor('risks')?.error || 'Оценка рисков не передана'"
+                  />
+                  <p v-else class="rp-risk-summary__ok">Рисков не выявлено по доступным правилам.</p>
+                </div>
+              </section>
+            </div>
+
+            <section class="rp-card" aria-labelledby="rp-latest-events-title">
+              <div class="rp-card__head">
+                <h2 id="rp-latest-events-title" class="rp-card__title">Последние события</h2>
+                <button type="button" class="rp-linkbtn" @click="goToTab('history')">
+                  Вся история
+                  <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
+                </button>
+              </div>
+              <ul v-if="latestEvents.length" class="rp-events">
+                <li v-for="(event, idx) in latestEvents" :key="`${event.date}-${idx}`" class="rp-event">
+                  <span class="rp-event__date">{{ formatDateRu(event.date) }}</span>
+                  <StatusBadge :label="event.type" tone="neutral" />
+                  <span class="rp-event__text">{{ event.text }}</span>
+                </li>
+              </ul>
+              <PartyNoDataNote v-else text="Событий не найдено" reason="В подключённых источниках история событий отсутствует" />
+            </section>
+          </div>
+
+          <!-- Арбитраж -->
+          <div v-else-if="activeTab === 'arbitration'" class="rp-tab-body">
+            <template v-if="courtsSection">
+              <template v-if="courtsSection.locked">
+                <PartyPaywallCard
+                  title="Арбитражные дела"
+                  :preview="courtsSection.preview || 'Раздел доступен в тарифе PRO.'"
+                  upgrade-url="/pricing"
+                  variant="table"
+                  compact
+                />
+              </template>
+              <template v-else-if="courtsSection.available === false">
+                <PartyNoDataNote text="Источник недоступен" :reason="courtsSection.error || 'повторите проверку позже'" />
+              </template>
+              <PartyReportSection
+                v-else
+                id="courts"
+                title="Арбитражные дела"
+                :keys="['courts']"
+                :report="report"
+                :dictionaries="dictionaries"
+              />
+            </template>
+            <PartyNoDataNote v-else text="Нет данных по источнику" reason="Арбитражные дела в отчёте не переданы" />
+          </div>
+
+          <!-- Финансы -->
+          <div v-else-if="activeTab === 'finance'" class="rp-tab-body">
+            <PartyReportSection
+              id="finance"
+              title="Финансы"
+              :keys="['finance']"
+              :report="report"
+              :dictionaries="dictionaries"
+            />
+          </div>
+
+          <!-- Связи -->
+          <div v-else-if="activeTab === 'relations'" class="rp-tab-body">
+            <PartyReportSection
+              id="relations"
+              title="Связи"
+              :keys="['relations']"
+              :report="report"
+              :dictionaries="dictionaries"
+            />
+          </div>
+
+          <!-- Суды общей юрисдикции -->
+          <div v-else-if="activeTab === 'courts-general'" class="rp-tab-body">
+            <template v-if="courtsSection?.locked">
+              <PartyPaywallCard
+                title="Суды общей юрисдикции"
+                :preview="courtsSection.preview || 'Раздел доступен в тарифе PRO.'"
+                upgrade-url="/pricing"
+                variant="table"
+                compact
+              />
+            </template>
+            <template v-else-if="courtsSection?.available === false">
+              <PartyNoDataNote text="Источник недоступен" :reason="courtsSection.error || 'повторите проверку позже'" />
+            </template>
+            <template v-else-if="courtsSplit.general">
+              <section id="courts-general" class="rp-card" tabindex="-1" aria-labelledby="rp-general-courts-data-title">
+                <div class="rp-card__head">
+                  <h2 id="rp-general-courts-data-title" class="rp-card__title">
+                    <UIcon name="i-lucide-scale" aria-hidden="true" />
+                    Суды общей юрисдикции
+                  </h2>
+                  <StatusBadge label="Есть данные" tone="ok" />
+                </div>
+                <PartyCourtsSection :section="courtsSplit.general" />
+              </section>
+            </template>
+            <section v-else class="rp-card" aria-labelledby="rp-general-courts-title">
+              <div class="rp-card__head">
+                <h2 id="rp-general-courts-title" class="rp-card__title">
+                  <UIcon name="i-lucide-scale" aria-hidden="true" />
+                  Суды общей юрисдикции
+                </h2>
+                <StatusBadge label="Нет данных" tone="neutral" />
+              </div>
+              <PartyNoDataNote
+                text="Нет данных по источнику"
+                reason="Сведения о делах в судах общей юрисдикции не входят в подключённый источник КАД.Арбитр"
+              />
+            </section>
+          </div>
+
+          <!-- Товарные знаки -->
+          <div v-else-if="activeTab === 'trademarks'" class="rp-tab-body">
+            <PartySourceSection
+              id="trademarks"
+              title="Товарные знаки"
+              icon="i-lucide-badge"
+              :section-keys="['trademarks']"
+              :report="report"
+              no-data-text="Нет данных по источнику"
+              no-data-reason-text="Сведения Роспатента о товарных знаках не переданы в отчёте"
+            />
+          </div>
+
+          <!-- Залоги -->
+          <div v-else-if="activeTab === 'pledges'" class="rp-tab-body">
+            <PartySourceSection
+              id="pledges"
+              title="Залоги"
+              icon="i-lucide-landmark"
+              :section-keys="['pledges', 'zalogi', 'pledge']"
+              :report="report"
+              no-data-text="Нет данных по источнику"
+              no-data-reason-text="Сведения о залогах (Федресурс / нотариат) не переданы в отчёте"
+            />
+          </div>
+
+          <!-- Сущфакты -->
+          <div v-else-if="activeTab === 'facts'" class="rp-tab-body">
+            <PartySourceSection
+              id="facts"
+              title="Сущфакты"
+              icon="i-lucide-file-check"
+              :section-keys="['sf', 'facts', 'essential_facts', 'sud_facts']"
+              :report="report"
+              no-data-text="Нет данных по источнику"
+              no-data-reason-text="Существенные факты (Федресурс) не переданы в отчёте"
+            />
+          </div>
+
+          <!-- Учредители -->
+          <div v-else-if="activeTab === 'founders'" class="rp-tab-body">
+            <PartyFoundersSection :report="report" />
+          </div>
+
+          <!-- Надёжность -->
+          <div v-else-if="activeTab === 'reliability'" class="rp-tab-body">
+            <section class="rp-card" aria-labelledby="rp-scoring-title">
+              <div class="rp-card__head">
+                <h2 id="rp-scoring-title" class="rp-card__title">Скоринг надёжности</h2>
+                <StatusBadge
+                  :label="scoringData.score !== undefined && scoringData.score !== null ? `Оценка ${scoringData.grade || ''} · ${scoringData.score}/100` : 'Нет данных'"
+                  :tone="scoringData.score !== undefined && scoringData.score !== null ? 'ok' : 'neutral'"
+                />
+              </div>
+              <p v-if="scoringData.summary" class="rp-scoring-summary">{{ scoringData.summary }}</p>
+              <div v-if="scoringData.score !== undefined && scoringData.score !== null" class="rp-score-bar" role="img" :aria-label="`Оценка надёжности ${scoringData.score} из 100`">
+                <span class="rp-score-bar__fill" :style="{ width: `${Math.max(0, Math.min(100, Number(scoringData.score)))}%` }" />
+              </div>
+              <ul v-if="scoringFactors.length" class="rp-factors">
+                <li v-for="(factor, idx) in scoringFactors" :key="`${factor.code || idx}-${idx}`" class="rp-factor-item">
+                  <StatusBadge
+                    :label="factor.severity === 'HIGH' ? 'Высокий' : factor.severity === 'MEDIUM' ? 'Средний' : factor.severity === 'LOW' ? 'Низкий' : 'Инфо'"
+                    :tone="factor.severity === 'HIGH' ? 'bad' : factor.severity === 'MEDIUM' ? 'warn' : 'ok'"
+                  />
+                  <span class="rp-factor-item__label">{{ factor.label || factor.message || factor.code }}</span>
+                  <span v-if="factor.impact !== undefined" class="rp-factor-item__impact" :class="{ 'rp-factor-item__impact--neg': Number(factor.impact) < 0 }">
+                    {{ Number(factor.impact) > 0 ? '+' : '' }}{{ factor.impact }}
+                  </span>
+                </li>
+              </ul>
+              <PartyNoDataNote
+                v-else
+                text="Нет факторов скоринга"
+                reason="Детализация оценки надёжности не передана"
+              />
+            </section>
+            <PartyReportSection
+              id="risks"
+              title="Риски и банкротство"
+              :keys="['risks', 'bankruptcy']"
+              :report="report"
+              :dictionaries="dictionaries"
+            />
+          </div>
+
+          <!-- Санкции -->
+          <div v-else-if="activeTab === 'sanctions'" class="rp-tab-body">
+            <PartySourceSection
+              id="sanctions"
+              title="Санкции"
+              icon="i-lucide-ban"
+              :section-keys="['sanctions']"
+              :report="report"
+              no-data-text="Нет данных по источнику"
+              no-data-reason-text="Санкционные списки не переданы в отчёте"
+            />
+          </div>
+
+          <!-- Налоги -->
+          <div v-else-if="activeTab === 'taxes'" class="rp-tab-body">
+            <PartyReportSection
+              id="taxes"
+              title="Налоги и обязательные платежи"
+              :keys="['taxes', 'headcount', 'debt']"
+              :report="report"
+              :dictionaries="dictionaries"
+            />
+          </div>
+
+          <!-- Госзакупки -->
+          <div v-else-if="activeTab === 'procurement'" class="rp-tab-body">
+            <PartyReportSection
+              id="contracts"
+              title="Госзакупки и РНП"
+              :keys="['contracts', 'rnp']"
+              :report="report"
+              :dictionaries="dictionaries"
+            />
+          </div>
+
+          <!-- Исполнительные производства -->
+          <div v-else-if="activeTab === 'fssp'" class="rp-tab-body">
+            <PartyReportSection
+              id="fssp"
+              title="Исполнительные производства"
+              :keys="['fssp']"
+              :report="report"
+              :dictionaries="dictionaries"
+            />
+          </div>
+
+          <!-- Проверки -->
+          <div v-else-if="activeTab === 'inspections'" class="rp-tab-body">
+            <PartyReportSection
+              id="inspections"
+              title="Проверки"
+              :keys="['inspections']"
+              :report="report"
+              :dictionaries="dictionaries"
+            />
+          </div>
+
+          <!-- Лицензии -->
+          <div v-else-if="activeTab === 'licenses'" class="rp-tab-body">
+            <PartyReportSection
+              id="licenses"
+              title="Лицензии и банк"
+              :keys="['licenses', 'cbr']"
+              :report="report"
+              :dictionaries="dictionaries"
+            />
+          </div>
+
+          <!-- Филиалы -->
+          <div v-else-if="activeTab === 'branches'" class="rp-tab-body">
+            <PartyBranchesSection :report="report" />
+          </div>
+
+          <!-- История -->
+          <div v-else-if="activeTab === 'history'" class="rp-tab-body">
+            <PartyReportSection
+              id="events"
+              title="История"
+              :keys="['events']"
+              :report="report"
+              :dictionaries="dictionaries"
+              :override-sections="eventsOverride"
+            />
+          </div>
+
+          <!-- Реквизиты -->
+          <div v-else-if="activeTab === 'requisites'" class="rp-tab-body">
+            <PartyReportSection
+              id="egrul"
+              title="Реквизиты"
+              :keys="['egrul', 'msp', 'rosstat', 'registries']"
+              :report="report"
+              :dictionaries="dictionaries"
+            />
+          </div>
+
+          <!-- Виды деятельности -->
+          <div v-else-if="activeTab === 'activities'" class="rp-tab-body">
+            <PartyActivitiesSection :report="report" />
+          </div>
         </div>
+
+        <section
+          id="sources"
+          class="rp-card rp-sources-card"
+          tabindex="-1"
+          aria-labelledby="rp-sources-title"
+        >
+          <div class="rp-card__head">
+            <h2 id="rp-sources-title" class="rp-card__title">Источники и методология</h2>
+            <StatusBadge :label="stateBadgeLabel(sourcesState)" :tone="stateTone(sourcesState)" />
+          </div>
+          <p class="rp-small">
+            Проверено {{ formatDateTimeRu(report.checked_at) }} · источников: {{ report.sources.length }} ·
+            правил: {{ report.rules_version }}
+          </p>
+          <ul v-if="report.sources.length" class="rp-sources">
+            <li v-for="source in report.sources" :key="source.source" class="rp-source">
+              <span class="rp-source__name">
+                <a v-if="source.url" :href="source.url" target="_blank" rel="noopener noreferrer">
+                  {{ sourceLabel(source.source) }}
+                </a>
+                <template v-else>{{ sourceLabel(source.source) }}</template>
+              </span>
+              <SourceBadge
+                :source="sourceShortLabel(source.source)"
+                :updated-at="source.updated_at"
+                :as-of="source.as_of"
+                :available="source.available"
+                :reason="source.error || ''"
+              />
+            </li>
+          </ul>
+          <PartyNoDataNote v-else text="Нет данных" reason="Список источников не передан" />
+          <p class="rp-disclaimer">{{ report.disclaimer }}</p>
+        </section>
       </div>
     </div>
   </div>
@@ -419,6 +1237,7 @@ function sourceShortLabel(source?: string | null): string {
 .rp {
   padding: 14px 0 48px;
   background: var(--bg);
+  overflow-x: clip;
 }
 .rp .container { max-width: 1408px; }
 .rp-crumbs { margin-bottom: 8px; }
@@ -444,32 +1263,33 @@ function sourceShortLabel(source?: string | null): string {
   width: 100%;
   max-width: 1360px;
   margin: 0 auto;
-}
-.rp-layout {
-  display: grid;
-  grid-template-columns: 210px minmax(0, 1fr) 290px;
-  gap: 16px;
-  align-items: start;
-}
-.rp-nav-col {
-  align-self: stretch;
   min-width: 0;
 }
-.rp-content {
+
+.rp-tabpanel {
+  min-width: 0;
+  outline: none;
+}
+.rp-tabpanel:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: var(--radius-lg);
+}
+.rp-tab-body,
+.rp-summary {
   display: flex;
   flex-direction: column;
   gap: 12px;
   min-width: 0;
 }
-.rp-aside { min-width: 0; display: flex; flex-direction: column; gap: 12px; align-self: start; }
 
 .rp-card {
   min-width: 0;
-  padding: 14px 16px 16px;
+  padding: 22px 24px 24px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: 8px;
   background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
 }
 .rp-sources-card { scroll-margin-top: calc(var(--header-h) + 16px); }
 .rp-sources-card:focus { outline: none; }
@@ -479,19 +1299,154 @@ function sourceShortLabel(source?: string | null): string {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px 10px;
-  margin-bottom: 8px;
-  padding-bottom: 8px;
+  gap: 8px 12px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
 }
 .rp-card__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.3;
+  letter-spacing: -0.01em;
 }
+.rp-card__title :deep(.iconify) { width: 19px; height: 19px; color: var(--brand); }
+.rp-linkbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--brand);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+.rp-linkbtn:hover { background: var(--brand-bg); color: var(--brand-hover); }
+.rp-linkbtn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.rp-linkbtn :deep(.iconify) { width: 13px; height: 13px; }
+
+.rp-metrics {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0 20px;
+  margin: 0;
+  padding: 2px 0 14px;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+.rp-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 0;
+}
+.rp-metric--muted { opacity: 0.85; }
+.rp-metric__label { color: var(--text-mute); font-size: 12px; font-weight: 500; line-height: 1.3; }
+.rp-metric__value { color: var(--text); font-size: 19px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.rp-metric__caption { color: var(--text-soft); font-size: 11.5px; line-height: 1.35; }
+
+.rp-summary-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+.rp-mini-kv {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  margin: 10px 0 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.rp-mini-kv > div { min-width: 0; padding: 7px 10px; }
+.rp-mini-kv > div + div { border-left: 1px solid var(--line); }
+.rp-mini-kv dt { color: var(--text-mute); font-family: var(--font-mono); font-size: 10px; line-height: 1.4; }
+.rp-mini-kv dd { margin: 2px 0 0; color: var(--text); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+.rp-risk-summary { display: flex; flex-direction: column; gap: 10px; }
+.rp-risk-summary__line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
+.rp-risk-summary__ok { margin: 0; color: var(--text-soft); font-size: 13px; }
+.rp-risk-list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.rp-risk-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 5px 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--brass);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.rp-events { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; list-style: none; }
+.rp-event {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 9px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.rp-event:last-child { border-bottom: 0; }
+.rp-event__date { color: var(--text-mute); font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rp-event__text { color: var(--text); overflow-wrap: anywhere; }
+
+.rp-scoring-summary { margin: 0 0 8px; color: var(--text-soft); font-size: 13px; line-height: 1.5; }
+.rp-score-bar {
+  height: 8px;
+  margin-bottom: 12px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.rp-score-bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--brand);
+  transform-origin: left center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rp-score-bar__fill { animation: rp-score-grow 0.7s var(--ease-out) both; }
+}
+@keyframes rp-score-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.rp-factors { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
+.rp-factor-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.rp-factor-item:last-child { border-bottom: 0; }
+.rp-factor-item__label { flex: 1 1 200px; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
+.rp-factor-item__impact { color: var(--ok); font-family: var(--font-mono); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rp-factor-item__impact--neg { color: var(--bad); }
+
 .rp-small {
   margin: 0 0 8px;
   color: var(--text-mute);
@@ -547,34 +1502,26 @@ function sourceShortLabel(source?: string | null): string {
 .rp-btn--secondary:hover { border-color: var(--brand); background: var(--brand-bg); color: var(--brand); }
 .rp :deep(.ds-error__retry) { min-height: 40px; padding: 0 14px; }
 
-.rp-aside :deep(.pr-section) { padding: 12px 14px 14px; }
-.rp-aside :deep(.pr-section__title) { font-size: 15px; }
+.rp-tabpanel :deep(.pr-section) { scroll-margin-top: calc(var(--header-h) + 120px); }
 
-@media (min-width: 1280px) and (max-width: 1399px) {
-  .rp-layout { grid-template-columns: 190px minmax(0, 1fr) 260px; gap: 12px; }
-}
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .rp-report { max-width: 1120px; }
-  .rp-layout {
-    grid-template-columns: 190px minmax(0, 1fr);
-    gap: 12px;
-  }
-  .rp-nav-col { grid-column: 1; grid-row: 1 / span 2; }
-  .rp-content { grid-column: 2; grid-row: 1; }
-  .rp-aside { grid-column: 2; grid-row: 2; }
+@media (max-width: 1279px) {
+  .rp-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 1023px) {
   .rp { padding: 10px 0 40px; }
   .rp .container { max-width: 1280px; }
   .rp-report { gap: 10px; max-width: none; }
-  .rp-layout { display: block; }
-  .rp-nav-col { display: contents; }
-  .rp-content { gap: 10px; margin-top: 10px; }
-  .rp-aside { margin-top: 10px; }
-  .rp-sources-card { scroll-margin-top: calc(var(--header-h) + 72px); }
+  .rp-summary-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .rp-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+  .rp-card { padding: 16px 14px 18px; }
+  .rp-card__title { font-size: 18px; }
+  .rp-metric__value { font-size: 16px; }
+  .rp-tabpanel :deep(.pr-section) { scroll-margin-top: calc(var(--header-h) + 78px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rp-back, .rp-btn { transition: none; }
+  .rp-back, .rp-btn, .rp-linkbtn { transition: none; }
   .rp-back:hover, .rp-btn:hover { transform: none; }
 }
 </style>

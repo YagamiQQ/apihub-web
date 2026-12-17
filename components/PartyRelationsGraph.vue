@@ -232,9 +232,9 @@ const summary = computed(() => {
   margin: 0;
   min-width: 0;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: 8px;
   background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
   overflow: hidden;
 }
 
@@ -243,8 +243,8 @@ const summary = computed(() => {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 8px 12px;
-  background: var(--bg-subtle);
+  padding: 12px 16px;
+  background: #f6f8fb;
   border-bottom: 1px solid var(--line);
 }
 
@@ -275,7 +275,7 @@ const summary = computed(() => {
 .prg__stage {
   position: relative;
   padding: 4px 8px 2px;
-  background: var(--bg-tint);
+  background: var(--bg-subtle);
 }
 
 .prg__svg {

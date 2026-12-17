@@ -107,6 +107,52 @@ const statusTone = computed<'ok' | 'bad' | 'neutral'>(() => {
 const riskSection = computed(() => getSection(props.report, 'risks'))
 const riskSectionState = computed<SectionState>(() => sectionState('risks', riskSection.value))
 
+const egrulData = computed<Record<string, any>>(() => getSection(props.report, 'egrul')?.data || {})
+
+const profileRows = computed<Array<{ label: string; value: string }>>(() => {
+  const rows: Array<{ label: string; value: string }> = []
+  const regDate = egrulData.value.registration_date || egrulData.value.dateReg || egrulData.value.date_reg
+  if (regDate) {
+    const date = new Date(regDate)
+    rows.push({
+      label: 'Дата регистрации',
+      value: Number.isNaN(date.getTime())
+        ? String(regDate)
+        : new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date),
+    })
+  }
+  const address = egrulData.value.address || props.report.identity?.address
+  if (address) rows.push({ label: 'Адрес', value: String(address) })
+  const okvedCode = egrulData.value.okved || props.report.identity?.okved
+  const okvedName = egrulData.value.okved_name || egrulData.value.okvedText || props.report.identity?.okved_name
+  if (okvedCode) {
+    rows.push({
+      label: 'Основной ОКВЭД',
+      value: okvedName ? `${okvedCode} — ${okvedName}` : String(okvedCode),
+    })
+  }
+  const capital = egrulData.value.capital ?? egrulData.value.charterCapital
+  if (capital !== null && capital !== undefined && capital !== '') {
+    rows.push({ label: 'Уставный капитал', value: formatRub(capital) })
+  }
+  const managerName = egrulData.value.manager?.name
+  if (managerName) {
+    rows.push({
+      label: 'Руководитель',
+      value: `${egrulData.value.manager.position || 'Руководитель'}: ${managerName}`,
+    })
+  }
+  return rows
+})
+
+const scoringLabel = computed(() => {
+  const score = props.report.scoring?.score
+  const grade = props.report.scoring?.grade
+  if (score === null || score === undefined) return grade ? `Оценка ${grade}` : ''
+  const scoreText = `${Math.round(Number(score))}/100`
+  return grade ? `Оценка ${grade} · ${scoreText}` : `Оценка ${scoreText}`
+})
+
 const mspLabel = computed(() => {
   const identity = props.report.identity
   if (!identity) return ''
@@ -396,11 +442,18 @@ function evidenceText(evidence: unknown): string {
             <dd>{{ report.identity.kpp }}</dd>
           </div>
         </dl>
+        <dl v-if="profileRows.length" class="pr-profile" aria-label="Реквизиты и основные сведения">
+          <div v-for="row in profileRows" :key="row.label" class="pr-profile__item">
+            <dt>{{ row.label }}</dt>
+            <dd>{{ row.value }}</dd>
+          </div>
+        </dl>
       </div>
 
       <div class="pr-hero__status">
         <div class="pr-hero__status-row">
           <StatusBadge :label="report.status.label || report.status.code" :tone="statusTone" />
+          <StatusBadge v-if="scoringLabel" :label="scoringLabel" tone="brand" />
           <RiskBadge :level="riskLevel" :label="riskLabel" :score="report.scoring?.score ?? null" />
         </div>
         <SourceBadge
@@ -610,6 +663,23 @@ function evidenceText(evidence: unknown): string {
 .pr-idents__item { display: inline-flex; align-items: baseline; gap: 5px; }
 .pr-idents__item dt { color: var(--text-mute); font-family: var(--font-sans); font-size: 11px; }
 .pr-idents__item dd { margin: 0; color: var(--text); font-family: var(--font-mono); font-size: 12.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.pr-profile {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  margin: 10px 0 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--surface);
+}
+.pr-profile__item { min-width: 0; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+.pr-profile__item:nth-child(odd) { border-right: 1px solid var(--line); }
+.pr-profile__item:last-child,
+.pr-profile__item:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+.pr-profile__item:nth-last-child(1):nth-child(odd) { border-bottom: 0; }
+.pr-profile__item dt { color: var(--text-mute); font-family: var(--font-mono); font-size: 10px; line-height: 1.4; }
+.pr-profile__item dd { margin: 2px 0 0; color: var(--text); font-size: 12.5px; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
 .pr-hero__status { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .pr-hero__status-row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
 
@@ -760,6 +830,10 @@ function evidenceText(evidence: unknown): string {
 }
 @media (max-width: 640px) {
   .pr-hero__masthead { padding: 14px 14px 10px; }
+  .pr-profile { grid-template-columns: minmax(0, 1fr); }
+  .pr-profile__item:nth-child(odd) { border-right: 0; }
+  .pr-profile__item { border-bottom: 1px solid var(--line) !important; }
+  .pr-profile__item:last-child { border-bottom: 0 !important; }
   .pr-hero__status { align-items: flex-start; }
   .pr-hero__status-row { justify-content: flex-start; }
   .pr-hero__meta { padding: 7px 14px; gap: 3px 14px; }

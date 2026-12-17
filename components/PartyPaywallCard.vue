@@ -78,7 +78,7 @@ withDefaults(defineProps<{
   background: var(--surface);
   border: 1px solid var(--brand-200);
   border-left: 4px solid var(--brand);
-  border-radius: var(--radius-lg);
+  border-radius: 8px;
   color: var(--text);
   transition: box-shadow var(--dur-base) ease, transform var(--dur-base) var(--ease-out);
 }
