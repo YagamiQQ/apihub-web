@@ -11,9 +11,65 @@ import {
 const props = defineProps<{ section: PartySection; report?: PartyCheck }>()
 
 const data = computed<Record<string, any>>(() => props.section.data || {})
-const items = computed<Array<Record<string, any>>>(() =>
-  Array.isArray(data.value.items) ? data.value.items : [],
-)
+
+function graphItemsFor(value: Record<string, any>): Array<Record<string, any>> {
+  if (Array.isArray(value.items)) return value.items
+  const rawNodes = Array.isArray(value.nodes) ? value.nodes : []
+  const rawEdges = Array.isArray(value.edges) ? value.edges : []
+  if (!rawEdges.length) return []
+  const byId = new Map<string, Record<string, any>>()
+  for (const node of rawNodes) {
+    if (node && typeof node === 'object' && node.id) byId.set(String(node.id), node)
+  }
+  const result: Array<Record<string, any>> = []
+  for (const edge of rawEdges) {
+    if (!edge || typeof edge !== 'object') continue
+    const from = byId.get(String(edge.from || ''))
+    const to = byId.get(String(edge.to || ''))
+    const fromCompany = from?.type === 'company' || String(edge.from || '').startsWith('company:')
+    const toCompany = to?.type === 'company' || String(edge.to || '').startsWith('company:')
+    const related = fromCompany ? to : (toCompany ? from : (to || from))
+    if (!related) continue
+    if (related.type === 'company' && String(edge.type || '').toUpperCase() !== 'SAME_ADDRESS') continue
+    const type = String(edge.type || '').toUpperCase()
+    const evidence = (edge.evidence && typeof edge.evidence === 'object') ? edge.evidence : {}
+    let kind = 'Связь'
+    let role = ''
+    if (type.includes('FOUNDER')) {
+      kind = 'Учредитель'
+      const pct = evidence.sharePercent ?? evidence.share_percent ?? evidence.share
+      const amount = evidence.shareAmount ?? evidence.share_amount
+      role = pct !== undefined && pct !== null && String(pct) !== '' ? `Доля ${pct}%` : (amount ? `Вклад ${amount}` : '')
+    } else if (type.includes('MANAGER')) {
+      kind = 'Руководитель'
+      role = String(evidence.role || '')
+    } else if (type.includes('ADDRESS')) {
+      kind = 'Адрес'
+      role = 'Юридический адрес'
+    } else if (type.includes('PREDECESSOR')) {
+      kind = 'Правопредшественник'
+    } else if (type.includes('SUCCESSOR')) {
+      kind = 'Правопреемник'
+    } else if (type.includes('BRANCH')) {
+      kind = 'Филиал'
+    }
+    const name = related.name || related.shortName || related.address || related.id || 'Нет данных'
+    const inn = related.innfl || related.inn || ''
+    const sharePercent = evidence.sharePercent ?? evidence.share_percent
+    result.push({
+      name,
+      inn,
+      kind,
+      role: role || String(evidence.roleType || ''),
+      share_percent: sharePercent !== undefined && sharePercent !== null && String(sharePercent) !== '' ? Number(sharePercent) : null,
+      date: edge.validFrom || evidence.date || '',
+      date_from: edge.validFrom || evidence.date || '',
+    })
+  }
+  return result
+}
+
+const items = computed<Array<Record<string, any>>>(() => graphItemsFor(data.value))
 const total = computed(() => typeof data.value.total === 'number' ? data.value.total : items.value.length)
 
 function kindOf(item: Record<string, any>): string {

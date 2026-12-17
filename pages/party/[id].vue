@@ -326,6 +326,8 @@ const activeTab = ref('summary')
 const relationsKeys = computed<string[]>(() => {
   const sections = report.value?.sections || {}
   if (sections.relations) return ['relations']
+  const links = (sections as any).links
+  if (links && !links.locked) return ['links']
   const keys = ['links', 'graph', 'affiliations', 'graph_risks'].filter(k => Boolean((sections as any)[k]))
   return keys.length ? keys : ['relations']
 })
@@ -535,8 +537,9 @@ const tabs = computed<PartyTabItem[]>(() => {
         const sections = report.value?.sections || {}
         const liveKeys = ['links', 'graph', 'affiliations', 'graph_risks'].filter(k => Boolean((sections as any)[k]))
         if (liveKeys.length && !sections.relations) {
-          const first = (sections as any)[liveKeys[0]]
-          const st = sectionState(liveKeys[0], first)
+          const firstKey = (sections as any).links && !(sections as any).links.locked ? 'links' : liveKeys[0]
+          const first = (sections as any)[firstKey]
+          const st = sectionState(firstKey, first)
           return { state: st, countLabel: st === 'pro' ? 'PRO' : undefined }
         }
         return tabFromSectionKeys(['relations'])
@@ -1281,43 +1284,7 @@ const riskList = computed(() => report.value?.risks || [])
           </div>
         </div>
 
-        <section
-          id="sources"
-          class="rp-card rp-sources-card"
-          tabindex="-1"
-          aria-labelledby="rp-sources-title"
-        >
-          <div class="rp-card__head">
-            <h2 id="rp-sources-title" class="rp-card__title">
-              <UIcon name="i-lucide-library" aria-hidden="true" />
-              <span>Источники и методология</span>
-            </h2>
-            <StatusBadge :label="stateBadgeLabel(sourcesState)" :tone="stateTone(sourcesState)" />
-          </div>
-          <p class="rp-small">
-            Проверено {{ formatDateTimeRu(report.checked_at) }} · источников: {{ report.sources.length }} ·
-            правил: {{ report.rules_version }}
-          </p>
-          <ul v-if="report.sources.length" class="rp-sources">
-            <li v-for="source in report.sources" :key="source.source" class="rp-source">
-              <span class="rp-source__name">
-                <a v-if="source.url" :href="source.url" target="_blank" rel="noopener noreferrer">
-                  {{ sourceLabel(source.source) }}
-                </a>
-                <template v-else>{{ sourceLabel(source.source) }}</template>
-              </span>
-              <SourceBadge
-                :source="sourceShortLabel(source.source)"
-                :updated-at="source.updated_at"
-                :as-of="source.as_of"
-                :available="source.available"
-                :reason="source.error || ''"
-              />
-            </li>
-          </ul>
-          <PartyNoDataNote v-else text="Нет данных" reason="Список источников не передан" />
-          <p class="rp-disclaimer">{{ report.disclaimer }}</p>
-        </section>
+
       </div>
     </div>
     <PartyStickyPaywall v-if="showStickyPaywall" @close="stickyDismissed = true" />
