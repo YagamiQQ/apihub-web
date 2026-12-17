@@ -605,6 +605,8 @@ function evidenceText(evidence: unknown): string {
 
 <style scoped>
 .pr-hero {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
   grid-template-areas:
@@ -614,11 +616,26 @@ function evidenceText(evidence: unknown): string {
     "facts verdict"
     "actions verdict";
   min-width: 0;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.64));
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid rgba(213, 221, 232, 0.88);
   border-radius: 8px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 10px 28px rgba(20, 40, 80, 0.07);
   overflow: hidden;
   scroll-margin-top: calc(var(--header-h) + 12px);
+}
+.pr-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(420px 180px at 86% 0%, rgba(255, 255, 255, 0.9), transparent 70%),
+    radial-gradient(380px 200px at 8% 100%, rgba(36, 95, 216, 0.07), transparent 74%);
 }
 .pr-hero:focus { outline: none; }
 @media (prefers-reduced-motion: no-preference) {
@@ -702,7 +719,7 @@ function evidenceText(evidence: unknown): string {
   flex-wrap: wrap;
   gap: 4px 24px;
   padding: 9px 24px;
-  background: var(--bg-subtle);
+  background: rgba(245, 248, 251, 0.72);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   color: var(--text-soft);
@@ -724,7 +741,7 @@ function evidenceText(evidence: unknown): string {
   border: 1px solid var(--line);
   border-left: 3px solid var(--brand);
   border-radius: 4px;
-  background: var(--bg-subtle);
+  background: rgba(245, 248, 251, 0.78);
 }
 .pr-verdict[data-risk="medium"] { border-left-color: var(--brass); }
 .pr-verdict[data-risk="high"], .pr-verdict[data-risk="critical"] { border-left-color: var(--coral); }
@@ -868,5 +885,9 @@ function evidenceText(evidence: unknown): string {
   .pr-hero { animation: none; }
   .pr-btn, .pr-fact { transition: none; }
   .pr-btn:active, .pr-btn:hover, .pr-fact:hover { transform: none; }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .pr-hero { background: var(--surface); }
+  .pr-hero__meta, .pr-verdict { background: var(--bg-subtle); }
 }
 </style>

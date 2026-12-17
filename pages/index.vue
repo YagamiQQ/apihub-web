@@ -57,6 +57,57 @@ const EXAMPLES: Array<{ label: string; hint: string; query: string }> = [
   { label: 'Поиск по названию: Агро', hint: 'подсказки и список результатов', query: 'Агро' },
 ]
 
+const FEATURES = [
+  {
+    label: 'Оценка рисков',
+    icon: 'i-lucide-shield-check',
+    to: '/party/7017097811?tab=reliability',
+    ink: '#08793A',
+    tint: '#E3F7EA',
+    border: '#A9E3C0',
+  },
+  {
+    label: 'Реквизиты ЕГРЮЛ',
+    icon: 'i-lucide-building-2',
+    to: '/party/7017097811?tab=requisites',
+    ink: '#245FD8',
+    tint: '#EAF1FF',
+    border: '#B9D0FF',
+  },
+  {
+    label: 'Финансы и налоги',
+    icon: 'i-lucide-chart-column',
+    to: '/party/7017097811?tab=finance',
+    ink: '#8A4B00',
+    tint: '#FFF3D9',
+    border: '#F0D08A',
+  },
+  {
+    label: 'Суды и ФССП',
+    icon: 'i-lucide-gavel',
+    to: '/party/7017097811?tab=arbitration',
+    ink: '#C62F2F',
+    tint: '#FDECEC',
+    border: '#F2B8B8',
+  },
+  {
+    label: 'Госзакупки и РНП',
+    icon: 'i-lucide-file-signature',
+    to: '/party/7017097811?tab=procurement',
+    ink: '#0B6770',
+    tint: '#E1F4F6',
+    border: '#A9DCE2',
+  },
+  {
+    label: 'Связи и граф',
+    icon: 'i-lucide-network',
+    to: '/party/7017097811?tab=relations',
+    ink: '#143B8F',
+    tint: '#E6EEFF',
+    border: '#B9D0FF',
+  },
+]
+
 const AGENCIES = [
   { id: 'fns', label: 'ФНС', short: 'Налоговая служба', href: 'https://www.nalog.gov.ru/', icon: 'i-lucide-landmark' },
   { id: 'egrul', label: 'ЕГРЮЛ · ЕГРИП', short: 'Реестр юрлиц и ИП', href: 'https://egrul.nalog.ru/', icon: 'i-lucide-file-search' },
@@ -919,13 +970,21 @@ onBeforeUnmount(() => {
           </button>
         </div>
 
-        <ul class="ls-features" aria-label="Что входит в проверку">
-          <li><span class="ls-features__ico" aria-hidden="true"><UIcon name="i-lucide-shield-check" /></span><span>Оценка рисков</span></li>
-          <li><span class="ls-features__ico" aria-hidden="true"><UIcon name="i-lucide-building-2" /></span><span>Реквизиты ЕГРЮЛ</span></li>
-          <li><span class="ls-features__ico" aria-hidden="true"><UIcon name="i-lucide-chart-column" /></span><span>Финансы и налоги</span></li>
-          <li><span class="ls-features__ico" aria-hidden="true"><UIcon name="i-lucide-gavel" /></span><span>Суды и ФССП</span></li>
-          <li><span class="ls-features__ico" aria-hidden="true"><UIcon name="i-lucide-file-signature" /></span><span>Госзакупки и РНП</span></li>
-          <li><span class="ls-features__ico" aria-hidden="true"><UIcon name="i-lucide-network" /></span><span>Связи и граф</span></li>
+        <ul class="ls-features" aria-label="Разделы проверки в примере отчёта">
+          <li v-for="feature in FEATURES" :key="feature.label">
+            <NuxtLink
+              :to="feature.to"
+              class="ls-feature"
+              :style="{
+                '--feature-ink': feature.ink,
+                '--feature-tint': feature.tint,
+                '--feature-border': feature.border,
+              }"
+            >
+              <span class="ls-feature__ico" aria-hidden="true"><UIcon :name="feature.icon" /></span>
+              <span class="ls-feature__label">{{ feature.label }}</span>
+            </NuxtLink>
+          </li>
         </ul>
       </div>
     </section>
@@ -1556,6 +1615,17 @@ onBeforeUnmount(() => {
   padding: 64px 0 56px;
   background: var(--surface);
 }
+.ls-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(52% 48% at 16% 24%, rgba(36, 95, 216, 0.11), transparent 70%),
+    radial-gradient(40% 42% at 84% 16%, rgba(14, 124, 134, 0.08), transparent 72%),
+    radial-gradient(36% 36% at 62% 82%, rgba(138, 75, 0, 0.055), transparent 75%);
+}
 .ls-hero__decor {
   position: absolute;
   z-index: 0;
@@ -1626,13 +1696,39 @@ onBeforeUnmount(() => {
   font-weight: 500;
 }
 .ls-row {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: stretch;
   gap: 0;
-  background: var(--surface);
-  border: 1px solid var(--brand);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.58));
+  -webkit-backdrop-filter: blur(20px) saturate(155%);
+  backdrop-filter: blur(20px) saturate(155%);
+  border: 1px solid rgba(36, 95, 216, 0.42);
   border-radius: 8px;
-  box-shadow: 0 1px 2px var(--overlay-soft);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.34),
+    0 12px 32px rgba(20, 40, 80, 0.10);
+  transition: border-color 280ms var(--ease-out), box-shadow 280ms var(--ease-out);
+}
+.ls-row::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(280px 120px at 14% 0%, rgba(255, 255, 255, 0.95), transparent 68%);
+  opacity: 0.7;
+  transform: translate3d(0, 0, 0);
+}
+.ls-row:focus-within {
+  border-color: var(--brand);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.4),
+    0 14px 36px rgba(20, 40, 80, 0.13);
 }
 .ls-field { position: relative; flex: 1; min-width: 0; }
 .ls-field__icon {
@@ -1645,7 +1741,9 @@ onBeforeUnmount(() => {
   color: var(--text-mute);
   transform: translateY(-50%);
   pointer-events: none;
+  transition: color 280ms var(--ease-out);
 }
+.ls-row:focus-within .ls-field__icon { color: var(--brand); }
 .ls-input {
   width: 100%;
   min-height: 56px;
@@ -1657,10 +1755,10 @@ onBeforeUnmount(() => {
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.4;
-  transition: background var(--dur-fast) ease;
+  transition: background 280ms ease;
 }
 .ls-input::placeholder { color: var(--text-mute); opacity: 1; }
-.ls-input:hover { background: var(--surface); }
+.ls-input:hover { background: rgba(255, 255, 255, 0.36); }
 .ls-input:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; border-radius: 7px; }
 .ls-input[aria-invalid='true'] { color: var(--bad); }
 
@@ -1713,9 +1811,11 @@ onBeforeUnmount(() => {
   overflow: hidden;
   border: 1px solid var(--line-strong);
   border-radius: 8px;
-  background: var(--surface);
+  background: rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
   color: var(--text);
-  box-shadow: 0 8px 24px var(--overlay-soft);
+  box-shadow: 0 12px 30px rgba(20, 40, 80, 0.14);
 }
 .ls-suggest__list { margin: 0; padding: 4px; list-style: none; }
 .ls-suggest__item {
@@ -1816,36 +1916,117 @@ onBeforeUnmount(() => {
 .ls-features {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 12px 18px;
+  gap: 10px;
   max-width: 960px;
-  margin: 40px 0 0;
-  padding: 20px 0 0;
-  border-top: 1px solid var(--line);
+  margin: 32px 0 0;
+  padding: 0;
   list-style: none;
 }
-.ls-features li {
+.ls-features > li { min-width: 0; }
+.ls-feature {
+  position: relative;
+  isolation: isolate;
   display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 8px;
+  width: 100%;
+  height: 100%;
+  min-height: 96px;
+  padding: 12px 9px;
+  overflow: hidden;
+  border: 1px solid rgba(213, 221, 232, 0.9);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.62);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  backdrop-filter: blur(14px) saturate(145%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 4px 14px rgba(20, 40, 80, 0.05);
   color: var(--text-soft);
-  font-size: 13.5px;
-  font-weight: 400;
-  line-height: 1.35;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    color 300ms var(--ease-out),
+    border-color 300ms var(--ease-out),
+    transform 300ms var(--ease-out),
+    box-shadow 300ms var(--ease-out);
 }
-.ls-features__ico {
+.ls-feature::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), var(--feature-tint));
+  opacity: 0;
+  transition: opacity 300ms var(--ease-out);
+}
+.ls-feature::after {
+  content: "";
+  position: absolute;
+  inset: -30% -20%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(120px circle at 30% 20%, rgba(255, 255, 255, 0.9), transparent 65%);
+  opacity: 0;
+  transform: translate3d(-10%, -8%, 0);
+  transition: opacity 320ms var(--ease-out), transform 420ms var(--ease-out);
+}
+.ls-feature__ico {
+  position: relative;
+  z-index: 1;
   display: inline-grid;
   place-items: center;
+  width: 40px;
+  height: 40px;
   flex: none;
-  width: 18px;
-  height: 18px;
-  color: var(--text-mute);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(245, 248, 251, 0.86);
+  color: var(--text-soft);
+  transition:
+    color 280ms var(--ease-out),
+    background-color 280ms var(--ease-out),
+    border-color 280ms var(--ease-out),
+    transform 300ms var(--ease-out);
 }
-.ls-features__ico :deep(svg), .ls-features__ico .iconify { width: 18px; height: 18px; stroke-width: 1.6; }
+.ls-feature__ico :deep(svg), .ls-feature__ico .iconify { width: 20px; height: 20px; stroke-width: 1.65; }
+.ls-feature__label { position: relative; z-index: 1; overflow-wrap: anywhere; }
+.ls-feature:hover,
+.ls-feature:focus-visible {
+  color: var(--feature-ink);
+  border-color: var(--feature-border);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 10px 24px rgba(20, 40, 80, 0.10);
+}
+.ls-feature:hover::before,
+.ls-feature:focus-visible::before { opacity: 1; }
+.ls-feature:hover::after,
+.ls-feature:focus-visible::after { opacity: 0.8; transform: translate3d(10%, 6%, 0); }
+.ls-feature:hover .ls-feature__ico,
+.ls-feature:focus-visible .ls-feature__ico {
+  color: var(--feature-ink);
+  border-color: var(--feature-border);
+  background: rgba(255, 255, 255, 0.92);
+  transform: translateY(-1px) scale(1.04);
+}
+.ls-feature:focus-visible { outline: 2px solid var(--feature-ink); outline-offset: 2px; }
+.ls-feature:active { transform: translateY(0); }
 
 /* ===== Результаты под hero и пример отчёта ===== */
 .ls-search-panel {
   padding: 56px 0 24px;
-  background: var(--bg-page);
+  background:
+    radial-gradient(42% 360px at 10% 40px, rgba(36, 95, 216, 0.065), transparent 72%),
+    radial-gradient(36% 320px at 90% 120px, rgba(14, 124, 134, 0.05), transparent 74%),
+    var(--bg-page);
 }
 .ls-layout {
   display: grid;
@@ -1960,17 +2141,46 @@ onBeforeUnmount(() => {
   margin: 0;
 }
 .ls-idle__card {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: 14px;
   min-width: 0;
   padding: 16px;
-  border: 1px solid var(--line);
+  overflow: hidden;
+  border: 1px solid rgba(213, 221, 232, 0.9);
   border-radius: 8px;
-  background: var(--surface);
-  transition: border-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
+  background: rgba(255, 255, 255, 0.68);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  backdrop-filter: blur(16px) saturate(145%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 6px 18px rgba(20, 40, 80, 0.055);
+  transition:
+    border-color 300ms var(--ease-out),
+    transform 300ms var(--ease-out),
+    box-shadow 300ms var(--ease-out);
 }
-.ls-idle__card:hover { border-color: var(--line-strong); }
+.ls-idle__card::after {
+  content: "";
+  position: absolute;
+  inset: -20% -30% auto -30%;
+  z-index: -1;
+  height: 70%;
+  pointer-events: none;
+  background: radial-gradient(220px circle at 30% 20%, rgba(255, 255, 255, 0.92), transparent 68%);
+  opacity: 0;
+  transform: translate3d(-10%, 0, 0);
+  transition: opacity 360ms var(--ease-out), transform 480ms var(--ease-out);
+}
+.ls-idle__card:hover {
+  border-color: var(--brand-200);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 12px 28px rgba(20, 40, 80, 0.10);
+}
+.ls-idle__card:hover::after { opacity: 0.7; transform: translate3d(12%, 0, 0); }
 .ls-idle__card-head { min-width: 0; }
 .ls-idle__num {
   display: inline-block;
@@ -2626,7 +2836,14 @@ onBeforeUnmount(() => {
 .ls-newscard:hover .ls-newscard__go .iconify, .ls-newscard:hover .ls-newscard__go :deep(svg) { transform: translateX(3px); }
 
 /* ===== Официальная информация ===== */
-.ls-official { padding: 72px 0 80px; background: var(--bg-page); color: var(--text); }
+.ls-official {
+  padding: 72px 0 80px;
+  background:
+    radial-gradient(38% 320px at 86% 60px, rgba(36, 95, 216, 0.055), transparent 72%),
+    radial-gradient(34% 300px at 12% 220px, rgba(14, 124, 134, 0.045), transparent 74%),
+    var(--bg-page);
+  color: var(--text);
+}
 .ls-official__head {
   display: flex;
   flex-wrap: wrap;
@@ -2655,13 +2872,30 @@ onBeforeUnmount(() => {
   height: 100%;
   min-height: 72px;
   padding: 12px 12px 12px 14px;
-  border: 1px solid var(--line);
+  border: 1px solid rgba(213, 221, 232, 0.9);
   border-radius: 8px;
-  background: var(--surface);
+  background: rgba(255, 255, 255, 0.68);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 3px 10px rgba(20, 40, 80, 0.04);
   color: var(--text);
-  transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease;
+  transition:
+    border-color 280ms var(--ease-out),
+    background-color 280ms var(--ease-out),
+    transform 280ms var(--ease-out),
+    box-shadow 280ms var(--ease-out);
 }
-.ls-official__agency:hover { border-color: var(--brand-200); background: var(--brand-bg); }
+.ls-official__agency:hover,
+.ls-official__agency:focus-visible {
+  border-color: var(--brand-200);
+  background: rgba(234, 241, 255, 0.78);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 8px 20px rgba(20, 40, 80, 0.09);
+}
 .ls-official__agency-ico {
   display: inline-grid;
   place-items: center;
@@ -2670,11 +2904,19 @@ onBeforeUnmount(() => {
   flex: none;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: var(--bg-subtle);
+  background: rgba(245, 248, 251, 0.9);
   color: var(--brand);
-  transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease;
+  transition:
+    border-color 280ms var(--ease-out),
+    background-color 280ms var(--ease-out),
+    transform 280ms var(--ease-out);
 }
-.ls-official__agency:hover .ls-official__agency-ico { border-color: var(--brand-200); background: var(--surface); }
+.ls-official__agency:hover .ls-official__agency-ico,
+.ls-official__agency:focus-visible .ls-official__agency-ico {
+  border-color: var(--brand-200);
+  background: var(--surface);
+  transform: scale(1.04);
+}
 .ls-official__agency-ico :deep(svg) { width: 20px; height: 20px; stroke-width: 1.6; }
 .ls-official__agency-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ls-official__agency-name { color: var(--text); font-size: 13.5px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; transition: color var(--dur-fast) ease; }
@@ -2785,7 +3027,12 @@ onBeforeUnmount(() => {
 @keyframes ls-frame-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes ls-decor-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes ls-decor-drift { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+@keyframes ls-row-liquid {
+  from { opacity: 0.55; transform: translate3d(-2%, 0, 0); }
+  to { opacity: 0.82; transform: translate3d(8%, 0, 0); }
+}
 @media (prefers-reduced-motion: no-preference) {
+  .ls-row::after { animation: ls-row-liquid 14s ease-in-out infinite alternate; }
   .ls-hero__decor--left { animation: ls-decor-in 0.7s 0.05s var(--ease-out) both, ls-decor-drift 9s ease-in-out infinite alternate; }
   .ls-hero__decor--right { animation: ls-decor-in 0.7s 0.15s var(--ease-out) both, ls-decor-drift 11s 0.6s ease-in-out infinite alternate-reverse; }
   .ls-eyebrow { animation: ls-rise 0.5s var(--ease-out) both; }
@@ -2809,14 +3056,33 @@ onBeforeUnmount(() => {
   .ls-text-link .iconify, .ls-idle__cta, .ls-idle__cta .iconify,
   .ls-newscard__media img, .ls-newscard__go .iconify, .ls-newscard__title,
   .ls-official__agency-ico, .ls-official__agency-name, .ls-official__agency-ext,
-  .ls-features__ico, .ls-card__go .iconify,
-  .ls-appframe__open .iconify, .ls-idle__card, .ls-mock-chart__bar, .ls-mock-risk__arc { animation: none; transition: none; }
+  .ls-features__ico, .ls-feature, .ls-feature::before, .ls-feature::after,
+  .ls-feature__ico, .ls-row, .ls-row::after, .ls-input, .ls-field__icon,
+  .ls-official__agency, .ls-card__go .iconify,
+  .ls-appframe__open .iconify, .ls-idle__card, .ls-idle__card::after,
+  .ls-mock-chart__bar, .ls-mock-risk__arc { animation: none; transition: none; }
   .ls-btn:active, .ls-btn:hover, .ls-card:hover, .ls-example:hover,
   .ls-idle__cta:hover, .ls-newscard:hover .ls-newscard__media img,
   .ls-official:hover .ls-official__agency-ext, .ls-official__agency:hover .ls-official__agency-ext,
   .ls-newscard:hover .ls-newscard__go .iconify, .ls-card:hover .ls-card__go .iconify,
-  .ls-appframe__open:hover .iconify, .ls-idle__cta:hover .iconify, .ls-idle__card:hover { transform: none; box-shadow: none; }
+  .ls-appframe__open:hover .iconify, .ls-idle__cta:hover .iconify, .ls-idle__card:hover,
+  .ls-feature:hover, .ls-feature:focus-visible, .ls-feature:active,
+  .ls-official__agency:hover, .ls-official__agency:focus-visible { transform: none; box-shadow: none; }
+  .ls-feature:hover .ls-feature__ico, .ls-feature:focus-visible .ls-feature__ico,
+  .ls-official__agency:hover .ls-official__agency-ico,
+  .ls-official__agency:focus-visible .ls-official__agency-ico { transform: none; }
+  .ls-feature:hover::after, .ls-feature:focus-visible::after,
+  .ls-idle__card:hover::after { transform: none; }
   .ls-text-link:hover .iconify, .ls-text-link:hover :deep(svg) { transform: none; }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .ls-row { background: var(--surface); }
+  .ls-suggest { background: var(--surface); }
+  .ls-feature { background: var(--surface); }
+  .ls-idle__card { background: var(--surface); }
+  .ls-official__agency { background: var(--surface); }
+  .ls-official__agency:hover, .ls-official__agency:focus-visible { background: var(--brand-bg); }
 }
 
 @media (max-width: 1420px) {
@@ -2854,13 +3120,24 @@ onBeforeUnmount(() => {
   .ls-title { font-size: clamp(28px, 8.2vw, 36px); margin-bottom: 14px; }
   .ls-lead { font-size: 15px; }
   .ls-hero__intro { margin-bottom: 20px; }
-  .ls-row { flex-direction: column; gap: 8px; border: 0; background: transparent; box-shadow: none; }
-  .ls-input { min-height: 52px; border: 1px solid var(--brand); border-radius: 8px; background: var(--surface); padding-left: 44px; font-size: 15px; }
-  .ls-input:focus-visible { outline-offset: 2px; }
+  .ls-row { flex-direction: column; gap: 8px; border: 0; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .ls-row::after { display: none; }
+  .ls-input {
+    min-height: 52px;
+    border: 1px solid rgba(36, 95, 216, 0.45);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: blur(16px) saturate(145%);
+    backdrop-filter: blur(16px) saturate(145%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 22px rgba(20, 40, 80, 0.08);
+    padding-left: 44px;
+    font-size: 15px;
+  }
+  .ls-input:focus-visible { outline-offset: 2px; border-color: var(--brand); }
   .ls-submit { width: 100%; min-height: 50px; border-radius: 8px; border-left: 1px solid var(--brand); }
   .ls-example { min-height: 40px; }
-  .ls-features { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 12px; margin-top: 28px; padding-top: 18px; }
-  .ls-features li { font-size: 13px; }
+  .ls-features { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 28px; }
+  .ls-feature { min-height: 88px; padding: 10px 8px; font-size: 12.5px; }
   .ls-search-panel { padding: 36px 0 20px; }
   .ls-card { padding: 14px; }
   .ls-idle__head { margin-bottom: 20px; }
@@ -2893,5 +3170,9 @@ onBeforeUnmount(() => {
   .ls-close { padding: 44px 0; }
   .ls-close__actions { width: 100%; }
   .ls-close__btn { width: 100%; }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .ls-input { background: var(--surface); }
 }
 </style>
