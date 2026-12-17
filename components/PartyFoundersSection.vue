@@ -49,7 +49,7 @@ const egrul = computed<Record<string, any>>(() => section.value?.data || {})
 const relations = computed<Record<string, any>>(() => getSection(props.report, 'relations')?.data || {})
 
 /** Открытый граф `links` (free, ЕГРЮЛ): руководитель/учредители доступны без PRO. */
-const linksData = computed<Record<string, any>>(() => getSection(props.report, 'links')?.data || {})
+const linksData = computed<Record<string, any>>(() => getSection(props.report, 'links')?.data || getSection(props.report, 'graph')?.data || {})
 
 const linkPeople = computed(() => {
   const nodes = Array.isArray(linksData.value.nodes) ? linksData.value.nodes : []

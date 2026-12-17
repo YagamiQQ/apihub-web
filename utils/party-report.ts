@@ -90,6 +90,18 @@ export interface PartyCheck {
   } | null
   risks: PartyRisk[]
   sources: PartySourceRef[]
+  /** Серверная проекция финансов: последний год в finance.*, все годы в years[]. */
+  finance?: {
+    available?: boolean
+    source?: string
+    updated_at?: string | null
+    updatedAt?: string | null
+    as_of?: string | null
+    asOf?: string | null
+    currency?: string | null
+    years?: Array<Record<string, any>>
+  } | null
+  finance_history?: PartySection | null
   sections?: Record<string, PartySection> | null
   completeness?: Record<string, unknown> | null
   disclaimer: string
@@ -313,9 +325,67 @@ const STATUS_FALLBACK_LABELS: Record<string, string> = {
   UNKNOWN: 'Статус не указан',
 }
 
-export function parseFinanceLine(raw: unknown): number | null {
-  if (raw === null || raw === undefined) return null
-  if (typeof raw === 'number') return Number.isFinite(raw) ? raw : null
+function financeNumber(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') return null
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null
+  const normalized = String(value).replace(/[\s\u00a0]/g, '').replace(',', '.')
+  const parsed = Number(normalized)
+  return Number.isFinite(parsed) ? parsed : null
+}
+
+interface FinanceDefaults {
+  currency?: string | null
+  source?: string | null
+  updated_at?: string | null
+}
+
+interface FinanceMeta extends FinanceDefaults {
+  as_of?: string | null
+  reporting_note?: unknown
+  available?: boolean
+}
+
+/** Серверная проекция года: revenue/income, expenses/expense, profit/net_profit/netProfit. */
+function normalizeFinanceYear(item: any, defaults: FinanceDefaults): Record<string, any> | null {
+  if (!item || typeof item !== 'object') return null
+  const year = Number(item.year)
+  if (!Number.isFinite(year)) return null
+  const revenue = financeNumber(item.revenue ?? item.income)
+  const expenses = financeNumber(item.expenses ?? item.expense)
+  const profit = financeNumber(item.profit ?? item.net_profit ?? item.netProfit)
+  const profitTax = financeNumber(item.profit_tax ?? item.profitTax)
+  const debt = financeNumber(item.debt ?? item.debts ?? item.loans)
+  return {
+    year,
+    revenue,
+    expenses,
+    profit,
+    ...(profitTax !== null ? { profit_tax: profitTax } : {}),
+    ...(debt !== null ? { debt } : {}),
+    currency: item.currency || defaults.currency || 'RUB',
+    source: item.source || defaults.source || 'bfo',
+    as_of: item.as_of || item.asOf || `${year}-12-31`,
+    updated_at: item.updated_at || item.updatedAt || defaults.updated_at || null,
+    available: item.available !== false,
+  }
+}
+
+function normalizeFinanceYears(rawYears: unknown, defaults: FinanceDefaults): Array<Record<string, any>> {
+  if (!Array.isArray(rawYears)) return []
+  return rawYears
+    .map(item => normalizeFinanceYear(item, defaults))
+    .filter((item): item is Record<string, any> => Boolean(item))
+    .sort((a, b) => b.year - a.year)
+}
+
+/**
+ * Минимальный legacy-fallback для старого ответа, где finance_history.years[]
+ * содержит только rawLines (в тыс. руб.), а серверной проекции ещё нет.
+ * В основном пути не используется.
+ */
+function legacyFinanceLineRub(raw: unknown): number | null {
+  if (raw === null || raw === undefined || raw === '') return null
+  if (typeof raw === 'number') return Number.isFinite(raw) ? Math.round(raw * 1000) : null
   let text = String(raw).trim()
   if (!text) return null
   let negative = false
@@ -323,64 +393,88 @@ export function parseFinanceLine(raw: unknown): number | null {
     negative = true
     text = text.slice(1, -1).trim()
   }
-  text = text.replace(/[\s\u00a0]/g, '')
-  if (text.includes(',') && text.includes('.')) text = text.replace(/,/g, '')
-  else if (text.includes(',')) text = text.replace(',', '.')
-  const value = Number(text)
+  const value = Number(text.replace(/[\s\u00a0]/g, '').replace(',', '.'))
   if (!Number.isFinite(value)) return null
-  return negative ? -value : value
+  return Math.round((negative ? -value : value) * 1000)
 }
 
-/** Строки БФО из API ФНС приходят в тыс. руб. — приводим к рублям. */
-function financeLineRub(raw: unknown): number | null {
-  const value = parseFinanceLine(raw)
-  return value === null ? null : Math.round(value * 1000)
-}
-
-function projectFinanceHistory(section: PartySection | null | undefined): PartySection | null {
-  if (!section || typeof section !== 'object' || section.locked || section.available === false) return null
-  const data = section.data && typeof section.data === 'object'
-    ? section.data as Record<string, any>
-    : null
-  if (!data || data.available === false || !Array.isArray(data.years) || !data.years.length) return null
-  const years = data.years
-    .filter((item: any) => item && Number.isFinite(Number(item.year)))
-    .map((item: any) => {
-      const lines = item.rawLines && typeof item.rawLines === 'object'
-        ? item.rawLines
-        : (item.lines && typeof item.lines === 'object' ? item.lines : {})
+function legacyFinanceYearsFromRawLines(years: any[], defaults: FinanceDefaults): Array<Record<string, any>> {
+  return years
+    .filter(item => item && Number.isFinite(Number(item.year)))
+    .map(item => {
       const year = Number(item.year)
+      const lines = item.rawLines && typeof item.rawLines === 'object' ? item.rawLines : {}
       return {
         year,
-        revenue: financeLineRub(lines['2110']),
-        expenses: financeLineRub(lines['2120']),
-        profit: financeLineRub(lines['2400']),
-        profit_tax: financeLineRub(lines['2410']),
-        currency: item.currency || data.currency || 'RUB',
-        source: item.source || data.source || section.source || 'apifns',
+        revenue: legacyFinanceLineRub(lines['2110']),
+        expenses: legacyFinanceLineRub(lines['2120']),
+        profit: legacyFinanceLineRub(lines['2400']),
+        profit_tax: legacyFinanceLineRub(lines['2410']),
+        currency: item.currency || defaults.currency || 'RUB',
+        source: item.source || defaults.source || 'apifns',
         as_of: item.as_of || item.asOf || `${year}-12-31`,
-        updated_at: item.updated_at || item.updatedAt || data.updated_at || data.updatedAt || section.updated_at || null,
+        updated_at: item.updated_at || item.updatedAt || defaults.updated_at || null,
         available: item.available !== false,
       }
     })
-    .sort((a: any, b: any) => b.year - a.year)
-  if (!years.length) return null
-  const latestYear = Math.max(...years.map((y: any) => y.year))
-  const source = data.source || section.source || 'apifns'
-  const updatedAt = data.updated_at || data.updatedAt || section.updated_at || section.updatedAt || null
+    .sort((a, b) => b.year - a.year)
+}
+
+function buildFinanceSection(years: Array<Record<string, any>>, meta: FinanceMeta): PartySection {
+  const latestYear = years.length ? Math.max(...years.map(y => Number(y.year))) : null
+  const source = meta.source || 'bfo'
+  const updatedAt = meta.updated_at || null
   return {
-    available: true,
+    available: meta.available !== false,
     locked: false,
     source,
     updated_at: updatedAt,
-    as_of: data.as_of || data.asOf || `${latestYear}-12-31`,
+    as_of: meta.as_of || (latestYear !== null ? `${latestYear}-12-31` : null),
     data: {
-      currency: data.currency || years[0].currency || 'RUB',
+      currency: meta.currency || years[0]?.currency || 'RUB',
       years,
       latest_year: latestYear,
       count: years.length,
       source,
       updated_at: updatedAt,
+      reporting_note: meta.reporting_note ?? null,
+    },
+  }
+}
+
+function financeFromHistorySection(section: PartySection | null | undefined): { years: Array<Record<string, any>>; meta: FinanceMeta } | null {
+  if (!section || typeof section !== 'object' || section.locked || section.available === false) return null
+  const data = section.data && typeof section.data === 'object'
+    ? section.data as Record<string, any>
+    : null
+  if (!data || data.available === false || !Array.isArray(data.years) || !data.years.length) return null
+  const defaults: FinanceDefaults = {
+    currency: data.currency || null,
+    source: data.source || section.source || 'apifns',
+    updated_at: data.updated_at || data.updatedAt || section.updated_at || null,
+  }
+  const hasProjectedValues = data.years.some((item: any) =>
+    item && typeof item === 'object' && (
+      item.revenue !== undefined && item.revenue !== null
+      || item.income !== undefined && item.income !== null
+      || item.expenses !== undefined && item.expenses !== null
+      || item.expense !== undefined && item.expense !== null
+      || item.profit !== undefined && item.profit !== null
+      || item.net_profit !== undefined && item.net_profit !== null
+      || item.netProfit !== undefined && item.netProfit !== null
+    ),
+  )
+  const years = hasProjectedValues
+    ? normalizeFinanceYears(data.years, defaults)
+    : legacyFinanceYearsFromRawLines(data.years, defaults)
+  if (!years.length) return null
+  return {
+    years,
+    meta: {
+      source: defaults.source,
+      updated_at: defaults.updated_at,
+      as_of: data.as_of || data.asOf || section.as_of || null,
+      currency: data.currency || null,
       reporting_note: data.reporting_note ?? data.reportingNote ?? null,
     },
   }
@@ -429,50 +523,71 @@ export function normalizePartyReport(report: PartyCheck): PartyCheck {
     }
   }
 
-  const rawFinanceHistory =
-    (sections.finance_history as PartySection | undefined)
-    || (raw.finance_history as PartySection | undefined)
-  const projectedFinance = projectFinanceHistory(rawFinanceHistory)
   const existingFinance = sections.finance as PartySection | undefined
-  const existingFinanceYears = Array.isArray(existingFinance?.data?.years)
-    ? existingFinance.data.years.length
-    : 0
-  const projectedFinanceYears = Array.isArray(projectedFinance?.data?.years)
-    ? projectedFinance.data.years.length
-    : 0
-  if (projectedFinance && (
-    !existingFinance
-    || (!existingFinance.locked && projectedFinanceYears > existingFinanceYears)
-  )) {
-    sections.finance = projectedFinance
-  } else if (!sections.finance && raw.finance) {
-    const f = raw.finance || {}
-    const years = (Array.isArray(f.years) ? f.years : []).map((y: any) => ({
-      year: y?.year,
-      revenue: y?.revenue ?? y?.income ?? null,
-      expenses: y?.expenses ?? y?.expense ?? null,
-      profit: y?.profit ?? y?.net_profit ?? null,
-      debt: y?.debt ?? y?.debts ?? y?.loans ?? null,
-      currency: y?.currency || f.currency || 'RUB',
-      source: y?.source || f.source || 'bfo',
-      as_of: y?.as_of || y?.asOf || null,
-      updated_at: y?.updated_at || y?.updatedAt || null,
-    }))
-    const latestYear = years.length
-      ? Math.max(...years.map((y: any) => Number(y.year)).filter((n: number) => Number.isFinite(n)))
+  if (existingFinance) {
+    // sections.finance имеет приоритет; приводим серверные алиасы полей лет.
+    const data = existingFinance.data
+    if (data && typeof data === 'object' && Array.isArray((data as any).years)) {
+      const dataObj = data as Record<string, any>
+      const years = normalizeFinanceYears(dataObj.years, {
+        currency: dataObj.currency || null,
+        source: dataObj.source || existingFinance.source || 'bfo',
+        updated_at: dataObj.updated_at || dataObj.updatedAt || existingFinance.updated_at || null,
+      })
+      const latestYear = years.length
+        ? Math.max(...years.map(y => Number(y.year)))
+        : (dataObj.latest_year ?? null)
+      sections.finance = {
+        ...existingFinance,
+        data: {
+          ...dataObj,
+          years,
+          latest_year: dataObj.latest_year ?? latestYear,
+          count: typeof dataObj.count === 'number' ? dataObj.count : years.length,
+        },
+      }
+    }
+  } else {
+    const historySection =
+      (sections.finance_history as PartySection | undefined)
+      || (raw.finance_history as PartySection | undefined)
+    const fromHistory = financeFromHistorySection(historySection)
+
+    const topFinance = raw.finance && typeof raw.finance === 'object' ? raw.finance as Record<string, any> : null
+    const topMeta: FinanceMeta | null = topFinance
+      ? {
+          source: topFinance.source || 'bfo',
+          updated_at: topFinance.updated_at || topFinance.updatedAt || null,
+          as_of: topFinance.as_of || topFinance.asOf || null,
+          currency: topFinance.currency || null,
+          reporting_note: topFinance.reporting_note ?? topFinance.reportingNote ?? null,
+          available: topFinance.available !== false,
+        }
       : null
-    sections.finance = {
-      available: f.available !== false,
-      locked: false,
-      source: f.source || 'bfo',
-      updated_at: f.updatedAt || f.updated_at || null,
-      as_of: f.asOf || f.as_of || years.find((y: any) => y.year === latestYear)?.as_of || null,
-      data: {
-        currency: years[0]?.currency || f.currency || 'RUB',
-        years,
-        latest_year: latestYear,
-        reporting_note: f.reporting_note ?? f.reportingNote ?? null,
-      },
+    const topYears = topFinance
+      ? normalizeFinanceYears(topFinance.years, {
+          currency: topFinance.currency || null,
+          source: topFinance.source || 'bfo',
+          updated_at: topFinance.updated_at || topFinance.updatedAt || null,
+        })
+      : []
+    const topCandidate = topFinance && topMeta
+      ? { years: topYears, meta: topMeta }
+      : null
+
+    let chosen: { years: Array<Record<string, any>>; meta: FinanceMeta } | null = null
+    if (fromHistory && (!topCandidate || fromHistory.years.length > topCandidate.years.length)) {
+      chosen = fromHistory
+    } else if (topCandidate) {
+      chosen = topCandidate
+    } else if (fromHistory) {
+      chosen = fromHistory
+    }
+    if (chosen) {
+      sections.finance = buildFinanceSection(chosen.years, {
+        ...chosen.meta,
+        available: chosen.meta.available !== false,
+      })
     }
   }
 

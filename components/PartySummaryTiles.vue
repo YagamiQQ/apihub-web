@@ -156,7 +156,7 @@ const egrulPub = computed<Record<string, string>>(() => {
 const egrulMasks = computed(() => maskedOf('egrul', egrulSec.value))
 
 const linksData = computed<Record<string, any>>(() => {
-  const s = sec('links')
+  const s = sec('links') || sec('graph')
   return s && !s.locked && s.available !== false && s.data && typeof s.data === 'object' ? s.data : {}
 })
 
@@ -427,9 +427,9 @@ const financeYears = computed(() => {
   return raw
     .map((y: any) => ({
       year: Number(y?.year),
-      revenue: finite(y?.revenue),
-      profit: finite(y?.profit),
-      expenses: finite(y?.expenses),
+      revenue: finite(y?.revenue ?? y?.income),
+      profit: finite(y?.profit ?? y?.net_profit ?? y?.netProfit),
+      expenses: finite(y?.expenses ?? y?.expense),
     }))
     .filter(y => Number.isFinite(y.year))
     .sort((a, b) => b.year - a.year)
@@ -621,7 +621,7 @@ const generalCourtsVisible = computed(() => {
 
 /* ===== Связи ===== */
 
-const relationCandidateKeys = ['relations', 'links', 'graph', 'affiliations', 'graph_risks']
+const relationCandidateKeys = ['relations', 'links', 'graph']
 const relationSection = computed<{ key: string; section: PartySection } | null>(() => {
   for (const key of relationCandidateKeys) {
     const s = sec(key)
@@ -840,11 +840,12 @@ const coopRows = computed<CoopRow[]>(() => [
 /* ===== События (aside) ===== */
 
 const eventsSec = computed(() => sec('events'))
-const historySec = computed(() => sec('history'))
 const eventsOverallState = computed<SectionState>(() => {
   const states: SectionState[] = []
   if (eventsSec.value) states.push(stateOf('events', eventsSec.value))
-  if (historySec.value) states.push(stateOf('history', historySec.value))
+  if (egrulState.value === 'has-data' && Array.isArray(egrulData.value.history) && egrulData.value.history.length) {
+    states.push('has-data')
+  }
   if (states.includes('has-data')) return 'has-data'
   if (states.includes('pro')) return 'pro'
   if (states.includes('unavailable')) return 'unavailable'
@@ -862,11 +863,6 @@ const historyEvents = computed<Array<{ date: string; title: string; description:
   }
   const es = eventsSec.value
   if (es && !es.locked && es.data && Array.isArray(es.data.items)) es.data.items.forEach(push)
-  const hs = historySec.value
-  if (hs && !hs.locked && hs.data) {
-    const list = Array.isArray(hs.data.events) ? hs.data.events : (Array.isArray(hs.data.items) ? hs.data.items : [])
-    list.forEach(push)
-  }
   if (egrulState.value === 'has-data' && Array.isArray(egrulData.value.history)) egrulData.value.history.forEach(push)
   const seen = new Set<string>()
   const unique = out.filter((item) => {
@@ -880,11 +876,10 @@ const historyEvents = computed<Array<{ date: string; title: string; description:
 const eventsLatest = computed(() => historyEvents.value.slice(0, 4))
 const eventsMasks = computed(() => {
   if (eventsSec.value?.locked) return pickMasks('events', ['event_date', 'event_type', 'description'], 3, eventsSec.value)
-  if (historySec.value?.locked) return pickMasks('history', ['date', 'type', 'description'], 3, historySec.value)
   return []
 })
 const eventsCounts = computed(() => {
-  const historyCount = historyEvents.value.length || (historySec.value && !historySec.value.locked ? finite(historySec.value.data?.count) : null)
+  const historyCount = historyEvents.value.length || null
   const eventsItems = eventsSec.value && !eventsSec.value.locked && Array.isArray(eventsSec.value.data?.items)
     ? eventsSec.value.data.items.length
     : null
@@ -1650,7 +1645,7 @@ const briefText = computed(() => {
             <div v-if="eventsMasks.length" class="pr-mask-grid">
               <div v-for="field in eventsMasks" :key="field.key" class="pr-mask-grid__item">
                 <span class="pr-mask-grid__label">{{ field.label }}</span>
-                <button type="button" class="pr-mask" @click="openMask(field, 'История', eventsSec?.preview || historySec?.preview)">{{ field.value }}</button>
+                <button type="button" class="pr-mask" @click="openMask(field, 'История', eventsSec?.preview)">{{ field.value }}</button>
               </div>
             </div>
             <p v-else class="pr-compact">Доступно в тарифе PRO</p>
