@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import {
   type PartySection,
   formatDateRu,
@@ -14,8 +14,38 @@ const props = defineProps<{
 
 const data = computed<Record<string, any>>(() => props.section.data || {})
 
+/** Доступные отчётные годы (если backend отдаёт историю: years / by_year). */
+const years = computed<Array<Record<string, any>>>(() => {
+  const list = Array.isArray(data.value.years)
+    ? data.value.years
+    : (Array.isArray(data.value.by_year) ? data.value.by_year : [])
+  return list
+    .filter((y: any) => y && y.year !== null && y.year !== undefined && y.year !== '')
+    .map((y: any) => ({ ...y, year: Number(y.year) }))
+    .filter((y: any) => Number.isFinite(y.year))
+    .sort((a: any, b: any) => b.year - a.year)
+})
+
+const selectedYear = ref<number | null>(null)
+watch(() => props.section, () => {
+  selectedYear.value = null
+})
+
+const current = computed<Record<string, any>>(() => {
+  if (!years.value.length) return data.value
+  const picked = years.value.find(y => y.year === selectedYear.value)
+    || years.value.find(y => y.year === Number(data.value.year))
+    || years.value[0]
+  return {
+    ...data.value,
+    ...picked,
+    by_type: picked.by_type ?? picked.byType ?? data.value.by_type,
+    tax_modes: picked.tax_modes ?? picked.taxModes ?? data.value.tax_modes,
+  }
+})
+
 const byType = computed<Array<Record<string, any>>>(() =>
-  Array.isArray(data.value.by_type) ? data.value.by_type : [],
+  Array.isArray(current.value.by_type) ? current.value.by_type : [],
 )
 
 const debtItems = computed<Array<Record<string, any>>>(() =>
@@ -23,7 +53,7 @@ const debtItems = computed<Array<Record<string, any>>>(() =>
 )
 
 const taxModes = computed<string[]>(() =>
-  Array.isArray(data.value.tax_modes) ? data.value.tax_modes.map((m: any) => String(m)) : [],
+  Array.isArray(current.value.tax_modes) ? current.value.tax_modes.map((m: any) => String(m)) : [],
 )
 
 const headcount = computed(() => {
@@ -32,18 +62,41 @@ const headcount = computed(() => {
   const n = Number(count)
   return Number.isFinite(n) ? n : null
 })
+
+const availableYears = computed<number[]>(() => {
+  const explicit = Array.isArray(data.value.available_years)
+    ? data.value.available_years.map((y: any) => Number(y)).filter((y: number) => Number.isFinite(y))
+    : []
+  const fromRows = years.value.map(y => y.year)
+  const merged = Array.from(new Set([...explicit, ...fromRows]))
+  if (current.value.year && !merged.includes(Number(current.value.year))) merged.push(Number(current.value.year))
+  return merged.sort((a, b) => b - a)
+})
 </script>
 
 <template>
   <div v-if="props.kind === 'taxes'" class="ptx">
+    <div v-if="years.length > 1 || availableYears.length > 1" class="ptx__years">
+      <label class="ptx__year-label" for="tax-year-select">Отчётный год</label>
+      <select
+        id="tax-year-select"
+        class="ptx__year-select"
+        :value="current.year ?? availableYears[0]"
+        @change="selectedYear = Number(($event.target as HTMLSelectElement).value)"
+      >
+        <option v-for="year in availableYears" :key="year" :value="year">{{ year }}</option>
+      </select>
+      <span class="ptx__years-hint">показаны только доступные отчётные годы</span>
+    </div>
+
     <dl class="b4-summary-grid">
-      <div v-if="data.year" class="b4-summary-card">
+      <div v-if="current.year" class="b4-summary-card">
         <dt>Отчётный год</dt>
-        <dd>{{ data.year }}</dd>
+        <dd>{{ current.year }}</dd>
       </div>
       <div class="b4-summary-card">
-        <dt>Начислено налогов</dt>
-        <dd><AmountValue :value="data.total ?? null" currency="RUB" empty-label="Нет данных" /></dd>
+        <dt>Начислено налогов и взносов</dt>
+        <dd><AmountValue :value="current.total ?? null" currency="RUB" empty-label="Нет данных" /></dd>
       </div>
       <div v-if="taxModes.length" class="b4-summary-card">
         <dt>Налоговые режимы</dt>
@@ -84,7 +137,7 @@ const headcount = computed(() => {
           <template v-else>Нет данных</template>
         </dd>
       </div>
-      <div class="b4-summary-card">
+      <div v-if="data.avg_salary !== null && data.avg_salary !== undefined" class="b4-summary-card">
         <dt>Средняя заработная плата</dt>
         <dd><AmountValue :value="data.avg_salary ?? null" currency="RUB" empty-label="Нет данных" /></dd>
       </div>
@@ -97,7 +150,7 @@ const headcount = computed(() => {
         <dt>Задолженность</dt>
         <dd><AmountValue :value="data.amount ?? null" currency="RUB" empty-label="Нет данных" /></dd>
       </div>
-      <div class="b4-summary-card">
+      <div v-if="debtItems.length" class="b4-summary-card">
         <dt>Записей</dt>
         <dd>{{ debtItems.length }}</dd>
       </div>
@@ -121,9 +174,10 @@ const headcount = computed(() => {
         </tbody>
       </table>
     </div>
+    <p v-else-if="Number(data.amount) === 0" class="ptx__note">Задолженность по налогам и сборам отсутствует.</p>
     <PartyNoDataNote
       v-else
-      :text="Number(data.amount) === 0 ? 'Задолженность отсутствует' : 'Нет детализации'"
+      text="Нет детализации"
       reason="Записей о задолженности в открытых данных ФНС нет"
     />
   </div>
@@ -132,4 +186,18 @@ const headcount = computed(() => {
 <style scoped>
 .ptx { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .ptx__note { margin: 0; color: var(--text-mute); font-size: 12px; line-height: 1.55; }
+.ptx__years { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.ptx__year-label { color: #666; font-size: 12px; line-height: 16px; }
+.ptx__year-select {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong, #ccc);
+  border-radius: 4px;
+  background: #fff;
+  color: #35383b;
+  font: inherit;
+  font-size: 13px;
+}
+.ptx__year-select:focus-visible { outline: 2px solid var(--focus-ring, #346df1); outline-offset: 2px; }
+.ptx__years-hint { color: #666; font-size: 12px; line-height: 16px; }
 </style>

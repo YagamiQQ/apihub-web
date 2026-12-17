@@ -490,7 +490,9 @@ const courtsSplit = computed(() => {
 const generalCourtsState = computed(() => {
   const section = courtsSection.value
   if (!section) return 'no-data'
-  if (section.locked) return 'pro'
+  // В locked-секции судов нет отдельного признака СОЮ — не дублируем вкладку
+  // арбитража пустой/повторяющейся PRO-заглушкой.
+  if (section.locked) return courtsSplit.value.general ? 'pro' : 'no-data'
   if (section.available === false) return 'unavailable'
   return courtsSplit.value.general ? sectionState('courts', courtsSplit.value.general) : 'no-data'
 })
@@ -555,9 +557,10 @@ const tabs = computed<PartyTabItem[]>(() => {
       case 'founders': {
         const foundersSec = sectionFor('founders')
         if (foundersSec?.locked) return { state: 'pro', countLabel: 'PRO' }
+        const st = sectionState('egrul', egrulSection.value)
         return {
-          state: sectionState('egrul', egrulSection.value),
-          countLabel: sectionState('egrul', egrulSection.value) === 'has-data' ? String(foundersCount.value) : undefined,
+          state: st,
+          countLabel: st === 'has-data' ? String(foundersCount.value) : (st === 'pro' ? 'PRO' : undefined),
         }
       }
       case 'reliability': {
@@ -572,31 +575,50 @@ const tabs = computed<PartyTabItem[]>(() => {
       case 'procurement':
         return tabFromSectionKeys(['contracts', 'rnp'])
       case 'fssp':
-        return tabFromSectionKeys(['fssp'])
+        return tabFromSectionKeys(['fssp', 'enforcement'])
       case 'inspections':
         return tabFromSectionKeys(['inspections'])
       case 'licenses':
-        return tabFromSectionKeys(['licenses', 'cbr'])
-      case 'branches':
+        return tabFromSectionKeys(['licenses', 'cbr', 'fns_licenses'])
+      case 'branches': {
+        const st = sectionState('egrul', egrulSection.value)
         return {
-          state: sectionState('egrul', egrulSection.value),
-          countLabel: sectionState('egrul', egrulSection.value) === 'has-data' ? String(branchesCount.value) : undefined,
+          state: st,
+          countLabel: st === 'has-data' ? String(branchesCount.value) : (st === 'pro' ? 'PRO' : undefined),
         }
+      }
       case 'history':
-        return tabFromSectionKeys(['events'])
+        return tabFromSectionKeys(['events', 'history'])
       case 'requisites':
         return tabFromSectionKeys(['egrul', 'msp', 'rosstat', 'registries'])
-      case 'activities':
+      case 'activities': {
+        const st = sectionState('egrul', egrulSection.value)
         return {
-          state: sectionState('egrul', egrulSection.value),
-          countLabel: sectionState('egrul', egrulSection.value) === 'has-data' ? String(activitiesCount.value) : undefined,
+          state: st,
+          countLabel: st === 'has-data' ? String(activitiesCount.value) : (st === 'pro' ? 'PRO' : undefined),
         }
+      }
       default:
         return { state: 'no-data' }
     }
   }
   return TABS.map(tab => ({ ...tab, ...meta(tab.id) }))
 })
+
+/**
+ * В меню не показываем пустые разделы (нет данных/источник не подключён).
+ * PRO-разделы с масками/публичными полями остаются — это паритет с эталоном.
+ */
+const visibleTabs = computed<PartyTabItem[]>(() =>
+  tabs.value.filter(tab => tab.id === 'summary' || tab.state !== 'no-data'),
+)
+
+const tabsSignature = computed(() => visibleTabs.value.map(tab => tab.id).join('|'))
+watch(tabsSignature, () => {
+  if (!visibleTabs.value.some(tab => tab.id === activeTab.value)) {
+    activeTab.value = 'summary'
+  }
+}, { immediate: true })
 
 /* ===== Сводка и графики ===== */
 
@@ -674,7 +696,7 @@ const summaryMetrics = computed(() => {
     value: risksState === 'has-data'
       ? (current.risks.length ? `${current.risks.length} ${current.risks.length === 1 ? 'фактор' : (current.risks.length < 5 ? 'фактора' : 'факторов')}` : 'Не выявлено')
       : (risksState === 'pro' ? 'PRO' : risksState === 'unavailable' ? 'Источник недоступен' : 'Нет данных'),
-    caption: `уровень: ${current.risk_level || '—'}`,
+    caption: `уровень: ${({ LOW: 'низкий', MEDIUM: 'средний', HIGH: 'высокий', INFO: 'информационный' } as Record<string, string>)[current.risk_level] || current.risk_level || '—'}`,
     state: risksState,
   })
 
@@ -745,6 +767,11 @@ const eventsOverride = computed<Record<string, PartySection> | undefined>(() => 
   }
 })
 
+const visibleSummaryMetrics = computed(() => {
+  const active = summaryMetrics.value.filter(metric => metric.state === 'has-data' || metric.state === 'pro')
+  return active.length ? active : summaryMetrics.value
+})
+
 const latestEvents = computed(() =>
   [...fallbackEvents.value]
     .sort((a, b) => b.date.localeCompare(a.date))
@@ -767,6 +794,21 @@ const scoringFactors = computed<Array<Record<string, any>>>(() => {
   const d = scoringData.value
   const list = Array.isArray(d.factors) ? d.factors : []
   return list.slice(0, 20)
+})
+
+const scoringSectionLocked = computed(() => {
+  const section = getSection(report.value, 'scoring')
+  return Boolean(section?.locked)
+})
+
+const hasScoringData = computed(() => {
+  const d = scoringData.value
+  return Boolean(
+    (d.score !== undefined && d.score !== null)
+    || d.summary
+    || d.grade
+    || (Array.isArray(d.factors) && d.factors.length),
+  )
 })
 
 /* ===== Источники ===== */
@@ -852,7 +894,7 @@ const riskList = computed(() => report.value?.risks || [])
       <div v-else-if="state === 'success' && report" class="rp-report">
         <PartyReportHero :report="report" />
 
-        <PartyTabs :items="tabs" :model-value="activeTab" @update:model-value="onTabChange" />
+        <PartyTabs :items="visibleTabs" :model-value="activeTab" @update:model-value="onTabChange" />
 
         <div
           :id="`panel-${activeTab}`"
@@ -874,7 +916,7 @@ const riskList = computed(() => report.value?.risks || [])
               </div>
               <ul class="rp-metrics">
                 <li
-                  v-for="metric in summaryMetrics"
+                  v-for="metric in visibleSummaryMetrics"
                   :key="metric.key"
                   class="rp-metric"
                   :class="metric.state && metric.state !== 'has-data' ? 'rp-metric--muted' : ''"
@@ -886,8 +928,8 @@ const riskList = computed(() => report.value?.risks || [])
               </ul>
             </section>
 
-            <div class="rp-summary-grid">
-              <section class="rp-card" aria-labelledby="rp-mini-chart-title">
+            <div class="rp-summary-grid" :class="{ 'rp-summary-grid--single': !hasRevenueChart }">
+              <section v-if="hasRevenueChart" class="rp-card" aria-labelledby="rp-mini-chart-title">
                 <div class="rp-card__head">
                   <h2 id="rp-mini-chart-title" class="rp-card__title">
                     <UIcon name="i-lucide-trending-up" aria-hidden="true" />
@@ -966,7 +1008,7 @@ const riskList = computed(() => report.value?.risks || [])
               </section>
             </div>
 
-            <section class="rp-card" aria-labelledby="rp-latest-events-title">
+            <section v-if="latestEvents.length" class="rp-card" aria-labelledby="rp-latest-events-title">
               <div class="rp-card__head">
                 <h2 id="rp-latest-events-title" class="rp-card__title">
                   <UIcon name="i-lucide-history" aria-hidden="true" />
@@ -1140,7 +1182,7 @@ const riskList = computed(() => report.value?.risks || [])
 
           <!-- Надёжность -->
           <div v-else-if="activeTab === 'reliability'" class="rp-tab-body">
-            <section class="rp-card" aria-labelledby="rp-scoring-title">
+            <section v-if="hasScoringData" class="rp-card" aria-labelledby="rp-scoring-title">
               <div class="rp-card__head">
                 <h2 id="rp-scoring-title" class="rp-card__title">
                   <UIcon name="i-lucide-gauge" aria-hidden="true" />
@@ -1168,7 +1210,7 @@ const riskList = computed(() => report.value?.risks || [])
                 </li>
               </ul>
               <PartyNoDataNote
-                v-else
+                v-else-if="scoringData.score === undefined || scoringData.score === null"
                 text="Нет факторов скоринга"
                 reason="Детализация оценки надёжности не передана"
               />
@@ -1176,7 +1218,7 @@ const riskList = computed(() => report.value?.risks || [])
             <PartyReportSection
               id="risks"
               title="Риски и банкротство"
-              :keys="['risks', 'bankruptcy']"
+              :keys="scoringSectionLocked ? ['scoring', 'risks', 'bankruptcy'] : ['risks', 'bankruptcy']"
               :report="report"
               :dictionaries="dictionaries"
             />
@@ -1222,7 +1264,7 @@ const riskList = computed(() => report.value?.risks || [])
             <PartyReportSection
               id="fssp"
               title="Исполнительные производства"
-              :keys="['fssp']"
+              :keys="['fssp', 'enforcement']"
               :report="report"
               :dictionaries="dictionaries"
             />
@@ -1260,7 +1302,7 @@ const riskList = computed(() => report.value?.risks || [])
             <PartyReportSection
               id="events"
               title="История"
-              :keys="['events']"
+              :keys="['events', 'history']"
               :report="report"
               :dictionaries="dictionaries"
               :override-sections="eventsOverride"
@@ -1454,6 +1496,7 @@ const riskList = computed(() => report.value?.risks || [])
   gap: 16px;
   min-width: 0;
 }
+.rp-summary-grid--single { grid-template-columns: minmax(0, 1fr); }
 .rp-mini-kv {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

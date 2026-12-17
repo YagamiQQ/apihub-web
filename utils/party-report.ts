@@ -135,6 +135,13 @@ export const SOURCE_LABELS: Record<string, string> = {
   fns_opendata: 'Открытые данные ФНС',
   trademarks: 'Роспатент',
   sanctions: 'Санкционные списки',
+  'paytax+snr': 'ФНС: налоги и спецрежим',
+  revexp: 'ФНС / Росстат (отчётность)',
+  bdboo: 'Росстат (бухгалтерская отчётность)',
+  check_flags: 'Риск-флаги ФНС',
+  snr: 'Спецрежимы ФНС',
+  scoring: 'Скоринг надёжности',
+  egrn: 'ЕГРН',
 }
 
 export function sourceLabel(source?: string | null): string {
@@ -174,7 +181,19 @@ export const SECTION_BLOCK_LABELS: Record<string, string> = {
   rosstat: 'Коды статистики',
   registries: 'Прочие реестры',
   relations: 'Связи',
+  links: 'Связи',
+  graph: 'Связи',
   events: 'История',
+  history: 'История',
+  scoring: 'Скоринг надёжности',
+  founders: 'Учредители',
+  pledges: 'Залоги',
+  facts: 'Сущфакты',
+  sanctions: 'Санкции',
+  trademarks: 'Товарные знаки',
+  enforcement: 'Исполнительные производства',
+  fns_licenses: 'Лицензии ФНС',
+  check_flags: 'Риск-флаги ФНС',
 }
 
 export const REPORT_GROUPS: Array<{ id: string; title: string; keys: string[] }> = [
@@ -207,18 +226,25 @@ const TAX_BY_TYPE_LABELS: Record<string, string> = {
 
 function mapTaxByType(raw: unknown): Array<{ type: string; amount: number | null }> {
   if (Array.isArray(raw)) {
-    return raw.map((item: any) => ({
-      type: String(item?.type ?? item?.name ?? 'Платёж'),
-      amount: item?.amount ?? null,
-    }))
+    return raw
+      .map((item: any) => ({
+        type: String(item?.type ?? item?.name ?? 'Платёж'),
+        amount: item?.amount ?? null,
+      }))
+      // нулевые строки-заглушки (например, other: 0) не засоряют таблицу
+      .filter(item => item.amount === null || item.amount === undefined || Number(item.amount) !== 0)
   }
   if (raw && typeof raw === 'object') {
     return Object.entries(raw as Record<string, unknown>)
       .filter(([, value]) => value !== null && value !== undefined)
-      .map(([key, value]) => ({
-        type: TAX_BY_TYPE_LABELS[key] ?? key,
-        amount: typeof value === 'number' ? value : Number(value),
-      }))
+      .map(([key, value]) => {
+        const amount = typeof value === 'number' ? value : Number(value)
+        return {
+          type: TAX_BY_TYPE_LABELS[key] ?? TAX_BY_TYPE_LABELS[key.toLowerCase()] ?? key,
+          amount: Number.isFinite(amount) ? amount : null,
+        }
+      })
+      .filter(item => item.amount === null || item.amount !== 0)
   }
   return []
 }
@@ -278,9 +304,28 @@ export function pickMaskedFields(
  * msp/risks), а также секции — мок/контракт кладёт те же данные в sections.
  * Нормализация не перезаписывает уже пришедшие sections (совместимость с моком).
  */
+const STATUS_FALLBACK_LABELS: Record<string, string> = {
+  ACTIVE: 'Действующая',
+  LIQUIDATED: 'Ликвидирована',
+  BANKRUPT: 'Банкрот',
+  REORGANIZING: 'В реорганизации',
+  SUSPENDED: 'Приостановлена',
+  UNKNOWN: 'Статус не указан',
+}
+
 export function normalizePartyReport(report: PartyCheck): PartyCheck {
   const raw = report as any
   const sections: Record<string, PartySection> = { ...(report.sections || {}) }
+  const rawStatus = (report.status || {}) as any
+  const statusCode = String(rawStatus.code || (rawStatus.active === true ? 'ACTIVE' : '') || 'UNKNOWN').toUpperCase()
+  const statusLabel = String(rawStatus.label || STATUS_FALLBACK_LABELS[statusCode] || statusCode)
+  const status: PartyStatus = {
+    code: statusCode,
+    label: statusLabel,
+    active: rawStatus.active === true || statusCode === 'ACTIVE',
+    source: String(rawStatus.source || 'egrul'),
+    updated_at: String(rawStatus.updated_at || report.checked_at || ''),
+  }
 
   if (!sections.risks) {
     sections.risks = {
@@ -344,6 +389,21 @@ export function normalizePartyReport(report: PartyCheck): PartyCheck {
 
   if (!sections.taxes && raw.taxes) {
     const t = raw.taxes || {}
+    const rawYears = t.years ?? t.by_year ?? null
+    const years = Array.isArray(rawYears)
+      ? rawYears
+          .filter((y: any) => y && (y.year !== null && y.year !== undefined))
+          .map((y: any) => ({
+            year: Number(y.year),
+            total: y.total ?? y.amount ?? null,
+            by_type: mapTaxByType(y.by_type ?? y.byType),
+            tax_modes: Array.isArray(y.tax_modes) ? y.tax_modes : (Array.isArray(y.taxModes) ? y.taxModes : []),
+          }))
+          .sort((a: any, b: any) => b.year - a.year)
+      : []
+    const availableYears = Array.isArray(t.available_years)
+      ? t.available_years.map((y: any) => Number(y)).filter((y: number) => Number.isFinite(y))
+      : years.map((y: any) => y.year)
     sections.taxes = {
       available: t.available !== false,
       locked: false,
@@ -351,10 +411,12 @@ export function normalizePartyReport(report: PartyCheck): PartyCheck {
       updated_at: t.updatedAt || t.updated_at || null,
       as_of: t.as_of || (t.year ? `${t.year}-12-31` : null),
       data: {
-        year: t.year ?? null,
-        total: t.total ?? null,
+        year: t.year ?? (years[0]?.year ?? null),
+        total: t.total ?? (years[0]?.total ?? null),
         by_type: mapTaxByType(t.by_type ?? t.byType),
         tax_modes: Array.isArray(t.tax_modes) ? t.tax_modes : (Array.isArray(t.taxModes) ? t.taxModes : []),
+        ...(years.length ? { years } : {}),
+        ...(availableYears.length ? { available_years: availableYears } : {}),
       },
     }
   }
@@ -400,7 +462,7 @@ export function normalizePartyReport(report: PartyCheck): PartyCheck {
     }
   }
 
-  return { ...report, sections }
+  return { ...report, status, sections }
 }
 
 export function getSection(report: PartyCheck | null | undefined, key: string): PartySection | null {
@@ -453,8 +515,10 @@ export function sectionState(key: string, section: PartySection | null | undefin
 export function groupState(items: Array<{ key: string; section: PartySection | null }>): SectionState {
   const states = items.map(i => sectionState(i.key, i.section))
   if (states.includes('has-data')) return 'has-data'
-  if (states.includes('unavailable')) return 'unavailable'
+  // Открытые PRO-поля важнее недоступности соседнего источника — не показываем
+  // «Источник недоступен», если раздел реально отрисован масками/публичными полями.
   if (states.includes('pro')) return 'pro'
+  if (states.includes('unavailable')) return 'unavailable'
   return 'no-data'
 }
 

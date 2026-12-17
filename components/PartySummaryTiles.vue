@@ -295,6 +295,11 @@ const keyFacts = computed<KeyFact[]>(() => {
   return facts
 })
 
+const visibleKeyFacts = computed(() => {
+  const active = keyFacts.value.filter(fact => fact.state === 'has-data' || fact.state === 'pro')
+  return active.length ? active : keyFacts.value
+})
+
 function sourceLabelOrEmpty(source?: string | null): string {
   return source ? sourceLabel(source) : ''
 }
@@ -428,7 +433,7 @@ function evidenceText(evidence: unknown): string {
       </div>
       <ul class="pr-facts__grid">
         <li
-          v-for="fact in keyFacts"
+          v-for="fact in visibleKeyFacts"
           :key="fact.key"
           class="pr-fact"
           :class="`pr-fact--${fact.state}`"
@@ -601,7 +606,7 @@ function evidenceText(evidence: unknown): string {
 .pr-facts__hint { color: #666; font-size: 12px; line-height: 16px; }
 .pr-facts__grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;

@@ -10,10 +10,29 @@ import {
 
 const props = defineProps<{ section: PartySection; report?: PartyCheck }>()
 
+const router = useRouter()
+
 const data = computed<Record<string, any>>(() => props.section.data || {})
 
+function kindLabel(type: string): string {
+  if (type.includes('FOUNDER')) return 'Учредитель'
+  if (type.includes('MANAGER')) return 'Руководитель'
+  if (type.includes('ADDRESS')) return 'Адрес'
+  if (type.includes('PREDECESSOR')) return 'Правопредшественник'
+  if (type.includes('SUCCESSOR')) return 'Правопреемник'
+  if (type.includes('BRANCH')) return 'Филиал'
+  return 'Связь'
+}
+
 function graphItemsFor(value: Record<string, any>): Array<Record<string, any>> {
-  if (Array.isArray(value.items)) return value.items
+  if (Array.isArray(value.items)) {
+    return value.items.map((item: any) => ({
+      ...item,
+      entity_key: item.entity_key || item.entityKey || item.key || item.id || '',
+      entity_type: item.entity_type || item.entityType || item.node_type || '',
+      kind: item.kind || item.basis || item.relation_type || item.type || 'Связь',
+    }))
+  }
   const rawNodes = Array.isArray(value.nodes) ? value.nodes : []
   const rawEdges = Array.isArray(value.edges) ? value.edges : []
   if (!rawEdges.length) return []
@@ -24,46 +43,44 @@ function graphItemsFor(value: Record<string, any>): Array<Record<string, any>> {
   const result: Array<Record<string, any>> = []
   for (const edge of rawEdges) {
     if (!edge || typeof edge !== 'object') continue
-    const from = byId.get(String(edge.from || ''))
-    const to = byId.get(String(edge.to || ''))
-    const fromCompany = from?.type === 'company' || String(edge.from || '').startsWith('company:')
-    const toCompany = to?.type === 'company' || String(edge.to || '').startsWith('company:')
+    const fromId = String(edge.from ?? edge.fromKey ?? '')
+    const toId = String(edge.to ?? edge.toKey ?? '')
+    const from = byId.get(fromId)
+    const to = byId.get(toId)
+    const fromCompany = from?.type === 'company' || fromId.startsWith('company:')
+    const toCompany = to?.type === 'company' || toId.startsWith('company:')
     const related = fromCompany ? to : (toCompany ? from : (to || from))
+    const relatedId = fromCompany ? toId : (toCompany ? fromId : (toId || fromId))
     if (!related) continue
     if (related.type === 'company' && String(edge.type || '').toUpperCase() !== 'SAME_ADDRESS') continue
-    const type = String(edge.type || '').toUpperCase()
+    const type = String(edge.edgeType || edge.type || edge.relation || '').toUpperCase()
     const evidence = (edge.evidence && typeof edge.evidence === 'object') ? edge.evidence : {}
-    let kind = 'Связь'
+    const kind = kindLabel(type)
     let role = ''
     if (type.includes('FOUNDER')) {
-      kind = 'Учредитель'
-      const pct = evidence.sharePercent ?? evidence.share_percent ?? evidence.share
-      const amount = evidence.shareAmount ?? evidence.share_amount
-      role = pct !== undefined && pct !== null && String(pct) !== '' ? `Доля ${pct}%` : (amount ? `Вклад ${amount}` : '')
+      role = String(evidence.role || '')
     } else if (type.includes('MANAGER')) {
-      kind = 'Руководитель'
       role = String(evidence.role || '')
     } else if (type.includes('ADDRESS')) {
-      kind = 'Адрес'
       role = 'Юридический адрес'
-    } else if (type.includes('PREDECESSOR')) {
-      kind = 'Правопредшественник'
-    } else if (type.includes('SUCCESSOR')) {
-      kind = 'Правопреемник'
-    } else if (type.includes('BRANCH')) {
-      kind = 'Филиал'
     }
     const name = related.name || related.shortName || related.address || related.id || 'Нет данных'
     const inn = related.innfl || related.inn || ''
-    const sharePercent = evidence.sharePercent ?? evidence.share_percent
+    const sharePercent = evidence.sharePercent ?? evidence.share_percent ?? evidence.share
+    const dateFrom = edge.validFrom || edge.valid_from || evidence.date || ''
     result.push({
       name,
       inn,
       kind,
       role: role || String(evidence.roleType || ''),
-      share_percent: sharePercent !== undefined && sharePercent !== null && String(sharePercent) !== '' ? Number(sharePercent) : null,
-      date: edge.validFrom || evidence.date || '',
-      date_from: edge.validFrom || evidence.date || '',
+      share_percent: sharePercent !== undefined && sharePercent !== null && String(sharePercent) !== '' && Number.isFinite(Number(sharePercent))
+        ? Number(sharePercent)
+        : null,
+      date: dateFrom,
+      date_from: dateFrom,
+      entity_key: related.id || relatedId || '',
+      entity_type: related.type || (relatedId.startsWith('address:') ? 'address' : relatedId.startsWith('person:') ? 'person' : ''),
+      address_normalized: evidence.normalized || '',
     })
   }
   return result
@@ -80,6 +97,18 @@ function nameOf(item: Record<string, any>): string {
 }
 function roleOf(item: Record<string, any>): string {
   return String(item.role || item.position || '—')
+}
+function entityKeyOf(item: Record<string, any>): string {
+  return String(item.entity_key || item.entityKey || item.key || item.id || '')
+}
+function isCompanyItem(item: Record<string, any>): boolean {
+  if (item.entity_type === 'company' || /^company:/i.test(entityKeyOf(item))) return true
+  if (item.entity_type === 'person' || item.entity_type === 'address') return false
+  const k = kindOf(item).toLowerCase()
+  return k.includes('компан') || k.includes('дочер') || k.includes('правопреем') || k.includes('правопредшеств') || k.includes('филиал')
+}
+function isCompanyLink(item: Record<string, any>): boolean {
+  return isCompanyItem(item) && Boolean(item.inn)
 }
 
 const kind = ref('all')
@@ -99,6 +128,27 @@ const companyName = computed(() =>
   || props.report?.inn
   || 'Компания',
 )
+
+const selectedEntity = ref<{ key: string; name: string } | null>(null)
+
+function openItem(item: Record<string, any>) {
+  const entityKey = entityKeyOf(item)
+  if (isCompanyItem(item) && item.inn) {
+    void router.push(`/party/${item.inn}`)
+    return
+  }
+  if (entityKey) {
+    selectedEntity.value = { key: entityKey, name: nameOf(item) }
+    return
+  }
+  if (item.url) {
+    window.open(String(item.url), '_blank', 'noopener,noreferrer')
+  }
+}
+
+function closeDrawer() {
+  selectedEntity.value = null
+}
 </script>
 
 <template>
@@ -120,13 +170,14 @@ const companyName = computed(() =>
       :inn="props.report?.inn || ''"
       :items="filtered"
       title="Граф связей и аффилированных компаний"
+      @select="openItem"
     />
 
     <template v-if="items.length">
       <div v-if="kinds.length > 1" class="b4-filters">
         <label class="b4-filter">
           <span class="b4-filter__label">Основание связи</span>
-          <select v-model="kind" class="b4-select">
+          <select v-model="kind" class="b4-select" data-testid="relations-kind-filter">
             <option value="all">Все основания</option>
             <option v-for="k in kinds" :key="k" :value="k">{{ k }}</option>
           </select>
@@ -134,7 +185,7 @@ const companyName = computed(() =>
       </div>
 
       <div v-if="paged.length" class="b4-table-wrap" tabindex="0">
-        <table class="b4-table">
+        <table class="b4-table prl-table">
           <caption class="visually-hidden">Связанные лица и организации</caption>
           <thead>
             <tr>
@@ -147,10 +198,27 @@ const companyName = computed(() =>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(item, idx) in paged" :key="`${nameOf(item)}-${idx}`">
+            <tr v-for="(item, idx) in paged" :key="`${entityKeyOf(item) || nameOf(item)}-${idx}`">
               <td>
+                <NuxtLink
+                  v-if="isCompanyLink(item)"
+                  :to="`/party/${item.inn}`"
+                  class="prl-link"
+                  :data-entity-key="entityKeyOf(item) || undefined"
+                >
+                  {{ nameOf(item) }}
+                </NuxtLink>
+                <button
+                  v-else-if="entityKeyOf(item)"
+                  type="button"
+                  class="prl-link prl-link--btn"
+                  :data-entity-key="entityKeyOf(item)"
+                  @click="openItem(item)"
+                >
+                  {{ nameOf(item) }}
+                </button>
                 <a
-                  v-if="item.url"
+                  v-else-if="item.url"
                   :href="item.url"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -184,9 +252,40 @@ const companyName = computed(() =>
       />
     </template>
     <PartyNoDataNote v-else text="Связей не найдено" reason="Данные о связанных лицах и организациях отсутствуют" />
+
+    <PartyEntityDrawer
+      :open="Boolean(selectedEntity)"
+      :entity-key="selectedEntity?.key || ''"
+      :entity-name="selectedEntity?.name || ''"
+      @close="closeDrawer"
+    />
   </div>
 </template>
 
 <style scoped>
 .prl { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.prl-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #2c63e6;
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.prl-link:hover { color: #2459d0; text-decoration: underline; text-underline-offset: 2px; }
+.prl-link:focus-visible { outline: 2px solid var(--focus-ring, #346df1); outline-offset: 2px; border-radius: 2px; }
+.prl-link--btn { font-weight: 500; }
+@media (max-width: 640px) {
+  .prl-table { min-width: 720px; }
+}
+@media (max-width: 640px) {
+  .prl-link { min-height: 44px; }
+}
 </style>

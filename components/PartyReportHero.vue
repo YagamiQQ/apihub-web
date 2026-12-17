@@ -102,6 +102,23 @@ const scoringLabel = computed(() => {
 const lockedSections = computed(() =>
   Object.values(props.report.sections || {}).filter(section => section?.locked).length,
 )
+
+const address = computed(() => {
+  const direct = props.report.identity?.address
+  if (direct) return String(direct)
+  const egrul = props.report.sections?.egrul as any
+  if (egrul?.data?.address) return String(egrul.data.address)
+  const pub = Array.isArray(egrul?.public_fields) ? egrul.public_fields : []
+  const field = pub.find((f: any) => /^address$/i.test(String(f?.key || '')))
+  return field?.value ? String(field.value) : ''
+})
+
+const mainOkved = computed(() => {
+  const code = props.report.identity?.okved
+  const name = props.report.identity?.okved_name
+  if (!code) return ''
+  return name ? `${code} — ${name}` : String(code)
+})
 </script>
 
 <template>
@@ -153,6 +170,16 @@ const lockedSections = computed(() =>
           <div v-if="report.identity.kpp" class="pr-idents__item">
             <dt>КПП</dt>
             <dd>{{ report.identity.kpp }}</dd>
+          </div>
+        </dl>
+        <dl v-if="address || mainOkved" class="pr-hero__facts" aria-label="Адрес и основной вид деятельности">
+          <div v-if="address" class="pr-hero__fact pr-hero__fact--wide">
+            <dt>Юридический адрес</dt>
+            <dd>{{ address }}</dd>
+          </div>
+          <div v-if="mainOkved" class="pr-hero__fact">
+            <dt>Основной ОКВЭД</dt>
+            <dd>{{ mainOkved }}</dd>
           </div>
         </dl>
       </div>
@@ -289,6 +316,16 @@ const lockedSections = computed(() =>
   line-height: 19px;
   font-variant-numeric: tabular-nums;
 }
+.pr-hero__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 8px 0 0;
+}
+.pr-hero__fact { min-width: 0; max-width: 100%; }
+.pr-hero__fact--wide { flex: 1 1 420px; }
+.pr-hero__fact dt { color: #666; font-size: 12px; line-height: 16px; }
+.pr-hero__fact dd { margin: 1px 0 0; color: #35383b; font-size: 13px; line-height: 18px; overflow-wrap: anywhere; }
 .pr-hero__status { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: none; min-width: 0; max-width: 100%; }
 .pr-hero__status-row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; min-width: 0; max-width: 100%; }
 

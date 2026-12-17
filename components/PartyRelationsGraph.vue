@@ -15,8 +15,12 @@ const props = withDefaults(defineProps<{
   compact: false,
 })
 
-const WIDTH = 780
-const HEIGHT = 410
+const emit = defineEmits<{
+  (e: 'select', item: Record<string, any>): void
+}>()
+
+const WIDTH = 820
+const HEIGHT = 440
 const CX = WIDTH / 2
 const CY = HEIGHT / 2 - 4
 const COLORS = ['var(--brand)', 'var(--brand-dark)', 'var(--brass)', 'var(--coral)', 'var(--text-mute)']
@@ -26,11 +30,12 @@ function colorForKind(kind: string, index: number): string {
   if (k.includes('учред') || k.includes('совлад') || k.includes('акцион')) return COLORS[0]
   if (k.includes('руковод') || k.includes('директор') || k.includes('орган')) return COLORS[1]
   if (k.includes('дочер') || k.includes('зависим')) return COLORS[2]
+  if (k.includes('адрес')) return COLORS[3]
   if (k.includes('связ') || k.includes('аффил')) return COLORS[3]
   return COLORS[index % COLORS.length]
 }
 
-const MAX_NODES = 6
+const MAX_NODES = 8
 
 function kindOf(item: Record<string, any>): string {
   return String(item.kind || item.basis || item.relation_type || item.type || 'Связь')
@@ -41,49 +46,114 @@ function nameOf(item: Record<string, any>): string {
 function roleOf(item: Record<string, any>): string {
   return String(item.role || item.position || '')
 }
+function keyOf(item: Record<string, any>): string {
+  return String(item.entity_key || item.entityKey || item.key || item.id || '')
+}
 
 function truncate(value: string, max: number): string {
   const clean = value.replace(/\s+/g, ' ').trim()
   return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean
 }
 
-const visibleItems = computed(() => props.items.slice(0, MAX_NODES))
+/**
+ * Узлы графа: одна персона/адрес/компания = один узел, роли объединяются.
+ * (Журавлёв одновременно руководитель и учредитель — один узел, две роли.)
+ */
+const visibleItems = computed(() => {
+  const merged = new Map<string, Record<string, any>>()
+  for (const item of props.items) {
+    const key = keyOf(item) || `${kindOf(item)}|${nameOf(item)}`
+    if (!merged.has(key)) {
+      merged.set(key, { ...item, __kinds: [kindOf(item)], __roles: [roleOf(item)].filter(Boolean), __count: 1 })
+      continue
+    }
+    const entry = merged.get(key)!
+    const kind = kindOf(item)
+    const role = roleOf(item)
+    if (!entry.__kinds.includes(kind)) entry.__kinds.push(kind)
+    if (role && !entry.__roles.includes(role)) entry.__roles.push(role)
+    entry.__count += 1
+  }
+  const list = Array.from(merged.values())
+  // Компактный граф не должен терять связи: до 8 уникальных сущностей.
+  return list.slice(0, MAX_NODES)
+})
+
 const hiddenCount = computed(() => Math.max(0, props.items.length - MAX_NODES))
+
+function layoutFor(count: number): Array<{ x: number; y: number; angle: number }> {
+  if (count <= 0) return []
+  if (count === 1) {
+    return [{ x: CX + 230, y: CY, angle: 0 }]
+  }
+  if (count === 2) {
+    return [
+      { x: CX - 225, y: CY, angle: Math.PI },
+      { x: CX + 225, y: CY, angle: 0 },
+    ]
+  }
+  const rx = 268
+  const ry = 148
+  return Array.from({ length: count }, (_, index) => {
+    const angle = -Math.PI / 2 + (2 * Math.PI * index) / count
+    return {
+      x: CX + Math.cos(angle) * rx,
+      y: CY + Math.sin(angle) * ry,
+      angle,
+    }
+  })
+}
 
 const nodes = computed(() => {
   const list = visibleItems.value
-  const n = list.length
+  const positions = layoutFor(list.length)
   return list.map((item, index) => {
-    const angle = n === 1
-      ? 0
-      : -Math.PI / 2 + (2 * Math.PI * index) / n
-    const rx = n <= 2 ? 250 : 268
-    const ry = n <= 2 ? 0 : 132
-    const x = CX + Math.cos(angle) * rx
-    const y = CY + Math.sin(angle) * ry
+    const pos = positions[index] || { x: CX + 230, y: CY, angle: 0 }
+    const { x, y } = pos
     const dx = x - CX
     const dy = y - CY
     const dist = Math.hypot(dx, dy) || 1
     const ux = dx / dist
     const uy = dy / dist
-    const startX = CX + ux * 62
-    const startY = CY + uy * 62
-    const endX = x - ux * 38
-    const endY = y - uy * 38
-    const bend = (index % 2 === 0 ? 1 : -1) * 24
+    const startX = CX + ux * 64
+    const startY = CY + uy * 64
+    const endX = x - ux * 40
+    const endY = y - uy * 40
+    const bend = list.length > 2 ? (index % 2 === 0 ? 1 : -1) * 18 : 0
     const midX = (startX + endX) / 2 + -uy * bend
     const midY = (startY + endY) / 2 + ux * bend
+    const kinds: string[] = item.__kinds || [kindOf(item)]
+    const roles: string[] = (item.__roles || [roleOf(item)].filter(Boolean)).slice()
+    if (!roles.length && item.share_percent !== null && item.share_percent !== undefined) {
+      roles.push(`Доля ${item.share_percent}%`)
+    }
+    const kindText = kinds.join(' / ')
+    const roleText = truncate([kindText, ...roles].filter(Boolean).join(' · '), 34)
+    const name = nameOf(item)
+    const entityKey = keyOf(item)
+    const type = String(item.entity_type || item.entityType || item.node_type || '').toLowerCase()
+    const isAddress = type === 'address' || /^address:/i.test(entityKey) || kindText.toLowerCase().includes('адрес')
+    const initial = isAddress ? 'А' : (name.trim().charAt(0).toUpperCase() || '•')
+    const shortName = truncate(name, list.length <= 2 ? 26 : 20)
     return {
       x, y,
       path: `M ${startX.toFixed(1)} ${startY.toFixed(1)} Q ${midX.toFixed(1)} ${midY.toFixed(1)} ${endX.toFixed(1)} ${endY.toFixed(1)}`,
-      color: colorForKind(kindOf(item), index),
-      name: nameOf(item),
-      shortName: truncate(nameOf(item), 22),
-      kind: kindOf(item),
-      role: roleOf(item),
-      roleText: truncate([kindOf(item), roleOf(item)].filter(Boolean).join(' · '), 28),
-      initial: nameOf(item).trim().charAt(0).toUpperCase() || '•',
-      delay: index * 0.35,
+      color: colorForKind(kinds[0] || kindOf(item), index),
+      name,
+      shortName,
+      kind: kindText,
+      role: roles.join(', '),
+      roleText,
+      initial,
+      delay: index * 0.25,
+      entityKey,
+      item,
+      clickable: Boolean(entityKey || item.inn || item.url),
+      ariaLabel: [
+        `${initial}${shortName}${roleText}.`,
+        name,
+        item.inn ? 'Открыть карточку компании' : 'Показать другие связи',
+      ].join(' '),
     }
   })
 })
@@ -91,12 +161,13 @@ const nodes = computed(() => {
 const legend = computed(() => {
   const seen = new Map<string, { label: string; color: string }>()
   visibleItems.value.forEach((item, index) => {
-    const kind = kindOf(item)
-    const color = colorForKind(kind, index)
+    const kinds: string[] = item.__kinds || [kindOf(item)]
+    const color = colorForKind(kinds[0], index)
+    const kind = kinds.join(' / ')
     if (!seen.has(color)) seen.set(color, { label: kind, color })
     else {
       const entry = seen.get(color)!
-      if (!entry.label.split(' / ').includes(kind)) entry.label += ` / ${kind}`
+      if (!entry.label.split(' / ').includes(kinds[0])) entry.label += ` / ${kind}`
     }
   })
   return Array.from(seen.values())
@@ -124,9 +195,25 @@ const centerLines = computed(() => {
 const summary = computed(() => {
   const company = props.companyName
   if (!visibleItems.value.length) return `Граф связей компании ${company}: связи не найдены`
-  const parts = visibleItems.value.map((item) => `${nameOf(item)} — ${kindOf(item)}${roleOf(item) ? `, ${roleOf(item)}` : ''}`)
+  const parts = nodes.value.map((node) => `${node.name} — ${node.kind}${node.role ? `, ${node.role}` : ''}`)
   return `Граф связей компании ${company}: ${props.items.length} связей. ${parts.join('; ')}`
 })
+
+function onSelect(node: { clickable: boolean; item: Record<string, any> }, event?: Event) {
+  if (!node.clickable) return
+  const target = event?.currentTarget as Element | null
+  if (target && typeof (target as HTMLElement).focus === 'function') {
+    try { (target as HTMLElement).focus({ preventScroll: true }) } catch { /* SVG focus может быть недоступен */ }
+  }
+  emit('select', node.item)
+}
+
+function onKeydown(event: KeyboardEvent, node: { clickable: boolean; item: Record<string, any> }) {
+  if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
+    event.preventDefault()
+    onSelect(node, event)
+  }
+}
 </script>
 
 <template>
@@ -143,9 +230,8 @@ const summary = computed(() => {
       <svg
         class="prg__svg"
         :viewBox="`0 0 ${WIDTH} ${HEIGHT}`"
-        role="img"
+        role="group"
         :aria-label="summary"
-        tabindex="0"
       >
         <title>{{ title }}</title>
         <desc>{{ summary }}</desc>
@@ -184,21 +270,30 @@ const summary = computed(() => {
           <text v-if="inn" class="prg__center-inn" :x="CX" :y="CY + 28" text-anchor="middle">ИНН {{ inn }}</text>
         </g>
 
-        <!-- узлы связей -->
+        <!-- узлы связей: кликабельны и доступны с клавиатуры -->
         <g
           v-for="(node, index) in nodes"
           :key="`node-${index}`"
           class="prg__node"
+          :class="{ 'prg__node--clickable': node.clickable }"
           :style="{ '--node-color': node.color, animationDelay: `${node.delay}s` }"
+          :role="node.clickable ? 'button' : undefined"
+          :tabindex="node.clickable ? 0 : undefined"
+          :aria-label="node.clickable ? node.ariaLabel : undefined"
+          :data-entity-key="node.entityKey || undefined"
+          @click="onSelect(node, $event)"
+          @keydown="onKeydown($event, node)"
         >
           <circle class="prg__node-pulse" :cx="node.x" :cy="node.y" r="34" :stroke="node.color" />
+          <circle class="prg__node-ring" :cx="node.x" :cy="node.y" r="37" />
           <circle class="prg__node-dot" :cx="node.x" :cy="node.y" r="28" :fill="node.color" />
-          <text class="prg__node-initial" :x="node.x" :y="node.y + 5" text-anchor="middle">{{ node.initial }}</text>
-          <text class="prg__node-name" :x="node.x" :y="node.y + 48" text-anchor="middle">{{ node.shortName }}</text>
-          <text class="prg__node-role" :x="node.x" :y="node.y + 63" text-anchor="middle">{{ node.roleText }}</text>
+          <text class="prg__node-initial" :x="node.x" :y="node.y + 5" text-anchor="middle" aria-hidden="true">{{ node.initial }}</text>
+          <text class="prg__node-name" :x="node.x" :y="node.y + 49" text-anchor="middle" aria-hidden="true">{{ node.shortName }}</text>
+          <text class="prg__node-role" :x="node.x" :y="node.y + 64" text-anchor="middle" aria-hidden="true">{{ node.roleText }}</text>
         </g>
       </svg>
 
+      <p v-if="items.length" class="prg__scroll-hint">Граф можно прокручивать по горизонтали</p>
       <p v-if="!items.length" class="prg__empty">
         Связи появятся, когда источник ЕГРЮЛ передаст учредителей, руководителей и связанные компании.
       </p>
@@ -271,12 +366,7 @@ const summary = computed(() => {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 360px;
-}
-
-.prg__svg:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -2px;
+  max-height: 420px;
 }
 
 .prg__edge {
@@ -309,7 +399,9 @@ const summary = computed(() => {
   font-size: 11px;
 }
 
-.prg__node { cursor: default; }
+.prg__node { cursor: default; outline: none; }
+
+.prg__node--clickable { cursor: pointer; }
 
 .prg__node-pulse {
   fill: none;
@@ -317,6 +409,16 @@ const summary = computed(() => {
   opacity: 0.45;
   transform-box: fill-box;
   transform-origin: center;
+  pointer-events: none;
+}
+
+.prg__node-ring {
+  fill: none;
+  stroke: var(--focus-ring, #346df1);
+  stroke-width: 2.5;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
 }
 
 .prg__node-dot {
@@ -327,13 +429,21 @@ const summary = computed(() => {
   transition: transform var(--dur-base) var(--ease-out);
 }
 
-.prg__node:hover .prg__node-dot { transform: scale(1.1); }
+.prg__node--clickable:hover .prg__node-dot,
+.prg__node--clickable:focus-visible .prg__node-dot { transform: scale(1.1); }
+
+.prg__node--clickable:hover .prg__node-ring,
+.prg__node--clickable:focus-visible .prg__node-ring { opacity: 1; }
+
+.prg__node--clickable:focus-visible .prg__node-name { fill: var(--brand, #2c63e6); }
 
 .prg__node-initial {
   fill: var(--on-brand);
   font-family: var(--font-sans);
   font-size: 20px;
   font-weight: 600;
+  pointer-events: none;
+  user-select: none;
 }
 
 .prg__node-name {
@@ -344,6 +454,8 @@ const summary = computed(() => {
   font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 600;
+  pointer-events: none;
+  user-select: none;
 }
 
 .prg__node-role {
@@ -353,7 +465,11 @@ const summary = computed(() => {
   paint-order: stroke;
   font-family: var(--font-sans);
   font-size: 11px;
+  pointer-events: none;
+  user-select: none;
 }
+
+.prg__node--clickable .prg__node-name { text-decoration: underline; text-decoration-color: transparent; }
 
 .prg__empty,
 .prg__more {
@@ -406,15 +522,27 @@ const summary = computed(() => {
   to { transform: scale(1.12); opacity: 0.25; }
 }
 
+.prg__scroll-hint { display: none; }
+
 @media (max-width: 640px) {
   .prg__head { padding: 9px 12px; }
-  .prg__svg { min-height: 280px; }
+  .prg__stage { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }
+  .prg__svg { min-width: 720px; max-height: none; min-height: 0; }
   .prg__legend { padding: 8px 12px; }
+  .prg__scroll-hint {
+    display: block;
+    margin: 0;
+    padding: 2px 8px 4px;
+    color: var(--text-mute);
+    font-size: 11.5px;
+    line-height: 1.4;
+    text-align: center;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .prg__edge, .prg__node-pulse, .prg__center-halo, .prg__node {
     animation: none;
   }
-  .prg__node-dot { transition: none; }
+  .prg__node-dot, .prg__node-ring { transition: none; }
 }
 </style>

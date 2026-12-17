@@ -16,7 +16,11 @@ const props = defineProps<{ report: PartyCheck }>()
 const section = computed<PartySection | null>(() => getSection(props.report, 'egrul'))
 const state = computed(() => sectionState('egrul', section.value))
 const maskedFields = computed(() => pickMaskedFields(section.value, ['okved', 'additional_okved', 'okved_additional', 'activities', 'okveds']))
-const publicFields = computed(() => getPublicFields(section.value))
+const publicFields = computed(() => {
+  const all = getPublicFields(section.value)
+  const relevant = all.filter(field => /okved|activity|activities|вид/i.test(`${field.key} ${field.label}`))
+  return relevant.length ? relevant : all
+})
 const data = computed<Record<string, any>>(() => section.value?.data || {})
 
 const mainOkved = computed(() => {
@@ -56,7 +60,7 @@ const additional = computed<Array<{ code: string; name: string }>>(() => {
 
     <template v-if="state === 'pro'">
       <PartyMaskedFields
-        v-if="maskedFields.length"
+        v-if="maskedFields.length || publicFields.length"
         :fields="maskedFields"
         :public-fields="publicFields"
         section-title="Виды деятельности"

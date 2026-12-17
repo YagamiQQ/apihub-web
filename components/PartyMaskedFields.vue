@@ -171,7 +171,7 @@ onBeforeUnmount(() => {
       </div>
     </dl>
 
-    <div v-if="normalized.length" class="pmf__notice" role="note">
+    <div v-if="normalized.length || normalizedPublic.length" class="pmf__notice" role="note">
       <div class="pmf__notice-body">
         <p class="pmf__notice-title">Доступ к полной информации ограничен</p>
         <p class="pmf__notice-text">Для просмотра оформите профессиональный доступ</p>
@@ -227,7 +227,7 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 6px;
-  color: #77767a;
+  color: #5f6368;
   font-family: var(--font-sans);
   font-size: 12px;
   line-height: 16px;

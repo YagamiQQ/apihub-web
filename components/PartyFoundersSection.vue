@@ -30,18 +30,77 @@ const maskedFields = computed(() =>
     ? getMaskedFields(lockedFoundersSection.value)
     : pickMaskedFields(section.value, ['founders', 'founder', 'manager', 'manager_position', 'manager_history', 'owners']),
 )
-const publicFields = computed(() =>
-  lockedFoundersSection.value
+const publicFields = computed(() => {
+  const all = lockedFoundersSection.value
     ? getPublicFields(lockedFoundersSection.value)
-    : getPublicFields(section.value),
-)
+    : getPublicFields(section.value)
+  // На вкладке «Учредители» из публичных полей ЕГРЮЛ показываем только профильные.
+  const hasOpenPeople = linkPeople.value.managers.length > 0 || linkPeople.value.founders.length > 0
+  const relevant = all.filter(field => {
+    const hay = `${field.key} ${field.label}`
+    if (!/manager|founder|director|participant|owner|share|учред|руковод|капитал/i.test(hay)) return false
+    if (hasOpenPeople && /manager|руковод/i.test(hay)) return false
+    return true
+  })
+  return relevant.length ? relevant : all
+})
 const activeLockedSection = computed(() => lockedFoundersSection.value || section.value)
 const egrul = computed<Record<string, any>>(() => section.value?.data || {})
 const relations = computed<Record<string, any>>(() => getSection(props.report, 'relations')?.data || {})
 
+/** Открытый граф `links` (free, ЕГРЮЛ): руководитель/учредители доступны без PRO. */
+const linksData = computed<Record<string, any>>(() => getSection(props.report, 'links')?.data || {})
+
+const linkPeople = computed(() => {
+  const nodes = Array.isArray(linksData.value.nodes) ? linksData.value.nodes : []
+  const edges = Array.isArray(linksData.value.edges) ? linksData.value.edges : []
+  const byId = new Map<string, Record<string, any>>()
+  for (const node of nodes) {
+    if (node && node.id) byId.set(String(node.id), node)
+  }
+  const founders: Array<{ name: string; inn: string; share: string; amount: string }> = []
+  const managers: Array<{ name: string; inn: string; position: string; since: string }> = []
+  for (const edge of edges) {
+    const type = String(edge.type || edge.edgeType || '').toUpperCase()
+    if (!type.includes('FOUNDER') && !type.includes('MANAGER')) continue
+    const evidence = (edge.evidence && typeof edge.evidence === 'object') ? edge.evidence : {}
+    const companyInn = String(evidence.companyInn || '')
+    if (companyInn && companyInn !== String(props.report.inn || '')) continue
+    const fromId = String(edge.from ?? edge.fromKey ?? '')
+    const toId = String(edge.to ?? edge.toKey ?? '')
+    const person = byId.get(fromId) || byId.get(toId) || {}
+    const name = normalizeDisplayName(String(person.name || person.shortName || evidence.name || ''))
+    if (!name) continue
+    const inn = String(person.innfl || person.inn || evidence.innfl || '—')
+    if (type.includes('FOUNDER')) {
+      const shareRaw = evidence.share ?? evidence.sharePercent ?? evidence.share_percent
+      const amountRaw = evidence.shareAmount ?? evidence.share_amount
+      const share = shareRaw !== undefined && shareRaw !== null && String(shareRaw) !== ''
+        ? `${String(shareRaw).replace('.', ',')}%`
+        : '—'
+      const amount = amountRaw !== undefined && amountRaw !== null && String(amountRaw) !== '' && Number.isFinite(Number(amountRaw))
+        ? `${new Intl.NumberFormat('ru-RU').format(Number(amountRaw))} ₽`
+        : '—'
+      if (!founders.some(f => f.name === name)) founders.push({ name, inn, share, amount })
+    } else {
+      if (!managers.some(m => m.name === name)) {
+        managers.push({
+          name,
+          inn,
+          position: String(evidence.role || evidence.roleType || 'Руководитель'),
+          since: String(edge.validFrom || evidence.date || ''),
+        })
+      }
+    }
+  }
+  return { founders, managers }
+})
+
 const manager = computed<Record<string, any> | null>(() => {
   const m = egrul.value.manager
   if (m && typeof m === 'object' && (m.name || m.fio)) return m
+  const fromLink = linkPeople.value.managers[0]
+  if (fromLink) return { name: fromLink.name, inn: fromLink.inn, position: fromLink.position, since: fromLink.since }
   return null
 })
 
@@ -60,6 +119,7 @@ const founders = computed<Array<{ name: string; inn: string; share: string; amou
         : '—'),
   }))
   if (fromEgrul.length) return fromEgrul
+  if (linkPeople.value.founders.length) return linkPeople.value.founders
 
   const relItems = Array.isArray(relations.value.items) ? relations.value.items : []
   return relItems
@@ -93,8 +153,43 @@ const managerHistory = computed<Array<Record<string, any>>>(() => {
     </header>
 
     <template v-if="displayState === 'pro'">
+      <div v-if="manager || founders.length" class="pfo__block pfo__block--open">
+        <h3 class="pfo__subtitle">Открытые данные ЕГРЮЛ</h3>
+        <dl v-if="manager" class="pfo__kv">
+          <div class="pfo__kv-row">
+            <dt>Руководитель</dt>
+            <dd>
+              {{ manager.position || manager.role || 'Руководитель' }}:
+              {{ normalizeDisplayName(manager.name || manager.fio) }}
+              <template v-if="manager.inn || manager.innfl"> · ИНН {{ manager.inn || manager.innfl }}</template>
+              <template v-if="manager.since || manager.date"> · с {{ formatDateRu(manager.since || manager.date) }}</template>
+            </dd>
+          </div>
+        </dl>
+        <div v-if="founders.length" class="b4-table-wrap" tabindex="0">
+          <table class="b4-table">
+            <caption class="visually-hidden">Учредители компании с долями (открытые данные)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Учредитель</th>
+                <th scope="col">ИНН</th>
+                <th scope="col">Доля, %</th>
+                <th scope="col">Доля в капитале</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(f, idx) in founders" :key="`${f.name}-${idx}`">
+                <td><strong>{{ f.name }}</strong></td>
+                <td class="pfo__mono">{{ f.inn }}</td>
+                <td class="pfo__mono">{{ f.share }}</td>
+                <td class="pfo__mono">{{ f.amount }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
       <PartyMaskedFields
-        v-if="maskedFields.length"
+        v-if="maskedFields.length || publicFields.length"
         :fields="maskedFields"
         :public-fields="publicFields"
         section-title="Учредители и руководитель"
@@ -220,6 +315,7 @@ const managerHistory = computed<Array<Record<string, any>>>(() => {
 }
 .pfo__icon { width: 18px; height: 18px; flex: none; color: #346df1; }
 .pfo__block { min-width: 0; }
+.pfo__block--open { display: flex; flex-direction: column; gap: 10px; }
 .pfo__subtitle {
   display: flex;
   align-items: center;

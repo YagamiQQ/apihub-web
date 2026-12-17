@@ -69,6 +69,21 @@ function chartPoints(metric: 'revenue' | 'profit' | 'debt'): FinanceChartPoint[]
     .map(y => ({ year: y.year, value: Number(y[metric]) }))
 }
 
+function deltaFor(row: Record<string, any>, key: 'revenue' | 'profit' | 'debt'): { text: string; up: boolean } | null {
+  const index = years.value.findIndex(y => y.year === row.year)
+  const prev = years.value[index + 1]
+  if (!prev) return null
+  const currentValue = row[key]
+  const prevValue = prev[key]
+  if (currentValue === null || currentValue === undefined || prevValue === null || prevValue === undefined) return null
+  const from = Number(prevValue)
+  const to = Number(currentValue)
+  if (!Number.isFinite(from) || !Number.isFinite(to) || from === 0) return null
+  const pct = ((to - from) / Math.abs(from)) * 100
+  const rounded = Math.abs(pct) >= 100 ? pct.toFixed(0) : pct.toFixed(1).replace('.', ',')
+  return { text: `${pct >= 0 ? '+' : ''}${rounded}%`, up: pct >= 0 }
+}
+
 const revenuePoints = computed(() => chartPoints('revenue'))
 const profitPoints = computed(() => chartPoints('profit'))
 const debtPoints = computed(() => chartPoints('debt'))
@@ -160,12 +175,18 @@ const sourceDate = computed(() => {
             </th>
             <td>
               <AmountValue :value="y.revenue" currency="RUB" empty-label="Нет данных" />
+              <span v-if="deltaFor(y, 'revenue')" class="pfs__delta" :class="deltaFor(y, 'revenue')!.up ? 'pfs__delta--up' : 'pfs__delta--down'">
+                {{ deltaFor(y, 'revenue')!.text }}
+              </span>
             </td>
             <td>
               <AmountValue :value="y.expenses" currency="RUB" empty-label="Нет данных" />
             </td>
             <td>
               <AmountValue :value="y.profit" currency="RUB" empty-label="Нет данных" />
+              <span v-if="deltaFor(y, 'profit')" class="pfs__delta" :class="deltaFor(y, 'profit')!.up ? 'pfs__delta--up' : 'pfs__delta--down'">
+                {{ deltaFor(y, 'profit')!.text }}
+              </span>
             </td>
             <td v-if="hasDebt">
               <AmountValue :value="y.debt" currency="RUB" empty-label="Нет данных" />
@@ -191,6 +212,9 @@ const sourceDate = computed(() => {
 .pfs__chart { min-width: 0; }
 .pfs__chart--wide { grid-column: 1 / -1; }
 .pfs__note { margin: 0; color: var(--text-mute); font-size: 12.5px; line-height: 1.55; max-width: 92ch; }
+.pfs__delta { display: inline-block; margin-left: 6px; padding: 0 4px; border-radius: 3px; font-family: var(--font-sans); font-size: 11px; font-weight: 500; line-height: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pfs__delta--up { background: #eaf7ef; color: #1f7a45; }
+.pfs__delta--down { background: #fdeeee; color: #b42318; }
 .pfs :deep(th[scope="row"]) { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pfs :deep(.b4-table) { min-width: 680px; }
 .pfs :deep(.b4-table td:last-child) { white-space: nowrap; }

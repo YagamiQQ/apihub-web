@@ -32,11 +32,20 @@ const SECTION_ICONS: Record<string, string> = {
   rosstat: 'i-lucide-hash',
   registries: 'i-lucide-database',
   relations: 'i-lucide-network',
+  links: 'i-lucide-network',
   events: 'i-lucide-history',
+  history: 'i-lucide-history',
+  enforcement: 'i-lucide-file-text',
   headcount: 'i-lucide-users',
   debt: 'i-lucide-receipt-text',
   cbr: 'i-lucide-banknote',
   msp: 'i-lucide-badge-check',
+  scoring: 'i-lucide-gauge',
+  founders: 'i-lucide-users',
+  pledges: 'i-lucide-landmark',
+  facts: 'i-lucide-file-check',
+  sanctions: 'i-lucide-ban',
+  trademarks: 'i-lucide-badge',
 }
 
 const props = defineProps<{
@@ -90,6 +99,18 @@ function paywallVariant(key: string): 'rows' | 'table' | 'chart' {
   return 'rows'
 }
 
+/**
+ * Для составных разделов (например, «Налоги»: налоги + численность + недоимка)
+ * не показываем пустые/недоступные блоки, если в разделе есть данные или PRO-маски.
+ * Если данных нет нигде — оставляем один блок как объяснение причины.
+ */
+const visibleBlocks = computed<Block[]>(() => {
+  const all = blocks.value
+  const active = all.filter(block => block.state === 'has-data' || block.state === 'pro')
+  if (active.length && active.length < all.length) return active
+  return all
+})
+
 const overallState = computed(() =>
   groupState(props.keys.map(key => ({
     key,
@@ -115,17 +136,17 @@ const overallState = computed(() =>
 
     <div class="pr-section__blocks">
       <article
-        v-for="block in blocks"
+        v-for="block in visibleBlocks"
         :key="block.key"
         class="pr-block"
-        :class="[`pr-block--${block.state}`, { 'pr-block--panel': blocks.length > 1 }]"
+        :class="[`pr-block--${block.state}`, { 'pr-block--panel': visibleBlocks.length > 1 }]"
         :data-section="block.key"
         :data-state="block.state"
-        :aria-labelledby="blocks.length > 1 ? `${props.id}-${block.key}-title` : undefined"
+        :aria-labelledby="visibleBlocks.length > 1 ? `${props.id}-${block.key}-title` : undefined"
       >
         <div class="pr-block__head">
           <h3
-            v-if="blocks.length > 1"
+            v-if="visibleBlocks.length > 1"
             :id="`${props.id}-${block.key}-title`"
             class="pr-block__title"
           >
@@ -133,7 +154,7 @@ const overallState = computed(() =>
             <span>{{ block.label }}</span>
           </h3>
           <StatusBadge
-            v-if="blocks.length > 1 && block.state !== overallState"
+            v-if="visibleBlocks.length > 1 && block.state !== overallState"
             :label="stateBadgeLabel(block.state)"
             :tone="stateTone(block.state)"
           />
@@ -356,7 +377,7 @@ const overallState = computed(() =>
 }
 .pr-kv__row { min-width: 0; padding: 9px 16px 9px 0; border-bottom: 1px solid #ececec; }
 .pr-kv__row:nth-child(even) { padding-left: 16px; padding-right: 0; border-left: 1px solid #ececec; }
-.pr-kv__row dt { color: #77767a; font-family: var(--font-sans); font-size: 12px; line-height: 16px; }
+.pr-kv__row dt { color: #5f6368; font-family: var(--font-sans); font-size: 12px; line-height: 16px; }
 .pr-kv__row dd { margin: 2px 0 0; color: #35383b; font-size: 14px; font-weight: 400; line-height: 19px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .pr-block__text { margin: 0; color: #35383b; font-size: 14px; line-height: 20px; }
 
