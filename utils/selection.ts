@@ -85,8 +85,8 @@ export interface SelectionResponse {
 export const DEFAULT_FILTERS: SelectionFilters = {
   q: '',
   type: 'all',
-  sort: 'revenue',
-  order: 'desc',
+  sort: 'name',
+  order: 'asc',
   region: '',
   okved: '',
   okved_mode: 'main',
@@ -112,17 +112,14 @@ export const DEFAULT_FILTERS: SelectionFilters = {
 }
 
 export const SORT_OPTIONS: Array<{ key: string; order: 'asc' | 'desc'; label: string }> = [
+  { key: 'name', order: 'asc', label: 'Название (А–Я)' },
   { key: 'revenue', order: 'desc', label: 'Выручка (по убыванию)' },
-  { key: 'revenue', order: 'asc', label: 'Выручка (по возрастанию)' },
   { key: 'profit', order: 'desc', label: 'Прибыль (по убыванию)' },
   { key: 'tax', order: 'desc', label: 'Налоги (по убыванию)' },
   { key: 'employees', order: 'desc', label: 'Численность (по убыванию)' },
-  { key: 'registration_date', order: 'desc', label: 'Дата регистрации (сначала новые)' },
-  { key: 'registration_date', order: 'asc', label: 'Дата регистрации (сначала старые)' },
-  { key: 'name', order: 'asc', label: 'Название (А–Я)' },
-  { key: 'name', order: 'desc', label: 'Название (Я–А)' },
+  { key: 'date_desc', order: 'desc', label: 'Дата регистрации (сначала новые)' },
+  { key: 'date_asc', order: 'asc', label: 'Дата регистрации (сначала старые)' },
 ]
-
 export const FILTER_KEYS: Array<keyof SelectionFilters> = [
   'region', 'okved', 'okved_mode', 'status', 'opf', 'date_from', 'date_to',
   'msp', 'msp_category', 'contact', 'revenue_from', 'revenue_to', 'revenue_year',
@@ -439,22 +436,26 @@ export function filtersToParams(filters: SelectionFilters, limit: number, offset
     limit: String(limit),
     offset: String(offset),
     sort: filters.sort,
-    order: filters.order,
   }
   if (filters.q.trim()) params.q = filters.q.trim()
-  if (filters.type !== 'all') params.type = filters.type
+  if (filters.type !== 'all') params.type = filters.type.toUpperCase()
   if (filters.region) params.region = filters.region
   if (filters.okved.trim()) {
     params.okved = filters.okved.trim()
-    params.okved_mode = filters.okved_mode
+    params.okved_scope = filters.okved_mode
   }
-  if (filters.status) params.status = filters.status
-  if (filters.opf) params.opf = filters.opf
+  if (filters.status) params.status = filters.status.toUpperCase()
+  if (filters.opf) params.opf = filters.opf.toUpperCase()
   if (filters.date_from) params.date_from = filters.date_from
   if (filters.date_to) params.date_to = filters.date_to
-  if (filters.msp) params.msp = filters.msp
-  if (filters.msp_category) params.msp_category = filters.msp_category
-  if (filters.contact) params.contact = filters.contact
+  if (filters.msp) params.is_msp = filters.msp === 'yes' ? 'true' : 'false'
+  if (filters.msp_category) params.category = filters.msp_category.toUpperCase()
+  if (filters.contact) {
+    if (filters.contact === 'phone') params.has_phone = 'true'
+    else if (filters.contact === 'email') params.has_email = 'true'
+    else if (filters.contact === 'site') params.has_website = 'true'
+    else params.has_contacts = 'true'
+  }
   if (filters.revenue_from) params.revenue_from = filters.revenue_from
   if (filters.revenue_to) params.revenue_to = filters.revenue_to
   if (filters.revenue_year) params.revenue_year = filters.revenue_year
@@ -498,12 +499,14 @@ export function filtersFromUrlQuery(query: Record<string, any>): SelectionFilter
       : typeRaw === 'individual' || typeRaw === 'fl' || typeRaw === 'physical' || typeRaw === 'фл' ? 'individual'
         : typeRaw === 'ip' || typeRaw === 'ип' ? 'ip'
           : 'all'
-  const sortRaw = get('sort') || DEFAULT_FILTERS.sort
+  const rawSort = get('sort') || DEFAULT_FILTERS.sort
   const orderRaw = get('order').toLowerCase()
+  let sortRaw = rawSort
+  if (rawSort === 'registration_date') sortRaw = orderRaw === 'asc' ? 'date_asc' : 'date_desc'
   const sortMeta = SORT_OPTIONS.find(o => o.key === sortRaw)
   const order: 'asc' | 'desc' = orderRaw === 'asc' || orderRaw === 'desc'
     ? orderRaw
-    : (sortMeta?.order ?? 'desc')
+    : (sortMeta?.order ?? 'asc')
   const statusRaw = get('status').toLowerCase()
   const status: SelectionStatusKey =
     statusRaw === 'active' || statusRaw === 'действующая' ? 'active'

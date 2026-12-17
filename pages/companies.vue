@@ -226,7 +226,7 @@ function onSortChange(event: Event) {
   const value = (event.target as HTMLSelectElement).value
   sortValue.value = value
   const [sort, order] = value.split(':')
-  filters.value = { ...filters.value, sort: sort || 'revenue', order: order === 'asc' ? 'asc' : 'desc' }
+  filters.value = { ...filters.value, sort: sort || 'name', order: order === 'asc' ? 'asc' : 'desc' }
   draft.value = { ...draft.value, sort: filters.value.sort, order: filters.value.order }
   syncUrl()
   void fetchResults(false)
