@@ -274,40 +274,41 @@ onBeforeUnmount(() => {
 /* ===== Вкладки в стиле Rusprofile ===== */
 
 const TABS: PartyTabItem[] = [
-  { id: 'summary', label: 'Сводка', icon: 'i-lucide-layout-dashboard' },
-  { id: 'arbitration', label: 'Арбитраж', icon: 'i-lucide-gavel' },
-  { id: 'finance', label: 'Финансы', icon: 'i-lucide-chart-column' },
-  { id: 'relations', label: 'Связи', icon: 'i-lucide-network' },
-  { id: 'courts-general', label: 'Суды общей юрисдикции', icon: 'i-lucide-scale' },
-  { id: 'trademarks', label: 'Товарные знаки', icon: 'i-lucide-badge' },
-  { id: 'pledges', label: 'Залоги', icon: 'i-lucide-landmark' },
-  { id: 'facts', label: 'Сущфакты', icon: 'i-lucide-file-check' },
-  { id: 'founders', label: 'Учредители', icon: 'i-lucide-users' },
-  { id: 'reliability', label: 'Надёжность', icon: 'i-lucide-shield-check' },
-  { id: 'sanctions', label: 'Санкции', icon: 'i-lucide-ban' },
-  { id: 'taxes', label: 'Налоги', icon: 'i-lucide-receipt-text' },
-  { id: 'procurement', label: 'Госзакупки', icon: 'i-lucide-file-signature' },
-  { id: 'fssp', label: 'Исполнительные производства', icon: 'i-lucide-file-text' },
-  { id: 'inspections', label: 'Проверки', icon: 'i-lucide-search-check' },
-  { id: 'licenses', label: 'Лицензии', icon: 'i-lucide-badge-check' },
-  { id: 'branches', label: 'Филиалы', icon: 'i-lucide-building' },
-  { id: 'history', label: 'История', icon: 'i-lucide-history' },
-  { id: 'requisites', label: 'Реквизиты', icon: 'i-lucide-building-2' },
-  { id: 'activities', label: 'Виды деятельности', icon: 'i-lucide-briefcase' },
+  { id: 'summary', label: 'Сводка', icon: '' },
+  { id: 'arbitration', label: 'Арбитраж', icon: '' },
+  { id: 'finance', label: 'Финансы', icon: '' },
+  { id: 'relations', label: 'Связи', icon: '' },
+  { id: 'courts-general', label: 'Суды общей юрисдикции', icon: '' },
+  { id: 'trademarks', label: 'Товарные знаки', icon: '' },
+  { id: 'leasing', label: 'Лизинг', icon: '' },
+  { id: 'facts', label: 'Cущфакты', icon: '' },
+  { id: 'founders', label: 'Учредители', icon: '' },
+  { id: 'reliability', label: 'Надежность', icon: '' },
+  { id: 'sanctions', label: 'Санкции', icon: '' },
+  { id: 'taxes', label: 'Налоги', icon: '' },
+  { id: 'fssp', label: 'Исполнительные производства', icon: '' },
+  { id: 'history', label: 'История', icon: '' },
+  { id: 'requisites', label: 'Реквизиты', icon: '' },
+  { id: 'activities', label: 'Виды деят.', icon: '' },
+  { id: 'egrul', label: 'Выписка из ЕГРЮЛ', icon: '' },
+  { id: 'changes', label: 'Отслеживать изменения', icon: '' },
 ]
 
 const TAB_IDS = new Set(TABS.map(tab => tab.id))
 const TAB_ALIASES: Record<string, string> = {
-  egrul: 'requisites',
   risks: 'reliability',
   events: 'history',
   courts: 'arbitration',
   'courts-general': 'courts-general',
   'courts_general': 'courts-general',
   'courts-obshaya': 'courts-general',
-  procurement: 'procurement',
-  contracts: 'procurement',
-  rnp: 'procurement',
+  procurement: 'summary',
+  contracts: 'summary',
+  rnp: 'summary',
+  inspections: 'summary',
+  licenses: 'summary',
+  branches: 'summary',
+  pledges: 'summary',
   fssp: 'fssp',
   taxes: 'taxes',
   banking: 'reliability',
@@ -315,10 +316,11 @@ const TAB_ALIASES: Record<string, string> = {
   finance: 'finance',
   relations: 'relations',
   founders: 'founders',
-  branches: 'branches',
   history: 'history',
   requisites: 'requisites',
   activities: 'activities',
+  egrul: 'egrul',
+  changes: 'changes',
 }
 
 const activeTab = ref('summary')
@@ -364,6 +366,10 @@ function syncTabToUrl(id: string) {
 }
 
 function onTabChange(id: string) {
+  if (id === 'changes') {
+    void router.push('/monitoring')
+    return
+  }
   const normalized = normalizeTab(id) || 'summary'
   activeTab.value = normalized
   syncTabToUrl(normalized)
@@ -576,6 +582,12 @@ const tabs = computed<PartyTabItem[]>(() => {
         return tabFromSectionKeys(['contracts', 'rnp'])
       case 'fssp':
         return tabFromSectionKeys(['fssp', 'enforcement'])
+      case 'leasing':
+        return extraTabState(['leasing'])
+      case 'egrul':
+        return tabFromSectionKeys(['egrul'])
+      case 'changes':
+        return { state: 'has-data' }
       case 'inspections':
         return tabFromSectionKeys(['inspections'])
       case 'licenses':
@@ -609,9 +621,7 @@ const tabs = computed<PartyTabItem[]>(() => {
  * В меню не показываем пустые разделы (нет данных/источник не подключён).
  * PRO-разделы с масками/публичными полями остаются — это паритет с эталоном.
  */
-const visibleTabs = computed<PartyTabItem[]>(() =>
-  tabs.value.filter(tab => tab.id === 'summary' || tab.state !== 'no-data'),
-)
+const visibleTabs = computed<PartyTabItem[]>(() => tabs.value)
 
 const tabsSignature = computed(() => visibleTabs.value.map(tab => tab.id).join('|'))
 watch(tabsSignature, () => {
@@ -1028,6 +1038,13 @@ const riskList = computed(() => report.value?.risks || [])
               </ul>
               <PartyNoDataNote v-else text="Событий не найдено" reason="В подключённых источниках история событий отсутствует" />
             </section>
+            <div class="rp-summary-extra">
+              <PartyReportSection id="summary-procurement" title="Госзакупки" :keys="['contracts', 'rnp']" :report="report" :dictionaries="dictionaries" />
+              <PartyReportSection id="summary-inspections" title="Проверки" :keys="['inspections']" :report="report" :dictionaries="dictionaries" />
+              <PartyReportSection id="summary-licenses" title="Лицензии" :keys="['licenses', 'cbr']" :report="report" :dictionaries="dictionaries" />
+              <PartyReportSection id="summary-pledges" title="Залоги" :keys="['pledges']" :report="report" :dictionaries="dictionaries" />
+              <PartyBranchesSection :report="report" />
+            </div>
           </div>
 
           <!-- Арбитраж -->
@@ -1287,6 +1304,28 @@ const riskList = computed(() => report.value?.risks || [])
               id="licenses"
               title="Лицензии и банк"
               :keys="['licenses', 'cbr']"
+              :report="report"
+              :dictionaries="dictionaries"
+            />
+          </div>
+
+          <!-- Лизинг -->
+          <div v-else-if="activeTab === 'leasing'" class="rp-tab-body">
+            <PartyReportSection
+              id="leasing"
+              title="Лизинг"
+              :keys="['leasing']"
+              :report="report"
+              :dictionaries="dictionaries"
+            />
+          </div>
+
+          <!-- Выписка из ЕГРЮЛ -->
+          <div v-else-if="activeTab === 'egrul'" class="rp-tab-body">
+            <PartyReportSection
+              id="egrul-statement"
+              title="Выписка из ЕГРЮЛ"
+              :keys="['egrul']"
               :report="report"
               :dictionaries="dictionaries"
             />

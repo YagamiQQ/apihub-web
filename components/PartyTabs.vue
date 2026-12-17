@@ -358,7 +358,7 @@ defineExpose({ focusTab: focusVisibleAt })
         @click="toggleMenu"
         @keydown="onMoreKeydown"
       >
-        <span class="ptab__label">Ещё</span>
+        <span class="ptab__label">Еще</span>
         <span v-if="activeHiddenItem" class="ptab__more-current" aria-hidden="true">{{ activeHiddenItem.label }}</span>
         <span v-if="activeHiddenItem" class="ptab__more-dot" aria-hidden="true" />
         <span class="ptab__more-count" aria-hidden="true">{{ hiddenItems.length }}</span>
@@ -395,7 +395,7 @@ defineExpose({ focusTab: focusVisibleAt })
         <span v-else-if="item.state" class="ptab__dot" />
       </span>
       <span class="ptab__more ptab__more--measure" data-measure-more>
-        <span class="ptab__label">Ещё</span>
+        <span class="ptab__label">Еще</span>
         <span v-if="activeHiddenItem" class="ptab__more-current">{{ activeHiddenItem.label }}</span>
         <span v-if="activeHiddenItem" class="ptab__more-dot" />
         <span class="ptab__more-count">99</span>
@@ -409,6 +409,7 @@ defineExpose({ focusTab: focusVisibleAt })
       class="ptab__popover"
       role="presentation"
     >
+      <div class="ptab__popover-header">Еще</div>
       <div ref="menuListRef" class="ptab__popover-list" role="tablist" aria-label="Скрытые разделы карточки">
         <button
           v-for="(item, index) in hiddenItems"
@@ -717,5 +718,112 @@ defineExpose({ focusTab: focusVisibleAt })
 }
 @media (prefers-reduced-motion: reduce) {
   .ptab__tab, .ptab__more, .ptab__menu-item, .ptab__chevron { transition: none; }
+}
+
+/* Rusprofile-exact card menu */
+.ptab {
+  background: #fff;
+  border-bottom: 1px solid #ccc;
+}
+.ptab__bar {
+  height: 45px;
+  min-height: 45px;
+  align-items: center;
+}
+.ptab__visible { align-items: center; }
+.ptab__tab,
+.ptab__more {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  min-height: 36px;
+  padding: 8px 12px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #666;
+  font-family: Rubik, var(--font-sans, sans-serif);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  gap: 0;
+}
+.ptab__tab:hover,
+.ptab__more:hover,
+.ptab__more--open,
+.ptab__tab--active,
+.ptab__more--active,
+.ptab__tab--active:hover {
+  background: transparent;
+  color: #346df1;
+  border-bottom: 0;
+  font-weight: 500;
+}
+.ptab__tab:focus-visible,
+.ptab__more:focus-visible {
+  outline: 2px solid #346df1;
+  outline-offset: -2px;
+}
+.ptab__icon,
+.ptab__count,
+.ptab__dot,
+.ptab__more-count,
+.ptab__more-current,
+.ptab__more-dot,
+.ptab__chevron,
+.ptab__check,
+.ptab__menu-item .ptab__icon {
+  display: none !important;
+}
+.ptab__measure .ptab__tab,
+.ptab__more--measure { height: 36px; min-height: 36px; }
+.ptab__popover {
+  top: 100%;
+  right: 0;
+  min-width: 250px;
+  max-width: min(360px, calc(100vw - 16px));
+  padding: 0;
+  border: 1px solid #ccc;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(0,0,0,.16);
+}
+.ptab__popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  padding: 8px 14px;
+  border-bottom: 1px solid #ddd;
+  color: #666;
+  font-family: Rubik, var(--font-sans, sans-serif);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.ptab__menu-item {
+  align-items: center;
+  gap: 0;
+  min-height: 36px;
+  padding: 8px 14px;
+  color: #35383b;
+  font-family: Rubik, var(--font-sans, sans-serif);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+.ptab__menu-item:hover { background: #f5f5f5; color: #346df1; }
+.ptab__menu-item--active { color: #346df1; font-weight: 500; background: transparent; }
+@media (max-width: 767px) {
+  .ptab__tab,
+  .ptab__more {
+    font-size: 16px;
+    line-height: 20px;
+    height: 36px;
+    min-height: 36px;
+    padding: 8px 12px;
+  }
 }
 </style>
