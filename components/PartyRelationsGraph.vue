@@ -19,7 +19,7 @@ const WIDTH = 780
 const HEIGHT = 410
 const CX = WIDTH / 2
 const CY = HEIGHT / 2 - 4
-const COLORS = ['var(--brand)', 'var(--teal)', 'var(--brass)', 'var(--coral)', 'var(--violet)']
+const COLORS = ['var(--brand)', 'var(--brand-dark)', 'var(--brass)', 'var(--coral)', 'var(--text-mute)']
 
 function colorForKind(kind: string, index: number): string {
   const k = kind.toLowerCase()
@@ -158,27 +158,16 @@ const summary = computed(() => {
         </defs>
         <rect x="0" y="0" :width="WIDTH" :height="HEIGHT" fill="url(#prg-grid)" opacity="0.55" aria-hidden="true" />
 
-        <template v-if="!nodes.length">
-          <g class="prg__orbits" aria-hidden="true">
-            <ellipse class="prg__orbit prg__orbit--1" :cx="CX" :cy="CY" rx="168" ry="92" />
-            <ellipse class="prg__orbit prg__orbit--2" :cx="CX" :cy="CY" rx="238" ry="132" />
-            <circle class="prg__orbit-dot" :cx="CX + 168" :cy="CY" r="5" />
-            <circle class="prg__orbit-dot prg__orbit-dot--teal" :cx="CX" :cy="CY + 132" r="4" />
-          </g>
-        </template>
-
-        <template v-else>
-          <g class="prg__edges" aria-hidden="true">
-            <path
-              v-for="(node, index) in nodes"
-              :key="`edge-${index}`"
-              class="prg__edge"
-              :d="node.path"
-              :stroke="node.color"
-              :style="{ animationDelay: `${node.delay}s` }"
-            />
-          </g>
-        </template>
+        <g v-if="nodes.length" class="prg__edges" aria-hidden="true">
+          <path
+            v-for="(node, index) in nodes"
+            :key="`edge-${index}`"
+            class="prg__edge"
+            :d="node.path"
+            :stroke="node.color"
+            :style="{ animationDelay: `${node.delay}s` }"
+          />
+        </g>
 
         <!-- центральный узел компании -->
         <g class="prg__center">
@@ -253,8 +242,8 @@ const summary = computed(() => {
   align-items: center;
   gap: 8px;
   color: var(--text);
-  font-family: var(--font-display);
-  font-size: var(--text-md);
+  font-family: var(--font-sans);
+  font-size: 15px;
   font-weight: 600;
 }
 
@@ -267,8 +256,8 @@ const summary = computed(() => {
 
 .prg__count {
   color: var(--text-mute);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-family: var(--font-sans);
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -303,22 +292,21 @@ const summary = computed(() => {
   stroke: var(--brand-200);
   stroke-width: 1.5;
   stroke-dasharray: 4 5;
-  animation: prg-halo 6s linear infinite;
 }
 
 .prg__center-dot { stroke: var(--surface); stroke-width: 3; }
 
 .prg__center-text {
   fill: var(--on-brand);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 600;
 }
 
 .prg__center-inn {
   fill: var(--code-mute);
-  font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-family: var(--font-sans);
+  font-size: 11px;
 }
 
 .prg__node { cursor: default; }
@@ -343,9 +331,9 @@ const summary = computed(() => {
 
 .prg__node-initial {
   fill: var(--on-brand);
-  font-family: var(--font-display);
-  font-size: 21px;
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 600;
 }
 
 .prg__node-name {
@@ -354,7 +342,7 @@ const summary = computed(() => {
   stroke-width: 3px;
   paint-order: stroke;
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -363,36 +351,16 @@ const summary = computed(() => {
   stroke: var(--surface);
   stroke-width: 3px;
   paint-order: stroke;
-  font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-family: var(--font-sans);
+  font-size: 11px;
 }
-
-.prg__orbit {
-  fill: none;
-  stroke: var(--line-strong);
-  stroke-width: 1.4;
-  stroke-dasharray: 5 8;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.prg__orbit--1 { stroke: var(--brand); opacity: 0.35; }
-.prg__orbit--2 { stroke: var(--brass-bright); opacity: 0.55; }
-
-.prg__orbit-dot {
-  fill: var(--brass-bright);
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.prg__orbit-dot--teal { fill: var(--teal); }
 
 .prg__empty,
 .prg__more {
   margin: 0;
   padding: 2px 8px 4px;
   color: var(--text-mute);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.5;
   text-align: center;
 }
@@ -413,31 +381,30 @@ const summary = computed(() => {
   align-items: center;
   gap: 6px;
   color: var(--text-soft);
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-family: var(--font-sans);
+  font-size: 12px;
 }
 
 .prg__legend-dot { width: 8px; height: 8px; border-radius: 50%; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .prg__edge { animation: prg-flow 3.2s linear infinite; }
-  .prg__node { animation: prg-bob 4.2s ease-in-out infinite alternate; }
-  .prg__node-pulse { animation: prg-pulse 2.8s ease-out infinite; }
-  .prg__orbit--1 { animation: prg-spin 26s linear infinite; }
-  .prg__orbit--2 { animation: prg-spin 38s linear infinite reverse; }
-  .prg__orbit-dot { animation: prg-twinkle 2.4s ease-in-out infinite; }
+  .prg__edge { animation: prg-edge-in 0.55s var(--ease-out) both; }
+  .prg__node { animation: prg-node-in 0.45s var(--ease-out) both; }
+  .prg__node-pulse { animation: prg-pulse 0.7s 0.3s var(--ease-out) both; }
 }
 
-@keyframes prg-flow { to { stroke-dashoffset: -30; } }
-@keyframes prg-bob { from { transform: translateY(0); } to { transform: translateY(-4px); } }
-@keyframes prg-pulse {
-  0% { transform: scale(0.92); opacity: 0.55; }
-  70% { transform: scale(1.45); opacity: 0; }
-  100% { transform: scale(1.45); opacity: 0; }
+@keyframes prg-edge-in {
+  from { opacity: 0; stroke-dashoffset: 30; }
+  to { opacity: 0.8; stroke-dashoffset: 0; }
 }
-@keyframes prg-spin { to { transform: rotate(360deg); } }
-@keyframes prg-twinkle { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
-@keyframes prg-halo { to { stroke-dashoffset: -40; } }
+@keyframes prg-node-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes prg-pulse {
+  from { transform: scale(0.92); opacity: 0.5; }
+  to { transform: scale(1.12); opacity: 0.25; }
+}
 
 @media (max-width: 640px) {
   .prg__head { padding: 9px 12px; }
@@ -445,7 +412,7 @@ const summary = computed(() => {
   .prg__legend { padding: 8px 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .prg__edge, .prg__node-pulse, .prg__center-halo, .prg__orbit, .prg__orbit-dot, .prg__node {
+  .prg__edge, .prg__node-pulse, .prg__center-halo, .prg__node {
     animation: none;
   }
   .prg__node-dot { transition: none; }

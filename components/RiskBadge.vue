@@ -43,14 +43,14 @@ const scoreText = computed(() =>
   align-items: center;
   gap: 6px;
   max-width: 100%;
-  padding: 4px 9px;
+  padding: 3px 8px;
   border: 1px solid var(--line);
   border-left-width: 3px;
-  border-radius: var(--radius-xs);
+  border-radius: 4px;
   background: var(--risk-unknown-bg);
   color: var(--risk-unknown-fg);
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.45;
   font-variant-numeric: tabular-nums;

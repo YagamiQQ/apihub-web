@@ -355,9 +355,6 @@ defineExpose({ focusTab: focusVisibleAt })
         aria-haspopup="true"
         :aria-expanded="open ? 'true' : 'false'"
         aria-controls="ptab-more-menu"
-        :aria-label="activeHiddenItem
-          ? `Ещё: скрытые разделы (${hiddenItems.length}), выбран «${activeHiddenItem.label}»`
-          : `Ещё: скрытые разделы (${hiddenItems.length})`"
         @click="toggleMenu"
         @keydown="onMoreKeydown"
       >
@@ -365,6 +362,7 @@ defineExpose({ focusTab: focusVisibleAt })
         <span v-if="activeHiddenItem" class="ptab__more-current" aria-hidden="true">{{ activeHiddenItem.label }}</span>
         <span v-if="activeHiddenItem" class="ptab__more-dot" aria-hidden="true" />
         <span class="ptab__more-count" aria-hidden="true">{{ hiddenItems.length }}</span>
+        <span class="visually-hidden">— скрытых разделов: {{ hiddenItems.length }}</span>
         <UIcon
           name="i-lucide-chevron-down"
           class="ptab__chevron"
@@ -463,20 +461,19 @@ defineExpose({ focusTab: focusVisibleAt })
   width: 100%;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  box-shadow: var(--shadow-sm);
+  border-radius: 8px;
 }
 .ptab__bar {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: 2px;
   min-width: 0;
-  padding: 2px 8px;
+  padding: 0 12px;
 }
 .ptab__visible {
   display: flex;
   flex: 1 1 auto;
-  align-items: center;
+  align-items: stretch;
   gap: 2px;
   min-width: 0;
   overflow: hidden;
@@ -489,12 +486,12 @@ defineExpose({ focusTab: focusVisibleAt })
   align-items: center;
   gap: 6px;
   box-sizing: border-box;
-  height: 44px;
-  min-height: 44px;
-  padding: 0 11px;
+  height: 46px;
+  min-height: 46px;
+  padding: 0 12px;
   border: 0;
-  border-bottom: 3px solid transparent;
-  border-radius: 6px 6px 0 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
   background: transparent;
   color: var(--text-soft);
   font-family: var(--font-sans);
@@ -515,35 +512,30 @@ defineExpose({ focusTab: focusVisibleAt })
 }
 .ptab__tab--active {
   border-bottom-color: var(--brand);
-  background: var(--brand-bg);
+  background: transparent;
   color: var(--brand);
   font-weight: 600;
 }
+.ptab__tab--active:hover { background: var(--brand-bg); }
 .ptab__tab--measure {
   pointer-events: none;
 }
-.ptab__icon {
-  width: 16px;
-  height: 16px;
-  flex: none;
-  opacity: 0.85;
-}
-.ptab__tab--active .ptab__icon { opacity: 1; }
+.ptab__icon { display: none; }
 .ptab__label { white-space: nowrap; }
 
 .ptab__count {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 20px;
+  min-width: 19px;
   min-height: 18px;
   padding: 0 5px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--bg-subtle);
   color: var(--text-soft);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -570,16 +562,18 @@ defineExpose({ focusTab: focusVisibleAt })
   align-items: center;
   gap: 5px;
   box-sizing: border-box;
-  height: 44px;
-  min-height: 44px;
-  padding: 0 12px;
+  height: 46px;
+  min-height: 46px;
+  margin-left: 2px;
+  padding: 0 4px 0 12px;
   border: 0;
-  border-bottom: 3px solid transparent;
-  border-radius: 6px 6px 0 0;
+  border-left: 1px solid var(--line);
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
   background: transparent;
   color: var(--text-soft);
   font-family: var(--font-sans);
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
@@ -597,7 +591,6 @@ defineExpose({ focusTab: focusVisibleAt })
 }
 .ptab__more--active {
   border-bottom-color: var(--brand);
-  background: var(--brand-bg);
   color: var(--brand);
 }
 .ptab__more-current {
@@ -606,14 +599,14 @@ defineExpose({ focusTab: focusVisibleAt })
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   line-height: 1.2;
   color: inherit;
 }
 .ptab__more-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   flex: none;
   border-radius: 50%;
   background: var(--brand);
@@ -622,15 +615,15 @@ defineExpose({ focusTab: focusVisibleAt })
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 20px;
+  min-width: 19px;
   min-height: 18px;
   padding: 0 5px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--bg-subtle);
   color: var(--text-soft);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -656,7 +649,8 @@ defineExpose({ focusTab: focusVisibleAt })
   pointer-events: none;
   white-space: nowrap;
 }
-.ptab__measure .ptab__tab { height: 44px; }
+.ptab__measure .ptab__tab { height: 46px; }
+.ptab__more--measure { border-left: 0; padding-left: 12px; }
 
 .ptab__popover {
   position: absolute;
@@ -664,15 +658,15 @@ defineExpose({ focusTab: focusVisibleAt })
   right: 0;
   z-index: 60;
   width: max-content;
-  min-width: 240px;
-  max-width: min(340px, calc(100vw - 24px));
+  min-width: 256px;
+  max-width: min(360px, calc(100vw - 24px));
   max-height: min(64vh, 440px);
   overflow-y: auto;
   padding: 6px;
-  border: 1px solid var(--line-strong);
-  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
   background: var(--surface);
-  box-shadow: 0 12px 32px rgba(16, 24, 40, 0.18);
+  box-shadow: 0 10px 28px var(--overlay-soft);
   overscroll-behavior: contain;
 }
 .ptab__popover-list {
@@ -688,7 +682,7 @@ defineExpose({ focusTab: focusVisibleAt })
   min-height: 40px;
   padding: 0 10px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text);
   font-family: var(--font-sans);
@@ -723,10 +717,9 @@ defineExpose({ focusTab: focusVisibleAt })
 }
 
 @media (max-width: 1023px) {
-  .ptab { border-radius: 8px; }
-  .ptab__bar { padding: 2px 6px; }
-  .ptab__tab,
-  .ptab__more { font-size: 14px; padding: 0 9px; height: 44px; }
+  .ptab__bar { padding: 0 8px; }
+  .ptab__tab { font-size: 14px; padding: 0 10px; height: 46px; }
+  .ptab__more { padding: 0 4px 0 10px; height: 46px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ptab__tab, .ptab__more, .ptab__menu-item, .ptab__chevron { transition: none; }

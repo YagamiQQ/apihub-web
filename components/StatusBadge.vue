@@ -24,16 +24,16 @@ const props = withDefaults(defineProps<{
   align-items: center;
   gap: 6px;
   max-width: 100%;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-xs);
+  border-radius: 4px;
   background: var(--bg-muted);
   color: var(--text-soft);
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-size: 12px;
   font-weight: 500;
-  line-height: 1.5;
-  letter-spacing: 0.01em;
+  line-height: 1.45;
+  letter-spacing: 0;
   white-space: nowrap;
 }
 .ds-status__dot {

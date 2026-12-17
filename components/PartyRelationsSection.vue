@@ -59,6 +59,7 @@ const companyName = computed(() =>
     </dl>
 
     <PartyRelationsGraph
+      v-if="filtered.length"
       :company-name="companyName"
       :inn="props.report?.inn || ''"
       :items="filtered"
