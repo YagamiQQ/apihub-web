@@ -97,6 +97,10 @@ export interface SelectionResponse {
   counts: { all: number; legal: number; individual: number; ip: number }
   limit: number
   offset: number
+  page: number
+  total_pages: number
+  counts_mode: 'exact' | 'estimated' | 'at_least' | string
+  counts_capped: boolean
   items: SelectionItem[]
   unavailable_filters: SelectionUnavailable[]
 }
@@ -631,13 +635,24 @@ export function normalizeSelectionResponse(raw: any): SelectionResponse {
   const individualCount = asNumber(pick(countsRaw, 'individual', 'fl', 'physical', 'individual_count', 'individualCount')) ?? 0
   const ipCount = asNumber(pick(countsRaw, 'ip', 'ip_count', 'ipCount')) ?? individualCount
   const unavailableRaw = pick(body, 'unavailable_filters', 'unavailableFilters', 'unavailable')
+  const limit = asNumber(pick(body, 'limit', 'page_size', 'pageSize')) ?? items.length
+  const offset = asNumber(pick(body, 'offset', 'skip')) ?? 0
+  const page = asNumber(pick(body, 'page')) ?? (limit > 0 ? Math.floor(offset / limit) + 1 : 1)
+  const totalPages = asNumber(pick(body, 'total_pages', 'totalPages'))
+    ?? (total > 0 && limit > 0 ? Math.ceil(total / limit) : 0)
+  const countsMode = asString(pick(body, 'counts_mode', 'countsMode')) || 'exact'
+  const countsCapped = asBool(pick(body, 'counts_capped', 'countsCapped')) ?? false
   return {
     available: asBool(pick(body, 'available', 'is_available', 'isAvailable')) ?? true,
     total,
     total_all: totalAll,
     counts: { all: allCount, legal: legalCount, individual: individualCount, ip: ipCount },
-    limit: asNumber(pick(body, 'limit', 'page_size', 'pageSize')) ?? items.length,
-    offset: asNumber(pick(body, 'offset', 'skip')) ?? 0,
+    limit,
+    offset,
+    page,
+    total_pages: totalPages,
+    counts_mode: countsMode,
+    counts_capped: countsCapped,
     items,
     unavailable_filters: normalizeUnavailable(unavailableRaw),
   }

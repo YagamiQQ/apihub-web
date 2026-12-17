@@ -33,17 +33,23 @@ const router = useRouter()
 
 const PAGE_LIMIT = 20
 
+function pageFromQuery(query: Record<string, any>): number {
+  const raw = Array.isArray(query.page) ? query.page[0] : query.page
+  const parsed = Number.parseInt(String(raw ?? ''), 10)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1
+}
+
 const initialFilters = filtersFromUrlQuery(route.query as Record<string, any>)
 
 const filters = ref<SelectionFilters>(initialFilters)
 const draft = ref<SelectionFilters>(cloneFilters(initialFilters))
 const searchInput = ref(initialFilters.q)
 const sortValue = ref(`${initialFilters.sort}:${initialFilters.order}`)
+const page = ref(pageFromQuery(route.query as Record<string, any>))
 
 const response = ref<SelectionResponse | null>(null)
 const items = ref<SelectionItem[]>([])
 const loading = ref(false)
-const loadingMore = ref(false)
 const error = ref('')
 const unavailable = ref<SelectionUnavailable[]>(normalizeUnavailable(null))
 const drawerOpen = ref(false)
@@ -55,8 +61,44 @@ const chips = computed(() => buildChips(filters.value))
 const total = computed(() => response.value?.total ?? items.value.length)
 const totalAll = computed(() => response.value?.total_all ?? total.value)
 const counts = computed(() => response.value?.counts ?? { all: 0, legal: 0, individual: 0, ip: 0 })
-const hasMore = computed(() => items.value.length < total.value)
+const countsEstimated = computed(() => response.value?.counts_mode === 'estimated')
 const isInitialLoading = computed(() => loading.value && items.value.length === 0)
+const totalPages = computed(() => {
+  if (response.value?.total_pages && response.value.total_pages > 0) return response.value.total_pages
+  const t = total.value
+  return t > 0 ? Math.ceil(t / PAGE_LIMIT) : 0
+})
+const shownFrom = computed(() => (total.value > 0 && items.value.length ? (page.value - 1) * PAGE_LIMIT + 1 : 0))
+const shownTo = computed(() => Math.min(total.value, (page.value - 1) * PAGE_LIMIT + items.value.length))
+
+function formatCount(value: number): string {
+  return `${countsEstimated.value ? '≈ ' : ''}${formatNumberRu(value)}`
+}
+
+type PageToken = number | 'start-ellipsis' | 'end-ellipsis'
+const pageTokens = computed<PageToken[]>(() => {
+  const last = totalPages.value
+  const current = page.value
+  if (last <= 1) return []
+  const wanted = new Set<number>([1, current - 1, current, current + 1])
+  if (current <= 3) for (let i = 2; i <= Math.min(5, last); i++) wanted.add(i)
+  if (current >= last - 2) for (let i = Math.max(1, last - 4); i < last; i++) wanted.add(i)
+  const pages = Array.from(wanted).filter(n => n >= 1 && n <= last).sort((a, b) => a - b)
+  const tokens: PageToken[] = []
+  let prev = 0
+  for (const n of pages) {
+    if (prev && n - prev > 1) tokens.push(prev === 1 ? 'start-ellipsis' : 'end-ellipsis')
+    tokens.push(n)
+    prev = n
+  }
+  if (pages.length) {
+    const lastPage = pages[pages.length - 1]
+    if (last - lastPage > 1) tokens.push('end-ellipsis')
+  } else {
+    tokens.push(1, 'end-ellipsis', last)
+  }
+  return tokens
+})
 
 const sortOptions = computed(() => {
   const list = [...SORT_OPTIONS]
@@ -68,11 +110,10 @@ const sortOptions = computed(() => {
 
 const resultSummary = computed(() => {
   if (loading.value && !response.value) return 'Ищем подходящие компании…'
-  const shown = formatNumberRu(total.value)
   if (filters.value.type !== 'all' && totalAll.value > total.value) {
-    return `Найдено: ${shown} из ${formatNumberRu(totalAll.value)}`
+    return `Найдено: ${formatCount(total.value)} из ${formatCount(totalAll.value)}`
   }
-  return `Найдено: ${shown}`
+  return `Найдено: ${formatCount(total.value)}`
 })
 
 const hasAnyCriteria = computed(() => Boolean(filters.value.q.trim() || activeCount.value > 0))
@@ -87,23 +128,20 @@ function tabCount(tab: SelectionTab): number {
 let requestSeq = 0
 let controller: AbortController | null = null
 
-async function fetchResults(append = false) {
+async function fetchResults() {
   const seq = ++requestSeq
-  if (append) {
-    loadingMore.value = true
-  } else {
-    loading.value = true
-    error.value = ''
-    items.value = []
-    controller?.abort()
-  }
+  loading.value = true
+  error.value = ''
+  items.value = []
+  controller?.abort()
   const activeController = new AbortController()
-  if (!append) controller = activeController
-  const offset = append ? items.value.length : 0
+  controller = activeController
+  const safePage = Math.max(1, page.value)
+  const offset = (safePage - 1) * PAGE_LIMIT
   const params = filtersToParams(filters.value, PAGE_LIMIT, offset)
   const query = new URLSearchParams(params).toString()
 
-  const timeout = window.setTimeout(() => activeController.abort(), 15000)
+  const timeout = window.setTimeout(() => activeController.abort(), 20000)
   try {
     const res = await fetch(`/api/v1/party/selection?${query}`, {
       headers: { Accept: 'application/json' },
@@ -125,13 +163,11 @@ async function fetchResults(append = false) {
     const normalized = normalizeSelectionResponse(json)
     response.value = normalized
     unavailable.value = normalized.unavailable_filters
-    items.value = append ? [...items.value, ...normalized.items] : normalized.items
+    items.value = normalized.items
   } catch (err: any) {
     if (seq !== requestSeq) return
     if (err?.name === 'AbortError') {
-      if (!append) {
-        error.value = 'Запрос выполнялся слишком долго. Проверьте подключение и повторите попытку.'
-      }
+      error.value = 'Запрос выполнялся слишком долго. Проверьте подключение и повторите попытку.'
     } else {
       error.value = err?.message
         ? `Не удалось загрузить подбор компаний: ${err.message}`
@@ -141,23 +177,37 @@ async function fetchResults(append = false) {
     window.clearTimeout(timeout)
     if (seq === requestSeq) {
       loading.value = false
-      loadingMore.value = false
     }
   }
 }
 
 function syncUrl() {
-  const nextQuery = filtersToUrlQuery(filters.value)
+  const nextQuery: Record<string, string> = { ...filtersToUrlQuery(filters.value) }
+  if (page.value > 1) nextQuery.page = String(page.value)
   const currentQuery = filtersToUrlQuery(filtersFromUrlQuery(route.query as Record<string, any>))
-  if (JSON.stringify(nextQuery) === JSON.stringify(currentQuery)) return
+  const currentPagesQuery: Record<string, string> = { ...currentQuery }
+  const currentPage = pageFromQuery(route.query as Record<string, any>)
+  if (currentPage > 1) currentPagesQuery.page = String(currentPage)
+  if (JSON.stringify(nextQuery) === JSON.stringify(currentPagesQuery)) return
   router.push({ path: '/companies', query: nextQuery }).catch(() => {})
+}
+
+function scrollToResults() {
+  if (!import.meta.client) return
+  nextTick(() => {
+    const el = document.querySelector<HTMLElement>('.cs-results')
+    if (!el) return
+    const top = el.getBoundingClientRect().top + window.scrollY - 12
+    window.scrollTo({ top: Math.max(0, top), behavior: 'auto' })
+  })
 }
 
 function applyDraft() {
   filters.value = cloneFilters(draft.value)
   sortValue.value = `${filters.value.sort}:${filters.value.order}`
+  page.value = 1
   syncUrl()
-  void fetchResults(false)
+  void fetchResults()
   closeDrawer(false)
 }
 
@@ -171,8 +221,9 @@ function resetFilters() {
   }
   filters.value = next
   draft.value = cloneFilters(next)
+  page.value = 1
   syncUrl()
-  void fetchResults(false)
+  void fetchResults()
 }
 
 function resetAll() {
@@ -181,24 +232,27 @@ function resetAll() {
   draft.value = cloneFilters(next)
   searchInput.value = ''
   sortValue.value = `${next.sort}:${next.order}`
+  page.value = 1
   syncUrl()
-  void fetchResults(false)
+  void fetchResults()
 }
 
 function removeChip(key: string) {
   const next = filtersWithoutChip(filters.value, key)
   filters.value = next
   draft.value = cloneFilters(next)
+  page.value = 1
   syncUrl()
-  void fetchResults(false)
+  void fetchResults()
 }
 
 function selectTab(tab: SelectionTab) {
   if (filters.value.type === tab) return
   filters.value = { ...filters.value, type: tab }
   draft.value = { ...draft.value, type: tab }
+  page.value = 1
   syncUrl()
-  void fetchResults(false)
+  void fetchResults()
 }
 
 function onTabsKeydown(event: KeyboardEvent, index: number) {
@@ -223,8 +277,9 @@ function onSortChange(event: Event) {
   const [sort, order] = value.split(':')
   filters.value = { ...filters.value, sort: sort || 'name', order: order === 'asc' ? 'asc' : 'desc' }
   draft.value = { ...draft.value, sort: filters.value.sort, order: filters.value.order }
+  page.value = 1
   syncUrl()
-  void fetchResults(false)
+  void fetchResults()
 }
 
 function submitSearch() {
@@ -232,8 +287,9 @@ function submitSearch() {
   if (filters.value.q === q) return
   filters.value = { ...filters.value, q }
   draft.value = { ...draft.value, q }
+  page.value = 1
   syncUrl()
-  void fetchResults(false)
+  void fetchResults()
 }
 
 function clearSearch() {
@@ -241,13 +297,20 @@ function clearSearch() {
   if (!filters.value.q) return
   filters.value = { ...filters.value, q: '' }
   draft.value = { ...draft.value, q: '' }
+  page.value = 1
   syncUrl()
-  void fetchResults(false)
+  void fetchResults()
 }
 
-function loadMore() {
-  if (loading.value || loadingMore.value || !hasMore.value) return
-  void fetchResults(true)
+function goToPage(target: number) {
+  if (loading.value) return
+  const last = Math.max(1, totalPages.value)
+  const next = Math.min(Math.max(1, Math.floor(target)), last)
+  if (next === page.value) return
+  page.value = next
+  syncUrl()
+  scrollToResults()
+  void fetchResults()
 }
 
 function openDrawer() {
@@ -292,16 +355,19 @@ watch(drawerOpen, (open) => {
 
 watch(() => route.query, (query) => {
   const next = filtersFromUrlQuery(query as Record<string, any>)
-  if (JSON.stringify(filtersToUrlQuery(next)) === JSON.stringify(filtersToUrlQuery(filters.value))) return
+  const nextPage = pageFromQuery(query as Record<string, any>)
+  if (JSON.stringify(filtersToUrlQuery(next)) === JSON.stringify(filtersToUrlQuery(filters.value))
+    && nextPage === page.value) return
   filters.value = next
   draft.value = cloneFilters(next)
   searchInput.value = next.q
   sortValue.value = `${next.sort}:${next.order}`
-  void fetchResults(false)
+  page.value = nextPage
+  void fetchResults()
 }, { deep: true })
 
 onMounted(() => {
-  void fetchResults(false)
+  void fetchResults()
 })
 
 onBeforeUnmount(() => {
@@ -388,8 +454,8 @@ onBeforeUnmount(() => {
               @keydown="onTabsKeydown($event, index)"
             >
               <span class="cs-tab__label">{{ tab.label }}</span>
-              <span class="cs-tab__count" aria-hidden="true">{{ formatNumberRu(tabCount(tab.key)) }}</span>
-              <span class="visually-hidden">, найдено {{ formatNumberRu(tabCount(tab.key)) }}</span>
+              <span class="cs-tab__count" aria-hidden="true">{{ formatCount(tabCount(tab.key)) }}</span>
+              <span class="visually-hidden">, найдено {{ formatCount(tabCount(tab.key)) }}</span>
             </button>
           </div>
 
@@ -453,7 +519,7 @@ onBeforeUnmount(() => {
             class="cs-panel"
             role="tabpanel"
             :aria-labelledby="`cs-tab-${filters.type}`"
-            :aria-busy="loading || loadingMore"
+            :aria-busy="loading"
           >
             <div v-if="isInitialLoading" class="cs-skeleton" role="status" aria-live="polite">
               <span class="visually-hidden">Загрузка результатов подбора…</span>
@@ -471,7 +537,7 @@ onBeforeUnmount(() => {
               title="Не удалось загрузить подбор компаний"
               :message="error"
               hint="Проверьте подключение к интернету. Если ошибка повторяется — сервис подбора временно недоступен."
-              @retry="fetchResults(false)"
+              @retry="fetchResults()"
             />
 
             <EmptyState
@@ -495,22 +561,59 @@ onBeforeUnmount(() => {
                 </li>
               </ul>
 
-              <div class="cs-more">
-                <p class="cs-more__count">
-                  Показано {{ formatNumberRu(items.length) }} из {{ formatNumberRu(total) }}
+              <nav v-if="total > 0" class="cs-pagination" aria-label="Пагинация результатов">
+                <p class="cs-pagination__count">
+                  Показано {{ formatNumberRu(shownFrom) }}–{{ formatNumberRu(shownTo) }} из {{ formatCount(total) }}
                 </p>
-                <button
-                  v-if="hasMore"
-                  type="button"
-                  class="cs-more__btn"
-                  :disabled="loadingMore"
-                  @click="loadMore"
-                >
-                  <span v-if="loadingMore" class="cs-more__spinner" aria-hidden="true" />
-                  <UIcon v-else name="i-lucide-chevron-down" aria-hidden="true" />
-                  {{ loadingMore ? 'Загружаем…' : 'Показать ещё' }}
-                </button>
-              </div>
+                <div v-if="totalPages > 1" class="cs-pagination__controls">
+                  <button
+                    type="button"
+                    class="cs-pagination__btn cs-pagination__btn--icon"
+                    :disabled="loading || page <= 1"
+                    aria-label="В начало"
+                    title="В начало"
+                    @click="goToPage(1)"
+                  >
+                    <UIcon name="i-lucide-chevrons-left" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    class="cs-pagination__btn cs-pagination__btn--nav"
+                    :disabled="loading || page <= 1"
+                    @click="goToPage(page - 1)"
+                  >
+                    <UIcon name="i-lucide-chevron-left" aria-hidden="true" />
+                    <span>Назад</span>
+                  </button>
+                  <template v-for="(token, index) in pageTokens" :key="`${token}-${index}`">
+                    <span v-if="typeof token === 'string'" class="cs-pagination__dots" aria-hidden="true">…</span>
+                    <button
+                      v-else
+                      type="button"
+                      class="cs-pagination__btn cs-pagination__btn--num"
+                      :class="{ 'cs-pagination__btn--active': token === page }"
+                      :aria-current="token === page ? 'page' : undefined"
+                      :aria-label="`Страница ${token}`"
+                      :disabled="loading && token !== page"
+                      @click="goToPage(token)"
+                    >
+                      {{ formatNumberRu(token) }}
+                    </button>
+                  </template>
+                  <button
+                    type="button"
+                    class="cs-pagination__btn cs-pagination__btn--nav"
+                    :disabled="loading || page >= totalPages"
+                    @click="goToPage(page + 1)"
+                  >
+                    <span>Вперёд</span>
+                    <UIcon name="i-lucide-chevron-right" aria-hidden="true" />
+                  </button>
+                </div>
+                <p v-if="totalPages > 1" class="cs-pagination__status">
+                  Страница {{ formatNumberRu(page) }} из {{ formatNumberRu(totalPages) }}
+                </p>
+              </nav>
             </template>
           </div>
 
@@ -995,96 +1098,99 @@ onBeforeUnmount(() => {
   gap: 12px;
 }
 
-.cs-more {
+.cs-pagination {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  margin-top: 18px;
+  gap: 10px;
+  margin-top: 20px;
 }
 
-.cs-more__count {
+.cs-pagination__count {
   margin: 0;
   font-size: 12.5px;
   color: var(--text-mute);
   font-variant-numeric: tabular-nums;
 }
 
-.cs-more__btn {
+.cs-pagination__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.cs-pagination__btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 5px;
   min-height: 44px;
-  min-width: 200px;
-  padding: 0 20px;
-  border: 1px solid var(--line-strong);
+  min-width: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
   touch-action: manipulation;
   transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease, background var(--dur-fast) ease;
 }
 
-.cs-more__btn:hover:not(:disabled) {
+.cs-pagination__btn--num {
+  padding: 0 8px;
+}
+
+.cs-pagination__btn:hover:not(:disabled):not(.cs-pagination__btn--active) {
   border-color: var(--brand);
   color: var(--brand);
   background: var(--brand-bg);
 }
 
-.cs-more__btn:disabled {
-  opacity: 0.7;
-  cursor: progress;
+.cs-pagination__btn--active {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #fff;
+  cursor: default;
 }
 
-.cs-more__btn .iconify,
-.cs-more__btn :deep(svg) {
-  width: 17px;
-  height: 17px;
+.cs-pagination__btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
-.cs-more__spinner {
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--line);
-  border-top-color: var(--brand);
-  border-radius: 50%;
-  animation: cs-spin 0.8s linear infinite;
+.cs-pagination__btn:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
 }
 
-@keyframes cs-spin {
-  to { transform: rotate(360deg); }
+.cs-pagination__btn .iconify,
+.cs-pagination__btn :deep(svg) {
+  width: 16px;
+  height: 16px;
 }
 
-.cs-empty-btn {
+.cs-pagination__dots {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  min-width: 24px;
   min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text);
-  font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
+  color: var(--text-mute);
+  font-size: 15px;
+  user-select: none;
 }
 
-.cs-empty-btn:hover {
-  border-color: var(--brand);
-  color: var(--brand);
-}
-
-.cs-empty-btn .iconify,
-.cs-empty-btn :deep(svg) {
-  width: 15px;
-  height: 15px;
+.cs-pagination__status {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-mute);
+  font-variant-numeric: tabular-nums;
 }
 
 .cs-disclaimer {
@@ -1154,6 +1260,18 @@ onBeforeUnmount(() => {
   }
   .cs-chips {
     padding: 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .cs-pagination__controls {
+    gap: 4px;
+  }
+  .cs-pagination__btn {
+    padding: 0 8px;
+  }
+  .cs-pagination__btn--nav span {
+    display: none;
   }
 }
 
@@ -1268,16 +1386,13 @@ onBeforeUnmount(() => {
   .cs-search__submit,
   .cs-tab,
   .cs-chip,
-  .cs-more__btn,
+  .cs-pagination__btn,
   .cs-filters-btn,
   .cs-drawer-enter-active .cs-drawer__panel,
   .cs-drawer-leave-active .cs-drawer__panel,
   .cs-drawer-enter-active .cs-drawer__backdrop,
   .cs-drawer-leave-active .cs-drawer__backdrop {
     transition: none;
-  }
-  .cs-more__spinner {
-    animation: none;
   }
 }
 </style>
