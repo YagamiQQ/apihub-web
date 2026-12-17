@@ -5,6 +5,7 @@ import {
   type SectionState,
   MSP_CATEGORY_LABELS,
   RISK_SEVERITY_LABELS,
+  getMaskedFields,
   getSection,
   latestFinanceYear,
   noDataReason,
@@ -47,7 +48,9 @@ const statusTone = computed<'ok' | 'bad' | 'neutral'>(() => {
 const riskSection = computed(() => getSection(props.report, 'risks'))
 const riskSectionState = computed<SectionState>(() => sectionState('risks', riskSection.value))
 
-const egrulData = computed<Record<string, any>>(() => getSection(props.report, 'egrul')?.data || {})
+const egrulSection = computed(() => getSection(props.report, 'egrul'))
+const egrulData = computed<Record<string, any>>(() => egrulSection.value?.data || {})
+const profileMaskedFields = computed(() => getMaskedFields(egrulSection.value))
 
 const profileRows = computed<Array<{ label: string; value: string }>>(() => {
   const rows: Array<{ label: string; value: string }> = []
@@ -333,7 +336,14 @@ function evidenceText(evidence: unknown): string {
     <div class="pr-hero__cols">
       <section class="pr-hero__tile pr-hero__tile--profile" aria-labelledby="pr-profile-title">
         <h2 id="pr-profile-title" class="pr-hero__tile-title">Реквизиты и основные сведения</h2>
-        <dl v-if="profileRows.length" class="pr-profile" aria-label="Реквизиты и основные сведения">
+        <PartyMaskedFields
+          v-if="profileMaskedFields.length"
+          :fields="profileMaskedFields"
+          section-title="Реквизиты и основные сведения"
+          :preview="egrulSection?.preview"
+          compact
+        />
+        <dl v-else-if="profileRows.length" class="pr-profile" aria-label="Реквизиты и основные сведения">
           <div v-for="row in profileRows" :key="row.label" class="pr-profile__item">
             <dt>{{ row.label }}</dt>
             <dd>{{ row.value }}</dd>

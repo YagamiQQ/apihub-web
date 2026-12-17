@@ -4,6 +4,7 @@ import {
   type PartyCheck,
   type PartySection,
   formatDateRu,
+  getMaskedFields,
   getSection,
   normalizeDisplayName,
   sectionState,
@@ -17,6 +18,7 @@ const props = defineProps<{
 
 const section = computed<PartySection | null>(() => getSection(props.report, 'egrul'))
 const state = computed(() => sectionState('egrul', section.value))
+const maskedFields = computed(() => getMaskedFields(section.value))
 const egrul = computed<Record<string, any>>(() => section.value?.data || {})
 const relations = computed<Record<string, any>>(() => getSection(props.report, 'relations')?.data || {})
 
@@ -74,7 +76,14 @@ const managerHistory = computed<Array<Record<string, any>>>(() => {
     </header>
 
     <template v-if="state === 'pro'">
+      <PartyMaskedFields
+        v-if="maskedFields.length"
+        :fields="maskedFields"
+        section-title="Учредители и руководитель"
+        :preview="section?.preview"
+      />
       <PartyPaywallCard
+        v-else
         title="Учредители и руководитель"
         :preview="section?.preview || 'Раздел доступен в тарифе PRO.'"
         upgrade-url="/pricing"

@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import {
   type PartyCheck,
   type PartySection,
+  getMaskedFields,
   getSection,
   sectionState,
   stateBadgeLabel,
@@ -13,6 +14,7 @@ const props = defineProps<{ report: PartyCheck }>()
 
 const section = computed<PartySection | null>(() => getSection(props.report, 'egrul'))
 const state = computed(() => sectionState('egrul', section.value))
+const maskedFields = computed(() => getMaskedFields(section.value))
 const data = computed<Record<string, any>>(() => section.value?.data || {})
 
 const mainOkved = computed(() => {
@@ -51,7 +53,14 @@ const additional = computed<Array<{ code: string; name: string }>>(() => {
     </header>
 
     <template v-if="state === 'pro'">
+      <PartyMaskedFields
+        v-if="maskedFields.length"
+        :fields="maskedFields"
+        section-title="Виды деятельности"
+        :preview="section?.preview"
+      />
       <PartyPaywallCard
+        v-else
         title="Виды деятельности"
         :preview="section?.preview || 'Раздел доступен в тарифе PRO.'"
         upgrade-url="/pricing"

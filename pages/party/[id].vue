@@ -4,6 +4,7 @@ import {
   type PartyCheck,
   type PartyDictionaries,
   type PartySection,
+  getMaskedFields,
   getSection,
   groupState,
   navCountLabel,
@@ -411,6 +412,7 @@ const activitiesCount = computed(() => {
 })
 
 const courtsSection = computed<PartySection | null>(() => getSection(report.value, 'courts'))
+const courtsMaskedFields = computed(() => getMaskedFields(courtsSection.value))
 
 function isGeneralCourtItem(item: Record<string, any>): boolean {
   const marker = `${item.court_type || item.type || item.court_system || item.court || ''}`.toLowerCase()
@@ -954,7 +956,14 @@ const riskList = computed(() => report.value?.risks || [])
           <div v-else-if="activeTab === 'arbitration'" class="rp-tab-body">
             <template v-if="courtsSection">
               <template v-if="courtsSection.locked">
+                <PartyMaskedFields
+                  v-if="courtsMaskedFields.length"
+                  :fields="courtsMaskedFields"
+                  section-title="Арбитражные дела"
+                  :preview="courtsSection.preview"
+                />
                 <PartyPaywallCard
+                  v-else
                   title="Арбитражные дела"
                   :preview="courtsSection.preview || 'Раздел доступен в тарифе PRO.'"
                   upgrade-url="/pricing"
@@ -1002,7 +1011,14 @@ const riskList = computed(() => report.value?.risks || [])
           <!-- Суды общей юрисдикции -->
           <div v-else-if="activeTab === 'courts-general'" class="rp-tab-body">
             <template v-if="courtsSection?.locked">
+              <PartyMaskedFields
+                v-if="courtsMaskedFields.length"
+                :fields="courtsMaskedFields"
+                section-title="Суды общей юрисдикции"
+                :preview="courtsSection.preview"
+              />
               <PartyPaywallCard
+                v-else
                 title="Суды общей юрисдикции"
                 :preview="courtsSection.preview || 'Раздел доступен в тарифе PRO.'"
                 upgrade-url="/pricing"

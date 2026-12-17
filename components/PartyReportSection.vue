@@ -6,6 +6,7 @@ import {
   type PartySection,
   SECTION_BLOCK_LABELS,
   buildSectionSummary,
+  getMaskedFields,
   groupState,
   noDataReason,
   sectionSourceUrl,
@@ -59,6 +60,7 @@ interface Block {
   section: PartySection | null
   state: ReturnType<typeof sectionState>
   summary: ReturnType<typeof buildSectionSummary>
+  maskedFields: ReturnType<typeof getMaskedFields>
   reason: string
   sourceUrl: string
 }
@@ -72,6 +74,7 @@ const blocks = computed<Block[]>(() =>
       section,
       state: sectionState(key, section),
       summary: buildSectionSummary(key, section),
+      maskedFields: getMaskedFields(section),
       reason: section?.error || '',
       sourceUrl: sectionSourceUrl(props.report, section?.source),
     }
@@ -151,7 +154,14 @@ const overallState = computed(() =>
         </div>
 
         <template v-if="block.state === 'pro'">
+          <PartyMaskedFields
+            v-if="block.maskedFields.length"
+            :fields="block.maskedFields"
+            :section-title="block.label"
+            :preview="block.section?.preview"
+          />
           <PartyPaywallCard
+            v-else
             :title="block.label"
             :preview="block.section?.preview || 'Раздел доступен в тарифе PRO.'"
             upgrade-url="/pricing"

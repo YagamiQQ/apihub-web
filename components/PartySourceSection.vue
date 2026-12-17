@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import {
   type PartyCheck,
   type PartySection,
+  getMaskedFields,
   getSection,
   noDataReason,
   sectionState,
@@ -41,6 +42,7 @@ const section = computed<PartySection | null>(() => {
 })
 
 const state = computed(() => sectionState(sectionKey.value, section.value))
+const maskedFields = computed(() => getMaskedFields(section.value))
 
 const data = computed<Record<string, any> | null>(() => {
   const value = section.value?.data
@@ -164,7 +166,14 @@ const reasonText = computed(() => {
     </header>
 
     <template v-if="state === 'pro'">
+      <PartyMaskedFields
+        v-if="maskedFields.length"
+        :fields="maskedFields"
+        :section-title="props.title"
+        :preview="section?.preview"
+      />
       <PartyPaywallCard
+        v-else
         :title="props.title"
         :preview="section?.preview || 'Раздел доступен в тарифе PRO.'"
         upgrade-url="/pricing"

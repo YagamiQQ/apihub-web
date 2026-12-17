@@ -15,10 +15,7 @@
       "ogrn": "1187017000001",
       "kpp": "701701001",
       "opf": "Общество с ограниченной ответственностью",
-      "okved": "63.11",
-      "okved_name": "Деятельность по обработке данных, предоставление услуг по размещению информации и связанная с этим деятельность",
       "region": "Томская область",
-      "address": "634050, Томская область, г. Томск, пр-кт Ленина, д. 40, офис 12",
       "is_msp": true,
       "msp_category": "MICRO"
     },
@@ -162,48 +159,67 @@
     "sections": {
       "egrul": {
         "available": true,
-        "locked": false,
+        "locked": true,
         "source": "egrul",
         "updated_at": "2026-12-14T18:00:00Z",
         "as_of": "2026-12-15",
-        "preview": null,
+        "preview": "Доступно в тарифе PRO: раздел «Реквизиты и ЕГРЮЛ» содержит проверяемые факты с источником и датой.",
         "error": null,
-        "data": {
-          "inn": "7017097811",
-          "ogrn": "1187017000001",
-          "kpp": "701701001",
-          "opf": "Общество с ограниченной ответственностью",
-          "opf_code": "12300",
-          "okved": "63.11",
-          "okved_name": "Деятельность по обработке данных, предоставление услуг по размещению информации и связанная с этим деятельность",
-          "address": "634050, Томская область, г. Томск, пр-кт Ленина, д. 40, офис 12",
-          "region": "Томская область",
-          "registration_date": "2018-04-12",
-          "capital": 100000,
-          "manager": {
-            "position": "Генеральный директор",
-            "name": "Иванов Иван Иванович",
-            "inn": "701701234567",
-            "since": "2021-02-01"
+        "data": null,
+        "masked_fields": [
+          {
+            "key": "address",
+            "label": "Юридический адрес",
+            "value": "░░░░░░, ░░░░░░ ░░░░░░░, ░. ░░░░░, ░░-░ ░░░░░░, ░. ░░, ░░░░░ ░░"
           },
-          "founders": [
-            {
-              "name": "Иванов Иван Иванович",
-              "inn": "701701234567",
-              "share_percent": 100,
-              "share_amount": 100000
-            }
-          ],
-          "name_history": [
-            {
-              "date_from": "2018-04-12",
-              "name": "ООО \"Северный Ветер\"",
-              "name_full": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"\"Северный Ветер\"\""
-            }
-          ],
-          "address_history": [],
-          "branches": []
-        }
+          {
+            "key": "registration_date",
+            "label": "Дата регистрации",
+            "value": "░░.░░.░░░░"
+          },
+          {
+            "key": "manager",
+            "label": "Руководитель",
+            "value": "░░░░░░ ░░░░ ░░░░░░░░░"
+          },
+          {
+            "key": "manager_position",
+            "label": "Должность руководителя",
+            "value": "░░░░░░░░░░░ ░░░░░░░"
+          },
+          {
+            "key": "founders",
+            "label": "Учредители",
+            "value": "░░░░░░░░░░ ░░░░░░░ ░░░░░░░░░░░"
+          },
+          {
+            "key": "okved",
+            "label": "Основной ОКВЭД",
+            "value": "░░.░░ — ░░░░░░░░░░░░ ░░ ░░░░░░░░░ ░░░░░ ░ ░░░░░░░ ░░░░░░░░░ ░░░░░"
+          },
+          {
+            "key": "additional_okved",
+            "label": "Дополнительные ОКВЭД",
+            "value": "░░ ░░░░░"
+          },
+          {
+            "key": "capital",
+            "label": "Уставный капитал",
+            "value": "░░░ ░░░ ₽"
+          },
+          {
+            "key": "phone",
+            "label": "Телефон",
+            "value": "+7 (░░░) ░░░-░░-░░",
+            "format": "phone"
+          },
+          {
+            "key": "email",
+            "label": "Email",
+            "value": "░░░░░░░░░░░░@░░░░.ru",
+            "format": "email"
+          }
+        ]
       },
       "msp": {
         "available": true,
@@ -235,287 +251,445 @@
       },
       "finance": {
         "available": true,
-        "locked": false,
+        "locked": true,
         "source": "bfo",
         "updated_at": "2026-12-12T23:30:00Z",
         "as_of": "2025-12-31",
-        "preview": null,
+        "preview": "Доступно в тарифе PRO: раздел «Финансы» содержит проверяемые факты с источником и датой.",
         "error": null,
-        "data": {
-          "currency": "RUB",
-          "years": [
-            {
-              "year": 2025,
-              "revenue": 185000000,
-              "expenses": 150000000,
-              "profit": 35000000
-            },
-            {
-              "year": 2024,
-              "revenue": 162000000,
-              "expenses": 138000000,
-              "profit": 24000000
-            },
-            {
-              "year": 2023,
-              "revenue": 140000000,
-              "expenses": 125000000,
-              "profit": 15000000
-            }
-          ],
-          "latest_year": 2025,
-          "reporting_note": null
-        }
+        "data": null,
+        "masked_fields": [
+          {
+            "key": "revenue",
+            "label": "Выручка за 2025 год",
+            "value": "░░░ ░░░ ░░░ ₽"
+          },
+          {
+            "key": "profit",
+            "label": "Прибыль за 2025 год",
+            "value": "░░ ░░░ ░░░ ₽"
+          },
+          {
+            "key": "expenses",
+            "label": "Расходы за 2025 год",
+            "value": "░░░ ░░░ ░░░ ₽"
+          },
+          {
+            "key": "debt",
+            "label": "Заёмные средства",
+            "value": "░░ ░░░ ░░░ ₽"
+          },
+          {
+            "key": "years",
+            "label": "Отчётных лет",
+            "value": "░"
+          }
+        ]
       },
       "taxes": {
         "available": true,
-        "locked": false,
+        "locked": true,
         "source": "paytax",
         "updated_at": "2026-04-28T13:00:00Z",
         "as_of": "2025-12-31",
-        "preview": null,
+        "preview": "Доступно в тарифе PRO: раздел «Налоги» содержит проверяемые факты с источником и датой.",
         "error": null,
-        "data": {
-          "year": 2025,
-          "total": 9307220,
-          "by_type": [
-            {
-              "type": "НДС",
-              "amount": 3722888
-            },
-            {
-              "type": "Налог на прибыль",
-              "amount": 3257527
-            },
-            {
-              "type": "Страховые взносы",
-              "amount": 2326805
-            }
-          ],
-          "tax_modes": [
-            "usn"
-          ]
-        }
+        "data": null,
+        "masked_fields": [
+          {
+            "key": "year",
+            "label": "Год",
+            "value": "░░░░"
+          },
+          {
+            "key": "total",
+            "label": "Начислено налогов",
+            "value": "░ ░░░ ░░░ ₽"
+          },
+          {
+            "key": "vat",
+            "label": "НДС",
+            "value": "░ ░░░ ░░░ ₽"
+          },
+          {
+            "key": "profit_tax",
+            "label": "Налог на прибыль",
+            "value": "░ ░░░ ░░░ ₽"
+          },
+          {
+            "key": "social",
+            "label": "Страховые взносы",
+            "value": "░ ░░░ ░░░ ₽"
+          },
+          {
+            "key": "tax_mode",
+            "label": "Налоговый режим",
+            "value": "░░░"
+          }
+        ]
       },
       "headcount": {
         "available": true,
-        "locked": false,
+        "locked": true,
         "source": "sshr",
         "updated_at": "2026-12-12T23:40:00Z",
         "as_of": "2025-12-31",
-        "preview": null,
+        "preview": "Доступно в тарифе PRO: раздел «Среднесписочная численность» содержит проверяемые факты с источником и датой.",
         "error": null,
-        "data": {
-          "year": 2025,
-          "count": 14,
-          "avg_salary": 92000
-        }
+        "data": null,
+        "masked_fields": [
+          {
+            "key": "year",
+            "label": "Год",
+            "value": "░░░░"
+          },
+          {
+            "key": "count",
+            "label": "Среднесписочная численность",
+            "value": "░░ чел."
+          },
+          {
+            "key": "avg_salary",
+            "label": "Средняя зарплата",
+            "value": "░░ ░░░ ₽"
+          }
+        ]
       },
       "debt": {
         "available": true,
-        "locked": false,
+        "locked": true,
         "source": "debtam",
         "updated_at": "2026-12-12T23:40:00Z",
         "as_of": "2026-12-15",
-        "preview": null,
+        "preview": "Доступно в тарифе PRO: раздел «Налоговая задолженность» содержит проверяемые факты с источником и датой.",
         "error": null,
-        "data": {
-          "amount": 0,
-          "items": []
-        }
+        "data": null,
+        "masked_fields": [
+          {
+            "key": "amount",
+            "label": "Задолженность",
+            "value": "░ ₽"
+          },
+          {
+            "key": "items",
+            "label": "Записей",
+            "value": "░"
+          }
+        ]
       },
       "courts": {
         "available": true,
-        "locked": false,
+        "locked": true,
         "source": "kad",
         "updated_at": "2026-12-14T12:00:00Z",
         "as_of": "2026-12-15",
-        "preview": null,
+        "preview": "Доступно в тарифе PRO: раздел «Арбитражные дела» содержит проверяемые факты с источником и датой.",
         "error": null,
-        "data": {
-          "summary": {
-            "total": 0,
-            "as_defendant": 0,
-            "as_plaintiff": 0,
-            "as_other": 0,
-            "total_amount": 0
+        "data": null,
+        "masked_fields": [
+          {
+            "key": "total",
+            "label": "Дел всего",
+            "value": "░"
           },
-          "roles": {
-            "all": {
-              "total": 0,
-              "amount": 0
-            },
-            "defendant": {
-              "total": 0,
-              "amount": 0
-            },
-            "plaintiff": {
-              "total": 0,
-              "amount": 0
-            },
-            "other": {
-              "total": 0,
-              "amount": 0
-            }
+          {
+            "key": "as_defendant",
+            "label": "Ответчик",
+            "value": "░"
           },
-          "items": []
-        }
+          {
+            "key": "as_plaintiff",
+            "label": "Истец",
+            "value": "░"
+          },
+          {
+            "key": "as_other",
+            "label": "Иные роли",
+            "value": "░"
+          },
+          {
+            "key": "total_amount",
+            "label": "Сумма исков",
+            "value": "░ ₽"
+          }
+        ]
       },
       "fssp": {
         "available": true,
-        "locked": false,
+        "locked": true,
         "source": "fssp",
         "updated_at": "2026-12-14T12:00:00Z",
         "as_of": "2026-12-15",
-        "preview": null,
+        "preview": "Доступно в тарифе PRO: раздел «Исполнительные производства» содержит проверяемые факты с источником и датой.",
         "error": null,
-        "data": {
-          "total": 0,
-          "amount": 0,
-          "items": []
-        }
+        "data": null,
+        "masked_fields": [
+          {
+            "key": "total",
+            "label": "Исполнительных производств",
+            "value": "░"
+          },
+          {
+            "key": "amount",
+            "label": "Сумма",
+            "value": "░ ₽"
+          }
+        ]
       },
       "bankruptcy": {
         "available": true,
-        "locked": false,
+        "locked": true,
         "source": "fedresurs",
         "updated_at": "2026-12-14T12:00:00Z",
         "as_of": "2026-12-15",
-        "preview": null,
+        "preview": "Доступно в тарифе PRO: раздел «Банкротство» содержит проверяемые факты с источником и датой.",
         "error": null,
-        "data": {
-          "has_bankruptcy": false,
-          "messages": []
-        }
+        "data": null,
+        "masked_fields": [
+          {
+            "key": "has_bankruptcy",
+            "label": "Банкротство",
+            "value": "░░ ░░░░░░░░"
+          },
+          {
+            "key": "messages",
+            "label": "Сообщений",
+            "value": "░"
+          }
+        ]
       },
       "inspections": {
         "available": true,
-        "locked": false,
+        "locked": true,
         "source": "erp",
         "updated_at": "2026-12-14T12:00:00Z",
         "as_of": "2026-12-15",
-        "preview": null,
+        "preview": "Доступно в тарифе PRO: раздел «Проверки» содержит проверяемые факты с источником и датой.",
         "error": null,
-        "data": {
-          "total": 0,
-          "planned": 0,
-          "unplanned": 0,
-          "violations": 0,
-          "items": []
-        }
+        "data": null,
+        "masked_fields": [
+          {
+            "key": "total",
+            "label": "Проверок всего",
+            "value": "░"
+          },
+          {
+            "key": "planned",
+            "label": "Плановых",
+            "value": "░"
+          },
+          {
+            "key": "unplanned",
+            "label": "Внеплановых",
+            "value": "░"
+          },
+          {
+            "key": "violations",
+            "label": "С нарушениями",
+            "value": "░"
+          }
+        ]
       },
       "contracts": {
         "available": true,
-        "locked": false,
+        "locked": true,
         "source": "eis",
         "updated_at": "2026-12-14T12:00:00Z",
         "as_of": "2026-12-15",
-        "preview": null,
+        "preview": "Доступно в тарифе PRO: раздел «Госзакупки» содержит проверяемые факты с источником и датой.",
         "error": null,
-        "data": {
-          "total": 0,
-          "amount": 0,
-          "as_supplier_count": 0,
-          "as_supplier_amount": 0,
-          "as_customer_count": 0,
-          "as_customer_amount": 0,
-          "items": []
-        }
+        "data": null,
+        "masked_fields": [
+          {
+            "key": "total",
+            "label": "Контрактов",
+            "value": "░"
+          },
+          {
+            "key": "amount",
+            "label": "Сумма",
+            "value": "░ ₽"
+          },
+          {
+            "key": "as_supplier_count",
+            "label": "Как поставщик",
+            "value": "░"
+          },
+          {
+            "key": "as_customer_count",
+            "label": "Как заказчик",
+            "value": "░"
+          }
+        ]
       },
       "rnp": {
         "available": true,
-        "locked": false,
+        "locked": true,
         "source": "rnp",
         "updated_at": "2026-12-14T12:00:00Z",
         "as_of": "2026-12-15",
-        "preview": null,
+        "preview": "Доступно в тарифе PRO: раздел «РНП ФАС» содержит проверяемые факты с источником и датой.",
         "error": null,
-        "data": {
-          "in_rnp": false,
-          "records": []
-        }
+        "data": null,
+        "masked_fields": [
+          {
+            "key": "in_rnp",
+            "label": "В РНП ФАС",
+            "value": "░░"
+          },
+          {
+            "key": "records",
+            "label": "Записей",
+            "value": "░"
+          }
+        ]
       },
       "cbr": {
         "available": true,
-        "locked": false,
+        "locked": true,
         "source": "cbr",
         "updated_at": "2026-12-14T12:00:00Z",
         "as_of": "2026-12-15",
-        "preview": null,
+        "preview": "Доступно в тарифе PRO: раздел «ЦБ РФ и банк» содержит проверяемые факты с источником и датой.",
         "error": null,
-        "data": {
-          "warning_list": false,
-          "bank": {
-            "bik": "044525225",
-            "name": "ПАО Сбербанк"
+        "data": null,
+        "masked_fields": [
+          {
+            "key": "bank",
+            "label": "Банк",
+            "value": "░░░ «░░░░░░░░░»"
+          },
+          {
+            "key": "bik",
+            "label": "БИК",
+            "value": "░░░░░░░░░"
+          },
+          {
+            "key": "warning_list",
+            "label": "Warning-list ЦБ",
+            "value": "░░ ░░░░░░░░░"
           }
-        }
+        ]
       },
       "licenses": {
         "available": true,
-        "locked": false,
+        "locked": true,
         "source": "licenses",
         "updated_at": "2026-12-14T12:00:00Z",
         "as_of": "2026-12-15",
-        "preview": null,
+        "preview": "Доступно в тарифе PRO: раздел «Лицензии» содержит проверяемые факты с источником и датой.",
         "error": null,
-        "data": {
-          "items": []
-        }
+        "data": null,
+        "masked_fields": [
+          {
+            "key": "items",
+            "label": "Лицензий",
+            "value": "░"
+          }
+        ]
       },
       "rosstat": {
         "available": true,
-        "locked": false,
+        "locked": true,
         "source": "rosstat",
         "updated_at": "2026-12-14T12:00:00Z",
         "as_of": "2026-12-15",
-        "preview": null,
+        "preview": "Доступно в тарифе PRO: раздел «Коды статистики» содержит проверяемые факты с источником и датой.",
         "error": null,
-        "data": {
-          "okpo": "12345678",
-          "okato": "45286560000",
-          "oktmo": "45376000000",
-          "okfs": "16",
-          "okogu": "4210014",
-          "okopf": "12300"
-        }
+        "data": null,
+        "masked_fields": [
+          {
+            "key": "okpo",
+            "label": "ОКПО",
+            "value": "░░░░░░░░"
+          },
+          {
+            "key": "okato",
+            "label": "ОКАТО",
+            "value": "░░░░░░░░░░░"
+          },
+          {
+            "key": "oktmo",
+            "label": "ОКТМО",
+            "value": "░░░░░░░░░░░"
+          },
+          {
+            "key": "okfs",
+            "label": "ОКФС",
+            "value": "░░"
+          },
+          {
+            "key": "okogu",
+            "label": "ОКОГУ",
+            "value": "░░░░░░░"
+          },
+          {
+            "key": "okopf",
+            "label": "ОКОПФ",
+            "value": "░░░░░"
+          }
+        ]
       },
       "registries": {
         "available": true,
-        "locked": false,
+        "locked": true,
         "source": "registries",
         "updated_at": "2026-12-14T12:00:00Z",
         "as_of": "2026-12-15",
-        "preview": null,
+        "preview": "Доступно в тарифе PRO: раздел «Прочие реестры» содержит проверяемые факты с источником и датой.",
         "error": null,
-        "data": {
-          "items": []
-        }
+        "data": null,
+        "masked_fields": [
+          {
+            "key": "items",
+            "label": "Записей",
+            "value": "░"
+          }
+        ]
       },
       "relations": {
         "available": true,
-        "locked": false,
+        "locked": true,
         "source": "egrul",
         "updated_at": "2026-12-14T18:00:00Z",
         "as_of": "2026-12-15",
-        "preview": null,
+        "preview": "Доступно в тарифе PRO: раздел «Связи» содержит проверяемые факты с источником и датой.",
         "error": null,
-        "data": {
-          "total": 0,
-          "items": []
-        }
+        "data": null,
+        "masked_fields": [
+          {
+            "key": "total",
+            "label": "Связей",
+            "value": "░"
+          },
+          {
+            "key": "items",
+            "label": "Связанных лиц",
+            "value": "░░"
+          }
+        ]
       },
       "events": {
         "available": true,
-        "locked": false,
+        "locked": true,
         "source": "fedresurs",
         "updated_at": "2026-12-14T12:00:00Z",
         "as_of": "2026-12-15",
-        "preview": null,
+        "preview": "Доступно в тарифе PRO: раздел «История» содержит проверяемые факты с источником и датой.",
         "error": null,
-        "data": {
-          "items": []
-        }
+        "data": null,
+        "masked_fields": [
+          {
+            "key": "items",
+            "label": "Событий",
+            "value": "░"
+          },
+          {
+            "key": "last",
+            "label": "Последнее событие",
+            "value": "░░.░░.░░░░ — ░░░░░░░░░░░░░░"
+          }
+        ]
       }
     },
     "completeness": {

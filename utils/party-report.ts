@@ -49,6 +49,14 @@ export interface PartyRisk {
   evidence?: unknown
 }
 
+export interface PartyMaskedField {
+  key: string
+  label: string
+  value: string
+  format?: string
+  hint?: string
+}
+
 export interface PartySection {
   available?: boolean
   locked?: boolean
@@ -58,6 +66,8 @@ export interface PartySection {
   preview?: string | null
   error?: string | null
   data?: any
+  /** Только для locked-секций: подписи и маскированные значения `░`. */
+  masked_fields?: PartyMaskedField[] | null
 }
 
 export interface PartyCheck {
@@ -207,6 +217,37 @@ function mapTaxByType(raw: unknown): Array<{ type: string; amount: number | null
   return []
 }
 
+/** Нормализует маскированные поля секции (snake_case из JSON, camelCase — на всякий случай). */
+export function normalizeMaskedFields(raw: unknown): PartyMaskedField[] {
+  if (!Array.isArray(raw)) return []
+  const out: PartyMaskedField[] = []
+  raw.forEach((item, index) => {
+    if (!item || typeof item !== 'object') return
+    const rec = item as Record<string, unknown>
+    const value = rec.value
+    if (typeof value !== 'string' || !value.trim()) return
+    const key = typeof rec.key === 'string' && rec.key.trim() ? rec.key.trim() : `field_${index}`
+    const label = typeof rec.label === 'string' && rec.label.trim() ? rec.label.trim() : key
+    const field: PartyMaskedField = { key, label, value }
+    const format = rec.format
+    if (typeof format === 'string' && format.trim()) field.format = format.trim()
+    const hint = rec.hint
+    if (typeof hint === 'string' && hint.trim()) field.hint = hint.trim()
+    out.push(field)
+  })
+  return out
+}
+
+export function getMaskedFields(section?: PartySection | null): PartyMaskedField[] {
+  if (!section || typeof section !== 'object') return []
+  const raw = (section as any).masked_fields ?? (section as any).maskedFields
+  return normalizeMaskedFields(raw)
+}
+
+export function hasMaskedFields(section?: PartySection | null): boolean {
+  return getMaskedFields(section).length > 0
+}
+
 /**
  * Приводит ответ реального backend к форме секций для B3/B4: backend отдаёт
  * бесплатные данные верхнеуровневыми полями (finance/taxes/headcount/debt/
@@ -319,6 +360,14 @@ export function normalizePartyReport(report: PartyCheck): PartyCheck {
         items: Array.isArray(d.items) ? d.items : [],
         has_debt: d.hasDebt ?? d.has_debt ?? null,
       },
+    }
+  }
+
+  for (const [key, section] of Object.entries(sections)) {
+    if (!section || typeof section !== 'object') continue
+    const fields = getMaskedFields(section)
+    if (fields.length) {
+      sections[key] = { ...section, masked_fields: fields }
     }
   }
 
