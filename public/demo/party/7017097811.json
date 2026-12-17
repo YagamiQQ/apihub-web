@@ -154,6 +154,22 @@
         "as_of": "2026-12-15",
         "url": "https://rosstat.gov.ru/",
         "error": null
+      },
+      {
+        "source": "trademarks",
+        "available": true,
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "url": null,
+        "error": null
+      },
+      {
+        "source": "sanctions",
+        "available": true,
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "url": null,
+        "error": null
       }
     ],
     "sections": {
@@ -168,46 +184,6 @@
         "data": null,
         "masked_fields": [
           {
-            "key": "address",
-            "label": "Юридический адрес",
-            "value": "░░░░░░, ░░░░░░ ░░░░░░░, ░. ░░░░░, ░░-░ ░░░░░░, ░. ░░, ░░░░░ ░░"
-          },
-          {
-            "key": "registration_date",
-            "label": "Дата регистрации",
-            "value": "░░.░░.░░░░"
-          },
-          {
-            "key": "manager",
-            "label": "Руководитель",
-            "value": "░░░░░░ ░░░░ ░░░░░░░░░"
-          },
-          {
-            "key": "manager_position",
-            "label": "Должность руководителя",
-            "value": "░░░░░░░░░░░ ░░░░░░░"
-          },
-          {
-            "key": "founders",
-            "label": "Учредители",
-            "value": "░░░░░░░░░░ ░░░░░░░ ░░░░░░░░░░░"
-          },
-          {
-            "key": "okved",
-            "label": "Основной ОКВЭД",
-            "value": "░░.░░ — ░░░░░░░░░░░░ ░░ ░░░░░░░░░ ░░░░░ ░ ░░░░░░░ ░░░░░░░░░ ░░░░░"
-          },
-          {
-            "key": "additional_okved",
-            "label": "Дополнительные ОКВЭД",
-            "value": "░░ ░░░░░"
-          },
-          {
-            "key": "capital",
-            "label": "Уставный капитал",
-            "value": "░░░ ░░░ ₽"
-          },
-          {
             "key": "phone",
             "label": "Телефон",
             "value": "+7 (░░░) ░░░-░░-░░",
@@ -216,8 +192,14 @@
           {
             "key": "email",
             "label": "Email",
-            "value": "░░░░░░░░░░░░@░░░░.ru",
+            "value": "░░░░@░░░░.ru",
             "format": "email"
+          },
+          {
+            "key": "website",
+            "label": "Сайт",
+            "value": "░░░░░░░░",
+            "format": "url"
           }
         ]
       },
@@ -260,29 +242,14 @@
         "data": null,
         "masked_fields": [
           {
-            "key": "revenue",
-            "label": "Выручка за 2025 год",
-            "value": "░░░ ░░░ ░░░ ₽"
-          },
-          {
             "key": "profit",
-            "label": "Прибыль за 2025 год",
+            "label": "Прибыль",
             "value": "░░ ░░░ ░░░ ₽"
           },
           {
-            "key": "expenses",
-            "label": "Расходы за 2025 год",
+            "key": "cost",
+            "label": "Стоимость",
             "value": "░░░ ░░░ ░░░ ₽"
-          },
-          {
-            "key": "debt",
-            "label": "Заёмные средства",
-            "value": "░░ ░░░ ░░░ ₽"
-          },
-          {
-            "key": "years",
-            "label": "Отчётных лет",
-            "value": "░"
           }
         ]
       },
@@ -297,28 +264,8 @@
         "data": null,
         "masked_fields": [
           {
-            "key": "year",
-            "label": "Год",
-            "value": "░░░░"
-          },
-          {
             "key": "total",
             "label": "Начислено налогов",
-            "value": "░ ░░░ ░░░ ₽"
-          },
-          {
-            "key": "vat",
-            "label": "НДС",
-            "value": "░ ░░░ ░░░ ₽"
-          },
-          {
-            "key": "profit_tax",
-            "label": "Налог на прибыль",
-            "value": "░ ░░░ ░░░ ₽"
-          },
-          {
-            "key": "social",
-            "label": "Страховые взносы",
             "value": "░ ░░░ ░░░ ₽"
           },
           {
@@ -338,11 +285,6 @@
         "error": null,
         "data": null,
         "masked_fields": [
-          {
-            "key": "year",
-            "label": "Год",
-            "value": "░░░░"
-          },
           {
             "key": "count",
             "label": "Среднесписочная численность",
@@ -369,11 +311,6 @@
             "key": "amount",
             "label": "Задолженность",
             "value": "░ ₽"
-          },
-          {
-            "key": "items",
-            "label": "Записей",
-            "value": "░"
           }
         ]
       },
@@ -388,29 +325,19 @@
         "data": null,
         "masked_fields": [
           {
-            "key": "total",
-            "label": "Дел всего",
-            "value": "░"
+            "key": "roles",
+            "label": "Роли",
+            "value": "░░░"
           },
           {
-            "key": "as_defendant",
-            "label": "Ответчик",
-            "value": "░"
+            "key": "categories",
+            "label": "Категории",
+            "value": "░░░░░░░░░░"
           },
           {
-            "key": "as_plaintiff",
-            "label": "Истец",
-            "value": "░"
-          },
-          {
-            "key": "as_other",
-            "label": "Иные роли",
-            "value": "░"
-          },
-          {
-            "key": "total_amount",
-            "label": "Сумма исков",
-            "value": "░ ₽"
+            "key": "outcomes",
+            "label": "Исходы",
+            "value": "░░░░░"
           }
         ]
       },
@@ -425,13 +352,8 @@
         "data": null,
         "masked_fields": [
           {
-            "key": "total",
-            "label": "Исполнительных производств",
-            "value": "░"
-          },
-          {
-            "key": "amount",
-            "label": "Сумма",
+            "key": "debt_balance",
+            "label": "Остаток задолженности",
             "value": "░ ₽"
           }
         ]
@@ -447,13 +369,8 @@
         "data": null,
         "masked_fields": [
           {
-            "key": "has_bankruptcy",
-            "label": "Банкротство",
-            "value": "░░ ░░░░░░░░"
-          },
-          {
             "key": "messages",
-            "label": "Сообщений",
+            "label": "Сообщения",
             "value": "░"
           }
         ]
@@ -469,23 +386,8 @@
         "data": null,
         "masked_fields": [
           {
-            "key": "total",
-            "label": "Проверок всего",
-            "value": "░"
-          },
-          {
-            "key": "planned",
-            "label": "Плановых",
-            "value": "░"
-          },
-          {
-            "key": "unplanned",
-            "label": "Внеплановых",
-            "value": "░"
-          },
-          {
-            "key": "violations",
-            "label": "С нарушениями",
+            "key": "results",
+            "label": "Результаты",
             "value": "░"
           }
         ]
@@ -501,24 +403,14 @@
         "data": null,
         "masked_fields": [
           {
-            "key": "total",
-            "label": "Контрактов",
-            "value": "░"
+            "key": "categories",
+            "label": "Категории закупок",
+            "value": "░░░░░░"
           },
           {
-            "key": "amount",
-            "label": "Сумма",
-            "value": "░ ₽"
-          },
-          {
-            "key": "as_supplier_count",
-            "label": "Как поставщик",
-            "value": "░"
-          },
-          {
-            "key": "as_customer_count",
-            "label": "Как заказчик",
-            "value": "░"
+            "key": "top_customers",
+            "label": "Топ заказчиков",
+            "value": "░░░ ░░░░░░░░░"
           }
         ]
       },
@@ -533,13 +425,8 @@
         "data": null,
         "masked_fields": [
           {
-            "key": "in_rnp",
-            "label": "В РНП ФАС",
-            "value": "░░"
-          },
-          {
             "key": "records",
-            "label": "Записей",
+            "label": "Записи",
             "value": "░"
           }
         ]
@@ -555,19 +442,9 @@
         "data": null,
         "masked_fields": [
           {
-            "key": "bank",
-            "label": "Банк",
-            "value": "░░░ «░░░░░░░░░»"
-          },
-          {
-            "key": "bik",
-            "label": "БИК",
-            "value": "░░░░░░░░░"
-          },
-          {
-            "key": "warning_list",
-            "label": "Warning-list ЦБ",
-            "value": "░░ ░░░░░░░░░"
+            "key": "records",
+            "label": "Записи",
+            "value": "░"
           }
         ]
       },
@@ -583,7 +460,7 @@
         "masked_fields": [
           {
             "key": "items",
-            "label": "Лицензий",
+            "label": "Лицензии",
             "value": "░"
           }
         ]
@@ -604,29 +481,9 @@
             "value": "░░░░░░░░"
           },
           {
-            "key": "okato",
-            "label": "ОКАТО",
-            "value": "░░░░░░░░░░░"
-          },
-          {
             "key": "oktmo",
             "label": "ОКТМО",
             "value": "░░░░░░░░░░░"
-          },
-          {
-            "key": "okfs",
-            "label": "ОКФС",
-            "value": "░░"
-          },
-          {
-            "key": "okogu",
-            "label": "ОКОГУ",
-            "value": "░░░░░░░"
-          },
-          {
-            "key": "okopf",
-            "label": "ОКОПФ",
-            "value": "░░░░░"
           }
         ]
       },
@@ -642,7 +499,7 @@
         "masked_fields": [
           {
             "key": "items",
-            "label": "Записей",
+            "label": "Записи",
             "value": "░"
           }
         ]
@@ -658,13 +515,13 @@
         "data": null,
         "masked_fields": [
           {
-            "key": "total",
-            "label": "Связей",
+            "key": "nodes",
+            "label": "Узлы",
             "value": "░"
           },
           {
-            "key": "items",
-            "label": "Связанных лиц",
+            "key": "links",
+            "label": "Связи",
             "value": "░░"
           }
         ]
@@ -680,14 +537,58 @@
         "data": null,
         "masked_fields": [
           {
-            "key": "items",
-            "label": "Событий",
+            "key": "events",
+            "label": "События",
             "value": "░"
+          }
+        ]
+      },
+      "trademarks": {
+        "available": true,
+        "locked": true,
+        "source": "trademarks",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": "Доступно в тарифе PRO: раздел «Товарные знаки» содержит проверяемые факты с источником и датой.",
+        "error": null,
+        "data": null,
+        "masked_fields": [
+          {
+            "key": "status",
+            "label": "Статус",
+            "value": "░░░░░░░░"
           },
           {
-            "key": "last",
-            "label": "Последнее событие",
-            "value": "░░.░░.░░░░ — ░░░░░░░░░░░░░░"
+            "key": "type",
+            "label": "Тип",
+            "value": "░░░░░░░ ░░░░"
+          },
+          {
+            "key": "registration_date",
+            "label": "Дата регистрации",
+            "value": "░░.░░.░░░░"
+          },
+          {
+            "key": "expires",
+            "label": "Истекает",
+            "value": "░░.░░.░░░░"
+          }
+        ]
+      },
+      "sanctions": {
+        "available": true,
+        "locked": true,
+        "source": "sanctions",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": "Доступно в тарифе PRO: раздел «Санкции» содержит проверяемые факты с источником и датой.",
+        "error": null,
+        "data": null,
+        "masked_fields": [
+          {
+            "key": "matches",
+            "label": "Совпадения",
+            "value": "░"
           }
         ]
       }

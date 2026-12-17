@@ -3,8 +3,8 @@ import { computed } from 'vue'
 import {
   type PartyCheck,
   type PartySection,
-  getMaskedFields,
   getSection,
+  pickMaskedFields,
   sectionState,
   stateBadgeLabel,
   stateTone,
@@ -14,7 +14,7 @@ const props = defineProps<{ report: PartyCheck }>()
 
 const section = computed<PartySection | null>(() => getSection(props.report, 'egrul'))
 const state = computed(() => sectionState('egrul', section.value))
-const maskedFields = computed(() => getMaskedFields(section.value))
+const maskedFields = computed(() => pickMaskedFields(section.value, ['okved', 'additional_okved', 'okved_additional', 'activities', 'okveds']))
 const data = computed<Record<string, any>>(() => section.value?.data || {})
 
 const mainOkved = computed(() => {

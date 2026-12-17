@@ -4,8 +4,8 @@ import {
   type PartyCheck,
   type PartySection,
   formatDateRu,
-  getMaskedFields,
   getSection,
+  pickMaskedFields,
   normalizeDisplayName,
   sectionState,
   stateBadgeLabel,
@@ -18,7 +18,7 @@ const props = defineProps<{
 
 const section = computed<PartySection | null>(() => getSection(props.report, 'egrul'))
 const state = computed(() => sectionState('egrul', section.value))
-const maskedFields = computed(() => getMaskedFields(section.value))
+const maskedFields = computed(() => pickMaskedFields(section.value, ['founders', 'founder', 'manager', 'manager_position', 'manager_history', 'owners']))
 const egrul = computed<Record<string, any>>(() => section.value?.data || {})
 const relations = computed<Record<string, any>>(() => getSection(props.report, 'relations')?.data || {})
 

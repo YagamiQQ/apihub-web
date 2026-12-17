@@ -129,6 +129,8 @@ export const SOURCE_LABELS: Record<string, string> = {
   registries: 'Прочие реестры',
   rules: 'Правила оценки рисков',
   fns_opendata: 'Открытые данные ФНС',
+  trademarks: 'Роспатент',
+  sanctions: 'Санкционные списки',
 }
 
 export function sourceLabel(source?: string | null): string {
@@ -246,6 +248,17 @@ export function getMaskedFields(section?: PartySection | null): PartyMaskedField
 
 export function hasMaskedFields(section?: PartySection | null): boolean {
   return getMaskedFields(section).length > 0
+}
+
+/** Выбирает маскированные поля секции по ключам (для производных блоков). */
+export function pickMaskedFields(
+  section: PartySection | null | undefined,
+  keys: string[],
+): PartyMaskedField[] {
+  const all = getMaskedFields(section)
+  if (!keys.length) return all
+  const wanted = new Set(keys.map(key => key.toLowerCase()))
+  return all.filter(field => wanted.has(field.key.toLowerCase()))
 }
 
 /**
