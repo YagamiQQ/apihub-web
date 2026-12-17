@@ -47,6 +47,7 @@ type ParsedQuery =
 type ResultState = 'idle' | 'loading' | 'results' | 'empty' | 'not-found' | 'error' | 'degraded'
 
 const RECENT_KEY = 'apihub-recent-checks-v1'
+const POPULAR_QUERIES = ['Газпром', 'Сбербанк', 'РЖД', 'Лукойл', 'Иванов', 'Ромашка', 'Вектор', 'Строй']
 const REQUEST_TIMEOUT_MS = 12000
 const SLOW_HINT_MS = 2500
 
@@ -433,7 +434,6 @@ async function requestSearch(
   const params = new URLSearchParams({
     q,
     limit: String(options.limit ?? 10),
-    type: 'LEGAL',
   })
   if (options.autocomplete) params.set('autocomplete', 'true')
 
@@ -520,7 +520,7 @@ function stopSuggestions(close = true) {
 
 async function loadSuggestions(raw: string) {
   const q = raw.trim()
-  if (q.length < 2) return
+  if (q.length < 1) return
   const seq = ++suggestSeq
   suggestController?.abort()
   const local = new AbortController()
@@ -530,21 +530,19 @@ async function loadSuggestions(raw: string) {
   try {
     const response = await requestSearch(q, { limit: 6, autocomplete: true, signal: local.signal })
     if (seq !== suggestSeq || local.signal.aborted) return
-    if (response.degraded) {
-      suggestions.value = []
-      suggestionsError.value = 'Поиск подсказок временно ограничен. Введите ИНН или ОГРН и нажмите «Проверить».'
-      suggestionsOpen.value = true
-      activeIndex.value = -1
-      return
-    }
     suggestions.value = response.items
+    if (response.degraded && !response.items.length) {
+      suggestionsError.value = 'Поиск подсказок временно ограничен. Введите ИНН или ОГРН и нажмите «Проверить».'
+    } else {
+      suggestionsError.value = ''
+    }
     suggestionsOpen.value = true
     activeIndex.value = -1
   } catch (error) {
     if (seq !== suggestSeq || local.signal.aborted || (error as Error)?.name === 'AbortError') return
     suggestions.value = []
     if (error instanceof SearchRequestError && error.status === 400) {
-      suggestionsError.value = 'Уточните запрос: минимум 2 символа.'
+      suggestionsError.value = 'Введите запрос для поиска.'
     } else if (error instanceof SearchRequestError && error.status === 404) {
       suggestionsError.value = ''
     } else {
@@ -568,8 +566,9 @@ function scheduleSuggestions(raw: string) {
   suggestionsLoading.value = false
 
   const q = raw.trim()
-  if (q.length < 2) {
+  if (q.length < 1) {
     resetSuggestions()
+    suggestionsOpen.value = true
     return
   }
   const isNumeric = /^[\d\s-]+$/.test(q)
@@ -636,9 +635,28 @@ function onInputFocus() {
     clearTimeout(blurTimer)
     blurTimer = null
   }
-  if (query.value.trim().length >= 2 && (suggestions.value.length || suggestionsError.value)) {
+  const q = query.value.trim()
+  if (!q) {
+    suggestions.value = []
+    suggestionsError.value = ''
+    activeIndex.value = -1
     suggestionsOpen.value = true
+    return
   }
+  if (q.length >= 1 && (suggestions.value.length || suggestionsError.value)) {
+    suggestionsOpen.value = true
+    return
+  }
+  if (q.length >= 1) {
+    void loadSuggestions(q)
+  }
+}
+
+function selectPopular(value: string) {
+  query.value = value
+  fieldError.value = ''
+  stopSuggestions(true)
+  void runSubmit(value)
 }
 
 function onInputBlur() {
@@ -696,7 +714,7 @@ async function runSubmit(rawQuery: string) {
     const response = await requestSearch(raw, { limit: 10, signal: local.signal })
     if (seq !== submitSeq || local.signal.aborted) return
 
-    if (response.degraded) {
+    if (response.degraded && !response.items.length) {
       resultState.value = 'degraded'
       submitError.value = {
         title: 'Поиск временно ограничен',
@@ -902,8 +920,30 @@ onBeforeUnmount(() => {
                 id="ls-suggestions"
                 class="ls-suggest"
               >
+                <div
+                  v-if="suggestionsOpen && !suggestionsLoading && !query.trim()"
+                  class="ls-suggest__popular"
+                  role="listbox"
+                  aria-label="Популярные запросы"
+                >
+                  <p class="ls-suggest__popular-title">Популярные запросы</p>
+                  <ul class="ls-suggest__popular-list">
+                    <li v-for="(name, index) in POPULAR_QUERIES" :key="name">
+                      <button
+                        :id="`ls-pop-${index}`"
+                        type="button"
+                        class="ls-suggest__popular-item"
+                        @mousedown.prevent
+                        @click="selectPopular(name)"
+                      >
+                        <UIcon name="i-lucide-trending-up" aria-hidden="true" />
+                        <span>{{ name }}</span>
+                      </button>
+                    </li>
+                  </ul>
+                </div>
                 <ul
-                  v-if="suggestionsOpen && !suggestionsLoading && suggestions.length"
+                  v-else-if="suggestionsOpen && !suggestionsLoading && suggestions.length"
                   class="ls-suggest__list"
                   role="listbox"
                   aria-label="Найденные компании"
@@ -1839,6 +1879,13 @@ onBeforeUnmount(() => {
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
 }
+.ls-suggest__popular { padding: 10px 8px 8px; }
+.ls-suggest__popular-title { margin: 0 8px 6px; color: var(--text-mute); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.ls-suggest__popular-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ls-suggest__popular-item { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 36px; padding: 6px 10px; border: 0; border-radius: 5px; background: transparent; color: var(--text); font-family: var(--font-sans); font-size: 14px; font-weight: 500; text-align: left; cursor: pointer; }
+.ls-suggest__popular-item:hover, .ls-suggest__popular-item:focus-visible { background: var(--brand-bg); color: var(--brand); outline: none; }
+.ls-suggest__popular-item .iconify { color: var(--brand); flex: 0 0 auto; }
+@media (max-width: 640px) { .ls-suggest__popular-list { grid-template-columns: minmax(0, 1fr); } }
 .ls-suggest__note { margin: 0; padding: 14px 16px; color: var(--text-soft); font-size: 14px; line-height: 1.5; }
 
 .ls-btn {
