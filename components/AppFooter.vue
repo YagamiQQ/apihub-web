@@ -32,6 +32,7 @@ const year = new Date().getFullYear()
         <nav class="footer__col" aria-label="Сервис">
           <h3 class="footer__col-title">Сервис</h3>
           <NuxtLink to="/#ls-title">Проверка контрагента</NuxtLink>
+          <NuxtLink to="/companies">Подбор компаний</NuxtLink>
           <NuxtLink to="/pricing">Тарифы</NuxtLink>
           <NuxtLink to="/docs/find-party">API/Документация</NuxtLink>
           <NuxtLink to="/faq">Вопросы и ответы</NuxtLink>

@@ -1,0 +1,1291 @@
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import type { SelectionFilters, SelectionItem, SelectionResponse, SelectionTab, SelectionUnavailable } from '~/utils/selection'
+import {
+  DEFAULT_FILTERS,
+  SORT_OPTIONS,
+  TAB_OPTIONS,
+  activeFilterCount,
+  buildChips,
+  cloneFilters,
+  filtersFromUrlQuery,
+  filtersToParams,
+  filtersToUrlQuery,
+  formatNumberRu,
+  normalizeSelectionResponse,
+  normalizeUnavailable,
+} from '~/utils/selection'
+
+useHead({
+  title: 'Подбор компаний по фильтрам — ApiHub',
+  meta: [
+    {
+      name: 'description',
+      content:
+        'Подбор компаний и ИП: поиск по названию, ИНН, ОГРН или адресу, фильтры по региону, ОКВЭД, статусу, МСП, выручке, налогам и численности. Данные ЕГРЮЛ/ЕГРИП и ГИР БО.',
+    },
+  ],
+})
+
+const route = useRoute()
+const router = useRouter()
+
+const PAGE_LIMIT = 20
+
+const initialFilters = filtersFromUrlQuery(route.query as Record<string, any>)
+
+const filters = ref<SelectionFilters>(initialFilters)
+const draft = ref<SelectionFilters>(cloneFilters(initialFilters))
+const searchInput = ref(initialFilters.q)
+const sortValue = ref(`${initialFilters.sort}:${initialFilters.order}`)
+
+const response = ref<SelectionResponse | null>(null)
+const items = ref<SelectionItem[]>([])
+const loading = ref(false)
+const loadingMore = ref(false)
+const error = ref('')
+const unavailable = ref<SelectionUnavailable[]>(normalizeUnavailable(null))
+const drawerOpen = ref(false)
+const filterButtonRef = ref<HTMLButtonElement | null>(null)
+const drawerRef = ref<HTMLElement | null>(null)
+
+const activeCount = computed(() => activeFilterCount(filters.value))
+const chips = computed(() => buildChips(filters.value))
+const total = computed(() => response.value?.total ?? items.value.length)
+const totalAll = computed(() => response.value?.total_all ?? total.value)
+const counts = computed(() => response.value?.counts ?? { all: 0, legal: 0, individual: 0, ip: 0 })
+const hasMore = computed(() => items.value.length < total.value)
+const isInitialLoading = computed(() => loading.value && items.value.length === 0)
+
+const sortOptions = computed(() => {
+  const list = [...SORT_OPTIONS]
+  if (!list.some(o => `${o.key}:${o.order}` === sortValue.value)) {
+    list.unshift({ key: filters.value.sort, order: filters.value.order, label: 'По умолчанию' })
+  }
+  return list
+})
+
+const resultSummary = computed(() => {
+  if (loading.value && !response.value) return 'Ищем подходящие компании…'
+  const shown = formatNumberRu(total.value)
+  if (filters.value.type !== 'all' && totalAll.value > total.value) {
+    return `Найдено: ${shown} из ${formatNumberRu(totalAll.value)}`
+  }
+  return `Найдено: ${shown}`
+})
+
+const hasAnyCriteria = computed(() => Boolean(filters.value.q.trim() || activeCount.value > 0))
+
+function tabCount(tab: SelectionTab): number {
+  if (tab === 'all') return counts.value.all
+  if (tab === 'legal') return counts.value.legal
+  if (tab === 'individual') return counts.value.individual
+  return counts.value.ip
+}
+
+let requestSeq = 0
+let controller: AbortController | null = null
+
+async function fetchResults(append = false) {
+  const seq = ++requestSeq
+  if (append) {
+    loadingMore.value = true
+  } else {
+    loading.value = true
+    error.value = ''
+    items.value = []
+    controller?.abort()
+  }
+  const activeController = new AbortController()
+  if (!append) controller = activeController
+  const offset = append ? items.value.length : 0
+  const params = filtersToParams(filters.value, PAGE_LIMIT, offset)
+  const query = new URLSearchParams(params).toString()
+
+  const timeout = window.setTimeout(() => activeController.abort(), 15000)
+  try {
+    const res = await fetch(`/api/v1/party/selection?${query}`, {
+      headers: { Accept: 'application/json' },
+      signal: activeController.signal,
+    })
+    if (seq !== requestSeq) return
+    if (!res.ok) {
+      let detail = ''
+      try {
+        const json = await res.json()
+        detail = json?.error?.message || json?.message || ''
+      } catch {
+        // ignore
+      }
+      throw new Error(detail || `Сервис вернул ошибку ${res.status}`)
+    }
+    const json = await res.json()
+    if (seq !== requestSeq) return
+    const normalized = normalizeSelectionResponse(json)
+    response.value = normalized
+    unavailable.value = normalized.unavailable_filters
+    items.value = append ? [...items.value, ...normalized.items] : normalized.items
+  } catch (err: any) {
+    if (seq !== requestSeq) return
+    if (err?.name === 'AbortError') {
+      if (!append) {
+        error.value = 'Запрос выполнялся слишком долго. Проверьте подключение и повторите попытку.'
+      }
+    } else {
+      error.value = err?.message
+        ? `Не удалось загрузить подбор компаний: ${err.message}`
+        : 'Не удалось загрузить подбор компаний. Проверьте подключение к интернету и повторите попытку.'
+    }
+  } finally {
+    window.clearTimeout(timeout)
+    if (seq === requestSeq) {
+      loading.value = false
+      loadingMore.value = false
+    }
+  }
+}
+
+function syncUrl() {
+  const nextQuery = filtersToUrlQuery(filters.value)
+  const currentQuery = filtersToUrlQuery(filtersFromUrlQuery(route.query as Record<string, any>))
+  if (JSON.stringify(nextQuery) === JSON.stringify(currentQuery)) return
+  router.push({ path: '/companies', query: nextQuery }).catch(() => {})
+}
+
+function applyDraft() {
+  filters.value = cloneFilters(draft.value)
+  sortValue.value = `${filters.value.sort}:${filters.value.order}`
+  syncUrl()
+  void fetchResults(false)
+  closeDrawer(false)
+}
+
+function resetFilters() {
+  const next: SelectionFilters = {
+    ...DEFAULT_FILTERS,
+    q: filters.value.q,
+    type: filters.value.type,
+    sort: filters.value.sort,
+    order: filters.value.order,
+  }
+  filters.value = next
+  draft.value = cloneFilters(next)
+  syncUrl()
+  void fetchResults(false)
+}
+
+function resetAll() {
+  const next: SelectionFilters = { ...DEFAULT_FILTERS }
+  filters.value = next
+  draft.value = cloneFilters(next)
+  searchInput.value = ''
+  sortValue.value = `${next.sort}:${next.order}`
+  syncUrl()
+  void fetchResults(false)
+}
+
+function removeChip(key: string) {
+  const next = cloneFilters(filters.value)
+  if (key === 'okved') {
+    next.okved = ''
+    next.okved_mode = 'main'
+  } else {
+    ;(next as any)[key] = (DEFAULT_FILTERS as any)[key]
+  }
+  filters.value = next
+  draft.value = cloneFilters(next)
+  syncUrl()
+  void fetchResults(false)
+}
+
+function selectTab(tab: SelectionTab) {
+  if (filters.value.type === tab) return
+  filters.value = { ...filters.value, type: tab }
+  draft.value = { ...draft.value, type: tab }
+  syncUrl()
+  void fetchResults(false)
+}
+
+function onTabsKeydown(event: KeyboardEvent, index: number) {
+  if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return
+  event.preventDefault()
+  let nextIndex = index
+  if (event.key === 'ArrowRight') nextIndex = (index + 1) % TAB_OPTIONS.length
+  else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + TAB_OPTIONS.length) % TAB_OPTIONS.length
+  else if (event.key === 'Home') nextIndex = 0
+  else if (event.key === 'End') nextIndex = TAB_OPTIONS.length - 1
+  const nextTab = TAB_OPTIONS[nextIndex]
+  selectTab(nextTab.key)
+  nextTick(() => {
+    const el = document.getElementById(`cs-tab-${nextTab.key}`)
+    el?.focus()
+  })
+}
+
+function onSortChange(event: Event) {
+  const value = (event.target as HTMLSelectElement).value
+  sortValue.value = value
+  const [sort, order] = value.split(':')
+  filters.value = { ...filters.value, sort: sort || 'revenue', order: order === 'asc' ? 'asc' : 'desc' }
+  draft.value = { ...draft.value, sort: filters.value.sort, order: filters.value.order }
+  syncUrl()
+  void fetchResults(false)
+}
+
+function submitSearch() {
+  const q = searchInput.value.trim()
+  if (filters.value.q === q) return
+  filters.value = { ...filters.value, q }
+  draft.value = { ...draft.value, q }
+  syncUrl()
+  void fetchResults(false)
+}
+
+function clearSearch() {
+  searchInput.value = ''
+  if (!filters.value.q) return
+  filters.value = { ...filters.value, q: '' }
+  draft.value = { ...draft.value, q: '' }
+  syncUrl()
+  void fetchResults(false)
+}
+
+function loadMore() {
+  if (loading.value || loadingMore.value || !hasMore.value) return
+  void fetchResults(true)
+}
+
+function openDrawer() {
+  draft.value = cloneFilters(filters.value)
+  drawerOpen.value = true
+  nextTick(() => {
+    const first = drawerRef.value?.querySelector<HTMLElement>('select, input, button:not([disabled])')
+    first?.focus()
+  })
+}
+
+function closeDrawer(restoreFocus = true) {
+  drawerOpen.value = false
+  if (restoreFocus) nextTick(() => filterButtonRef.value?.focus())
+}
+
+function onDrawerKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    closeDrawer()
+    return
+  }
+  if (event.key !== 'Tab' || !drawerRef.value) return
+  const nodes = Array.from(
+    drawerRef.value.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled])'),
+  ).filter(el => el.offsetParent !== null)
+  if (!nodes.length) return
+  const first = nodes[0]
+  const last = nodes[nodes.length - 1]
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault()
+    last.focus()
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault()
+    first.focus()
+  }
+}
+
+watch(drawerOpen, (open) => {
+  if (import.meta.client) document.body.style.overflow = open ? 'hidden' : ''
+})
+
+watch(() => route.query, (query) => {
+  const next = filtersFromUrlQuery(query as Record<string, any>)
+  if (JSON.stringify(filtersToUrlQuery(next)) === JSON.stringify(filtersToUrlQuery(filters.value))) return
+  filters.value = next
+  draft.value = cloneFilters(next)
+  searchInput.value = next.q
+  sortValue.value = `${next.sort}:${next.order}`
+  void fetchResults(false)
+}, { deep: true })
+
+onMounted(() => {
+  void fetchResults(false)
+})
+
+onBeforeUnmount(() => {
+  controller?.abort()
+  requestSeq++
+  if (import.meta.client) document.body.style.overflow = ''
+})
+</script>
+
+<template>
+  <div class="cs-page">
+    <div class="container">
+      <header class="cs-hero">
+        <p class="cs-hero__eyebrow">
+          <UIcon name="i-lucide-building-2" aria-hidden="true" />
+          Реестр организаций и предпринимателей
+        </p>
+        <h1 class="cs-hero__title">Подбор компаний</h1>
+        <p class="cs-hero__lead">
+          Найдите контрагентов по названию, ИНН, ОГРН или адресу и отфильтруйте
+          по региону, ОКВЭД, статусу, МСП, выручке, налогам и численности.
+          Данные ЕГРЮЛ/ЕГРИП и ГИР БО — с указанием источника.
+        </p>
+
+        <form class="cs-search" role="search" @submit.prevent="submitSearch">
+          <label for="cs-search-input" class="visually-hidden">Поиск компаний по названию, ИНН, ОГРН или адресу</label>
+          <span class="cs-search__icon" aria-hidden="true">
+            <UIcon name="i-lucide-search" />
+          </span>
+          <input
+            id="cs-search-input"
+            v-model="searchInput"
+            class="cs-search__input cs-input"
+            type="search"
+            name="q"
+            autocomplete="off"
+            placeholder="Название, ИНН, ОГРН или адрес"
+          >
+          <button
+            v-if="searchInput"
+            type="button"
+            class="cs-search__clear"
+            aria-label="Очистить поисковую строку"
+            @click="clearSearch"
+          >
+            <UIcon name="i-lucide-x" aria-hidden="true" />
+          </button>
+          <button type="submit" class="cs-search__submit">
+            <UIcon name="i-lucide-search" aria-hidden="true" />
+            <span>Найти</span>
+          </button>
+        </form>
+      </header>
+
+      <div class="cs-layout">
+        <aside class="cs-sidebar" aria-label="Фильтры подбора">
+          <div class="cs-sidebar__sticky">
+            <CompanySelectionFilters
+              v-model="draft"
+              id-prefix="cs-desktop"
+              :unavailable="unavailable"
+              :active-count="activeCount"
+              @apply="applyDraft"
+              @reset="resetFilters"
+            />
+          </div>
+        </aside>
+
+        <section class="cs-results" aria-labelledby="cs-results-title">
+          <h2 id="cs-results-title" class="visually-hidden">Результаты подбора</h2>
+
+          <div class="cs-tabs" role="tablist" aria-label="Тип организации">
+            <button
+              v-for="(tab, index) in TAB_OPTIONS"
+              :id="`cs-tab-${tab.key}`"
+              :key="tab.key"
+              type="button"
+              role="tab"
+              class="cs-tab"
+              :class="{ 'cs-tab--active': filters.type === tab.key }"
+              :aria-selected="filters.type === tab.key"
+              :tabindex="filters.type === tab.key ? 0 : -1"
+              :aria-controls="`cs-tabpanel-${tab.key}`"
+              @click="selectTab(tab.key)"
+              @keydown="onTabsKeydown($event, index)"
+            >
+              <span class="cs-tab__label">{{ tab.label }}</span>
+              <span class="cs-tab__count" aria-hidden="true">{{ formatNumberRu(tabCount(tab.key)) }}</span>
+              <span class="visually-hidden">, найдено {{ formatNumberRu(tabCount(tab.key)) }}</span>
+            </button>
+          </div>
+
+          <div class="cs-toolbar">
+            <p class="cs-toolbar__summary" aria-live="polite">{{ resultSummary }}</p>
+
+            <div class="cs-toolbar__controls">
+              <div class="cs-sort">
+                <label for="cs-sort-select" class="cs-sort__label">Сортировка</label>
+                <select
+                  id="cs-sort-select"
+                  class="cs-sort__select"
+                  aria-label="Сортировка"
+                  :value="sortValue"
+                  @change="onSortChange"
+                >
+                  <option v-for="opt in sortOptions" :key="`${opt.key}:${opt.order}`" :value="`${opt.key}:${opt.order}`">
+                    {{ opt.label }}
+                  </option>
+                </select>
+              </div>
+
+              <button
+                ref="filterButtonRef"
+                type="button"
+                class="cs-filters-btn"
+                :class="{ 'cs-filters-btn--open': drawerOpen }"
+                aria-controls="cs-mobile-filters"
+                :aria-expanded="drawerOpen"
+                @click="openDrawer"
+              >
+                <UIcon name="i-lucide-sliders-horizontal" aria-hidden="true" />
+                <span>Фильтры</span>
+                <span v-if="activeCount > 0" class="cs-filters-btn__badge" aria-label="Активных фильтров">
+                  {{ activeCount }}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div v-if="chips.length" class="cs-chips" aria-label="Активные фильтры">
+            <button
+              v-for="chip in chips"
+              :key="chip.key"
+              type="button"
+              class="cs-chip"
+              :aria-label="`Убрать фильтр: ${chip.label} — ${chip.value}`"
+              @click="removeChip(chip.key)"
+            >
+              <span class="cs-chip__label">{{ chip.label }}:</span>
+              <span class="cs-chip__value">{{ chip.value }}</span>
+              <UIcon name="i-lucide-x" class="cs-chip__x" aria-hidden="true" />
+            </button>
+            <button type="button" class="cs-chips__reset" @click="resetAll">
+              Сбросить всё
+            </button>
+          </div>
+
+          <div
+            :id="`cs-tabpanel-${filters.type}`"
+            class="cs-panel"
+            role="tabpanel"
+            :aria-labelledby="`cs-tab-${filters.type}`"
+            :aria-busy="loading || loadingMore"
+          >
+            <div v-if="isInitialLoading" class="cs-skeleton" role="status" aria-live="polite">
+              <span class="visually-hidden">Загрузка результатов подбора…</span>
+              <LoadingSkeleton
+                v-for="n in 4"
+                :key="n"
+                variant="card"
+                :rows="4"
+                label="Загрузка карточки компании"
+              />
+            </div>
+
+            <ErrorState
+              v-else-if="error"
+              title="Не удалось загрузить подбор компаний"
+              :message="error"
+              hint="Проверьте подключение к интернету. Если ошибка повторяется — сервис подбора временно недоступен."
+              @retry="fetchResults(false)"
+            />
+
+            <EmptyState
+              v-else-if="!loading && !items.length"
+              title="Ничего не найдено"
+              :description="hasAnyCriteria
+                ? 'Попробуйте изменить запрос или снять часть фильтров — по выбранным условиям компаний нет.'
+                : 'В реестре пока нет записей для отображения.'"
+              icon="i-lucide-search-x"
+            >
+              <button v-if="hasAnyCriteria" type="button" class="cs-empty-btn" @click="resetAll">
+                <UIcon name="i-lucide-rotate-ccw" aria-hidden="true" />
+                Сбросить фильтры и поиск
+              </button>
+            </EmptyState>
+
+            <template v-else>
+              <ul class="cs-list">
+                <li v-for="item in items" :key="`${item.inn}-${item.ogrn}`" class="cs-list__item">
+                  <CompanySelectionCard :item="item" />
+                </li>
+              </ul>
+
+              <div class="cs-more">
+                <p class="cs-more__count">
+                  Показано {{ formatNumberRu(items.length) }} из {{ formatNumberRu(total) }}
+                </p>
+                <button
+                  v-if="hasMore"
+                  type="button"
+                  class="cs-more__btn"
+                  :disabled="loadingMore"
+                  @click="loadMore"
+                >
+                  <span v-if="loadingMore" class="cs-more__spinner" aria-hidden="true" />
+                  <UIcon v-else name="i-lucide-chevron-down" aria-hidden="true" />
+                  {{ loadingMore ? 'Загружаем…' : 'Показать ещё' }}
+                </button>
+              </div>
+            </template>
+          </div>
+
+          <p class="cs-disclaimer">
+            Не является официальной выпиской из ЕГРЮЛ/ЕГРИП. Сведения предоставляются
+            «как есть» с указанием источника и даты; проверяйте актуальность в первоисточниках.
+          </p>
+        </section>
+      </div>
+    </div>
+
+    <Teleport to="body">
+      <Transition name="cs-drawer">
+        <div v-if="drawerOpen" class="cs-drawer">
+          <div class="cs-drawer__backdrop" @click="closeDrawer()" />
+          <div
+            id="cs-mobile-filters"
+            ref="drawerRef"
+            class="cs-drawer__panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Фильтры подбора компаний"
+            @keydown="onDrawerKeydown"
+          >
+            <div class="cs-drawer__head">
+              <span class="cs-drawer__title">Фильтры</span>
+              <button
+                type="button"
+                class="cs-drawer__close"
+                aria-label="Закрыть фильтры"
+                @click="closeDrawer()"
+              >
+                <UIcon name="i-lucide-x" aria-hidden="true" />
+              </button>
+            </div>
+            <div class="cs-drawer__body">
+              <CompanySelectionFilters
+                v-model="draft"
+                id-prefix="cs-mobile"
+                :unavailable="unavailable"
+                :active-count="activeCount"
+                @apply="applyDraft"
+                @reset="resetFilters"
+              />
+            </div>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
+  </div>
+</template>
+
+<style scoped>
+.cs-page {
+  padding: 24px 0 56px;
+  background: var(--bg);
+}
+
+.cs-hero {
+  margin-bottom: 20px;
+  padding: 24px 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.cs-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.cs-hero__eyebrow .iconify,
+.cs-hero__eyebrow :deep(svg) {
+  width: 14px;
+  height: 14px;
+}
+
+.cs-hero__title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.cs-hero__lead {
+  max-width: 72ch;
+  margin: 8px 0 16px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+.cs-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  max-width: 820px;
+}
+
+.cs-search__icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  color: var(--text-mute);
+  pointer-events: none;
+}
+
+.cs-search__icon .iconify,
+.cs-search__icon :deep(svg) {
+  width: 18px;
+  height: 18px;
+}
+
+.cs-search__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  height: 48px;
+  padding: 0 44px 0 40px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+}
+
+.cs-search__input::placeholder {
+  color: var(--text-mute);
+}
+
+.cs-search__input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+  border-color: var(--brand);
+}
+
+.cs-search__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.cs-search__clear {
+  position: absolute;
+  right: 104px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-mute);
+  cursor: pointer;
+}
+
+.cs-search__clear:hover {
+  background: var(--bg-subtle);
+  color: var(--text);
+}
+
+.cs-search__clear .iconify,
+.cs-search__clear :deep(svg) {
+  width: 17px;
+  height: 17px;
+}
+
+.cs-search__submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1px solid var(--brand-dark);
+  border-radius: var(--radius-md);
+  background: var(--brand);
+  color: var(--on-brand);
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background var(--dur-fast) ease;
+}
+
+.cs-search__submit:hover {
+  background: var(--brand-hover);
+}
+
+.cs-search__submit .iconify,
+.cs-search__submit :deep(svg) {
+  width: 17px;
+  height: 17px;
+}
+
+.cs-layout {
+  display: grid;
+  grid-template-columns: 292px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.cs-sidebar {
+  min-width: 0;
+}
+
+.cs-sidebar__sticky {
+  position: sticky;
+  top: calc(var(--header-h) + 14px);
+  max-height: calc(100vh - var(--header-h) - 28px);
+  overflow-y: auto;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  scrollbar-width: thin;
+}
+
+.cs-results {
+  min-width: 0;
+}
+
+.cs-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.cs-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-soft);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+
+.cs-tab:hover {
+  background: var(--bg-subtle);
+  color: var(--text);
+}
+
+.cs-tab--active {
+  background: var(--brand-bg);
+  border-color: var(--brand-200);
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.cs-tab__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-muted);
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-tab--active .cs-tab__count {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.cs-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: 14px;
+}
+
+.cs-toolbar__summary {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-toolbar__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.cs-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cs-sort__label {
+  font-size: 12.5px;
+  color: var(--text-mute);
+  white-space: nowrap;
+}
+
+.cs-sort__select {
+  width: auto;
+  max-width: 260px;
+  min-height: 44px;
+  height: 44px;
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+}
+
+.cs-filters-btn {
+  display: none;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.cs-filters-btn:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.cs-filters-btn .iconify,
+.cs-filters-btn :deep(svg) {
+  width: 16px;
+  height: 16px;
+}
+
+.cs-filters-btn__badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--brand);
+  color: var(--on-brand);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.cs-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.cs-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--brand-200);
+  border-radius: var(--radius-pill);
+  background: var(--brand-bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+
+.cs-chip:hover {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.cs-chip__label {
+  color: var(--text-mute);
+}
+
+.cs-chip__value {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.cs-chip__x {
+  width: 14px;
+  height: 14px;
+  color: var(--brand);
+}
+
+.cs-chips__reset {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--brand);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.cs-chips__reset:hover {
+  color: var(--brand-dark);
+}
+
+.cs-panel {
+  margin-top: 12px;
+}
+
+.cs-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cs-skeleton :deep(.ds-skeleton--card) {
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+
+.cs-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cs-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.cs-more__count {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-more__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  min-width: 200px;
+  padding: 0 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+
+.cs-more__btn:hover:not(:disabled) {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--brand-bg);
+}
+
+.cs-more__btn:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.cs-more__btn .iconify,
+.cs-more__btn :deep(svg) {
+  width: 17px;
+  height: 17px;
+}
+
+.cs-more__spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--line);
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  animation: cs-spin 0.8s linear infinite;
+}
+
+@keyframes cs-spin {
+  to { transform: rotate(360deg); }
+}
+
+.cs-empty-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cs-empty-btn:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.cs-empty-btn .iconify,
+.cs-empty-btn :deep(svg) {
+  width: 15px;
+  height: 15px;
+}
+
+.cs-disclaimer {
+  margin: 18px 0 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--text-mute);
+}
+
+/* Desktop sidebar > 1024; on <=1024 drawer + button */
+@media (max-width: 1024px) {
+  .cs-layout {
+    grid-template-columns: 1fr;
+  }
+  .cs-sidebar {
+    display: none;
+  }
+  .cs-filters-btn {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 640px) {
+  .cs-page {
+    padding: 14px 0 40px;
+  }
+  .cs-hero {
+    padding: 16px;
+  }
+  .cs-search {
+    flex-wrap: wrap;
+  }
+  .cs-search__input {
+    flex: 1 1 100%;
+  }
+  .cs-search__clear {
+    right: 8px;
+  }
+  .cs-search__submit {
+    width: 100%;
+  }
+  .cs-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cs-tab {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  .cs-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .cs-toolbar__controls {
+    justify-content: space-between;
+  }
+  .cs-sort {
+    flex: 1;
+    min-width: 0;
+  }
+  .cs-sort__label {
+    display: none;
+  }
+  .cs-sort__select {
+    width: 100%;
+    max-width: none;
+  }
+  .cs-chips {
+    padding: 8px;
+  }
+}
+
+/* Drawer / bottom sheet */
+.cs-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+}
+
+.cs-drawer__backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--overlay);
+}
+
+.cs-drawer__panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(420px, 92vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+}
+
+.cs-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.cs-drawer__title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.cs-drawer__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.cs-drawer__close .iconify,
+.cs-drawer__close :deep(svg) {
+  width: 18px;
+  height: 18px;
+}
+
+.cs-drawer__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  overscroll-behavior: contain;
+}
+
+.cs-drawer-enter-active .cs-drawer__panel,
+.cs-drawer-leave-active .cs-drawer__panel {
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+.cs-drawer-enter-from .cs-drawer__panel,
+.cs-drawer-leave-to .cs-drawer__panel {
+  transform: translateX(100%);
+}
+.cs-drawer-enter-active .cs-drawer__backdrop,
+.cs-drawer-leave-active .cs-drawer__backdrop {
+  transition: opacity var(--dur-slow) ease;
+}
+.cs-drawer-enter-from .cs-drawer__backdrop,
+.cs-drawer-leave-to .cs-drawer__backdrop {
+  opacity: 0;
+}
+
+@media (max-width: 640px) {
+  .cs-drawer__panel {
+    top: auto;
+    left: 0;
+    right: 0;
+    width: auto;
+    max-height: 88vh;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  }
+  .cs-drawer-enter-active .cs-drawer__panel,
+  .cs-drawer-leave-active .cs-drawer__panel {
+    transition: transform var(--dur-slow) var(--ease-out);
+  }
+  .cs-drawer-enter-from .cs-drawer__panel,
+  .cs-drawer-leave-to .cs-drawer__panel {
+    transform: translateY(100%);
+  }
+  .cs-drawer__body {
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-search__submit,
+  .cs-tab,
+  .cs-chip,
+  .cs-more__btn,
+  .cs-filters-btn,
+  .cs-drawer-enter-active .cs-drawer__panel,
+  .cs-drawer-leave-active .cs-drawer__panel,
+  .cs-drawer-enter-active .cs-drawer__backdrop,
+  .cs-drawer-leave-active .cs-drawer__backdrop {
+    transition: none;
+  }
+  .cs-more__spinner {
+    animation: none;
+  }
+}
+</style>

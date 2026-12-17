@@ -1,0 +1,312 @@
+{
+  "base": "http://127.0.0.1:3010",
+  "generatedAt": "2026-12-17T19:02:02.804Z",
+  "checks": {
+    "viewport-1440": {
+      "path": "/companies",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1": [
+        "Подбор компаний"
+      ],
+      "cards": 20,
+      "tabs": [
+        {
+          "label": "Все",
+          "count": "27",
+          "selected": "true"
+        },
+        {
+          "label": "Юрлица",
+          "count": "21",
+          "selected": "false"
+        },
+        {
+          "label": "Физлица",
+          "count": "6",
+          "selected": "false"
+        },
+        {
+          "label": "ИП",
+          "count": "6",
+          "selected": "false"
+        }
+      ],
+      "summary": "Найдено: 27",
+      "chips": [],
+      "unavailableDisabled": 12,
+      "smallTargets": [],
+      "consoleErrors": 0,
+      "axeSeriousCritical": 0
+    },
+    "viewport-1024": {
+      "path": "/companies",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "h1": [
+        "Подбор компаний"
+      ],
+      "cards": 20,
+      "tabs": [
+        {
+          "label": "Все",
+          "count": "27",
+          "selected": "true"
+        },
+        {
+          "label": "Юрлица",
+          "count": "21",
+          "selected": "false"
+        },
+        {
+          "label": "Физлица",
+          "count": "6",
+          "selected": "false"
+        },
+        {
+          "label": "ИП",
+          "count": "6",
+          "selected": "false"
+        }
+      ],
+      "summary": "Найдено: 27",
+      "chips": [],
+      "unavailableDisabled": 12,
+      "smallTargets": [],
+      "consoleErrors": 0,
+      "axeSeriousCritical": 0
+    },
+    "viewport-390": {
+      "path": "/companies",
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "h1": [
+        "Подбор компаний"
+      ],
+      "cards": 20,
+      "tabs": [
+        {
+          "label": "Все",
+          "count": "27",
+          "selected": "true"
+        },
+        {
+          "label": "Юрлица",
+          "count": "21",
+          "selected": "false"
+        },
+        {
+          "label": "Физлица",
+          "count": "6",
+          "selected": "false"
+        },
+        {
+          "label": "ИП",
+          "count": "6",
+          "selected": "false"
+        }
+      ],
+      "summary": "Найдено: 27",
+      "chips": [],
+      "unavailableDisabled": 12,
+      "smallTargets": [],
+      "consoleErrors": 0,
+      "axeSeriousCritical": 0
+    }
+  },
+  "console": [],
+  "pageErrors": [],
+  "axe": {
+    "default-1440": {
+      "violations": [],
+      "seriousCritical": []
+    },
+    "default-1024": {
+      "violations": [],
+      "seriousCritical": []
+    },
+    "default-390": {
+      "violations": [],
+      "seriousCritical": []
+    },
+    "empty-1440": {
+      "violations": [],
+      "seriousCritical": []
+    },
+    "error-1440": {
+      "violations": [],
+      "seriousCritical": []
+    },
+    "drawer-390": {
+      "violations": [],
+      "seriousCritical": []
+    }
+  },
+  "screenshots": [
+    "openspec/changes/party-company-selection/evidence/screenshots/companies-1440.png",
+    "openspec/changes/party-company-selection/evidence/screenshots/companies-1024.png",
+    "openspec/changes/party-company-selection/evidence/screenshots/companies-390.png",
+    "openspec/changes/party-company-selection/evidence/screenshots/companies-filters-applied-1440.png",
+    "openspec/changes/party-company-selection/evidence/screenshots/companies-empty-1440.png",
+    "openspec/changes/party-company-selection/evidence/screenshots/companies-error-1440.png",
+    "openspec/changes/party-company-selection/evidence/screenshots/companies-filters-drawer-390.png",
+    "openspec/changes/party-company-selection/evidence/screenshots/companies-mobile-applied-390.png"
+  ],
+  "functional": {
+    "initial": {
+      "tabs": [
+        {
+          "label": "Все",
+          "count": "27",
+          "selected": "true"
+        },
+        {
+          "label": "Юрлица",
+          "count": "21",
+          "selected": "false"
+        },
+        {
+          "label": "Физлица",
+          "count": "6",
+          "selected": "false"
+        },
+        {
+          "label": "ИП",
+          "count": "6",
+          "selected": "false"
+        }
+      ],
+      "cards": 20,
+      "summary": "Найдено: 27",
+      "unavailableDisabled": 12
+    },
+    "tabLegal": {
+      "url": "http://127.0.0.1:3010/companies?type=legal",
+      "selected": "true",
+      "summary": "Найдено: 21 из 27",
+      "cards": 20
+    },
+    "tabIp": {
+      "url": "http://127.0.0.1:3010/companies?type=ip",
+      "cards": 6
+    },
+    "sort": {
+      "url": "http://127.0.0.1:3010/companies?sort=name&order=asc",
+      "first": "АО «Сибэнергомаш»",
+      "sortedAsc": true
+    },
+    "filters": {
+      "url": "http://127.0.0.1:3010/companies?sort=name&order=asc&region=70&okved=62&okved_mode=main&status=active",
+      "chips": [
+        "Регион:Томская область",
+        "ОКВЭД (основной):62",
+        "Статус:Действующая"
+      ],
+      "cards": 2,
+      "names": [
+        "ИП Смирнов Алексей Петрович",
+        "ООО «Северный Ветер»"
+      ],
+      "summary": "Найдено: 2",
+      "hasQuery": true
+    },
+    "chipRemoved": {
+      "url": "http://127.0.0.1:3010/companies?sort=name&order=asc&okved=62&okved_mode=main&status=active",
+      "chips": 2
+    },
+    "reset": {
+      "url": "http://127.0.0.1:3010/companies",
+      "chips": 0,
+      "cards": 20
+    },
+    "pagination": {
+      "beforeMore": 20,
+      "afterMore": 27,
+      "moreCount": "Показано 27 из 27",
+      "hasMoreButton": false
+    },
+    "search": {
+      "url": "http://127.0.0.1:3010/companies?q=Сбербанк",
+      "cards": 1,
+      "first": "ПАО «Сбербанк России»"
+    },
+    "empty": {
+      "url": "http://127.0.0.1:3010/companies?q=zzzz-нет-такой-компании",
+      "title": "Ничего не найдено",
+      "axeSeriousCritical": 0
+    },
+    "urlBack": {
+      "url": "http://127.0.0.1:3010/companies?q=Сбербанк",
+      "input": "Сбербанк",
+      "cards": 1
+    },
+    "error": {
+      "title": "Не удалось загрузить подбор компаний",
+      "message": "Не удалось загрузить подбор компаний: Сервис подбора временно недоступен",
+      "axeSeriousCritical": 0
+    },
+    "errorRetry": {
+      "cards": 1
+    },
+    "directUrl": {
+      "region": "70",
+      "okved": "62",
+      "status": "active",
+      "sort": "name:asc",
+      "chips": 3,
+      "names": [
+        "ИП Смирнов Алексей Петрович",
+        "ООО «Северный Ветер»"
+      ]
+    },
+    "mobileDrawer": {
+      "url": "http://127.0.0.1:3010/companies?region=77",
+      "drawerClosed": true,
+      "chips": 1,
+      "cards": 5,
+      "axeSeriousCritical": 0
+    },
+    "mobileDrawerEscape": {
+      "closed": true,
+      "focusOnFiltersBtn": true
+    },
+    "navigation": {
+      "headerLink": 1,
+      "footerLink": 1,
+      "href": "/companies",
+      "openedViaHeader": true
+    }
+  },
+  "expectedConsoles": [
+    {
+      "url": "http://127.0.0.1:3010/companies?q=%D0%A1%D0%B1%D0%B5%D1%80%D0%B1%D0%B0%D0%BD%D0%BA",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    }
+  ],
+  "summary": {
+    "consoleErrors": 0,
+    "expectedErrorStateConsoles": 1,
+    "pageErrors": 0,
+    "axeSeriousCritical": {
+      "default-1440": 0,
+      "default-1024": 0,
+      "default-390": 0,
+      "empty-1440": 0,
+      "error-1440": 0,
+      "drawer-390": 0
+    },
+    "overflow": {
+      "viewport-1440": false,
+      "viewport-1024": false,
+      "viewport-390": false
+    },
+    "smallTouchTargets": {
+      "viewport-1440": [],
+      "viewport-1024": [],
+      "viewport-390": []
+    }
+  }
+}

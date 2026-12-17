@@ -5,15 +5,12 @@ const route = useRoute()
 
 const navItems = [
   { label: 'Проверка контрагента', to: '/#ls-title', icon: 'i-lucide-shield-check', match: ['/', '/products/party-check', '/products/find-party', '/party'] },
+  { label: 'Подбор компаний', to: '/companies', icon: 'i-lucide-building-2', match: ['/companies'] },
   { label: 'Тарифы', to: '/pricing', icon: 'i-lucide-receipt-text', match: ['/pricing'] },
   { label: 'API/Документация', to: '/docs/find-party', icon: 'i-lucide-book-open', match: ['/docs'] },
 ]
 
-const drawerItems = [
-  { ...navItems[0], num: '01' },
-  { ...navItems[1], num: '02' },
-  { ...navItems[2], num: '03' },
-]
+const drawerItems = navItems.map((item, i) => ({ ...item, num: `0${i + 1}` }))
 
 function isActive(item: { match?: string[] }) {
   return (item.match || []).some(prefix => route.path === prefix || route.path.startsWith(`${prefix}/`))
@@ -181,7 +178,7 @@ onUnmounted(() => {
               :class="{ 'hd-drawer__link--active': route.path === '/account' }"
               @click="closeMenu(false)"
             >
-              <span class="hd-drawer__num" aria-hidden="true">04</span>
+              <span class="hd-drawer__num" aria-hidden="true">05</span>
               <span>Кабинет</span>
             </NuxtLink>
             <NuxtLink
@@ -190,7 +187,7 @@ onUnmounted(() => {
               class="hd-drawer__link"
               @click="closeMenu(false)"
             >
-              <span class="hd-drawer__num" aria-hidden="true">05</span>
+              <span class="hd-drawer__num" aria-hidden="true">06</span>
               <span>Админ-панель</span>
             </NuxtLink>
           </nav>
