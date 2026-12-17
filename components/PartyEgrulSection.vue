@@ -1,13 +1,19 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import {
   type PartyCheck,
   type PartyDictionaries,
   type PartySection,
-  codeWithLabel,
   formatDateRu,
   normalizeDisplayName,
 } from '~/utils/party-report'
+import {
+  type EgrulCard,
+  type EgrulHistoryItem,
+  type EgrulOkvedItem,
+  type EgrulRow,
+  buildEgrulView,
+} from '~/utils/egrul-view'
 
 const props = defineProps<{
   section: PartySection
@@ -16,16 +22,7 @@ const props = defineProps<{
 }>()
 
 const data = computed<Record<string, any>>(() => props.section.data || {})
-
-const opfText = computed(() =>
-  codeWithLabel(props.dictionaries, 'okopf', data.value.opf_code, data.value.opf),
-)
-
-const okvedText = computed(() =>
-  data.value.okved
-    ? `${data.value.okved_name || 'Наименование ОКВЭД не указано'} (код ${data.value.okved})`
-    : 'Нет данных',
-)
+const view = computed(() => buildEgrulView(data.value, props.dictionaries))
 
 const managerText = computed(() => {
   const manager = data.value.manager
@@ -34,16 +31,6 @@ const managerText = computed(() => {
   if (manager.since) parts.push(`с ${formatDateRu(manager.since)}`)
   return parts.join(' · ')
 })
-
-const founders = computed<Array<Record<string, any>>>(() =>
-  Array.isArray(data.value.founders)
-    ? data.value.founders.map((f: any) => ({ ...f, name: normalizeDisplayName(f.name) }))
-    : [],
-)
-
-const branches = computed<Array<Record<string, any>>>(() =>
-  Array.isArray(data.value.branches) ? data.value.branches : [],
-)
 
 const currentNames = computed(() => new Set([
   normalizeDisplayName(props.report.identity?.name?.short_with_opf),
@@ -84,6 +71,13 @@ const managerHistory = computed(() => {
   }))
 })
 
+const hasLegacyHistory = computed(() =>
+  nameHistory.value.length > 0
+  || addressHistory.value.length > 0
+  || managerHistory.value.length > 0
+  || !!managerText.value,
+)
+
 const conflicts = computed(() => {
   const identity = props.report.identity || {}
   const checks: Array<{ field: string; left: string; right: string }> = []
@@ -101,6 +95,146 @@ const conflicts = computed(() => {
   compare('ОГРН', identity.ogrn || props.report.ogrn, data.value.ogrn)
   return checks
 })
+
+const expanded = ref<Record<string, boolean>>({})
+function isExpanded(key: string): boolean {
+  return !!expanded.value[key]
+}
+function toggle(key: string): void {
+  expanded.value = { ...expanded.value, [key]: !expanded.value[key] }
+}
+function visibleList<T>(key: string, list: T[], limit: number): T[] {
+  if (!limit || isExpanded(key)) return list
+  return list.slice(0, limit)
+}
+
+function okvedMeta(item: EgrulOkvedItem): string {
+  return [
+    item.date ? `Дата: ${item.date}` : '',
+    item.version ? `Версия: ${item.version}` : '',
+    item.extra,
+  ].filter(Boolean).join(' · ')
+}
+
+function contactsRowsWithLists(rows: EgrulRow[]): EgrulRow[] {
+  const extra: EgrulRow[] = (view.value.contactsLists || []).map(list => ({
+    label: list.label,
+    list: list.items,
+  }))
+  return [...extra, ...rows]
+}
+
+type ViewSection =
+  | { key: string; kind: 'kv'; title: string; icon: string; rows: EgrulRow[] }
+  | {
+      key: string
+      kind: 'cards'
+      title: string
+      icon: string
+      cards: EgrulCard[]
+      limit: number
+      emptyText?: string
+      emptyReason?: string
+    }
+  | {
+      key: string
+      kind: 'okved'
+      title: string
+      icon: string
+      main: EgrulOkvedItem | null
+      additional: EgrulOkvedItem[]
+    }
+  | { key: string; kind: 'history'; title: string; icon: string; items: EgrulHistoryItem[] }
+
+const sections = computed<ViewSection[]>(() => {
+  const v = view.value
+  const list: ViewSection[] = []
+
+  const addKv = (key: string, title: string, icon: string, rows: EgrulRow[]) => {
+    if (rows.length) list.push({ key, kind: 'kv', title, icon, rows })
+  }
+  const addCards = (
+    key: string,
+    title: string,
+    icon: string,
+    cards: EgrulCard[],
+    opts: { limit?: number; emptyText?: string; emptyReason?: string; always?: boolean } = {},
+  ) => {
+    if (!cards.length && !opts.always) return
+    list.push({
+      key,
+      kind: 'cards',
+      title,
+      icon,
+      cards,
+      limit: opts.limit ?? 0,
+      emptyText: opts.emptyText,
+      emptyReason: opts.emptyReason,
+    })
+  }
+
+  addKv('basic', 'Статус и регистрация', 'i-lucide-building-2', v.basicRows)
+  addKv('address', 'Адрес и местонахождение', 'i-lucide-map-pin', v.addressRows)
+
+  if (v.okvedMain || v.additionalOkved.length) {
+    list.push({
+      key: 'okved',
+      kind: 'okved',
+      title: 'Виды деятельности (ОКВЭД)',
+      icon: 'i-lucide-briefcase',
+      main: v.okvedMain,
+      additional: v.additionalOkved,
+    })
+  }
+
+  addKv('corporate', 'Уставный капитал и корпоративные сведения', 'i-lucide-landmark', v.corporateRows)
+  addKv('stats', 'Коды статистики', 'i-lucide-hash', v.statRows)
+
+  addCards(
+    'authorities',
+    'Налоговые органы',
+    'i-lucide-landmark',
+    v.authorities.map(a => ({ title: a.title, badges: [], rows: a.rows })),
+  )
+  addCards(
+    'regfunds',
+    'Регистрация в фондах',
+    'i-lucide-id-card',
+    v.regFunds.map(a => ({ title: a.title, badges: [], rows: a.rows })),
+  )
+  addCards('managers', 'Руководители', 'i-lucide-user-round', v.managers, { limit: 4 })
+  addCards('founders', 'Учредители', 'i-lucide-users', v.founders, {
+    limit: 4,
+    always: true,
+    emptyText: 'Нет данных',
+    emptyReason: 'Учредители в выписке не указаны',
+  })
+  addCards('licenses', 'Лицензии', 'i-lucide-badge-check', v.licenses, { limit: 4 })
+  addCards('branches', 'Филиалы и представительства', 'i-lucide-building', v.branches, {
+    limit: 4,
+    always: true,
+    emptyText: 'Филиалов нет',
+    emptyReason: 'Обособленные подразделения в выписке не указаны',
+  })
+  addCards('predecessors', 'Правопредшественники', 'i-lucide-git-branch', v.predecessors, { limit: 4 })
+  addCards('successors', 'Правопреемники', 'i-lucide-git-branch', v.successors, { limit: 4 })
+
+  addKv('contacts', 'Контакты', 'i-lucide-phone', contactsRowsWithLists(v.contactsRows))
+
+  if (v.history.length || hasLegacyHistory.value) {
+    list.push({
+      key: 'history',
+      kind: 'history',
+      title: 'История ЕГРЮЛ',
+      icon: 'i-lucide-history',
+      items: v.history,
+    })
+  }
+
+  addKv('extra', 'Дополнительные сведения', 'i-lucide-list', v.extraRows)
+
+  return list
+})
 </script>
 
 <template>
@@ -115,154 +249,244 @@ const conflicts = computed(() => {
       <p class="peg__conflict-note">Приоритет у ЕГРЮЛ; показаны оба значения с источником.</p>
     </div>
 
-    <dl class="peg__kv">
-      <div v-if="data.inn" class="peg__row">
-        <dt>ИНН</dt><dd>{{ data.inn }}</dd>
-      </div>
-      <div v-if="data.ogrn" class="peg__row">
-        <dt>ОГРН</dt><dd>{{ data.ogrn }}</dd>
-      </div>
-      <div v-if="data.kpp" class="peg__row">
-        <dt>КПП</dt><dd>{{ data.kpp }}</dd>
-      </div>
-      <div class="peg__row">
-        <dt>ОПФ</dt><dd>{{ opfText }}</dd>
-      </div>
-      <div class="peg__row peg__row--wide">
-        <dt>Основной ОКВЭД</dt><dd>{{ okvedText }}</dd>
-      </div>
-      <div class="peg__row peg__row--wide">
-        <dt>Адрес</dt><dd>{{ data.address || 'Нет данных' }}</dd>
-      </div>
-      <div v-if="data.region" class="peg__row">
-        <dt>Регион</dt><dd>{{ data.region }}</dd>
-      </div>
-      <div v-if="data.registration_date" class="peg__row">
-        <dt>Дата регистрации</dt><dd>{{ formatDateRu(data.registration_date) }}</dd>
-      </div>
-      <div v-if="data.capital !== undefined && data.capital !== null" class="peg__row">
-        <dt>Уставный капитал</dt>
-        <dd><AmountValue :value="data.capital" currency="RUB" empty-label="Нет данных" /></dd>
-      </div>
-      <div v-if="managerText" class="peg__row peg__row--wide">
-        <dt>Руководитель</dt>
-        <dd>
-          {{ managerText }}
-          <span v-if="data.manager?.inn" class="peg__inn">· ИНН {{ data.manager.inn }}</span>
-        </dd>
-      </div>
-    </dl>
+    <PartyNoDataNote
+      v-if="!view.hasAny"
+      text="Нет данных"
+      reason="Сведения ЕГРЮЛ в выписке отсутствуют"
+    />
 
-    <div class="peg__block">
-      <h4 class="peg__subtitle">Учредители</h4>
-      <div v-if="founders.length" class="b4-table-wrap" tabindex="0">
-        <table class="b4-table">
-          <caption class="visually-hidden">Учредители компании с долями</caption>
-          <thead>
-            <tr>
-              <th scope="col">Учредитель</th>
-              <th scope="col">ИНН</th>
-              <th scope="col">Доля, %</th>
-              <th scope="col">Доля в капитале</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(f, idx) in founders" :key="`${f.name}-${idx}`">
-              <td>{{ f.name || 'Нет данных' }}</td>
-              <td class="peg__num">{{ f.inn || '—' }}</td>
-              <td class="peg__num">{{ f.share_percent !== undefined && f.share_percent !== null ? `${f.share_percent}%` : '—' }}</td>
-              <td class="peg__num">
+    <template v-else>
+      <section
+        v-for="s in sections"
+        :key="s.key"
+        class="peg__block"
+        :data-egrul-section="s.key"
+      >
+        <h4 class="peg__subtitle">
+          <UIcon :name="s.icon" class="peg__icon" aria-hidden="true" />
+          <span>{{ s.title }}</span>
+          <span v-if="s.kind === 'cards' && s.cards.length > 1" class="peg__count">{{ s.cards.length }}</span>
+        </h4>
+
+        <!-- KV-секция -->
+        <template v-if="s.kind === 'kv'">
+          <dl class="peg__kv">
+            <div
+              v-for="(row, rIdx) in s.rows"
+              :key="`${s.key}-${rIdx}`"
+              class="peg__row"
+              :class="{ 'peg__row--wide': row.wide, 'peg__row--warn': row.warn }"
+            >
+              <dt>{{ row.label }}</dt>
+              <dd :class="{ 'peg__mono': row.mono }">
+                <ul v-if="row.list && row.list.length" class="peg__list">
+                  <li v-for="(item, iIdx) in row.list" :key="`${s.key}-${rIdx}-${iIdx}`">{{ item }}</li>
+                </ul>
                 <AmountValue
-                  v-if="f.share_amount !== undefined && f.share_amount !== null"
-                  :value="f.share_amount"
+                  v-else-if="row.amount !== undefined && row.amount !== null"
+                  :value="row.amount"
                   currency="RUB"
                   empty-label="Нет данных"
                 />
-                <template v-else>Нет данных</template>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <PartyNoDataNote v-else text="Нет данных" reason="Учредители в выписке не указаны" />
-    </div>
+                <span v-else class="peg__value">
+                  {{ row.text }}<span v-if="row.note" class="peg__note"> · {{ row.note }}</span>
+                </span>
+              </dd>
+            </div>
+          </dl>
+        </template>
 
-    <div class="peg__block">
-      <h4 class="peg__subtitle">Филиалы и обособленные подразделения</h4>
-      <div v-if="branches.length" class="b4-table-wrap" tabindex="0">
-        <table class="b4-table">
-          <caption class="visually-hidden">Филиалы компании</caption>
-          <thead>
-            <tr>
-              <th scope="col">Наименование</th>
-              <th scope="col">Адрес</th>
-              <th scope="col">КПП</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(b, idx) in branches" :key="`${b.name || b.address || idx}`">
-              <td>{{ b.name || 'Филиал' }}</td>
-              <td>{{ b.address || '—' }}</td>
-              <td class="peg__num">{{ b.kpp || '—' }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <PartyNoDataNote v-else text="Филиалов нет" reason="Обособленные подразделения в выписке не указаны" />
-    </div>
+        <!-- Секция карточек -->
+        <template v-else-if="s.kind === 'cards'">
+          <div v-if="s.cards.length" class="peg__cards">
+            <article
+              v-for="(card, cIdx) in visibleList(s.key, s.cards, s.limit)"
+              :key="`${s.key}-${cIdx}`"
+              class="peg__card"
+            >
+              <header class="peg__card-head">
+                <div class="peg__card-title-wrap">
+                  <h5 class="peg__card-title">{{ card.title }}</h5>
+                  <p v-if="card.subtitle" class="peg__card-sub">{{ card.subtitle }}</p>
+                </div>
+                <div v-if="card.badges.length" class="peg__badges">
+                  <span
+                    v-for="(badge, bIdx) in card.badges"
+                    :key="`${s.key}-${cIdx}-b-${bIdx}`"
+                    class="peg__badge"
+                    :class="`peg__badge--${badge.tone}`"
+                  >{{ badge.label }}</span>
+                </div>
+              </header>
+              <dl v-if="card.rows.length" class="peg__card-rows">
+                <div
+                  v-for="(row, rIdx) in card.rows"
+                  :key="`${s.key}-${cIdx}-r-${rIdx}`"
+                  class="peg__card-row"
+                  :class="{ 'peg__row--wide': row.wide, 'peg__row--warn': row.warn }"
+                >
+                  <dt>{{ row.label }}</dt>
+                  <dd :class="{ 'peg__mono': row.mono }">
+                    <ul v-if="row.list && row.list.length" class="peg__list">
+                      <li v-for="(item, iIdx) in row.list" :key="`${s.key}-${cIdx}-${rIdx}-${iIdx}`">{{ item }}</li>
+                    </ul>
+                    <AmountValue
+                      v-else-if="row.amount !== undefined && row.amount !== null"
+                      :value="row.amount"
+                      currency="RUB"
+                      empty-label="Нет данных"
+                    />
+                    <span v-else class="peg__value">
+                      {{ row.text }}<span v-if="row.note" class="peg__note"> · {{ row.note }}</span>
+                    </span>
+                  </dd>
+                </div>
+              </dl>
+            </article>
+          </div>
+          <PartyNoDataNote
+            v-else-if="s.emptyText"
+            :text="s.emptyText"
+            :reason="s.emptyReason"
+          />
+          <button
+            v-if="s.limit > 0 && s.cards.length > s.limit"
+            type="button"
+            class="peg__more"
+            :aria-expanded="isExpanded(s.key)"
+            @click="toggle(s.key)"
+          >
+            {{ isExpanded(s.key) ? 'Свернуть' : `Показать все (${s.cards.length})` }}
+          </button>
+        </template>
 
-    <div class="peg__block">
-      <h4 class="peg__subtitle">История</h4>
-      <dl class="peg__history">
-        <div class="peg__history-item">
-          <dt>Наименования</dt>
-          <dd>
-            <template v-if="nameHistory.length">
-              <ul class="peg__history-list">
-                <li v-for="(item, idx) in nameHistory" :key="`n-${idx}`">
-                  <span class="peg__date">{{ formatDateRu(item.date_from) }}</span> — {{ item.name_full || item.name }}
-                </li>
-              </ul>
-            </template>
-            <template v-else>Изменений наименования не зафиксировано.</template>
-          </dd>
-        </div>
-        <div class="peg__history-item">
-          <dt>Адреса</dt>
-          <dd>
-            <template v-if="addressHistory.length">
-              <ul class="peg__history-list">
-                <li v-for="(item, idx) in addressHistory" :key="`a-${idx}`">
-                  <span class="peg__date">{{ formatDateRu(item.date_from) }}</span> — {{ item.address }}
-                </li>
-              </ul>
-            </template>
-            <template v-else>Изменений адреса не зафиксировано.</template>
-          </dd>
-        </div>
-        <div class="peg__history-item">
-          <dt>Руководители</dt>
-          <dd>
-            <template v-if="managerHistory.length">
-              <ul class="peg__history-list">
-                <li v-for="(item, idx) in managerHistory" :key="`m-${idx}`">
-                  <span class="peg__date">{{ formatDateRu(item.date_from) }}</span> — {{ item.position }}: {{ item.name }}
-                </li>
-              </ul>
-            </template>
-            <template v-else-if="data.manager?.name">
-              {{ managerText }}.
-            </template>
-            <template v-else>Сведений о руководителе нет.</template>
-          </dd>
-        </div>
-      </dl>
-    </div>
+        <!-- ОКВЭД -->
+        <template v-else-if="s.kind === 'okved'">
+          <div v-if="s.main" class="peg__okved-main">
+            <span class="peg__tag">Основной</span>
+            <span class="peg__code">{{ s.main.code || '—' }}</span>
+            <span class="peg__okved-name">{{ s.main.name || 'Наименование не указано' }}</span>
+            <span v-if="okvedMeta(s.main)" class="peg__meta">{{ okvedMeta(s.main) }}</span>
+          </div>
+          <template v-if="s.additional.length">
+            <p class="peg__okved-caption">Дополнительные виды деятельности — {{ s.additional.length }}</p>
+            <ul class="peg__okved-list">
+              <li
+                v-for="(item, idx) in visibleList('okved', s.additional, 10)"
+                :key="`okved-${idx}-${item.code}`"
+                class="peg__okved-item"
+              >
+                <span class="peg__code peg__code--sm">{{ item.code || '—' }}</span>
+                <span class="peg__okved-name">{{ item.name || 'Наименование не указано' }}</span>
+                <span v-if="okvedMeta(item)" class="peg__meta">{{ okvedMeta(item) }}</span>
+              </li>
+            </ul>
+            <button
+              v-if="s.additional.length > 10"
+              type="button"
+              class="peg__more"
+              :aria-expanded="isExpanded('okved')"
+              @click="toggle('okved')"
+            >
+              {{ isExpanded('okved') ? 'Свернуть' : `Показать все (${s.additional.length})` }}
+            </button>
+          </template>
+          <p v-else-if="s.main" class="peg__inline-note">Дополнительные виды деятельности не указаны.</p>
+        </template>
+
+        <!-- История -->
+        <template v-else-if="s.kind === 'history'">
+          <template v-if="s.items.length">
+            <ol class="peg__timeline">
+              <li
+                v-for="(item, idx) in visibleList('history', s.items, 12)"
+                :key="`hist-${idx}`"
+                class="peg__hist"
+              >
+                <div class="peg__hist-head">
+                  <span v-if="item.date" class="peg__date">{{ item.date }}</span>
+                  <span v-if="item.type" class="peg__pill">{{ item.type }}</span>
+                </div>
+                <p v-if="item.description" class="peg__hist-desc">{{ item.description }}</p>
+                <dl v-if="item.rows.length" class="peg__hist-rows">
+                  <div v-for="(row, rIdx) in item.rows" :key="`hist-${idx}-${rIdx}`" class="peg__hist-row">
+                    <dt>{{ row.label }}</dt>
+                    <dd>
+                      <template v-if="row.amount !== undefined && row.amount !== null">
+                        <AmountValue :value="row.amount" currency="RUB" empty-label="Нет данных" />
+                      </template>
+                      <template v-else>{{ row.text }}</template>
+                    </dd>
+                  </div>
+                </dl>
+              </li>
+            </ol>
+            <button
+              v-if="s.items.length > 12"
+              type="button"
+              class="peg__more"
+              :aria-expanded="isExpanded('history')"
+              @click="toggle('history')"
+            >
+              {{ isExpanded('history') ? 'Свернуть' : `Показать все (${s.items.length})` }}
+            </button>
+          </template>
+
+          <template v-else>
+            <dl class="peg__history">
+              <div class="peg__history-item">
+                <dt>Наименования</dt>
+                <dd>
+                  <template v-if="nameHistory.length">
+                    <ul class="peg__history-list">
+                      <li v-for="(item, idx) in nameHistory" :key="`n-${idx}`">
+                        <span class="peg__date">{{ formatDateRu(item.date_from) }}</span> — {{ item.name_full || item.name }}
+                      </li>
+                    </ul>
+                  </template>
+                  <template v-else>Изменений наименования не зафиксировано.</template>
+                </dd>
+              </div>
+              <div class="peg__history-item">
+                <dt>Адреса</dt>
+                <dd>
+                  <template v-if="addressHistory.length">
+                    <ul class="peg__history-list">
+                      <li v-for="(item, idx) in addressHistory" :key="`a-${idx}`">
+                        <span class="peg__date">{{ formatDateRu(item.date_from) }}</span> — {{ item.address }}
+                      </li>
+                    </ul>
+                  </template>
+                  <template v-else>Изменений адреса не зафиксировано.</template>
+                </dd>
+              </div>
+              <div class="peg__history-item">
+                <dt>Руководители</dt>
+                <dd>
+                  <template v-if="managerHistory.length">
+                    <ul class="peg__history-list">
+                      <li v-for="(item, idx) in managerHistory" :key="`m-${idx}`">
+                        <span class="peg__date">{{ formatDateRu(item.date_from) }}</span> — {{ item.position }}: {{ item.name }}
+                      </li>
+                    </ul>
+                  </template>
+                  <template v-else-if="managerText">
+                    {{ managerText }}.
+                  </template>
+                  <template v-else>Сведений о руководителе нет.</template>
+                </dd>
+              </div>
+            </dl>
+          </template>
+        </template>
+      </section>
+    </template>
   </div>
 </template>
 
 <style scoped>
 .peg { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
 .peg__conflict {
   padding: 12px 14px;
   border: 1px solid var(--brass-border);
@@ -277,49 +501,253 @@ const conflicts = computed(() => {
 .peg__conflict-list { margin: 0; padding-left: 18px; }
 .peg__conflict-note { margin: 5px 0 0; color: var(--text-soft); font-size: var(--text-xs); }
 
+.peg__block {
+  min-width: 0;
+  padding: 14px 16px 16px;
+  border: 1px solid #ececec;
+  border-radius: var(--radius-xs);
+  background: #fff;
+}
+.peg__subtitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: #0c0e31;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+}
+.peg__icon { width: 17px; height: 17px; flex: none; color: #346df1; stroke-width: 1.7; }
+.peg__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #eef3ff;
+  color: #346df1;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 .peg__kv {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0;
+  column-gap: 18px;
   margin: 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid #ececec;
 }
-.peg__row { min-width: 0; padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); }
-.peg__row:nth-child(even) { padding-left: 16px; padding-right: 0; border-left: 1px solid var(--line); }
-.peg__row--wide { grid-column: 1 / -1; padding-left: 0; border-left: 0; padding-right: 0; }
-.peg__row:last-child { border-bottom: 0; }
-.peg__row dt {
-  color: var(--text-mute);
+.peg__row {
+  min-width: 0;
+  padding: 9px 0;
+  border-bottom: 1px solid #ececec;
+}
+.peg__row--wide { grid-column: 1 / -1; }
+.peg__row dt, .peg__card-row dt {
+  color: #66656a;
   font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 400;
   letter-spacing: 0;
-  line-height: 1.4;
+  line-height: 16px;
 }
-.peg__row dd {
-  margin: 3px 0 0;
-  color: var(--text);
+.peg__row dd, .peg__card-row dd {
+  margin: 2px 0 0;
+  color: #35383b;
+  font-family: var(--font-sans);
   font-size: 14px;
-  font-weight: 500;
-  line-height: 1.45;
+  font-weight: 400;
+  line-height: 19px;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
-.peg__inn { color: var(--text-mute); font-weight: 400; font-family: var(--font-mono); font-size: 10.5px; }
-.peg__block { min-width: 0; padding-top: 18px; border-top: 1px solid var(--line); }
-.peg__subtitle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 12px;
-  color: var(--text);
+.peg__row--warn dt { color: #9a6a10; }
+.peg__row--warn dd { color: #7a5200; }
+.peg__value { overflow-wrap: anywhere; }
+.peg__note { color: #66656a; font-size: 12px; }
+.peg__mono { font-family: var(--font-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.peg__meta {
+  flex-basis: 100%;
+  color: #66656a;
   font-family: var(--font-sans);
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.3;
+  font-size: 12px;
+  line-height: 16px;
 }
-.peg__subtitle::before { content: ""; width: 3px; height: 14px; border-radius: 2px; background: var(--brand); }
-.peg__num { font-variant-numeric: tabular-nums; white-space: nowrap; font-family: var(--font-mono); font-size: 12px; }
+.peg__list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.peg__list li { overflow-wrap: anywhere; }
+.peg__inline-note { margin: 10px 0 0; color: #66656a; font-size: 13px; line-height: 1.45; }
+
+.peg__cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.peg__card {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #ececec;
+  border-left: 3px solid #346df1;
+  border-radius: var(--radius-xs);
+  background: #fafbfc;
+}
+.peg__card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #ececec;
+}
+.peg__card-title-wrap { min-width: 0; flex: 1 1 160px; }
+.peg__card-title {
+  margin: 0;
+  color: #0c0e31;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+  overflow-wrap: anywhere;
+}
+.peg__card-sub { margin: 2px 0 0; color: #66656a; font-size: 12.5px; line-height: 17px; overflow-wrap: anywhere; }
+.peg__badges { display: flex; flex-wrap: wrap; gap: 4px; }
+.peg__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.peg__badge--warn { border-color: #f0d08a; background: #fff6e0; color: #7a5200; }
+.peg__badge--info { border-color: #c9dbff; background: #eef3ff; color: #2452b8; }
+.peg__badge--muted { border-color: #dfe3e8; background: #f4f5f7; color: #4b5563; }
+.peg__badge--ok { border-color: #bfe3c9; background: #eefaf1; color: #1f6b35; }
+
+.peg__card-rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 14px;
+  margin: 0;
+}
+.peg__card-row { min-width: 0; padding: 7px 0; border-bottom: 1px solid #ececec; }
+.peg__card-row:last-child, .peg__row:last-child { border-bottom: 0; }
+.peg__card-row--wide { grid-column: 1 / -1; }
+.peg__card-row.peg__row--wide { grid-column: 1 / -1; }
+
+.peg__okved-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 12px 14px;
+  border: 1px solid #ececec;
+  border-left: 3px solid #346df1;
+  border-radius: var(--radius-xs);
+  background: #fafbfc;
+}
+.peg__tag {
+  padding: 2px 7px;
+  border-radius: 2px;
+  background: #346df1;
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.peg__code {
+  color: #0c0e31;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.peg__code--sm { flex: none; color: #346df1; font-size: 12px; }
+.peg__okved-name { flex: 1 1 240px; min-width: 0; color: #35383b; font-size: 14px; line-height: 19px; overflow-wrap: anywhere; }
+.peg__okved-caption { margin: 14px 0 6px; color: #66656a; font-size: 12px; line-height: 16px; }
+.peg__okved-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid #ececec; }
+.peg__okved-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid #ececec;
+}
+.peg__okved-item:last-child { border-bottom: 0; }
+.peg__okved-item .peg__okved-name { font-size: 13.5px; }
+
+.peg__inline-note, .peg__meta { overflow-wrap: anywhere; }
+
+.peg__more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 12px;
+  padding: 7px 14px;
+  border: 1px solid #c9dbff;
+  border-radius: var(--radius-xs);
+  background: #fff;
+  color: #2452b8;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  cursor: pointer;
+}
+.peg__more:hover { background: #eef3ff; }
+.peg__more:focus-visible { outline: 2px solid var(--focus-ring, #346df1); outline-offset: 2px; }
+
+.peg__timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid #ececec;
+}
+.peg__hist {
+  min-width: 0;
+  padding: 11px 0;
+  border-bottom: 1px solid #ececec;
+}
+.peg__hist:last-child { border-bottom: 0; }
+.peg__hist-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.peg__date { color: #66656a; font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; }
+.peg__pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border: 1px solid #c9dbff;
+  border-radius: 3px;
+  background: #eef3ff;
+  color: #2452b8;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+.peg__hist-desc { margin: 4px 0 0; color: #35383b; font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.peg__hist-rows { display: flex; flex-wrap: wrap; gap: 3px 16px; margin: 5px 0 0; }
+.peg__hist-row { display: flex; flex-wrap: wrap; gap: 0 5px; min-width: 0; }
+.peg__hist-row dt { color: #66656a; font-size: 12px; line-height: 17px; }
+.peg__hist-row dd { margin: 0; color: #35383b; font-size: 12.5px; line-height: 17px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 
 .peg__history {
   display: flex;
@@ -327,21 +755,31 @@ const conflicts = computed(() => {
   gap: 12px;
   margin: 0;
   padding: 4px 0 0 16px;
-  border-left: 2px solid var(--line);
+  border-left: 2px solid #ececec;
 }
 .peg__history-item { min-width: 0; }
 .peg__history-item dt {
-  color: var(--text-mute);
+  color: #66656a;
   font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 500;
 }
-.peg__history-item dd { margin: 3px 0 0; color: var(--text-soft); font-size: 13.5px; line-height: 1.55; overflow-wrap: anywhere; }
+.peg__history-item dd { margin: 3px 0 0; color: #35383b; font-size: 13.5px; line-height: 1.55; overflow-wrap: anywhere; }
 .peg__history-list { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 0; list-style: none; }
-.peg__date { color: var(--text-mute); font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 1023px) {
+  .peg__cards { grid-template-columns: minmax(0, 1fr); }
+}
 
 @media (max-width: 640px) {
+  .peg__block { padding: 12px; }
   .peg__kv { grid-template-columns: minmax(0, 1fr); }
-  .peg__row, .peg__row:nth-child(even) { padding: 10px 0; border-left: 0; }
+  .peg__row, .peg__row--wide { grid-column: auto; padding: 9px 0; }
+  .peg__cards { gap: 10px; }
+  .peg__more { width: 100%; min-height: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peg__more { transition: none; }
 }
 </style>
