@@ -32,8 +32,65 @@ function innType(item) {
 function opfOf(item) {
   if (innType(item) === 'ip') return 'ИП'
   const name = String(item.name || '').trim()
-  const m = name.match(/^(ООО|АО|ПАО|ЗАО|ОАО|ГУП|МУП|КФХ|НКО|ТСЖ)\b/)
+  const m = name.match(/^(ООО|АО|ПАО|ЗАО|ОАО|ГУП|МУП|ФГУП|КФХ|НКО|ТСЖ)(?=$|\s)/)
   return m ? m[1] : ''
+}
+
+function okopfCodeOf(item) {
+  const opf = opfOf(item)
+  const map = {
+    'ИП': '50102', 'КФХ': '50101', 'ООО': '12165', 'АО': '12200',
+    'ЗАО': '12200', 'ОАО': '12247', 'ПАО': '12247', 'ФГУП': '65241',
+    'ГУП': '65242', 'МУП': '65243', 'ТСЖ': '20716', 'НКО': '20200',
+  }
+  return map[opf] || ''
+}
+
+// Иерархия ОКОПФ из справочника (для фильтра по группам/листьям).
+const OKOPF_ANCESTORS = (() => {
+  let tree = []
+  try {
+    tree = JSON.parse(readFileSync(join(ROOT, 'data', 'okopf-tree.json'), 'utf8'))
+  } catch {
+    tree = []
+  }
+  const ancestors = {}
+  const walk = (nodes, path) => {
+    for (const node of nodes || []) {
+      const values = String(node.value || '').split(',').map(v => v.trim()).filter(Boolean)
+      const pathValues = [...path, ...values]
+      for (const v of values) ancestors[v] = new Set(pathValues)
+      walk(node.children || [], pathValues)
+    }
+  }
+  walk(tree, [])
+  return ancestors
+})()
+
+const OKVED_SECTION_RANGES = [
+  ['A', 1, 3], ['B', 5, 9], ['C', 10, 33], ['D', 35, 35], ['E', 36, 39],
+  ['F', 41, 43], ['G', 45, 47], ['H', 49, 53], ['I', 55, 56], ['J', 58, 63],
+  ['K', 64, 66], ['L', 68, 68], ['M', 69, 75], ['N', 77, 82], ['O', 84, 84],
+  ['P', 85, 85], ['Q', 86, 88], ['R', 89, 93], ['S', 94, 96], ['T', 97, 98], ['U', 99, 99],
+]
+
+function okvedSectionOf(code) {
+  const raw = String(code || '').trim().toUpperCase()
+  if (!raw) return null
+  if (/^[A-U]$/.test(raw)) return raw
+  const m = raw.match(/^(\d{2})/)
+  if (!m) return null
+  const num = Number(m[1])
+  const found = OKVED_SECTION_RANGES.find(([, from, to]) => num >= from && num <= to)
+  return found ? found[0] : null
+}
+
+function splitList(raw) {
+  return String(raw || '').split(',').map(s => s.trim()).filter(Boolean)
+}
+
+function normText(value) {
+  return String(value || '').toLowerCase().replace(/ё/g, 'е')
 }
 
 function matchesFilters(item, params, skipType = false) {
@@ -49,38 +106,112 @@ function matchesFilters(item, params, skipType = false) {
     if (type === 'individual' && innType(item) !== 'ip') return false
     if (type === 'ip' && innType(item) !== 'ip') return false
   }
-  const region = params.get('region')
-  if (region && String(item.region) !== String(region)) return false
-  const okved = (params.get('okved') || '').trim()
-  if (okved) {
-    const mode = params.get('okved_mode') || 'main'
+
+  // Регион: список двухзначных кодов (округа фронт раскрывает в коды регионов).
+  const regionList = splitList(params.get('region'))
+  if (regionList.length && !regionList.includes(String(item.region))) return false
+
+  // Статусы: multi через запятую.
+  const statusList = splitList(params.get('status')).map(s => s.toLowerCase())
+  if (statusList.length) {
+    const raw = String(item.status || '').toLowerCase()
+    const aliases = {
+      active: ['active'],
+      reorganizing: ['reorganizing', 'reorganization'],
+      liquidating: ['liquidating'],
+      bankruptcy: ['bankruptcy'],
+      liquidated: ['liquidated', 'inactive'],
+      inactive: ['inactive', 'liquidated'],
+    }
+    const ok = statusList.some(st => (aliases[st] || [st]).includes(raw))
+    if (!ok) return false
+  }
+
+  // ОКВЭД: разделы A–U, коды (включая подкоды), поиск по названию/коду, scope main/any.
+  const okvedCodes = splitList(params.get('okved'))
+  const okvedSections = splitList(params.get('okved_sections')).map(s => s.toUpperCase())
+  const okvedQ = normText(params.get('okved_q') || '')
+  if (okvedCodes.length || okvedSections.length || okvedQ) {
+    const strictRaw = params.get('okved_strict')
+    const scope = strictRaw !== null
+      ? (strictRaw === 'false' ? 'any' : 'main')
+      : (params.get('okved_scope') || params.get('okved_mode') || 'main')
     const extra = Array.isArray(item.additional_okveds) ? item.additional_okveds : []
-    const pool = mode === 'any' ? [item.okved, ...extra] : [item.okved]
-    if (!pool.some(code => String(code || '').startsWith(okved))) return false
+    const pool = scope === 'any' ? [item.okved, ...extra] : [item.okved]
+    const codes = pool.map(c => String(c || '').trim()).filter(Boolean)
+    const codeMatches = (code) => {
+      const section = okvedSectionOf(code)
+      if (okvedSections.includes(section)) return true
+      for (const sel of okvedCodes) {
+        const up = sel.toUpperCase()
+        if (/^[A-U]$/.test(up)) {
+          if (section === up) return true
+        } else if (code === sel || code.startsWith(sel + '.') || code.startsWith(sel)) {
+          return true
+        }
+      }
+      return false
+    }
+    if (okvedCodes.length || okvedSections.length) {
+      if (!codes.some(codeMatches)) return false
+    }
+    if (okvedQ) {
+      const hay = normText([item.okved, item.okved_name, ...pool].filter(Boolean).join(' '))
+      if (!hay.includes(okvedQ)) return false
+    }
   }
-  const status = (params.get('status') || '').toLowerCase()
-  if (status) {
-    const s = String(item.status || '').toLowerCase()
-    if (status === 'active' && s !== 'active') return false
-    if (status === 'inactive' && !['inactive', 'liquidated'].includes(s)) return false
-    if (status === 'liquidating' && s !== 'liquidating') return false
-  }
-  const opf = params.get('opf')
-  if (opf && opfOf(item) !== opf) return false
+
   const dateFrom = params.get('date_from')
   if (dateFrom && String(item.registration_date || '') < dateFrom) return false
   const dateTo = params.get('date_to')
   if (dateTo && String(item.registration_date || '') > dateTo) return false
-  const msp = params.get('msp')
-  if (msp === 'yes' && item.is_msp !== true) return false
-  if (msp === 'no' && item.is_msp !== false) return false
-  const cat = params.get('msp_category')
-  if (cat && String(item.category || '') !== cat) return false
+
+  // МСП: categories=MICRO,SMALL,...,NONE / is_msp / старые category/msp.
+  const categories = splitList(params.get('categories')).map(c => c.toLowerCase())
+  const categoryLegacy = (params.get('category') || params.get('msp_category') || '').trim().toLowerCase()
+  const isMspRaw = params.get('is_msp') ?? params.get('msp')
+  if (categories.length) {
+    const itemCat = String(item.category || '').toLowerCase()
+    const match = categories.some(cat => cat === 'none'
+      ? item.is_msp === false
+      : (item.is_msp === true && itemCat === cat))
+    if (!match) return false
+  } else if (categoryLegacy) {
+    if (String(item.category || '').toLowerCase() !== categoryLegacy) return false
+  } else if (isMspRaw !== null && isMspRaw !== '') {
+    const want = ['true', 'yes', '1', 'да'].includes(String(isMspRaw).toLowerCase())
+    if (item.is_msp !== want) return false
+  }
+
+  // Правовая форма: okopf (группы/коды ОКОПФ) и/или opf (короткие ООО/АО/…).
+  const okopfSelected = splitList(params.get('okopf'))
+  const opfSelected = splitList(params.get('opf')).map(s => s.toUpperCase())
+  if (okopfSelected.length || opfSelected.length) {
+    let ok = false
+    if (okopfSelected.length) {
+      const itemCode = okopfCodeOf(item)
+      const anc = OKOPF_ANCESTORS[itemCode] || new Set()
+      ok = okopfSelected.some(sel => {
+        const parts = String(sel).split(',').map(v => v.trim()).filter(Boolean)
+        return parts.includes(itemCode) || parts.some(p => anc.has(p))
+      })
+    }
+    if (!ok && opfSelected.length) {
+      ok = opfSelected.includes(opfOf(item).toUpperCase())
+    }
+    if (!ok) return false
+  }
+
+  // Контакты: has_phone/has_email/has_website (и старый contact).
+  if (params.get('has_phone') === 'true' && !item.phone) return false
+  if (params.get('has_email') === 'true' && !item.email) return false
+  if (params.get('has_website') === 'true' && !item.site) return false
   const contact = params.get('contact')
   if (contact === 'phone' && !item.phone) return false
   if (contact === 'email' && !item.email) return false
   if (contact === 'site' && !item.site) return false
   if (contact === 'any' && !item.phone && !item.email && !item.site) return false
+
   const numeric = [
     ['revenue_from', 'revenue', 'min'], ['revenue_to', 'revenue', 'max'],
     ['profit_from', 'profit', 'min'], ['profit_to', 'profit', 'max'],
@@ -97,8 +228,10 @@ function matchesFilters(item, params, skipType = false) {
     if (kind === 'min' && value < bound) return false
     if (kind === 'max' && value > bound) return false
   }
+
   const revenueYear = params.get('revenue_year')
   if (revenueYear && String(item.revenue_year || '') !== revenueYear) return false
+  if (params.get('has_bfo') === 'true' && !item.revenue_year) return false
   const taxYear = params.get('tax_year')
   if (taxYear && String(item.tax_year || '') !== taxYear) return false
   return true

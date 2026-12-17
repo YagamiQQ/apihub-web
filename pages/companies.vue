@@ -11,6 +11,7 @@ import {
   filtersFromUrlQuery,
   filtersToParams,
   filtersToUrlQuery,
+  filtersWithoutChip,
   formatNumberRu,
   normalizeSelectionResponse,
   normalizeUnavailable,
@@ -162,7 +163,7 @@ function applyDraft() {
 
 function resetFilters() {
   const next: SelectionFilters = {
-    ...DEFAULT_FILTERS,
+    ...cloneFilters(DEFAULT_FILTERS),
     q: filters.value.q,
     type: filters.value.type,
     sort: filters.value.sort,
@@ -175,7 +176,7 @@ function resetFilters() {
 }
 
 function resetAll() {
-  const next: SelectionFilters = { ...DEFAULT_FILTERS }
+  const next: SelectionFilters = cloneFilters(DEFAULT_FILTERS)
   filters.value = next
   draft.value = cloneFilters(next)
   searchInput.value = ''
@@ -185,13 +186,7 @@ function resetAll() {
 }
 
 function removeChip(key: string) {
-  const next = cloneFilters(filters.value)
-  if (key === 'okved') {
-    next.okved = ''
-    next.okved_mode = 'main'
-  } else {
-    ;(next as any)[key] = (DEFAULT_FILTERS as any)[key]
-  }
+  const next = filtersWithoutChip(filters.value, key)
   filters.value = next
   draft.value = cloneFilters(next)
   syncUrl()
@@ -367,7 +362,6 @@ onBeforeUnmount(() => {
             <CompanySelectionFilters
               v-model="draft"
               id-prefix="cs-desktop"
-              :unavailable="unavailable"
               :active-count="activeCount"
               @apply="applyDraft"
               @reset="resetFilters"
@@ -542,7 +536,6 @@ onBeforeUnmount(() => {
             @keydown="onDrawerKeydown"
           >
             <div class="cs-drawer__head">
-              <span class="cs-drawer__title">Фильтры</span>
               <button
                 type="button"
                 class="cs-drawer__close"
@@ -556,7 +549,6 @@ onBeforeUnmount(() => {
               <CompanySelectionFilters
                 v-model="draft"
                 id-prefix="cs-mobile"
-                :unavailable="unavailable"
                 :active-count="activeCount"
                 @apply="applyDraft"
                 @reset="resetFilters"
@@ -1194,8 +1186,8 @@ onBeforeUnmount(() => {
 .cs-drawer__head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
+  justify-content: flex-end;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--line);
 }
 

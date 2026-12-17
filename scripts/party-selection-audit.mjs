@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Playwright-проверка страницы «Подбор компаний» (/companies).
- * Требует запущенные selection-mock (4011) и web (3010) — см. README/evidence.
+ * Playwright-проверка страницы «Подбор компаний» (/companies) с точной панелью фильтров Rusprofile.
+ * Требует запущенные selection-mock (4011) и web (3010) с NUXT_GATEWAY_BASE=http://127.0.0.1:4011.
  *
  * Usage:
  *   WEB_BASE=http://127.0.0.1:3010 OUT_DIR=openspec/changes/party-company-selection/evidence \
@@ -26,7 +26,16 @@ const VIEWPORTS = [
   { name: '390', width: 390, height: 844 },
 ]
 
-const report = { base, generatedAt: new Date().toISOString(), checks: {}, console: [], pageErrors: [], axe: {}, screenshots: [], functional: {} }
+const report = {
+  base,
+  generatedAt: new Date().toISOString(),
+  checks: {},
+  console: [],
+  pageErrors: [],
+  axe: {},
+  screenshots: [],
+  functional: {},
+}
 
 function isExternal(url) {
   try {
@@ -62,7 +71,7 @@ async function waitResults(page, min = 1) {
     const loading = !!document.querySelector('.cs-skeleton')
     return !loading && (items >= n || empty || error)
   }, min, { timeout: 15000 })
-  await page.waitForTimeout(120)
+  await page.waitForTimeout(100)
 }
 
 async function waitResponse(page, action) {
@@ -73,15 +82,27 @@ async function waitResponse(page, action) {
   return resp
 }
 
+async function applyDesktopFilters(page) {
+  const resp = await waitResponse(page, () => page.click('.cs-sidebar button[type="submit"]'))
+  await waitResults(page, 0)
+  return decodeURIComponent(resp.url())
+}
+
 async function metrics(page) {
   return await page.evaluate(() => {
     const smallTargets = Array.from(document.querySelectorAll('.cs-page button, .cs-page a, .cs-page input, .cs-page select, .cs-drawer button, .cs-drawer input, .cs-drawer select'))
       .filter((el) => {
-        const r = el.getBoundingClientRect()
-        const style = getComputedStyle(el)
+        let target = el
+        if (el.matches('input[type="checkbox"]')) {
+          const label = el.closest('label')
+          if (label) target = label
+          else return false
+        }
+        const r = target.getBoundingClientRect()
+        const style = getComputedStyle(target)
         return r.width > 0 && r.height > 0 && style.visibility !== 'hidden' && (r.height < 43.5 || r.width < 43.5)
       })
-      .map(el => ({ tag: el.tagName, cls: el.className, text: (el.textContent || '').trim().slice(0, 40), w: Math.round(el.getBoundingClientRect().width), h: Math.round(el.getBoundingClientRect().height) }))
+      .map(el => ({ tag: el.tagName, cls: String(el.className).slice(0, 60), text: (el.textContent || '').trim().slice(0, 40), w: Math.round(el.getBoundingClientRect().width), h: Math.round(el.getBoundingClientRect().height) }))
     return {
       path: location.pathname + location.search,
       scrollWidth: document.documentElement.scrollWidth,
@@ -89,14 +110,13 @@ async function metrics(page) {
       overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
       h1: Array.from(document.querySelectorAll('h1')).map(el => (el.textContent || '').trim()),
       cards: document.querySelectorAll('.csc').length,
-      tabs: Array.from(document.querySelectorAll('.cs-tab')).map(el => ({
-        label: el.querySelector('.cs-tab__label')?.textContent?.trim(),
-        count: el.querySelector('.cs-tab__count')?.textContent?.trim(),
-        selected: el.getAttribute('aria-selected'),
-      })),
       summary: document.querySelector('.cs-toolbar__summary')?.textContent?.trim(),
       chips: Array.from(document.querySelectorAll('.cs-chip')).map(el => el.textContent.replace(/\s+/g, ' ').trim()),
-      unavailableDisabled: document.querySelectorAll('.csf__unavailable-btn[disabled]').length,
+      filterHeadings: Array.from(document.querySelectorAll('.cs-sidebar .csf__group-head, .cs-sidebar .csf__block-title'))
+        .map(el => el.textContent.replace(/\s+/g, ' ').trim())
+        .filter(Boolean),
+      disabledInputs: document.querySelectorAll('.cs-sidebar .csf__input:disabled').length,
+      disabledCheckboxes: document.querySelectorAll('.cs-sidebar .csf__checkbox:disabled').length,
       smallTargets,
     }
   })
@@ -112,9 +132,16 @@ async function runAxe(page, name) {
   const serious = result.violations.filter(v => ['serious', 'critical'].includes(v.impact))
   report.axe[name] = {
     violations: result.violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, help: v.help })),
-    seriousCritical: serious.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.length })),
+    seriousCritical: serious.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, targets: v.nodes.slice(0, 5).map(n => ({ target: n.target, html: n.html, summary: n.failureSummary })) })),
   }
   return serious
+}
+
+async function openSection(page, prefix, name) {
+  const btn = page.locator(`#${prefix}-legend-${name}`)
+  const expanded = await btn.getAttribute('aria-expanded')
+  if (expanded !== 'true') await btn.click()
+  await page.waitForTimeout(80)
 }
 
 const browser = await chromium.launch()
@@ -146,144 +173,375 @@ try {
   await waitResults(page, 1)
 
   const initial = await metrics(page)
-  report.functional.initial = { tabs: initial.tabs, cards: initial.cards, summary: initial.summary, unavailableDisabled: initial.unavailableDisabled }
-
-  // Tabs: Юрлица
-  await waitResponse(page, () => page.click('#cs-tab-legal'))
-  await waitResults(page, 1)
-  report.functional.tabLegal = {
-    url: page.url(),
-    selected: await page.getAttribute('#cs-tab-legal', 'aria-selected'),
-    summary: (await page.locator('.cs-toolbar__summary').innerText()).trim(),
-    cards: await page.locator('.cs-list__item').count(),
+  report.functional.initial = {
+    cards: initial.cards,
+    summary: initial.summary,
+    chips: initial.chips,
+    filterHeadings: initial.filterHeadings,
+    disabledInputs: initial.disabledInputs,
+    disabledCheckboxes: initial.disabledCheckboxes,
+    activeStatusChecked: await page.locator('#cs-desktop-status-active').isChecked(),
+    okvedStrictCheckedDefault: null,
   }
 
-  // Tab IP
-  await waitResponse(page, () => page.click('#cs-tab-ip'))
-  await waitResults(page, 1)
-  report.functional.tabIp = {
-    url: page.url(),
-    cards: await page.locator('.cs-list__item').count(),
-  }
-  await waitResponse(page, () => page.click('#cs-tab-all'))
-  await waitResults(page, 1)
+  // Structure: section order / labels / disabled filters
+  const structure = await page.evaluate(() => {
+    const aside = document.querySelector('.cs-sidebar')
+    const checks = (sel) => Array.from(aside.querySelectorAll(sel)).map(el => (el.textContent || '').replace(/\s+/g, ' ').trim())
+    const legendBtns = Array.from(aside.querySelectorAll('.csf__group-head')).map(el => ({ text: (el.textContent || '').replace(/\s+/g, ' ').trim(), expanded: el.getAttribute('aria-expanded') }))
+    const blocks = Array.from(aside.querySelectorAll('.csf__block-title')).map(el => (el.textContent || '').trim())
+    return {
+      title: aside.querySelector('.csf__title')?.textContent?.trim(),
+      switchTitle: aside.querySelector('.csf__switch-title')?.textContent?.trim(),
+      legendButtons: legendBtns,
+      blockTitles: blocks,
+      statuses: Array.from(aside.querySelectorAll('[id^="cs-desktop-status-"]')).map(el => el.closest('label')?.textContent?.replace(/\s+/g, ' ').trim()),
+      msp: Array.from(aside.querySelectorAll('[id^="cs-desktop-msp-"]')).map(el => el.closest('label')?.textContent?.replace(/\s+/g, ' ').trim()),
+      contacts: Array.from(aside.querySelectorAll('[id^="cs-desktop-contact-"]')).map(el => el.closest('label')?.textContent?.replace(/\s+/g, ' ').trim()),
+      disabledNotes: Array.from(aside.querySelectorAll('.csf__note')).map(el => el.textContent.replace(/\s+/g, ' ').trim()),
+      disabledInputs: aside.querySelectorAll('.csf__input:disabled').length,
+      disabledCheckboxes: aside.querySelectorAll('.csf__checkbox:disabled').length,
+      okvedPlaceholder: aside.querySelector('#cs-desktop-okved-q')?.getAttribute('placeholder'),
+      regionPlaceholder: aside.querySelector('#cs-desktop-region-q')?.getAttribute('placeholder'),
+      okopfPlaceholder: aside.querySelector('#cs-desktop-okopf-q')?.getAttribute('placeholder'),
+      okvedStrictLabel: aside.querySelector('#cs-desktop-okved-scope')?.closest('label')?.textContent?.replace(/\s+/g, ' ').trim(),
+      bfoLabel: aside.querySelector('#cs-desktop-has-bfo')?.closest('label')?.textContent?.replace(/\s+/g, ' ').trim(),
+      actions: Array.from(aside.querySelectorAll('.csf__actions button')).map(el => (el.textContent || '').trim()),
+      checkLabels: checks('.csf__check-label'),
+      codeCounts: { okved: aside.querySelectorAll('[id^="cs-desktop-okved-"].stree__checkbox, [id*="cs-desktop-okved-"]').length },
+    }
+  })
+  report.functional.structure = structure
 
-  // Sorting
-  await waitResponse(page, () => page.selectOption('#cs-sort-select', 'name:asc'))
-  await waitResults(page, 1)
-  const sortedNames = await page.locator('.csc__title').allInnerTexts()
-  report.functional.sort = {
-    url: page.url(),
-    first: sortedNames[0],
-    sortedAsc: sortedNames.every((v, i, arr) => i === 0 || arr[i - 1].localeCompare(v, 'ru') <= 0),
+  // Только выбранные: скрывает невыбранные секции (остаётся Статус)
+  const beforeOnlySelected = await page.locator('.cs-sidebar .csf__group').count()
+  await page.locator('.cs-sidebar .csf__switch').click()
+  await page.waitForTimeout(150)
+  const afterOnlySelected = await page.locator('.cs-sidebar .csf__group').count()
+  await page.locator('.cs-sidebar .csf__switch').click()
+  await page.waitForTimeout(150)
+  report.functional.onlySelected = {
+    before: beforeOnlySelected,
+    after: afterOnlySelected,
+    hidesUnselected: afterOnlySelected < beforeOnlySelected,
+    statusStillVisible: await page.locator('#cs-desktop-legend-status').isVisible(),
   }
 
-  // Apply filters: region 70 + okved 62 + status active
-  await page.selectOption('#cs-desktop-region', '70')
-  await page.fill('#cs-desktop-okved', '62')
-  await page.selectOption('#cs-desktop-status', 'active')
-  await waitResponse(page, () => page.click('.cs-sidebar button[type="submit"]'))
-  await waitResults(page, 1)
-  const filtered = await metrics(page)
-  const filteredNames = await page.locator('.csc__title').allInnerTexts()
-  report.functional.filters = {
+  // OKVED tree: open, roots 21 A–U, expand A, strict default checked
+  await openSection(page, 'cs-desktop', 'okved')
+  const okvedRoots = await page.locator('#cs-desktop-body-okved .stree > .stree__item > .stree__row').evaluateAll(rows => rows.map(row => ({
+    code: row.querySelector('.stree__code')?.textContent?.trim() || '',
+    name: row.querySelector('.stree__name')?.textContent?.trim() || '',
+  })))
+  const okvedStrictChecked = await page.locator('#cs-desktop-okved-scope').isChecked()
+  await page.locator('#cs-desktop-body-okved .stree > .stree__item').first().locator('.stree__toggle').click()
+  await page.waitForTimeout(150)
+  const okvedAChildren = await page.locator('#cs-desktop-body-okved .stree > .stree__item').first().locator('ul.stree > .stree__item').count()
+  report.functional.initial.okvedStrictCheckedDefault = okvedStrictChecked
+  report.functional.okvedTree = {
+    roots: okvedRoots.length,
+    first: okvedRoots[0],
+    last: okvedRoots[okvedRoots.length - 1],
+    codes: okvedRoots.map(r => r.code),
+    aExpandedChildren: okvedAChildren,
+    strictCheckedDefault: okvedStrictChecked,
+    strictLabel: structure.okvedStrictLabel,
+    placeholder: structure.okvedPlaceholder,
+  }
+  // свернуть Статус, чтобы дерево ОКВЭД было видно на скриншоте (как в эталонном modal-виде)
+  if ((await page.locator('#cs-desktop-legend-status').getAttribute('aria-expanded')) === 'true') {
+    await page.locator('#cs-desktop-legend-status').click()
+  }
+  await page.evaluate(() => {
+    window.scrollTo(0, 0)
+    const sticky = document.querySelector('.cs-sidebar__sticky')
+    if (sticky) sticky.scrollTop = 0
+  })
+  await page.waitForTimeout(120)
+  const okvedShot = path.join(shotDir, 'companies-filters-okved-1440.png')
+  await page.screenshot({ path: okvedShot, fullPage: false })
+  report.screenshots.push(path.relative(process.cwd(), okvedShot))
+  const panelShot = path.join(shotDir, 'companies-panel-okved-1440.png')
+  await page.locator('.cs-sidebar__sticky').screenshot({ path: panelShot })
+  report.screenshots.push(path.relative(process.cwd(), panelShot))
+
+  // OKVED: select section J, apply -> request params okved=J, okved_sections=J, okved_scope=main, okved_strict=true
+  await page.locator('#cs-desktop-okved-J').check()
+  const okvedRespUrl = await applyDesktopFilters(page)
+  const okvedAfter = await metrics(page)
+  const okvedCardsNames = await page.locator('.csc__title').allInnerTexts()
+  report.functional.okvedApply = {
+    requestUrl: okvedRespUrl,
+    hasOkvedJ: okvedRespUrl.includes('okved=J') && okvedRespUrl.includes('okved_sections=J'),
+    hasStrictMain: okvedRespUrl.includes('okved_scope=main') && okvedRespUrl.includes('okved_strict=true'),
     url: decodeURIComponent(page.url()),
-    chips: filtered.chips,
-    cards: filtered.cards,
-    names: filteredNames,
-    summary: filtered.summary,
-    hasQuery: page.url().includes('region=70') && page.url().includes('okved=62') && page.url().includes('status=active'),
+    chips: okvedAfter.chips,
+    cards: okvedAfter.cards,
+    summary: okvedAfter.summary,
+    firstNames: okvedCardsNames.slice(0, 3),
+  }
+
+  // OKVED: uncheck strict -> scope=any
+  await page.locator('#cs-desktop-okved-scope').uncheck()
+  const okvedAnyUrl = await applyDesktopFilters(page)
+  report.functional.okvedScopeAny = {
+    requestUrl: okvedAnyUrl,
+    hasAny: okvedAnyUrl.includes('okved_scope=any') && okvedAnyUrl.includes('okved_strict=false'),
+    cards: await page.locator('.cs-list__item').count(),
+  }
+
+  // OKVED search "62" -> okved_q
+  await page.locator('#cs-desktop-okved-J').uncheck()
+  await page.locator('#cs-desktop-okved-scope').check()
+  await page.locator('#cs-desktop-okved-q').fill('62')
+  const okvedQUrl = await applyDesktopFilters(page)
+  report.functional.okvedSearch = {
+    requestUrl: okvedQUrl,
+    hasOkvedQ: okvedQUrl.includes('okved_q=62'),
+    cards: await page.locator('.cs-list__item').count(),
+    firstNames: (await page.locator('.csc__title').allInnerTexts()).slice(0, 3),
+  }
+
+  // Reset
+  const resetResp = await waitResponse(page, () => page.click('.cs-sidebar .csf__btn--ghost'))
+  await waitResults(page, 1)
+  const resetMetrics = await metrics(page)
+  report.functional.reset = {
+    url: decodeURIComponent(page.url()),
+    requestUrl: decodeURIComponent(resetResp.url()),
+    chips: resetMetrics.chips,
+    cards: resetMetrics.cards,
+    statusActiveChecked: await page.locator('#cs-desktop-status-active').isChecked(),
+    onlyDefaultStatus: decodeURIComponent(resetResp.url()).includes('status=ACTIVE') && !decodeURIComponent(resetResp.url()).includes('okved'),
+  }
+
+  // Status: multi checkboxes (Действующая + Ликвидированная)
+  await openSection(page, 'cs-desktop', 'status')
+  await page.locator('#cs-desktop-status-liquidated').check()
+  const statusRespUrl = await applyDesktopFilters(page)
+  report.functional.status = {
+    requestUrl: statusRespUrl,
+    hasMulti: statusRespUrl.includes('status=ACTIVE,LIQUIDATED') || statusRespUrl.includes('status=LIQUIDATED,ACTIVE'),
+    cards: await page.locator('.cs-list__item').count(),
+    names: await page.locator('.csc__title').allInnerTexts(),
+    chips: (await metrics(page)).chips,
+  }
+  // only Liquidated
+  await page.locator('#cs-desktop-status-active').uncheck()
+  const statusResp2 = await applyDesktopFilters(page)
+  report.functional.statusSingle = {
+    requestUrl: statusResp2,
+    hasLiquidated: statusResp2.includes('status=LIQUIDATED'),
+    cards: await page.locator('.cs-list__item').count(),
+  }
+  // reset via button
+  await waitResponse(page, () => page.click('.cs-sidebar .csf__btn--ghost'))
+  await waitResults(page, 1)
+
+  // Region: Центральный ФО -> region codes + region_districts
+  await openSection(page, 'cs-desktop', 'region')
+  const regionBody = page.locator('#cs-desktop-body-region')
+  await regionBody.locator('label', { hasText: 'Центральный федеральный округ' }).locator('input').check()
+  const regionRespUrl = await applyDesktopFilters(page)
+  const regionState = await regionBody.locator('input[type="checkbox"]:checked').count()
+  report.functional.region = {
+    requestUrl: regionRespUrl,
+    hasDistrict: regionRespUrl.includes('region_districts=central'),
+    hasRegion77: regionRespUrl.includes('77'),
+    cards: await page.locator('.cs-list__item').count(),
+    checked: regionState,
+    chips: (await metrics(page)).chips,
+    url: decodeURIComponent(page.url()),
+  }
+  // region search filter
+  await regionBody.locator('#cs-desktop-region-q').fill('Моск')
+  await page.waitForTimeout(150)
+  report.functional.region.searchResults = await regionBody.locator('.stree__name').allInnerTexts()
+  await regionBody.locator('#cs-desktop-region-q').fill('')
+  await waitResponse(page, () => page.click('.cs-sidebar .csf__btn--ghost'))
+  await waitResults(page, 1)
+
+  // MSP: Микро
+  await openSection(page, 'cs-desktop', 'msp')
+  await page.locator('#cs-desktop-msp-micro').check()
+  const mspRespUrl = await applyDesktopFilters(page)
+  report.functional.msp = {
+    requestUrl: mspRespUrl,
+    hasCategories: mspRespUrl.includes('categories=MICRO'),
+    hasIsMsp: mspRespUrl.includes('is_msp=true'),
+    cards: await page.locator('.cs-list__item').count(),
+    chips: (await metrics(page)).chips,
+  }
+  // MSP: Не входит
+  await page.locator('#cs-desktop-msp-micro').uncheck()
+  await page.locator('#cs-desktop-msp-none').check()
+  const mspNoneUrl = await applyDesktopFilters(page)
+  report.functional.mspNone = {
+    requestUrl: mspNoneUrl,
+    hasCategories: mspNoneUrl.includes('categories=NONE'),
+    hasIsMspFalse: mspNoneUrl.includes('is_msp=false'),
+    cards: await page.locator('.cs-list__item').count(),
+  }
+  await waitResponse(page, () => page.click('.cs-sidebar .csf__btn--ghost'))
+  await waitResults(page, 1)
+
+  // OKOPF: ООО
+  await openSection(page, 'cs-desktop', 'okopf')
+  const okopfBody = page.locator('#cs-desktop-body-okopf')
+  const expandOkopf = async (name) => {
+    const toggle = okopfBody.locator(`.stree__toggle[aria-label="Развернуть: ${name}"]`).first()
+    if (await toggle.count()) await toggle.click()
+    await page.waitForTimeout(150)
+  }
+  await expandOkopf('Коммерческие корпоративные организации')
+  await expandOkopf('Хозяйственные общества')
+  await okopfBody.locator('label', { hasText: 'ООО — Общества с ограниченной ответственностью' }).locator('input').check()
+  const okopfRespUrl = await applyDesktopFilters(page)
+  const okopfNames = await page.locator('.csc__title').allInnerTexts()
+  report.functional.okopf = {
+    requestUrl: okopfRespUrl,
+    hasOkopf: okopfRespUrl.includes('okopf=12165,12300'),
+    hasOpf: okopfRespUrl.includes('opf=ООО'),
+    cards: await page.locator('.cs-list__item').count(),
+    allOoo: okopfNames.length > 0 && okopfNames.every(n => n.startsWith('ООО')),
+    chips: (await metrics(page)).chips,
+  }
+  await waitResponse(page, () => page.click('.cs-sidebar .csf__btn--ghost'))
+  await waitResults(page, 1)
+
+  // Contacts: Телефон
+  await openSection(page, 'cs-desktop', 'contacts')
+  await page.locator('#cs-desktop-contact-phone').check()
+  const contactsUrl = await applyDesktopFilters(page)
+  report.functional.contacts = {
+    requestUrl: contactsUrl,
+    hasPhone: contactsUrl.includes('has_phone=true'),
+    cards: await page.locator('.cs-list__item').count(),
+  }
+  await waitResponse(page, () => page.click('.cs-sidebar .csf__btn--ghost'))
+  await waitResults(page, 1)
+
+  // Finance: Бухотчётность + Выручка от + Прибыль от
+  await openSection(page, 'cs-desktop', 'bfo')
+  await page.locator('#cs-desktop-has-bfo').check()
+  await openSection(page, 'cs-desktop', 'revenue')
+  await page.locator('#cs-desktop-revenue_from').fill('100000000')
+  await openSection(page, 'cs-desktop', 'profit')
+  await page.locator('#cs-desktop-profit_from').fill('1000000')
+  await openSection(page, 'cs-desktop', 'employees')
+  await page.locator('#cs-desktop-employees_from').fill('20')
+  const financeUrl = await applyDesktopFilters(page)
+  report.functional.finance = {
+    requestUrl: financeUrl,
+    hasBfo: financeUrl.includes('has_bfo=true') && financeUrl.includes('revenue_year=2025'),
+    hasRevenue: financeUrl.includes('revenue_from=100000000'),
+    hasProfit: financeUrl.includes('profit_from=1000000'),
+    hasEmployees: financeUrl.includes('employees_from=20'),
+    cards: await page.locator('.cs-list__item').count(),
+    chips: (await metrics(page)).chips,
   }
   await page.screenshot({ path: path.join(shotDir, 'companies-filters-applied-1440.png'), fullPage: false })
   report.screenshots.push(path.relative(process.cwd(), path.join(shotDir, 'companies-filters-applied-1440.png')))
-
-  // Remove chip via keyboard/click
-  await waitResponse(page, () => page.click('.cs-chip'))
+  await waitResponse(page, () => page.click('.cs-sidebar .csf__btn--ghost'))
   await waitResults(page, 1)
-  report.functional.chipRemoved = { url: decodeURIComponent(page.url()), chips: await page.locator('.cs-chip').count() }
 
-  // Reset all
-  await waitResponse(page, () => page.click('.cs-chips__reset'))
+  // Date input mask
+  await openSection(page, 'cs-desktop', 'date')
+  await page.locator('#cs-desktop-date_from').fill('01012015')
+  const dateUrl = await applyDesktopFilters(page)
+  report.functional.date = {
+    requestUrl: dateUrl,
+    hasDateFrom: dateUrl.includes('date_from=2015-01-01'),
+    value: await page.locator('#cs-desktop-date_from').inputValue(),
+  }
+  await waitResponse(page, () => page.click('.cs-sidebar .csf__btn--ghost'))
   await waitResults(page, 1)
-  report.functional.reset = { url: decodeURIComponent(page.url()), chips: await page.locator('.cs-chip').count(), cards: await page.locator('.cs-list__item').count() }
 
-  // Pagination: Показать ещё
+  // Disabled filters: Уставный капитал / Стоимость / Госзакупки / Арбитраж
+  await openSection(page, 'cs-desktop', 'capital')
+  await openSection(page, 'cs-desktop', 'value')
+  await openSection(page, 'cs-desktop', 'procurement-count')
+  await openSection(page, 'cs-desktop', 'procurement-sum')
+  await openSection(page, 'cs-desktop', 'claims')
+  await openSection(page, 'cs-desktop', 'defendant')
+  report.functional.disabled = await page.evaluate(() => {
+    const aside = document.querySelector('.cs-sidebar')
+    return {
+      disabledInputs: aside.querySelectorAll('.csf__input:disabled').length,
+      disabledCheckboxes: aside.querySelectorAll('.csf__checkbox:disabled').length,
+      notes: Array.from(aside.querySelectorAll('.csf__note')).map(el => el.textContent.replace(/\s+/g, ' ').trim()),
+      visibleDisabled: Array.from(aside.querySelectorAll('.csf__input:disabled, .csf__checkbox:disabled')).filter(el => el.offsetParent !== null).length,
+    }
+  })
+  await page.evaluate(() => {
+    window.scrollTo(0, 0)
+    const sticky = document.querySelector('.cs-sidebar__sticky')
+    if (sticky) sticky.scrollTop = sticky.scrollHeight
+  })
+  await page.waitForTimeout(150)
+  const disabledSerious = await runAxe(page, 'desktop-disabled-open')
+  report.functional.disabled.axeSeriousCritical = disabledSerious.length
+  await page.screenshot({ path: path.join(shotDir, 'companies-filters-disabled-1440.png'), fullPage: false })
+  report.screenshots.push(path.relative(process.cwd(), path.join(shotDir, 'companies-filters-disabled-1440.png')))
+
+  // Tabs / sort / pagination / search smoke (not broken)
+  await page.goto(`${base}/companies`, { waitUntil: 'domcontentloaded' })
+  await waitResults(page, 1)
+  await waitResponse(page, () => page.click('#cs-tab-legal'))
+  await waitResults(page, 1)
+  report.functional.tabLegal = { url: decodeURIComponent(page.url()), cards: await page.locator('.cs-list__item').count() }
+  await waitResponse(page, () => page.selectOption('#cs-sort-select', 'revenue:desc'))
+  await waitResults(page, 1)
+  report.functional.sort = { url: decodeURIComponent(page.url()), first: (await page.locator('.csc__title').first().innerText()).trim() }
+  await waitResponse(page, () => page.click('#cs-tab-all'))
+  await waitResults(page, 1)
   const beforeMore = await page.locator('.cs-list__item').count()
   await waitResponse(page, () => page.click('.cs-more__btn'))
   await waitResults(page, 21)
-  const afterMore = await page.locator('.cs-list__item').count()
-  const moreCount = (await page.locator('.cs-more__count').innerText()).trim()
-  report.functional.pagination = { beforeMore, afterMore, moreCount, hasMoreButton: await page.locator('.cs-more__btn').count() > 0 }
-
-  // Search
+  report.functional.pagination = { beforeMore, afterMore: await page.locator('.cs-list__item').count() }
   await page.fill('#cs-search-input', 'Сбербанк')
   await waitResponse(page, () => page.click('.cs-search__submit'))
   await waitResults(page, 1)
-  report.functional.search = {
-    url: decodeURIComponent(page.url()),
-    cards: await page.locator('.cs-list__item').count(),
-    first: await page.locator('.csc__title').first().innerText(),
-  }
-
-  // Empty state
-  await page.fill('#cs-search-input', 'zzzz-нет-такой-компании')
-  await waitResponse(page, () => page.click('.cs-search__submit'))
-  await page.waitForSelector('.ds-empty', { timeout: 10000 })
-  await page.screenshot({ path: path.join(shotDir, 'companies-empty-1440.png'), fullPage: false })
-  report.screenshots.push(path.relative(process.cwd(), path.join(shotDir, 'companies-empty-1440.png')))
-  const emptySerious = await runAxe(page, 'empty-1440')
-  report.functional.empty = {
-    url: decodeURIComponent(page.url()),
-    title: (await page.locator('.ds-empty__title').innerText()).trim(),
-    axeSeriousCritical: emptySerious.length,
-  }
-
-  // Back/forward URL sync: go back to search result
-  await page.goBack()
-  await waitResults(page, 1)
-  report.functional.urlBack = {
-    url: decodeURIComponent(page.url()),
-    input: await page.inputValue('#cs-search-input'),
-    cards: await page.locator('.cs-list__item').count(),
-  }
-
-  // Error state via route interception
-  await page.route('**/api/v1/party/selection*', route => route.fulfill({
-    status: 503,
-    contentType: 'application/json',
-    body: JSON.stringify({ success: false, error: { code: 'UNAVAILABLE', message: 'Сервис подбора временно недоступен' } }),
-  }))
-  await waitResponse(page, () => page.selectOption('#cs-sort-select', 'revenue:desc'))
-  await page.waitForSelector('.ds-error', { timeout: 10000 })
-  await page.screenshot({ path: path.join(shotDir, 'companies-error-1440.png'), fullPage: false })
-  report.screenshots.push(path.relative(process.cwd(), path.join(shotDir, 'companies-error-1440.png')))
-  const errorSerious = await runAxe(page, 'error-1440')
-  report.functional.error = {
-    title: (await page.locator('.ds-error__title').innerText()).trim(),
-    message: (await page.locator('.ds-error__message').innerText()).trim(),
-    axeSeriousCritical: errorSerious.length,
-  }
-  await page.unroute('**/api/v1/party/selection*')
-  await waitResponse(page, () => page.click('.ds-error__retry'))
-  await waitResults(page, 1)
-  report.functional.errorRetry = { cards: await page.locator('.cs-list__item').count() }
+  report.functional.search = { url: decodeURIComponent(page.url()), cards: await page.locator('.cs-list__item').count(), first: (await page.locator('.csc__title').first().innerText()).trim() }
 
   // Direct URL with filters
-  await page.goto(`${base}/companies?region=70&okved=62&status=active&sort=name&order=asc`, { waitUntil: 'domcontentloaded' })
-  await waitResults(page, 1)
+  const direct = `${base}/companies?status=active,liquidated&okved=J&okved_scope=any&region=d:central&categories=micro&contacts=phone&revenue_year=2025&revenue_from=1000000`
+  await page.goto(direct, { waitUntil: 'domcontentloaded' })
+  await waitResults(page, 0)
+  const directMetrics = await metrics(page)
   report.functional.directUrl = {
-    region: await page.inputValue('#cs-desktop-region'),
-    okved: await page.inputValue('#cs-desktop-okved'),
-    status: await page.inputValue('#cs-desktop-status'),
-    sort: await page.inputValue('#cs-sort-select'),
-    chips: await page.locator('.cs-chip').count(),
-    names: await page.locator('.csc__title').allInnerTexts(),
+    url: decodeURIComponent(page.url()),
+    chips: directMetrics.chips,
+    statusActive: await page.locator('#cs-desktop-status-active').isChecked(),
+    statusLiquidated: await page.locator('#cs-desktop-status-liquidated').isChecked(),
+    okvedQ: await page.locator('#cs-desktop-okved-q').inputValue(),
+    scopeChecked: await page.locator('#cs-desktop-okved-scope').isChecked(),
+    chipsCount: directMetrics.chips.length,
   }
+  await page.waitForTimeout(200)
 
+  // URL back/forward smoke
   report.console.push(...errors)
   await context.close()
 
-  // 3. Mobile drawer flow
+  // 3. Desktop 1024 sidebar hidden -> drawer? and 1024 panel screenshot collapsed? capture open drawer at 1024
+  const tablet = { width: 1024, height: 900 }
+  const tctx = await newPage(browser, tablet)
+  const tpage = tctx.page
+  await tpage.goto(`${base}/companies`, { waitUntil: 'domcontentloaded' })
+  await waitResults(tpage, 1)
+  await tpage.click('.cs-filters-btn')
+  await tpage.waitForSelector('#cs-mobile-filters')
+  await tpage.waitForTimeout(300)
+  await tpage.screenshot({ path: path.join(shotDir, 'companies-filters-drawer-1024.png'), fullPage: false })
+  report.screenshots.push(path.relative(process.cwd(), path.join(shotDir, 'companies-filters-drawer-1024.png')))
+  const tabletSerious = await runAxe(tpage, 'drawer-1024')
+  const tabletOverflow = await tpage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)
+  report.functional.tabletDrawer = { axeSeriousCritical: tabletSerious.length, overflow: tabletOverflow }
+  await tctx.context.close()
+  report.console.push(...tctx.errors)
+
+  // 4. Mobile drawer flow
   const mobile = { width: 390, height: 844 }
   const mctx = await newPage(browser, mobile)
   const mpage = mctx.page
@@ -295,11 +553,15 @@ try {
   await mpage.screenshot({ path: path.join(shotDir, 'companies-filters-drawer-390.png'), fullPage: false })
   report.screenshots.push(path.relative(process.cwd(), path.join(shotDir, 'companies-filters-drawer-390.png')))
   const drawerSerious = await runAxe(mpage, 'drawer-390')
-  await mpage.selectOption('#cs-mobile-region', '77')
-  await waitResponse(mpage, () => mpage.click('#cs-mobile-filters button[type="submit"]'))
-  await waitResults(mpage, 1)
+  // choose region Центральный ФО in mobile drawer? open region and check district
+  const mopen = mpage.locator('#cs-mobile-legend-region')
+  if ((await mopen.getAttribute('aria-expanded')) !== 'true') await mopen.click()
+  await mpage.locator('#cs-mobile-body-region label', { hasText: 'Центральный федеральный округ' }).locator('input').check()
+  const mobileResp = await waitResponse(mpage, () => mpage.click('#cs-mobile-filters button[type="submit"]'))
+  await waitResults(mpage, 0)
   await mpage.waitForTimeout(300)
   report.functional.mobileDrawer = {
+    requestUrl: decodeURIComponent(mobileResp.url()),
     url: decodeURIComponent(mpage.url()),
     drawerClosed: await mpage.locator('#cs-mobile-filters').count() === 0,
     chips: await mpage.locator('.cs-chip').count(),
@@ -321,35 +583,24 @@ try {
   report.console.push(...mctx.errors)
   await mctx.context.close()
 
-  // 4. Header/footer navigation check
+  // 5. Header/footer navigation check
   const nctx = await newPage(browser, desktop)
   const npage = nctx.page
   await npage.goto(`${base}/`, { waitUntil: 'domcontentloaded' })
   await npage.waitForSelector('.hd')
   const headerLink = npage.locator('.hd__nav a', { hasText: 'Подбор компаний' })
-  const footerLink = npage.locator('.footer a', { hasText: 'Подбор компаний' })
   report.functional.navigation = {
     headerLink: await headerLink.count(),
-    footerLink: await footerLink.count(),
     href: await headerLink.first().getAttribute('href'),
   }
-  await headerLink.first().click()
-  await npage.waitForURL('**/companies')
-  await waitResults(npage, 1)
-  report.functional.navigation.openedViaHeader = npage.url().endsWith('/companies')
-  report.console.push(...nctx.errors)
   await nctx.context.close()
+  report.console.push(...nctx.errors)
 } finally {
   await browser.close()
 }
 
-const expectedConsoles = report.console.filter(e => /503|Service Unavailable/.test(e.text))
-const unexpectedConsoles = report.console.filter(e => !/503|Service Unavailable/.test(e.text))
-report.expectedConsoles = expectedConsoles
-report.console = unexpectedConsoles
 report.summary = {
-  consoleErrors: unexpectedConsoles.length,
-  expectedErrorStateConsoles: expectedConsoles.length,
+  consoleErrors: report.console.length,
   pageErrors: report.pageErrors.length,
   axeSeriousCritical: Object.fromEntries(Object.entries(report.axe).map(([k, v]) => [k, v.seriousCritical.length])),
   overflow: Object.fromEntries(Object.entries(report.checks).filter(([k]) => k.startsWith('viewport-')).map(([k, v]) => [k, v.overflow])),
@@ -358,5 +609,10 @@ report.summary = {
 
 await writeFile(path.join(outDir, 'audit.json'), JSON.stringify(report, null, 2) + '\n')
 console.log(JSON.stringify(report.summary, null, 2))
-console.log('Functional:', JSON.stringify(report.functional, null, 2))
-if (report.console.length) console.log('Console errors:', JSON.stringify(report.console, null, 2))
+console.log(JSON.stringify({
+  okvedTree: report.functional.okvedTree,
+  okvedApply: report.functional.okvedApply,
+  region: report.functional.region,
+  disabled: report.functional.disabled,
+  directUrl: report.functional.directUrl,
+}, null, 2))

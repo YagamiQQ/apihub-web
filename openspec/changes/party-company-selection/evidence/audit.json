@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:3010",
-  "generatedAt": "2026-12-17T19:02:02.804Z",
+  "generatedAt": "2026-12-17T20:01:32.884Z",
   "checks": {
     "viewport-1440": {
       "path": "/companies",
@@ -11,31 +11,32 @@
         "Подбор компаний"
       ],
       "cards": 20,
-      "tabs": [
-        {
-          "label": "Все",
-          "count": "27",
-          "selected": "true"
-        },
-        {
-          "label": "Юрлица",
-          "count": "21",
-          "selected": "false"
-        },
-        {
-          "label": "Физлица",
-          "count": "6",
-          "selected": "false"
-        },
-        {
-          "label": "ИП",
-          "count": "6",
-          "selected": "false"
-        }
-      ],
-      "summary": "Найдено: 27",
+      "summary": "Найдено: 24",
       "chips": [],
-      "unavailableDisabled": 12,
+      "filterHeadings": [
+        "Статус",
+        "Вид деятельности",
+        "Дата регистрации",
+        "Регион",
+        "Уставный капитал",
+        "Количество сотрудников",
+        "Реестр МСП",
+        "Правовая форма",
+        "Контакты",
+        "Финансы",
+        "Бухотчётность",
+        "Выручка",
+        "Прибыль",
+        "Стоимость",
+        "Госзакупки",
+        "Госзакупок выиграно",
+        "Сумма контрактов",
+        "Арбитражные процессы",
+        "Сумма исковых требований к организации",
+        "Не был ответчиком"
+      ],
+      "disabledInputs": 10,
+      "disabledCheckboxes": 1,
       "smallTargets": [],
       "consoleErrors": 0,
       "axeSeriousCritical": 0
@@ -49,31 +50,32 @@
         "Подбор компаний"
       ],
       "cards": 20,
-      "tabs": [
-        {
-          "label": "Все",
-          "count": "27",
-          "selected": "true"
-        },
-        {
-          "label": "Юрлица",
-          "count": "21",
-          "selected": "false"
-        },
-        {
-          "label": "Физлица",
-          "count": "6",
-          "selected": "false"
-        },
-        {
-          "label": "ИП",
-          "count": "6",
-          "selected": "false"
-        }
-      ],
-      "summary": "Найдено: 27",
+      "summary": "Найдено: 24",
       "chips": [],
-      "unavailableDisabled": 12,
+      "filterHeadings": [
+        "Статус",
+        "Вид деятельности",
+        "Дата регистрации",
+        "Регион",
+        "Уставный капитал",
+        "Количество сотрудников",
+        "Реестр МСП",
+        "Правовая форма",
+        "Контакты",
+        "Финансы",
+        "Бухотчётность",
+        "Выручка",
+        "Прибыль",
+        "Стоимость",
+        "Госзакупки",
+        "Госзакупок выиграно",
+        "Сумма контрактов",
+        "Арбитражные процессы",
+        "Сумма исковых требований к организации",
+        "Не был ответчиком"
+      ],
+      "disabledInputs": 10,
+      "disabledCheckboxes": 1,
       "smallTargets": [],
       "consoleErrors": 0,
       "axeSeriousCritical": 0
@@ -87,31 +89,32 @@
         "Подбор компаний"
       ],
       "cards": 20,
-      "tabs": [
-        {
-          "label": "Все",
-          "count": "27",
-          "selected": "true"
-        },
-        {
-          "label": "Юрлица",
-          "count": "21",
-          "selected": "false"
-        },
-        {
-          "label": "Физлица",
-          "count": "6",
-          "selected": "false"
-        },
-        {
-          "label": "ИП",
-          "count": "6",
-          "selected": "false"
-        }
-      ],
-      "summary": "Найдено: 27",
+      "summary": "Найдено: 24",
       "chips": [],
-      "unavailableDisabled": 12,
+      "filterHeadings": [
+        "Статус",
+        "Вид деятельности",
+        "Дата регистрации",
+        "Регион",
+        "Уставный капитал",
+        "Количество сотрудников",
+        "Реестр МСП",
+        "Правовая форма",
+        "Контакты",
+        "Финансы",
+        "Бухотчётность",
+        "Выручка",
+        "Прибыль",
+        "Стоимость",
+        "Госзакупки",
+        "Госзакупок выиграно",
+        "Сумма контрактов",
+        "Арбитражные процессы",
+        "Сумма исковых требований к организации",
+        "Не был ответчиком"
+      ],
+      "disabledInputs": 10,
+      "disabledCheckboxes": 1,
       "smallTargets": [],
       "consoleErrors": 0,
       "axeSeriousCritical": 0
@@ -132,11 +135,11 @@
       "violations": [],
       "seriousCritical": []
     },
-    "empty-1440": {
+    "desktop-disabled-open": {
       "violations": [],
       "seriousCritical": []
     },
-    "error-1440": {
+    "drawer-1024": {
       "violations": [],
       "seriousCritical": []
     },
@@ -149,124 +152,425 @@
     "openspec/changes/party-company-selection/evidence/screenshots/companies-1440.png",
     "openspec/changes/party-company-selection/evidence/screenshots/companies-1024.png",
     "openspec/changes/party-company-selection/evidence/screenshots/companies-390.png",
+    "openspec/changes/party-company-selection/evidence/screenshots/companies-filters-okved-1440.png",
+    "openspec/changes/party-company-selection/evidence/screenshots/companies-panel-okved-1440.png",
     "openspec/changes/party-company-selection/evidence/screenshots/companies-filters-applied-1440.png",
-    "openspec/changes/party-company-selection/evidence/screenshots/companies-empty-1440.png",
-    "openspec/changes/party-company-selection/evidence/screenshots/companies-error-1440.png",
+    "openspec/changes/party-company-selection/evidence/screenshots/companies-filters-disabled-1440.png",
+    "openspec/changes/party-company-selection/evidence/screenshots/companies-filters-drawer-1024.png",
     "openspec/changes/party-company-selection/evidence/screenshots/companies-filters-drawer-390.png",
     "openspec/changes/party-company-selection/evidence/screenshots/companies-mobile-applied-390.png"
   ],
   "functional": {
     "initial": {
-      "tabs": [
+      "cards": 20,
+      "summary": "Найдено: 24",
+      "chips": [],
+      "filterHeadings": [
+        "Статус",
+        "Вид деятельности",
+        "Дата регистрации",
+        "Регион",
+        "Уставный капитал",
+        "Количество сотрудников",
+        "Реестр МСП",
+        "Правовая форма",
+        "Контакты",
+        "Финансы",
+        "Бухотчётность",
+        "Выручка",
+        "Прибыль",
+        "Стоимость",
+        "Госзакупки",
+        "Госзакупок выиграно",
+        "Сумма контрактов",
+        "Арбитражные процессы",
+        "Сумма исковых требований к организации",
+        "Не был ответчиком"
+      ],
+      "disabledInputs": 10,
+      "disabledCheckboxes": 1,
+      "activeStatusChecked": true,
+      "okvedStrictCheckedDefault": true
+    },
+    "structure": {
+      "title": "Фильтры",
+      "switchTitle": "Только выбранные",
+      "legendButtons": [
         {
-          "label": "Все",
-          "count": "27",
-          "selected": "true"
+          "text": "Статус",
+          "expanded": "true"
         },
         {
-          "label": "Юрлица",
-          "count": "21",
-          "selected": "false"
+          "text": "Вид деятельности",
+          "expanded": "false"
         },
         {
-          "label": "Физлица",
-          "count": "6",
-          "selected": "false"
+          "text": "Дата регистрации",
+          "expanded": "false"
         },
         {
-          "label": "ИП",
-          "count": "6",
-          "selected": "false"
+          "text": "Регион",
+          "expanded": "false"
+        },
+        {
+          "text": "Уставный капитал",
+          "expanded": "false"
+        },
+        {
+          "text": "Количество сотрудников",
+          "expanded": "false"
+        },
+        {
+          "text": "Реестр МСП",
+          "expanded": "false"
+        },
+        {
+          "text": "Правовая форма",
+          "expanded": "false"
+        },
+        {
+          "text": "Контакты",
+          "expanded": "false"
+        },
+        {
+          "text": "Бухотчётность",
+          "expanded": "false"
+        },
+        {
+          "text": "Выручка",
+          "expanded": "false"
+        },
+        {
+          "text": "Прибыль",
+          "expanded": "false"
+        },
+        {
+          "text": "Стоимость",
+          "expanded": "false"
+        },
+        {
+          "text": "Госзакупок выиграно",
+          "expanded": "false"
+        },
+        {
+          "text": "Сумма контрактов",
+          "expanded": "false"
+        },
+        {
+          "text": "Сумма исковых требований к организации",
+          "expanded": "false"
+        },
+        {
+          "text": "Не был ответчиком",
+          "expanded": "false"
         }
       ],
-      "cards": 20,
-      "summary": "Найдено: 27",
-      "unavailableDisabled": 12
+      "blockTitles": [
+        "Финансы",
+        "Госзакупки",
+        "Арбитражные процессы"
+      ],
+      "statuses": [
+        "Действующая",
+        "В процессе реорганизации",
+        "В процессе ликвидации",
+        "В процессе банкротства",
+        "Ликвидированная"
+      ],
+      "msp": [
+        "Микро",
+        "Малое",
+        "Среднее",
+        "Не входит"
+      ],
+      "contacts": [
+        "Телефон",
+        "Электронная почта",
+        "Сайт"
+      ],
+      "disabledNotes": [
+        "Нет данных в источнике",
+        "Нет данных в источнике",
+        "Источник не загружен",
+        "Источник не загружен",
+        "Источник не загружен",
+        "Источник не загружен"
+      ],
+      "disabledInputs": 10,
+      "disabledCheckboxes": 1,
+      "okvedPlaceholder": "Название или код",
+      "regionPlaceholder": "Округ или регион",
+      "okopfPlaceholder": "Наименование или код",
+      "okvedStrictLabel": "Искать только в основных видах деятельности",
+      "bfoLabel": "Есть за 2025 год",
+      "actions": [
+        "Сбросить",
+        "Показать"
+      ],
+      "checkLabels": [
+        "Действующая",
+        "В процессе реорганизации",
+        "В процессе ликвидации",
+        "В процессе банкротства",
+        "Ликвидированная",
+        "Искать только в основных видах деятельности",
+        "Микро",
+        "Малое",
+        "Среднее",
+        "Не входит",
+        "Телефон",
+        "Электронная почта",
+        "Сайт",
+        "Есть за 2025 год",
+        "1 год"
+      ],
+      "codeCounts": {
+        "okved": 23
+      }
     },
-    "tabLegal": {
-      "url": "http://127.0.0.1:3010/companies?type=legal",
-      "selected": "true",
-      "summary": "Найдено: 21 из 27",
-      "cards": 20
+    "onlySelected": {
+      "before": 17,
+      "after": 1,
+      "hidesUnselected": true,
+      "statusStillVisible": true
     },
-    "tabIp": {
-      "url": "http://127.0.0.1:3010/companies?type=ip",
+    "okvedTree": {
+      "roots": 21,
+      "first": {
+        "code": "A.",
+        "name": "Сельское, лесное хозяйство, охота, рыболовство и рыбоводство"
+      },
+      "last": {
+        "code": "U.",
+        "name": "Деятельность экстерриториальных организаций и органов"
+      },
+      "codes": [
+        "A.",
+        "B.",
+        "C.",
+        "D.",
+        "E.",
+        "F.",
+        "G.",
+        "H.",
+        "I.",
+        "J.",
+        "K.",
+        "L.",
+        "M.",
+        "N.",
+        "O.",
+        "P.",
+        "Q.",
+        "R.",
+        "S.",
+        "T.",
+        "U."
+      ],
+      "aExpandedChildren": 3,
+      "strictCheckedDefault": true,
+      "strictLabel": "Искать только в основных видах деятельности",
+      "placeholder": "Название или код"
+    },
+    "okvedApply": {
+      "requestUrl": "http://127.0.0.1:3010/api/v1/party/selection?limit=20&offset=0&sort=name&status=ACTIVE&okved=J&okved_sections=J&okved_scope=main&okved_strict=true",
+      "hasOkvedJ": true,
+      "hasStrictMain": true,
+      "url": "http://127.0.0.1:3010/companies?okved=J",
+      "chips": [
+        "Вид деятельности:J Деятельность в области информации и связи"
+      ],
+      "cards": 6,
+      "summary": "Найдено: 6",
+      "firstNames": [
+        "ИП Новиков Егор Сергеевич",
+        "ИП Смирнов Алексей Петрович",
+        "ООО «Дейта Кью»"
+      ]
+    },
+    "okvedScopeAny": {
+      "requestUrl": "http://127.0.0.1:3010/api/v1/party/selection?limit=20&offset=0&sort=name&status=ACTIVE&okved=J&okved_sections=J&okved_scope=any&okved_strict=false",
+      "hasAny": true,
       "cards": 6
     },
-    "sort": {
-      "url": "http://127.0.0.1:3010/companies?sort=name&order=asc",
-      "first": "АО «Сибэнергомаш»",
-      "sortedAsc": true
-    },
-    "filters": {
-      "url": "http://127.0.0.1:3010/companies?sort=name&order=asc&region=70&okved=62&okved_mode=main&status=active",
-      "chips": [
-        "Регион:Томская область",
-        "ОКВЭД (основной):62",
-        "Статус:Действующая"
-      ],
-      "cards": 2,
-      "names": [
+    "okvedSearch": {
+      "requestUrl": "http://127.0.0.1:3010/api/v1/party/selection?limit=20&offset=0&sort=name&status=ACTIVE&okved_q=62&okved_scope=main&okved_strict=true",
+      "hasOkvedQ": true,
+      "cards": 3,
+      "firstNames": [
         "ИП Смирнов Алексей Петрович",
-        "ООО «Северный Ветер»"
-      ],
-      "summary": "Найдено: 2",
-      "hasQuery": true
-    },
-    "chipRemoved": {
-      "url": "http://127.0.0.1:3010/companies?sort=name&order=asc&okved=62&okved_mode=main&status=active",
-      "chips": 2
-    },
-    "reset": {
-      "url": "http://127.0.0.1:3010/companies",
-      "chips": 0,
-      "cards": 20
-    },
-    "pagination": {
-      "beforeMore": 20,
-      "afterMore": 27,
-      "moreCount": "Показано 27 из 27",
-      "hasMoreButton": false
-    },
-    "search": {
-      "url": "http://127.0.0.1:3010/companies?q=Сбербанк",
-      "cards": 1,
-      "first": "ПАО «Сбербанк России»"
-    },
-    "empty": {
-      "url": "http://127.0.0.1:3010/companies?q=zzzz-нет-такой-компании",
-      "title": "Ничего не найдено",
-      "axeSeriousCritical": 0
-    },
-    "urlBack": {
-      "url": "http://127.0.0.1:3010/companies?q=Сбербанк",
-      "input": "Сбербанк",
-      "cards": 1
-    },
-    "error": {
-      "title": "Не удалось загрузить подбор компаний",
-      "message": "Не удалось загрузить подбор компаний: Сервис подбора временно недоступен",
-      "axeSeriousCritical": 0
-    },
-    "errorRetry": {
-      "cards": 1
-    },
-    "directUrl": {
-      "region": "70",
-      "okved": "62",
-      "status": "active",
-      "sort": "name:asc",
-      "chips": 3,
-      "names": [
-        "ИП Смирнов Алексей Петрович",
+        "ООО «НетКонтактов»",
         "ООО «Северный Ветер»"
       ]
     },
+    "reset": {
+      "url": "http://127.0.0.1:3010/companies",
+      "requestUrl": "http://127.0.0.1:3010/api/v1/party/selection?limit=20&offset=0&sort=name&status=ACTIVE",
+      "chips": [],
+      "cards": 20,
+      "statusActiveChecked": true,
+      "onlyDefaultStatus": true
+    },
+    "status": {
+      "requestUrl": "http://127.0.0.1:3010/api/v1/party/selection?limit=20&offset=0&sort=name&status=ACTIVE,LIQUIDATED",
+      "hasMulti": true,
+      "cards": 20,
+      "names": [
+        "АО «Сибэнергомаш»",
+        "ИП Иванова Ольга Викторовна",
+        "ИП Козлов Денис Андреевич",
+        "ИП Михайлов Кирилл Романович",
+        "ИП Новиков Егор Сергеевич",
+        "ИП Петрова Анна Игоревна",
+        "ИП Смирнов Алексей Петрович",
+        "ООО «АгроТрейд»",
+        "ООО «Альфа-Инвест»",
+        "ООО «Вектор-Строй»",
+        "ООО «Газпром нефть»",
+        "ООО «Дейта Кью»",
+        "ООО «КрымСервис»",
+        "ООО «Логистика Плюс»",
+        "ООО «Магазин Уюта»",
+        "ООО «МедиаПульс»",
+        "ООО «НетКонтактов»",
+        "ООО «ПромРесурс»",
+        "ООО «Северный Ветер»",
+        "ООО «СтройМонтаж-Юг»"
+      ],
+      "chips": [
+        "Статус:Действующая",
+        "Статус:Ликвидированная"
+      ]
+    },
+    "statusSingle": {
+      "requestUrl": "http://127.0.0.1:3010/api/v1/party/selection?limit=20&offset=0&sort=name&status=LIQUIDATED",
+      "hasLiquidated": true,
+      "cards": 2
+    },
+    "region": {
+      "requestUrl": "http://127.0.0.1:3010/api/v1/party/selection?limit=20&offset=0&sort=name&status=ACTIVE&region=31,32,33,36,37,40,44,46,48,50,57,62,67,68,69,71,76,77&region_districts=central",
+      "hasDistrict": true,
+      "hasRegion77": true,
+      "cards": 7,
+      "checked": 1,
+      "chips": [
+        "Регион:Центральный федеральный округ"
+      ],
+      "url": "http://127.0.0.1:3010/companies?region=d:central",
+      "searchResults": [
+        "Центральный федеральный округ",
+        "Москва",
+        "Московская область"
+      ]
+    },
+    "msp": {
+      "requestUrl": "http://127.0.0.1:3010/api/v1/party/selection?limit=20&offset=0&sort=name&status=ACTIVE&categories=MICRO&category=MICRO&is_msp=true",
+      "hasCategories": true,
+      "hasIsMsp": true,
+      "cards": 9,
+      "chips": [
+        "Реестр МСП:Микро"
+      ]
+    },
+    "mspNone": {
+      "requestUrl": "http://127.0.0.1:3010/api/v1/party/selection?limit=20&offset=0&sort=name&status=ACTIVE&categories=NONE&is_msp=false",
+      "hasCategories": true,
+      "hasIsMspFalse": true,
+      "cards": 5
+    },
+    "okopf": {
+      "requestUrl": "http://127.0.0.1:3010/api/v1/party/selection?limit=20&offset=0&sort=name&status=ACTIVE&okopf=12165,12300&opf=ООО",
+      "hasOkopf": true,
+      "hasOpf": true,
+      "cards": 17,
+      "allOoo": true,
+      "chips": [
+        "Правовая форма:12165,12300. ООО — Общества с ограниченной ответственностью"
+      ]
+    },
+    "contacts": {
+      "requestUrl": "http://127.0.0.1:3010/api/v1/party/selection?limit=20&offset=0&sort=name&status=ACTIVE&has_phone=true",
+      "hasPhone": true,
+      "cards": 4
+    },
+    "finance": {
+      "requestUrl": "http://127.0.0.1:3010/api/v1/party/selection?limit=20&offset=0&sort=name&status=ACTIVE&employees_from=20&has_bfo=true&revenue_year=2025&revenue_from=100000000&profit_from=1000000",
+      "hasBfo": true,
+      "hasRevenue": true,
+      "hasProfit": true,
+      "hasEmployees": true,
+      "cards": 13,
+      "chips": [
+        "Сотрудников от:20",
+        "Бухотчётность:Есть за 2025 год",
+        "Выручка от:100 млн ₽",
+        "Прибыль от:1 млн ₽"
+      ]
+    },
+    "date": {
+      "requestUrl": "http://127.0.0.1:3010/api/v1/party/selection?limit=20&offset=0&sort=name&status=ACTIVE&date_from=2015-01-01",
+      "hasDateFrom": true,
+      "value": "01.01.2015"
+    },
+    "disabled": {
+      "disabledInputs": 10,
+      "disabledCheckboxes": 1,
+      "notes": [
+        "Нет данных в источнике",
+        "Нет данных в источнике",
+        "Источник не загружен",
+        "Источник не загружен",
+        "Источник не загружен",
+        "Источник не загружен"
+      ],
+      "visibleDisabled": 11,
+      "axeSeriousCritical": 0
+    },
+    "tabLegal": {
+      "url": "http://127.0.0.1:3010/companies?type=legal",
+      "cards": 19
+    },
+    "sort": {
+      "url": "http://127.0.0.1:3010/companies?type=legal&sort=revenue&order=desc",
+      "first": "ПАО «Сбербанк России»"
+    },
+    "pagination": {
+      "beforeMore": 20,
+      "afterMore": 24
+    },
+    "search": {
+      "url": "http://127.0.0.1:3010/companies?q=Сбербанк&sort=revenue&order=desc",
+      "cards": 1,
+      "first": "ПАО «Сбербанк России»"
+    },
+    "directUrl": {
+      "url": "http://127.0.0.1:3010/companies?status=active,liquidated&okved=J&okved_scope=any&region=d:central&categories=micro&contacts=phone&revenue_year=2025&revenue_from=1000000",
+      "chips": [
+        "Статус:Действующая",
+        "Статус:Ликвидированная",
+        "Вид деятельности:J Деятельность в области информации и связи, включая дополнительные",
+        "Регион:Центральный федеральный округ",
+        "Реестр МСП:Микро",
+        "Контакты:Телефон",
+        "Бухотчётность:Есть за 2025 год",
+        "Выручка от:1 млн ₽"
+      ],
+      "statusActive": true,
+      "statusLiquidated": true,
+      "okvedQ": "",
+      "scopeChecked": false,
+      "chipsCount": 8
+    },
+    "tabletDrawer": {
+      "axeSeriousCritical": 0,
+      "overflow": false
+    },
     "mobileDrawer": {
-      "url": "http://127.0.0.1:3010/companies?region=77",
+      "requestUrl": "http://127.0.0.1:3010/api/v1/party/selection?limit=20&offset=0&sort=name&status=ACTIVE&region=31,32,33,36,37,40,44,46,48,50,57,62,67,68,69,71,76,77&region_districts=central",
+      "url": "http://127.0.0.1:3010/companies?region=d:central",
       "drawerClosed": true,
       "chips": 1,
-      "cards": 5,
+      "cards": 7,
       "axeSeriousCritical": 0
     },
     "mobileDrawerEscape": {
@@ -275,27 +579,18 @@
     },
     "navigation": {
       "headerLink": 1,
-      "footerLink": 1,
-      "href": "/companies",
-      "openedViaHeader": true
+      "href": "/companies"
     }
   },
-  "expectedConsoles": [
-    {
-      "url": "http://127.0.0.1:3010/companies?q=%D0%A1%D0%B1%D0%B5%D1%80%D0%B1%D0%B0%D0%BD%D0%BA",
-      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
-    }
-  ],
   "summary": {
     "consoleErrors": 0,
-    "expectedErrorStateConsoles": 1,
     "pageErrors": 0,
     "axeSeriousCritical": {
       "default-1440": 0,
       "default-1024": 0,
       "default-390": 0,
-      "empty-1440": 0,
-      "error-1440": 0,
+      "desktop-disabled-open": 0,
+      "drawer-1024": 0,
       "drawer-390": 0
     },
     "overflow": {
