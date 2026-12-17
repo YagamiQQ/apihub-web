@@ -872,13 +872,6 @@ const riskList = computed(() => report.value?.risks || [])
 <template>
   <div class="rp" :class="{ 'rp--sticky-offset': showStickyPaywall }">
     <div class="container">
-      <nav class="rp-crumbs" aria-label="Навигация к поиску">
-        <NuxtLink to="/" class="rp-back">
-          <UIcon name="i-lucide-arrow-left" aria-hidden="true" />
-          К поиску компаний
-        </NuxtLink>
-      </nav>
-
       <div v-if="state === 'loading'" class="rp-state">
         <LoadingSkeleton variant="card" :rows="5" label="Загружаем отчёт по компании…" />
         <p class="rp-loading-text" role="status" aria-live="polite">
@@ -914,138 +907,11 @@ const riskList = computed(() => report.value?.risks || [])
           tabindex="0"
         >
           <!-- Сводка -->
-          <div v-if="activeTab === 'summary'" class="rp-summary">
-            <PartySummaryTiles :report="report" />
-
-            <section class="rp-card" aria-labelledby="rp-metrics-title">
-              <div class="rp-card__head">
-                <h2 id="rp-metrics-title" class="rp-card__title">
-                  <UIcon name="i-lucide-layout-dashboard" aria-hidden="true" />
-                  <span>Ключевые показатели</span>
-                </h2>
-              </div>
-              <ul class="rp-metrics">
-                <li
-                  v-for="metric in visibleSummaryMetrics"
-                  :key="metric.key"
-                  class="rp-metric"
-                  :class="metric.state && metric.state !== 'has-data' ? 'rp-metric--muted' : ''"
-                >
-                  <span class="rp-metric__label">{{ metric.label }}</span>
-                  <span class="rp-metric__value">{{ metric.value }}</span>
-                  <span class="rp-metric__caption">{{ metric.caption }}</span>
-                </li>
-              </ul>
-            </section>
-
-            <div class="rp-summary-grid" :class="{ 'rp-summary-grid--single': !hasRevenueChart }">
-              <section v-if="hasRevenueChart" class="rp-card" aria-labelledby="rp-mini-chart-title">
-                <div class="rp-card__head">
-                  <h2 id="rp-mini-chart-title" class="rp-card__title">
-                    <UIcon name="i-lucide-trending-up" aria-hidden="true" />
-                    <span>Динамика выручки</span>
-                  </h2>
-                  <button type="button" class="rp-linkbtn" @click="goToTab('finance')">
-                    Все финансы
-                    <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
-                  </button>
-                </div>
-                <PartyFinanceChart
-                  v-if="hasRevenueChart"
-                  id="summary-chart-revenue"
-                  title="Выручка, ₽"
-                  unit="RUB"
-                  :points="revenuePoints"
-                  compact
-                />
-                <PartyNoDataNote
-                  v-else
-                  text="Нет данных для графика"
-                  :reason="sectionFor('finance')?.error || 'Бухгалтерская отчётность в ГИР БО не найдена'"
-                />
-                <dl v-if="latestFinance" class="rp-mini-kv">
-                  <div>
-                    <dt>Выручка за {{ latestFinance.year }}</dt>
-                    <dd>{{ financeYearValue(latestFinance, 'revenue') }}</dd>
-                  </div>
-                  <div>
-                    <dt>Прибыль за {{ latestFinance.year }}</dt>
-                    <dd>{{ financeYearValue(latestFinance, 'profit') }}</dd>
-                  </div>
-                </dl>
-              </section>
-
-              <section class="rp-card" aria-labelledby="rp-summary-risks-title">
-                <div class="rp-card__head">
-                  <h2 id="rp-summary-risks-title" class="rp-card__title">
-                    <UIcon name="i-lucide-shield-check" aria-hidden="true" />
-                    <span>Риски и надёжность</span>
-                  </h2>
-                  <button type="button" class="rp-linkbtn" @click="goToTab('reliability')">
-                    Подробнее
-                    <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
-                  </button>
-                </div>
-                <div class="rp-risk-summary">
-                  <p class="rp-risk-summary__line">
-                    <RiskBadge
-                      :level="report.risk_level === 'LOW' ? 'low' : report.risk_level === 'MEDIUM' ? 'medium' : report.risk_level === 'HIGH' ? 'high' : 'unknown'"
-                      :label="report.risk_level === 'LOW' ? 'Низкий риск' : report.risk_level === 'MEDIUM' ? 'Средний риск' : report.risk_level === 'HIGH' ? 'Высокий риск' : 'Недостаточно данных'"
-                      :score="report.scoring?.score ?? null"
-                    />
-                    <StatusBadge
-                      v-if="report.scoring?.grade"
-                      :label="`Оценка ${report.scoring.grade}${report.scoring.score !== null && report.scoring.score !== undefined ? ` · ${Math.round(Number(report.scoring.score))}/100` : ''}`"
-                      tone="brand"
-                    />
-                  </p>
-                  <ul v-if="riskList.length" class="rp-risk-list">
-                    <li v-for="risk in riskList.slice(0, 4)" :key="risk.code + risk.message" class="rp-risk-item">
-                      <StatusBadge
-                        :label="risk.severity === 'HIGH' ? 'Высокий' : risk.severity === 'MEDIUM' ? 'Средний' : risk.severity === 'LOW' ? 'Низкий' : 'Инфо'"
-                        :tone="risk.severity === 'HIGH' ? 'bad' : risk.severity === 'MEDIUM' ? 'warn' : 'neutral'"
-                      />
-                      <span>{{ risk.message }}</span>
-                    </li>
-                  </ul>
-                  <PartyNoDataNote
-                    v-else-if="risksState !== 'has-data'"
-                    :text="risksState === 'pro' ? 'Доступно в PRO' : risksState === 'unavailable' ? 'Источник недоступен' : 'Нет данных'"
-                    :reason="sectionFor('risks')?.error || 'Оценка рисков не передана'"
-                  />
-                  <p v-else class="rp-risk-summary__ok">Рисков не выявлено по доступным правилам.</p>
-                </div>
-              </section>
-            </div>
-
-            <section v-if="latestEvents.length" class="rp-card" aria-labelledby="rp-latest-events-title">
-              <div class="rp-card__head">
-                <h2 id="rp-latest-events-title" class="rp-card__title">
-                  <UIcon name="i-lucide-history" aria-hidden="true" />
-                  <span>Последние события</span>
-                </h2>
-                <button type="button" class="rp-linkbtn" @click="goToTab('history')">
-                  Вся история
-                  <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
-                </button>
-              </div>
-              <ul v-if="latestEvents.length" class="rp-events">
-                <li v-for="(event, idx) in latestEvents" :key="`${event.date}-${idx}`" class="rp-event">
-                  <span class="rp-event__date">{{ formatDateRu(event.date) }}</span>
-                  <StatusBadge :label="event.type" tone="neutral" />
-                  <span class="rp-event__text">{{ event.text }}</span>
-                </li>
-              </ul>
-              <PartyNoDataNote v-else text="Событий не найдено" reason="В подключённых источниках история событий отсутствует" />
-            </section>
-            <div class="rp-summary-extra">
-              <PartyReportSection id="summary-procurement" title="Госзакупки" :keys="['contracts', 'rnp']" :report="report" :dictionaries="dictionaries" />
-              <PartyReportSection id="summary-inspections" title="Проверки" :keys="['inspections']" :report="report" :dictionaries="dictionaries" />
-              <PartyReportSection id="summary-licenses" title="Лицензии" :keys="['licenses', 'cbr']" :report="report" :dictionaries="dictionaries" />
-              <PartyReportSection id="summary-pledges" title="Залоги" :keys="['pledges']" :report="report" :dictionaries="dictionaries" />
-              <PartyBranchesSection :report="report" />
-            </div>
-          </div>
+          <PartySummaryTiles
+            v-if="activeTab === 'summary'"
+            :report="report"
+            @open-tab="goToTab"
+          />
 
           <!-- Арбитраж -->
           <div v-else-if="activeTab === 'arbitration'" class="rp-tab-body">
@@ -1678,13 +1544,16 @@ const riskList = computed(() => report.value?.risks || [])
   .rp-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 18px; }
   .rp-metric:nth-child(3n + 1) { padding-left: 0; border-left: 0; }
 }
-@media (max-width: 1023px) {
+@media (max-width: 1119px) {
   .rp { padding: 12px 0 44px; }
-  .rp .container { max-width: 1280px; padding: 0 8px; }
-  .rp-report { gap: 12px; }
+  .rp .container { max-width: 1280px; padding: 0 16px; }
+  .rp-report { gap: 16px; }
   .rp-summary-grid { grid-template-columns: minmax(0, 1fr); }
   .rp-tab-body, .rp-summary { gap: 12px; }
   .rp-summary-grid { gap: 12px; }
+}
+@media (max-width: 768px) {
+  .rp .container { padding: 0 8px; }
 }
 @media (max-width: 640px) {
   .rp--sticky-offset { padding-bottom: 156px; }

@@ -13,9 +13,11 @@ const props = withDefaults(defineProps<{
   unit?: string
   points: FinanceChartPoint[]
   compact?: boolean
+  bare?: boolean
 }>(), {
   unit: '₽',
   compact: false,
+  bare: false,
 })
 
 /* SVG rendered in CSS pixels: viewBox width tracks the real container width,
@@ -43,7 +45,7 @@ onBeforeUnmount(() => {
   ro = null
 })
 
-const H = computed(() => (props.compact ? 252 : 304))
+const H = computed(() => (props.bare ? 220 : (props.compact ? 252 : 304)))
 
 const hoveredIndex = ref<number | null>(null)
 
@@ -141,7 +143,7 @@ const hasNegative = computed(() => values.value.some(v => v < 0))
 
 const padL = 64
 const PAD_R2 = 10
-const padT = computed(() => (props.compact ? 46 : 52))
+const padT = computed(() => (props.bare ? 18 : (props.compact ? 46 : 52)))
 const padB = computed(() => (hasNegative.value ? 68 : 42))
 const plotW = computed(() => Math.max(60, W.value - padL - PAD_R2))
 const plotH = computed(() => Math.max(60, H.value - padT.value - padB.value))
@@ -349,12 +351,12 @@ const areaGradId = computed(() => `pfc-area-${props.id.replace(/[^a-zA-Z0-9_-]/g
 <template>
   <figure
     class="pfc"
-    :class="[`pfc--${scheme}`, { 'pfc--compact': props.compact }]"
+    :class="[`pfc--${scheme}`, { 'pfc--compact': props.compact, 'pfc--bare': props.bare }]"
     :data-chart="props.id"
     :aria-labelledby="`${props.id}-title`"
     @mouseleave="setActive(null)"
   >
-    <header class="pfc__head">
+    <header v-if="!props.bare" class="pfc__head">
       <div class="pfc__heading">
         <span class="pfc__icon" aria-hidden="true">
           <UIcon :name="iconName" />
@@ -367,7 +369,7 @@ const areaGradId = computed(() => `pfc-area-${props.id.replace(/[^a-zA-Z0-9_-]/g
       <span class="pfc__unit" :aria-label="`Единица измерения: ${unitLabel}`">{{ unitLabel }}</span>
     </header>
 
-    <div v-if="bars.length" class="pfc__kpis">
+    <div v-if="bars.length && !props.bare" class="pfc__kpis">
       <div class="pfc__kpi pfc__kpi--main">
         <span class="pfc__kpi-label">Последний год · {{ latestBar?.year }}</span>
         <strong class="pfc__kpi-value">{{ latestBar?.compact }}</strong>

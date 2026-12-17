@@ -8,7 +8,7 @@ import {
   paginate,
 } from '~/utils/party-report'
 
-const props = defineProps<{ section: PartySection; report?: PartyCheck }>()
+const props = defineProps<{ section: PartySection; report?: PartyCheck; compact?: boolean }>()
 
 const router = useRouter()
 
@@ -152,8 +152,8 @@ function closeDrawer() {
 </script>
 
 <template>
-  <div class="prl">
-    <dl class="b4-summary-grid">
+  <div class="prl" :class="{ 'prl--compact': props.compact }">
+    <dl v-if="!props.compact" class="b4-summary-grid">
       <div class="b4-summary-card">
         <dt>Связей всего</dt>
         <dd>{{ formatNumberRu(total) }}</dd>
@@ -172,8 +172,11 @@ function closeDrawer() {
       title="Граф связей и аффилированных компаний"
       @select="openItem"
     />
+    <p v-if="props.compact && filtered.length" class="prl__compact-note">
+      Связей: {{ formatNumberRu(total) }}
+    </p>
 
-    <template v-if="items.length">
+    <template v-if="items.length && !props.compact">
       <div v-if="kinds.length > 1" class="b4-filters">
         <label class="b4-filter">
           <span class="b4-filter__label">Основание связи</span>
@@ -251,7 +254,10 @@ function closeDrawer() {
         label="Пагинация связей"
       />
     </template>
-    <PartyNoDataNote v-else text="Связей не найдено" reason="Данные о связанных лицах и организациях отсутствуют" />
+    <template v-else>
+      <p v-if="props.compact" class="prl__compact-note">Связей не найдено</p>
+      <PartyNoDataNote v-else text="Связей не найдено" reason="Данные о связанных лицах и организациях отсутствуют" />
+    </template>
 
     <PartyEntityDrawer
       :open="Boolean(selectedEntity)"
@@ -264,6 +270,8 @@ function closeDrawer() {
 
 <style scoped>
 .prl { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.prl--compact { gap: 12px; }
+.prl__compact-note { margin: 0; color: #35383b; font-size: 14px; line-height: 19px; font-weight: 300; }
 .prl-link {
   display: inline-flex;
   align-items: center;
