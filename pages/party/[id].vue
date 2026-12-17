@@ -1253,7 +1253,10 @@ const riskList = computed(() => report.value?.risks || [])
 <style scoped>
 .rp {
   padding: 16px 0 56px;
-  background: var(--bg-subtle);
+  background:
+    radial-gradient(760px 420px at 12% 30px, rgba(36, 95, 216, 0.085), transparent 72%),
+    radial-gradient(620px 360px at 88% 80px, rgba(14, 124, 134, 0.06), transparent 74%),
+    var(--bg-subtle);
   overflow-x: clip;
 }
 .rp .container { max-width: 1408px; }

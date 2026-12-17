@@ -459,9 +459,14 @@ defineExpose({ focusTab: focusVisibleAt })
   z-index: 45;
   min-width: 0;
   width: 100%;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid rgba(213, 221, 232, 0.88);
   border-radius: 8px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 6px 18px rgba(20, 40, 80, 0.07);
 }
 .ptab__bar {
   display: flex;
@@ -723,5 +728,8 @@ defineExpose({ focusTab: focusVisibleAt })
 }
 @media (prefers-reduced-motion: reduce) {
   .ptab__tab, .ptab__more, .ptab__menu-item, .ptab__chevron { transition: none; }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .ptab { background: var(--surface); }
 }
 </style>
