@@ -20,23 +20,369 @@ import {
   latestFinanceYear,
   normalizePartyReport,
 } from '~/utils/party-report'
+import {
+  hashPartyToken,
+  partyCacheKey,
+  readPartyCache,
+  writePartyCache,
+} from '~/utils/party-cache'
 import type { PartyTabItem } from '~/components/PartyTabs.vue'
 
 type LoadState = 'loading' | 'success' | 'error'
+type ErrorKind = 'bad' | 'not-found' | 'payment' | 'unavailable' | 'network' | 'timeout' | 'unknown'
+
+interface PartyCardResult {
+  ok: boolean
+  report?: PartyCheck
+  kind?: ErrorKind
+  httpStatus?: number
+  apiMessage?: string
+  /** Ошибка получена во время SSR (сеть/таймаут/5xx) — клиент повторяет запрос. */
+  ssrFailure?: boolean
+  cached?: boolean
+}
 
 const route = useRoute()
 const router = useRouter()
 const { accessToken } = useAuth()
+const config = useRuntimeConfig()
+const requestFetch = useRequestFetch()
 
-const state = ref<LoadState>('loading')
-const report = ref<PartyCheck | null>(null)
+const requestCookieHeader = import.meta.server
+  ? (useRequestHeaders(['cookie']).cookie || '')
+  : ''
+
+function parseIdentifier(value: string): { kind: 'inn' | 'ogrn'; value: string } | null {
+  const digits = value.replace(/\s/g, '')
+  if (/^\d{10}$/.test(digits) || /^\d{12}$/.test(digits)) return { kind: 'inn', value: digits }
+  if (/^\d{13}$/.test(digits) || /^\d{15}$/.test(digits)) return { kind: 'ogrn', value: digits }
+  return null
+}
+
+function tokenFromCookieHeader(raw: string): string {
+  if (!raw) return ''
+  for (const part of raw.split(';')) {
+    const eq = part.indexOf('=')
+    if (eq < 0) continue
+    const name = part.slice(0, eq).trim()
+    if (name !== 'accessToken') continue
+    const value = part.slice(eq + 1).trim()
+    try {
+      return decodeURIComponent(value)
+    } catch {
+      return value
+    }
+  }
+  return ''
+}
+
+const companyId = computed(() => String(route.params.id ?? '').trim())
+const demoMode = computed(() => String(route.query.demo ?? '') === '1')
+const forceRefresh = computed(() => String(route.query.refresh ?? '') === '1')
+
+const authToken = computed(() => {
+  const direct = typeof accessToken.value === 'string' ? accessToken.value : ''
+  if (direct) return direct
+  if (import.meta.server) return tokenFromCookieHeader(requestCookieHeader)
+  return ''
+})
+
+const cacheTtl = computed(() => {
+  const raw = Number(config.public.partyCacheTtl)
+  if (!Number.isFinite(raw)) return 120
+  return Math.max(60, Math.min(300, Math.trunc(raw)))
+})
+const rulesVersion = String(config.public.partyRulesVersion || 'v1')
+
+const asyncDataKey = computed(() => partyCacheKey({
+  identifier: companyId.value || 'empty',
+  demo: demoMode.value,
+  rulesVersion,
+  authFingerprint: hashPartyToken(authToken.value),
+}))
+
 const { dictionaries, loadDictionaries } = useDictionaries()
-const errorTitle = ref('')
-const errorMessage = ref('')
-const errorHint = ref('')
-const errorKind = ref<'bad' | 'not-found' | 'payment' | 'unavailable' | 'network' | 'timeout' | 'unknown'>('unknown')
 const slowHint = ref(false)
 const stickyDismissed = ref(false)
+
+let controller: AbortController | null = null
+let bypassNext = false
+let slowTimer: ReturnType<typeof setTimeout> | null = null
+let ssrRetried = false
+
+function describeError(kind: ErrorKind, apiMessage?: string) {
+  switch (kind) {
+    case 'bad':
+      return {
+        kind,
+        title: 'Проверьте номер',
+        message: apiMessage || 'Номер не прошёл проверку. Проверьте длину и контрольную сумму ИНН/ОГРН.',
+        hint: 'ИНН содержит 10 или 12 цифр, ОГРН/ОГРНИП — 13 или 15. Вернитесь к поиску и укажите номер заново.',
+      }
+    case 'not-found':
+      return {
+        kind,
+        title: 'Компания не найдена',
+        message: apiMessage || 'Компания с указанным ИНН/ОГРН не найдена в официальных реестрах.',
+        hint: 'Проверьте ИНН/ОГРН или уточните название на странице поиска.',
+      }
+    case 'payment':
+      return {
+        kind,
+        title: 'Лимит проверок исчерпан',
+        message: apiMessage || 'Превышен лимит проверок по текущему тарифу.',
+        hint: 'Оформите подписку PRO или дождитесь следующего периода. Платные данные не раскрываются.',
+      }
+    case 'unavailable':
+      return {
+        kind,
+        title: 'Источники временно недоступны',
+        message: apiMessage || 'Официальные источники данных временно недоступны. Повторите запрос позже.',
+        hint: 'Обычно доступ восстанавливается в течение нескольких минут.',
+      }
+    case 'timeout':
+      return {
+        kind,
+        title: 'Сервис отвечает слишком долго',
+        message: 'Не удалось получить отчёт за отведённое время.',
+        hint: 'Попробуйте повторить запрос через несколько секунд.',
+      }
+    case 'network':
+      return {
+        kind,
+        title: 'Нет связи с сервисом',
+        message: 'Не удалось получить ответ от сервиса проверки.',
+        hint: 'Проверьте подключение к интернету и повторите запрос.',
+      }
+    default:
+      return {
+        kind: 'unknown' as ErrorKind,
+        title: 'Не удалось получить отчёт',
+        message: apiMessage || 'Сервис вернул ошибку.',
+        hint: 'Попробуйте повторить запрос позже.',
+      }
+  }
+}
+
+async function fetchPartyCard(bypassCache: boolean): Promise<PartyCardResult> {
+  const parsed = parseIdentifier(companyId.value)
+  if (!parsed) {
+    return { ok: false, kind: 'bad', httpStatus: 400 }
+  }
+
+  const token = authToken.value
+  const isServer = import.meta.server
+  const key = partyCacheKey({
+    identifier: `${parsed.kind}:${parsed.value}`,
+    demo: demoMode.value,
+    rulesVersion,
+    authFingerprint: hashPartyToken(token),
+  })
+
+  if (!bypassCache && !forceRefresh.value) {
+    const cached = readPartyCache<PartyCardResult>(key)
+    if (cached) return { ...cached, cached: true }
+  }
+
+  controller?.abort()
+  const local = new AbortController()
+  controller = local
+  let timedOut = false
+  const timeout = setTimeout(() => {
+    timedOut = true
+    local.abort()
+  }, 12000)
+
+  try {
+    let ok = false
+    let status = 0
+    let json: any = null
+
+    if (demoMode.value) {
+      try {
+        const demoRaw = await requestFetch.raw(`/api/demo-party/${parsed.value}`, {
+          headers: { Accept: 'application/json' },
+          ignoreResponseError: true,
+          signal: local.signal,
+        })
+        if (demoRaw.ok) {
+          ok = true
+          status = demoRaw.status
+          json = (demoRaw as any)._data ?? null
+        }
+      } catch {
+        // при отсутствии демо-файла/сбое идём в обычный API
+      }
+    }
+
+    if (!ok) {
+      const params = new URLSearchParams({ [parsed.kind]: parsed.value })
+      const headers: Record<string, string> = { Accept: 'application/json' }
+      if (token) headers.Authorization = `Bearer ${token}`
+      const path = `/api/v1/party/check?${params.toString()}`
+      const url = isServer
+        ? `${String(config.gatewayBase || '').replace(/\/$/, '')}${path}`
+        : path
+      const response = await fetch(url, { headers, signal: local.signal })
+      ok = response.ok
+      status = response.status
+      try {
+        json = await response.json()
+      } catch {
+        json = null
+      }
+    }
+
+    if (!ok) {
+      const apiMessage = typeof json?.error?.message === 'string' ? json.error.message : ''
+      let kind: ErrorKind = 'unknown'
+      if (status === 400) kind = 'bad'
+      else if (status === 404) kind = 'not-found'
+      else if (status === 402) kind = 'payment'
+      else if (status >= 500) kind = 'unavailable'
+      return {
+        ok: false,
+        kind,
+        httpStatus: status,
+        apiMessage: apiMessage || (status && kind === 'unknown' ? `Сервис вернул ошибку ${status}.` : ''),
+        ssrFailure: isServer && status >= 500,
+      }
+    }
+
+    if (!json || json.success !== true || !json.data || !json.data.inn || !json.data.identity) {
+      return { ok: false, kind: 'unknown', httpStatus: status, ssrFailure: isServer }
+    }
+
+    let normalized: PartyCheck
+    try {
+      normalized = normalizePartyReport(json.data as PartyCheck)
+    } catch {
+      return { ok: false, kind: 'unknown', httpStatus: status, ssrFailure: isServer }
+    }
+
+    const result: PartyCardResult = { ok: true, report: normalized }
+    writePartyCache(key, result, cacheTtl.value)
+    return result
+  } catch {
+    if (timedOut) {
+      return { ok: false, kind: 'timeout', ssrFailure: isServer }
+    }
+    if (local.signal.aborted) {
+      return { ok: false, kind: 'network', ssrFailure: false }
+    }
+    return { ok: false, kind: 'network', ssrFailure: isServer }
+  } finally {
+    clearTimeout(timeout)
+    if (controller === local) controller = null
+  }
+}
+
+const {
+  data: outcomeData,
+  pending,
+  refresh,
+} = await useAsyncData<PartyCardResult | null>(
+  asyncDataKey,
+  () => {
+    const bypass = bypassNext || forceRefresh.value
+    bypassNext = false
+    return fetchPartyCard(bypass)
+  },
+  {
+    watch: [asyncDataKey],
+    default: () => null,
+  },
+)
+
+const outcome = computed<PartyCardResult | null>(() => outcomeData.value ?? null)
+const report = computed<PartyCheck | null>(() => (outcome.value?.ok ? outcome.value.report ?? null : null))
+const state = computed<LoadState>(() => {
+  if (pending.value) return 'loading'
+  if (outcome.value?.ok) return 'success'
+  if (outcome.value) return 'error'
+  return 'loading'
+})
+
+const errorInfo = computed(() => {
+  const current = outcome.value
+  if (!current || current.ok) return null
+  return describeError(current.kind || 'unknown', current.apiMessage)
+})
+const errorKind = computed<ErrorKind>(() => errorInfo.value?.kind ?? 'unknown')
+const errorTitle = computed(() => errorInfo.value?.title ?? '')
+const errorMessage = computed(() => errorInfo.value?.message ?? '')
+const errorHint = computed(() => errorInfo.value?.hint ?? '')
+
+async function reload(bypassCache = false) {
+  bypassNext = bypassCache
+  try {
+    await refresh()
+  } catch {
+    // обработка ошибок выполняется через outcome
+  } finally {
+    bypassNext = false
+  }
+}
+
+function retry() {
+  void reload(true)
+}
+
+// SSR: подгружаем справочники до рендера (на сервере — напрямую с gateway),
+// результат сериализуется в payload и не запрашивается повторно при гидрации.
+if (outcome.value?.ok) {
+  await loadDictionaries()
+}
+
+if (import.meta.server) {
+  const event = useRequestEvent()
+  if (event) {
+    const current = outcome.value
+    if (current && !current.ok && (current.kind === 'bad' || current.kind === 'not-found')) {
+      setResponseStatus(event, 404)
+    }
+    if (authToken.value) {
+      setResponseHeader(event, 'Cache-Control', 'private, no-store')
+    } else if (current?.ok) {
+      setResponseHeader(event, 'Cache-Control', `public, max-age=${Math.min(cacheTtl.value, 60)}, s-maxage=${cacheTtl.value}`)
+    } else {
+      setResponseHeader(event, 'Cache-Control', 'private, no-store')
+    }
+  }
+}
+
+watch(asyncDataKey, () => {
+  stickyDismissed.value = false
+  ssrRetried = false
+})
+
+watch(pending, (isPending) => {
+  if (!import.meta.client) return
+  if (slowTimer) {
+    clearTimeout(slowTimer)
+    slowTimer = null
+  }
+  if (isPending) {
+    slowHint.value = false
+    slowTimer = setTimeout(() => {
+      if (pending.value) slowHint.value = true
+    }, 2500)
+  }
+}, { immediate: true })
+
+onMounted(() => {
+  const current = outcome.value
+  if (current && !current.ok && current.ssrFailure && !ssrRetried) {
+    ssrRetried = true
+    void reload(true)
+  }
+})
+
+onBeforeUnmount(() => {
+  controller?.abort()
+  controller = null
+  if (slowTimer) clearTimeout(slowTimer)
+})
 
 const hasLockedMaskedSections = computed(() => {
   const sections = report.value?.sections
@@ -49,201 +395,72 @@ const showStickyPaywall = computed(() =>
   state.value === 'success' && hasLockedMaskedSections.value && !stickyDismissed.value,
 )
 
-let controller: AbortController | null = null
-let requestSeq = 0
-
-const companyId = computed(() => String(route.params.id ?? '').trim())
 const isIndividual = computed(() =>
   report.value?.identity?.type === 'INDIVIDUAL' || String(report.value?.ogrn || '').length === 15,
 )
 
-function parseIdentifier(value: string): { kind: 'inn' | 'ogrn'; value: string } | null {
-  const digits = value.replace(/\s/g, '')
-  if (/^\d{10}$/.test(digits) || /^\d{12}$/.test(digits)) return { kind: 'inn', value: digits }
-  if (/^\d{13}$/.test(digits) || /^\d{15}$/.test(digits)) return { kind: 'ogrn', value: digits }
-  return null
-}
+/* ===== SEO ===== */
 
-function setError(
-  kind: typeof errorKind.value,
-  title: string,
-  message: string,
-  hint: string,
-) {
-  errorKind.value = kind
-  errorTitle.value = title
-  errorMessage.value = message
-  errorHint.value = hint
-  state.value = 'error'
-}
+const requestUrl = useRequestURL()
+const canonicalUrl = computed(() => {
+  const origin = import.meta.client && typeof window !== 'undefined'
+    ? window.location.origin
+    : requestUrl.origin
+  return `${origin}/party/${encodeURIComponent(companyId.value)}`
+})
 
-async function loadReport() {
-  controller?.abort()
-  const local = new AbortController()
-  controller = local
-  const seq = ++requestSeq
+const seoName = computed(() => {
+  const current = report.value
+  if (!current) return ''
+  const name = current.identity?.name
+  return name?.short_with_opf || name?.full_with_opf || `Компания ${current.inn || companyId.value}`
+})
+const seoInn = computed(() => report.value?.identity?.inn || report.value?.inn || companyId.value)
 
-  report.value = null
-  stickyDismissed.value = false
-  slowHint.value = false
-  state.value = 'loading'
-  errorTitle.value = ''
-  errorMessage.value = ''
-  errorHint.value = ''
-
-  const parsed = parseIdentifier(companyId.value)
-  if (!parsed) {
-    setError(
-      'bad',
-      'Проверьте номер',
-      'В адресе указан некорректный идентификатор компании.',
-      'ИНН содержит 10 или 12 цифр, ОГРН/ОГРНИП — 13 или 15. Вернитесь к поиску и укажите номер заново.',
-    )
-    return
+const pageTitle = computed(() => {
+  const current = report.value
+  if (current) {
+    return `${seoName.value} — ИНН ${seoInn.value} — проверка контрагента | ApiHub`
   }
-
-  const slowTimer = setTimeout(() => {
-    if (seq === requestSeq && state.value === 'loading') slowHint.value = true
-  }, 2500)
-  let timedOut = false
-  const timeout = setTimeout(() => {
-    timedOut = true
-    local.abort()
-  }, 12000)
-
-  try {
-    const params = new URLSearchParams({ [parsed.kind]: parsed.value })
-    const headers: Record<string, string> = { Accept: 'application/json' }
-    if (accessToken.value) headers.Authorization = `Bearer ${accessToken.value}`
-    let response: Response | null = null
-    let json: any = null
-    if (String(route.query.demo ?? '') === '1') {
-      try {
-        const demoResponse = await fetch(`/demo/party/${parsed.value}.json`, {
-          headers: { Accept: 'application/json' },
-          signal: local.signal,
-        })
-        if (demoResponse.ok) {
-          response = demoResponse
-          try {
-            json = await demoResponse.json()
-          } catch {
-            json = null
-          }
-        }
-      } catch {
-        // при отсутствии демо-файла/сбое идём в обычный API
-      }
-    }
-    if (!response) {
-      response = await fetch(`/api/v1/party/check?${params.toString()}`, {
-        headers,
-        signal: local.signal,
-      })
-      try {
-        json = await response.json()
-      } catch {
-        json = null
-      }
-    }
-
-    if (!response.ok) {
-      if (seq !== requestSeq) return
-      const apiMessage = typeof json?.error?.message === 'string' ? json.error.message : ''
-      if (response.status === 400) {
-        setError(
-          'bad',
-          'Проверьте номер',
-          apiMessage || 'Номер не прошёл проверку. Проверьте длину и контрольную сумму ИНН/ОГРН.',
-          'ИНН содержит 10 или 12 цифр, ОГРН/ОГРНИП — 13 или 15. Вернитесь к поиску и укажите номер заново.',
-        )
-      } else if (response.status === 404) {
-        setError(
-          'not-found',
-          'Компания не найдена',
-          apiMessage || 'Компания с указанным ИНН/ОГРН не найдена в официальных реестрах.',
-          'Проверьте ИНН/ОГРН или уточните название на странице поиска.',
-        )
-      } else if (response.status === 402) {
-        setError(
-          'payment',
-          'Лимит проверок исчерпан',
-          apiMessage || 'Превышен лимит проверок по текущему тарифу.',
-          'Оформите подписку PRO или дождитесь следующего периода. Платные данные не раскрываются.',
-        )
-      } else if (response.status >= 500) {
-        setError(
-          'unavailable',
-          'Источники временно недоступны',
-          apiMessage || 'Официальные источники данных временно недоступны. Повторите запрос позже.',
-          'Обычно доступ восстанавливается в течение нескольких минут.',
-        )
-      } else {
-        setError(
-          'unknown',
-          'Не удалось получить отчёт',
-          apiMessage || `Сервис вернул ошибку ${response.status}.`,
-          'Попробуйте повторить запрос позже.',
-        )
-      }
-      return
-    }
-
-    if (!json || json.success !== true || !json.data || !json.data.inn || !json.data.identity) {
-      if (seq !== requestSeq) return
-      setError(
-        'unknown',
-        'Не удалось разобрать ответ',
-        'Сервис вернул ответ в неожиданном формате.',
-        'Попробуйте повторить запрос позже.',
-      )
-      return
-    }
-
-    await loadDictionaries()
-    if (seq !== requestSeq || local.signal.aborted) return
-    report.value = normalizePartyReport(json.data as PartyCheck)
-    state.value = 'success'
-  } catch {
-    if (seq !== requestSeq) return
-    if (timedOut) {
-      setError(
-        'timeout',
-        'Сервис отвечает слишком долго',
-        'Не удалось получить отчёт за отведённое время.',
-        'Попробуйте повторить запрос через несколько секунд.',
-      )
-      return
-    }
-    if (local.signal.aborted) return
-    setError(
-      'network',
-      'Нет связи с сервисом',
-      'Не удалось получить ответ от сервиса проверки.',
-      'Проверьте подключение к интернету и повторите запрос.',
-    )
-  } finally {
-    clearTimeout(slowTimer)
-    clearTimeout(timeout)
+  const info = errorInfo.value
+  if (info && (info.kind === 'bad' || info.kind === 'not-found')) {
+    return `Компания не найдена — ${companyId.value} | ApiHub`
   }
-}
-
-function retry() {
-  void loadReport()
-}
-
-onMounted(() => {
-  void loadReport()
+  if (info) return `${info.title} — карточка контрагента | ApiHub`
+  return `Проверка контрагента ${companyId.value || ''} | ApiHub`.trim()
 })
 
-watch(companyId, (next, prev) => {
-  if (next && next !== prev) void loadReport()
+const pageDescription = computed(() => {
+  const current = report.value
+  if (current) {
+    const ogrn = current.identity?.ogrn || current.ogrn
+    const region = current.identity?.region ? `, ${current.identity.region}` : ''
+    const status = current.status?.label || current.status?.code || ''
+    const parts = [
+      `${seoName.value}: ИНН ${seoInn.value}${ogrn ? `, ОГРН ${ogrn}` : ''}${region}.`,
+    ]
+    if (status) parts.push(`Статус: ${status}.`)
+    parts.push('Реквизиты ЕГРЮЛ, риски, финансы и суды с указанием источника и даты.')
+    return parts.join(' ')
+  }
+  const info = errorInfo.value
+  if (info) return `${info.title}: ${info.message}`
+  return `Проверка контрагента по ИНН/ОГРН ${companyId.value || ''}: карточка компании на ApiHub.`.trim()
 })
 
-onBeforeUnmount(() => {
-  requestSeq += 1
-  controller?.abort()
-})
+useHead(() => ({
+  title: pageTitle.value,
+  meta: [
+    { name: 'description', content: pageDescription.value },
+    { property: 'og:title', content: pageTitle.value },
+    { property: 'og:description', content: pageDescription.value },
+    { property: 'og:url', content: canonicalUrl.value },
+    { property: 'og:type', content: 'website' },
+  ],
+  link: [
+    { rel: 'canonical', href: canonicalUrl.value },
+  ],
+}))
 
 /* ===== Вкладки в стиле Rusprofile ===== */
 
@@ -297,7 +514,8 @@ const TAB_ALIASES: Record<string, string> = {
   changes: 'changes',
 }
 
-const activeTab = ref('summary')
+const initialTabQuery = Array.isArray(route.query.tab) ? route.query.tab[0] : route.query.tab
+const activeTab = ref(normalizeTab(initialTabQuery) || 'summary')
 
 const relationsKeys = computed<string[]>(() => {
   const sections = report.value?.sections || {}
