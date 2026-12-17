@@ -2,3 +2,4 @@ Lora — SIL Open Font License 1.1 (https://fonts.google.com/specimen/Lora)
 IBM Plex Sans — SIL Open Font License 1.1 (https://fonts.google.com/specimen/IBM+Plex+Sans)
 IBM Plex Mono — SIL Open Font License 1.1 (https://fonts.google.com/specimen/IBM+Plex+Mono)
 Файлы woff2 (cyrillic + latin) локально загружены из Google Fonts; в рантайме внешние запросы не выполняются.
+Rubik — SIL Open Font License 1.1 (https://fonts.google.com/specimen/Rubik)

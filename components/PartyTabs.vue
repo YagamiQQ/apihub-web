@@ -45,7 +45,7 @@ const visibleCount = computed(() => {
   const total = props.items.length
   if (!widths.length || total === 0) return total
   if (!availableWidth.value) return total
-  const gap = 2
+  const gap = 0
   const limit = Math.max(0, availableWidth.value - 1)
   const sum = widths.reduce((acc, w) => acc + w, 0) + gap * (widths.length - 1)
   if (sum <= limit) return total
@@ -459,27 +459,23 @@ defineExpose({ focusTab: focusVisibleAt })
   z-index: 45;
   min-width: 0;
   width: 100%;
-  background: rgba(255, 255, 255, 0.78);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
-  border: 1px solid rgba(213, 221, 232, 0.88);
-  border-radius: 8px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.94),
-    0 6px 18px rgba(20, 40, 80, 0.07);
+  background: #f1f1f1;
+  border-bottom: 1px solid #ccc;
+  border-radius: 0;
+  box-shadow: none;
 }
 .ptab__bar {
   display: flex;
   align-items: stretch;
-  gap: 2px;
+  gap: 0;
   min-width: 0;
-  padding: 0 12px;
+  padding: 0;
 }
 .ptab__visible {
   display: flex;
   flex: 1 1 auto;
   align-items: stretch;
-  gap: 2px;
+  gap: 0;
   min-width: 0;
   overflow: hidden;
   flex-wrap: nowrap;
@@ -489,77 +485,73 @@ defineExpose({ focusTab: focusVisibleAt })
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   box-sizing: border-box;
-  height: 46px;
-  min-height: 46px;
-  padding: 0 12px;
+  height: 44px;
+  min-height: 44px;
+  padding: 12px 16px 10px;
+  margin-bottom: -1px;
   border: 0;
   border-bottom: 2px solid transparent;
   border-radius: 0;
   background: transparent;
-  color: var(--text-soft);
+  color: #666;
   font-family: var(--font-sans);
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 20px;
   white-space: nowrap;
   cursor: pointer;
-  transition: background var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+  transition: color 0.15s ease, border-color 0.15s ease;
 }
 .ptab__tab:hover {
-  background: var(--bg-subtle);
-  color: var(--brand);
+  background: transparent;
+  color: #2c63e6;
 }
 .ptab__tab:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: 2px solid #346df1;
   outline-offset: -3px;
 }
 .ptab__tab--active {
-  border-bottom-color: var(--brand);
+  border-bottom-color: #346df1;
   background: transparent;
-  color: var(--brand);
-  font-weight: 600;
+  color: #2c63e6;
+  font-weight: 500;
 }
-.ptab__tab--active:hover { background: var(--brand-bg); }
-.ptab__tab--measure {
-  pointer-events: none;
-}
-.ptab__icon { display: inline-block; width: 14px; height: 14px; flex: none; opacity: 0.8; }
+.ptab__tab--active:hover { background: transparent; color: #2c63e6; }
+.ptab__tab--measure { pointer-events: none; }
+.ptab__icon { display: inline-block; width: 16px; height: 16px; flex: none; opacity: 0.7; }
+.ptab__tab--active .ptab__icon, .ptab__tab:hover .ptab__icon { opacity: 1; }
 .ptab__label { white-space: nowrap; }
 
 .ptab__count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 19px;
-  min-height: 18px;
-  padding: 0 5px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--bg-subtle);
-  color: var(--text-soft);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
+  display: inline-block;
+  margin-left: 1px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #666;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  line-height: 16px;
 }
-.ptab__count--has-data { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok); }
-.ptab__count--unavailable { border-color: var(--bad-border); background: var(--bad-bg); color: var(--bad); }
-.ptab__count--pro { border-color: var(--brand-200); background: var(--brand-bg); color: var(--brand); }
-.ptab__count--no-data { border-color: var(--line); background: var(--bg-subtle); color: var(--text-soft); }
+.ptab__count--has-data { color: #666; }
+.ptab__count--unavailable { color: #c62f2f; }
+.ptab__count--pro { color: #2c63e6; }
+.ptab__count--no-data { color: #666; }
 
 .ptab__dot {
   width: 6px;
   height: 6px;
   flex: none;
   border-radius: 50%;
-  background: var(--text-mute);
+  background: #666;
 }
-.ptab__dot--has-data { background: var(--ok); }
-.ptab__dot--unavailable { background: var(--bad); }
-.ptab__dot--pro { background: var(--brand); }
+.ptab__dot--has-data { background: #61a517; }
+.ptab__dot--unavailable { background: #c62f2f; }
+.ptab__dot--pro { background: #346df1; }
 
 .ptab__more {
   display: inline-flex;
@@ -567,77 +559,61 @@ defineExpose({ focusTab: focusVisibleAt })
   align-items: center;
   gap: 5px;
   box-sizing: border-box;
-  height: 46px;
-  min-height: 46px;
-  margin-left: 2px;
-  padding: 0 4px 0 12px;
+  height: 44px;
+  min-height: 44px;
+  margin: 0 0 -1px;
+  padding: 12px 12px 10px;
   border: 0;
-  border-left: 1px solid var(--line);
   border-bottom: 2px solid transparent;
   border-radius: 0;
   background: transparent;
-  color: var(--text-soft);
+  color: #666;
   font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.2;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
   white-space: nowrap;
   cursor: pointer;
-  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+  transition: color 0.15s ease, border-color 0.15s ease;
 }
 .ptab__more:hover,
 .ptab__more--open {
-  background: var(--bg-subtle);
-  color: var(--brand);
+  background: transparent;
+  color: #2c63e6;
 }
 .ptab__more:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: 2px solid #346df1;
   outline-offset: -3px;
 }
 .ptab__more--active {
-  border-bottom-color: var(--brand);
-  color: var(--brand);
+  border-bottom-color: #346df1;
+  color: #2c63e6;
 }
-.ptab__more-current {
-  display: inline-block;
-  max-width: 84px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 1.2;
-  color: inherit;
-}
+.ptab__more-current { display: none; }
 .ptab__more-dot {
   width: 6px;
   height: 6px;
   flex: none;
   border-radius: 50%;
-  background: var(--brand);
+  background: #2c63e6;
 }
 .ptab__more-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 19px;
-  min-height: 18px;
-  padding: 0 5px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--bg-subtle);
-  color: var(--text-soft);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #666;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  line-height: 16px;
 }
 .ptab__chevron {
-  width: 15px;
-  height: 15px;
+  width: 18px;
+  height: 18px;
   flex: none;
-  transition: transform var(--dur-fast) var(--ease-out);
+  transition: transform 0.15s ease;
 }
 .ptab__chevron--open { transform: rotate(180deg); }
 
@@ -647,69 +623,69 @@ defineExpose({ focusTab: focusVisibleAt })
   top: 0;
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 0;
   height: 0;
   overflow: hidden;
   visibility: hidden;
   pointer-events: none;
   white-space: nowrap;
 }
-.ptab__measure .ptab__tab { height: 46px; }
-.ptab__more--measure { border-left: 0; padding-left: 12px; }
+.ptab__measure .ptab__tab { height: 44px; }
+.ptab__more--measure { border-bottom: 2px solid transparent; }
 
 .ptab__popover {
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% + 4px);
   right: 0;
   z-index: 60;
   width: max-content;
-  min-width: 256px;
-  max-width: min(360px, calc(100vw - 24px));
+  min-width: 240px;
+  max-width: min(360px, calc(100vw - 16px));
   max-height: min(64vh, 440px);
   overflow-y: auto;
-  padding: 6px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  box-shadow: 0 10px 28px var(--overlay-soft);
+  padding: 4px 0;
+  border: 1px solid #ddd;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
   overscroll-behavior: contain;
 }
 .ptab__popover-list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0;
 }
 .ptab__menu-item {
   display: flex;
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: 40px;
-  padding: 0 10px;
+  min-height: 36px;
+  padding: 8px 14px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 0;
   background: transparent;
-  color: var(--text);
+  color: #35383b;
   font-family: var(--font-sans);
   font-size: 14px;
-  font-weight: 500;
-  line-height: 1.25;
+  font-weight: 400;
+  line-height: 20px;
   text-align: left;
   cursor: pointer;
-  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 .ptab__menu-item:hover {
-  background: var(--bg-subtle);
-  color: var(--brand);
+  background: #f5f5f5;
+  color: #2c63e6;
 }
 .ptab__menu-item:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: 2px solid #346df1;
   outline-offset: -2px;
 }
 .ptab__menu-item--active {
-  background: var(--brand-bg);
-  color: var(--brand);
-  font-weight: 600;
+  background: transparent;
+  color: #346df1;
+  font-weight: 500;
 }
 .ptab__menu-item .ptab__count,
 .ptab__menu-item .ptab__dot { margin-left: auto; }
@@ -718,18 +694,28 @@ defineExpose({ focusTab: focusVisibleAt })
   width: 15px;
   height: 15px;
   flex: none;
-  color: var(--brand);
+  color: #2c63e6;
 }
 
-@media (max-width: 1023px) {
-  .ptab__bar { padding: 0 8px; }
-  .ptab__tab { font-size: 14px; padding: 0 10px; height: 46px; }
-  .ptab__more { padding: 0 4px 0 10px; height: 46px; }
+@media (max-width: 767px) {
+  .ptab__tab {
+    font-size: 14px;
+    line-height: 16px;
+    height: 36px;
+    min-height: 36px;
+    padding: 10px 14px 8px;
+  }
+  .ptab__more {
+    font-size: 14px;
+    line-height: 16px;
+    height: 36px;
+    min-height: 36px;
+    padding: 10px 12px 8px;
+  }
+  .ptab__measure .ptab__tab { height: 36px; }
+  .ptab__icon { width: 15px; height: 15px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ptab__tab, .ptab__more, .ptab__menu-item, .ptab__chevron { transition: none; }
-}
-@supports not (backdrop-filter: blur(1px)) {
-  .ptab { background: var(--surface); }
 }
 </style>
