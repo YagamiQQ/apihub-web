@@ -302,10 +302,9 @@ const activeTab = ref('summary')
 const relationsKeys = computed<string[]>(() => {
   const sections = report.value?.sections || {}
   if (sections.relations) return ['relations']
-  const links = (sections as any).links
-  if (links && !links.locked) return ['links']
-  const keys = ['links', 'graph', 'affiliations', 'graph_risks'].filter(k => Boolean((sections as any)[k]))
-  return keys.length ? keys : ['relations']
+  if ((sections as any).links) return ['links']
+  if ((sections as any).graph) return ['graph']
+  return ['relations']
 })
 
 function normalizeTab(raw: unknown): string {
@@ -517,11 +516,10 @@ const tabs = computed<PartyTabItem[]>(() => {
         return tabFromSectionKeys(['finance'])
       case 'relations': {
         const sections = report.value?.sections || {}
-        const liveKeys = ['links', 'graph', 'affiliations', 'graph_risks'].filter(k => Boolean((sections as any)[k]))
-        if (liveKeys.length && !sections.relations) {
-          const firstKey = (sections as any).links && !(sections as any).links.locked ? 'links' : liveKeys[0]
-          const first = (sections as any)[firstKey]
-          const st = sectionState(firstKey, first)
+        const key = sections.relations ? 'relations' : ((sections as any).links ? 'links' : ((sections as any).graph ? 'graph' : null))
+        if (key && key !== 'relations') {
+          const first = (sections as any)[key]
+          const st = sectionState(key, first)
           return { state: st, countLabel: st === 'pro' ? 'PRO' : undefined }
         }
         return tabFromSectionKeys(['relations'])
@@ -573,8 +571,15 @@ const tabs = computed<PartyTabItem[]>(() => {
           countLabel: st === 'has-data' ? String(branchesCount.value) : (st === 'pro' ? 'PRO' : undefined),
         }
       }
-      case 'history':
-        return tabFromSectionKeys(['events', 'history'])
+      case 'history': {
+        const eventsState = tabFromSectionKeys(['events'])
+        if (eventsState.state === 'has-data') return eventsState
+        const egrulHistory = Array.isArray(egrulData.value.history) ? egrulData.value.history : []
+        if (egrulHistory.length) {
+          return { state: 'has-data', countLabel: String(egrulHistory.length) }
+        }
+        return eventsState
+      }
       case 'requisites':
         return tabFromSectionKeys(['egrul', 'msp', 'rosstat', 'registries'])
       case 'activities': {
@@ -724,11 +729,7 @@ const fallbackEvents = computed<FallbackEvent[]>(() => {
       source: item.source ? sourceLabel(item.source) : '',
     }))
   }
-  const historySection = sectionFor('history')
-  const historyEvents = Array.isArray(historySection?.data?.events) ? historySection.data.events : []
-  const history = historyEvents.length
-    ? historyEvents
-    : (Array.isArray(egrulData.value.history) ? egrulData.value.history : [])
+  const history = Array.isArray(egrulData.value.history) ? egrulData.value.history : []
   return history.map((item: any) => ({
     date: String(item.date || item.event_date || ''),
     type: String(item.type || 'Событие'),
@@ -775,20 +776,13 @@ const latestEvents = computed(() =>
 )
 
 const scoringData = computed<Record<string, any>>(() => {
-  const fromReport = report.value?.scoring
-  const fromSection = getSection(report.value, 'scoring')?.data
-  return (fromReport || fromSection || {}) as Record<string, any>
+  return (report.value?.scoring || {}) as Record<string, any>
 })
 
 const scoringFactors = computed<Array<Record<string, any>>>(() => {
   const d = scoringData.value
   const list = Array.isArray(d.factors) ? d.factors : []
   return list.slice(0, 20)
-})
-
-const scoringSectionLocked = computed(() => {
-  const section = getSection(report.value, 'scoring')
-  return Boolean(section?.locked)
 })
 
 const hasScoringData = computed(() => {
@@ -1082,7 +1076,7 @@ const riskList = computed(() => report.value?.risks || [])
             <PartyReportSection
               id="risks"
               title="Риски и банкротство"
-              :keys="scoringSectionLocked ? ['scoring', 'risks', 'bankruptcy'] : ['risks', 'bankruptcy']"
+              :keys="['risks', 'bankruptcy']"
               :report="report"
               :dictionaries="dictionaries"
             />
@@ -1188,7 +1182,7 @@ const riskList = computed(() => report.value?.risks || [])
             <PartyReportSection
               id="events"
               title="История"
-              :keys="['events', 'history']"
+              :keys="['events']"
               :report="report"
               :dictionaries="dictionaries"
               :override-sections="eventsOverride"

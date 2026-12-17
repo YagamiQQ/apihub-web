@@ -31,9 +31,9 @@ const years = computed(() =>
     .map(y => ({
       ...y,
       year: Number(y.year),
-      revenue: finite(y.revenue),
-      expenses: finite(y.expenses),
-      profit: finite(y.profit),
+      revenue: finite(y.revenue ?? y.income),
+      expenses: finite(y.expenses ?? y.expense),
+      profit: finite(y.profit ?? y.net_profit ?? y.netProfit),
       debt: finite(y.debt ?? y.debts ?? y.loans),
     }))
     .sort((a, b) => b.year - a.year),
