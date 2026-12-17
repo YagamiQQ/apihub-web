@@ -57,17 +57,43 @@ const EXAMPLES: Array<{ label: string; hint: string; query: string }> = [
   { label: 'Поиск по названию: Агро', hint: 'подсказки и список результатов', query: 'Агро' },
 ]
 
-const AGENCY_LINKS = [
-  { id: 'fns', label: 'ФНС · ЕГРЮЛ', short: 'Реестр юрлиц и ИП', href: 'https://egrul.nalog.ru/', icon: 'i-lucide-landmark' },
-  { id: 'rosstat', label: 'Росстат', short: 'Коды и отчётность', href: 'https://rosstat.gov.ru/', icon: 'i-lucide-bar-chart-3' },
-  { id: 'girbo', label: 'ГИР БО', short: 'Бухотчётность', href: 'https://bo.nalog.ru/', icon: 'i-lucide-file-spreadsheet' },
-  { id: 'eis', label: 'ЕИС', short: 'Госзакупки', href: 'https://zakupki.gov.ru/', icon: 'i-lucide-shopping-cart' },
+const AGENCIES = [
+  { id: 'fns', label: 'ФНС', short: 'Налоговая служба', href: 'https://www.nalog.gov.ru/', icon: 'i-lucide-landmark' },
+  { id: 'egrul', label: 'ЕГРЮЛ · ЕГРИП', short: 'Реестр юрлиц и ИП', href: 'https://egrul.nalog.ru/', icon: 'i-lucide-file-search' },
+  { id: 'vsrf', label: 'Верховный суд', short: 'Арбитражные дела', href: 'https://vsrf.ru/', icon: 'i-lucide-scale' },
+  { id: 'roskazna', label: 'Казначейство', short: 'Госорганы и закупки', href: 'https://roskazna.gov.ru/', icon: 'i-lucide-building-2' },
   { id: 'fssp', label: 'ФССП', short: 'Исполнительные производства', href: 'https://fssp.gov.ru/', icon: 'i-lucide-gavel' },
-  { id: 'fedresurs', label: 'Федресурс · ЕФРСБ', short: 'Банкротство и факты', href: 'https://fedresurs.ru/', icon: 'i-lucide-newspaper' },
-  { id: 'erp', label: 'ЕРП · ЕРКНМ', short: 'Проверки и надзор', href: 'https://proverki.gov.ru/', icon: 'i-lucide-shield-check' },
-  { id: 'cbr', label: 'ЦБ РФ', short: 'Лицензии и финансы', href: 'https://www.cbr.ru/', icon: 'i-lucide-banknote' },
+  { id: 'fas', label: 'ФАС', short: 'Недобросовестные поставщики', href: 'https://fas.gov.ru/', icon: 'i-lucide-shopping-basket' },
+  { id: 'genproc', label: 'Генпрокуратура', short: 'Проверки', href: 'https://epp.genproc.gov.ru/', icon: 'i-lucide-shield' },
+  { id: 'rosstat', label: 'Росстат', short: 'Отчётность и коды', href: 'https://rosstat.gov.ru/', icon: 'i-lucide-bar-chart-3' },
+  { id: 'fedresurs', label: 'ЕФРСБ · Федресурс', short: 'Банкротства и факты', href: 'https://fedresurs.ru/', icon: 'i-lucide-newspaper' },
+  { id: 'cbr', label: 'Банк России', short: 'Лицензии и финансы', href: 'https://www.cbr.ru/', icon: 'i-lucide-banknote' },
   { id: 'rospatent', label: 'Роспатент', short: 'Товарные знаки', href: 'https://www.fips.ru/', icon: 'i-lucide-badge-check' },
-  { id: 'fas', label: 'ФАС · РНП', short: 'Недобросовестные поставщики', href: 'https://fas.gov.ru/', icon: 'i-lucide-scale' },
+  { id: 'eis', label: 'ЕИС', short: 'Госзакупки 44/223/94-ФЗ', href: 'https://zakupki.gov.ru/', icon: 'i-lucide-shopping-cart' },
+]
+
+const OFFICIAL_DAILY = [
+  { what: 'Арбитражные дела', source: 'Верховный суд' },
+  { what: 'Недобросовестные поставщики', source: 'ФАС' },
+  { what: 'Проверки', source: 'Генеральная прокуратура' },
+  { what: 'Государственные и муниципальные организации', source: 'Федеральное казначейство' },
+  { what: 'Открытые и завершенные исполнительные производства', source: 'ФССП' },
+  { what: 'Госзакупки по 223, 44 и 94 ФЗ', source: 'Федеральное казначейство' },
+  { what: 'Связи между организациями', source: 'ЕГРЮЛ, ЕГРИП' },
+  { what: 'Основные сведения по ЮЛ и ИП', source: 'ЕГРЮЛ, ЕГРИП' },
+  { what: 'Банкротства', source: 'ЕФРСБ' },
+]
+
+const OFFICIAL_CHANGES = [
+  { what: 'Дисквалифицированные лица, массовые адреса', source: 'Специальные реестры ФНС' },
+  { what: 'Открытые и завершенные исполнительные производства', source: 'Специальные реестры ФНС' },
+  { what: 'Реестр малых и средних предприятий', source: 'Специальные реестры ФНС' },
+  { what: 'Численность сотрудников организаций', source: 'Специальные реестры ФНС' },
+  { what: 'Специальные налоговые режимы', source: 'Специальные реестры ФНС' },
+  { what: 'Уплаченные налоги и взносы, недоимки и задолженности', source: 'Специальные реестры ФНС' },
+  { what: 'Доходы и расходы организаций', source: 'Специальные реестры ФНС' },
+  { what: 'Бухгалтерская отчетность', source: 'ФНС, Росстат' },
+  { what: 'Лицензии', source: 'ФНС, профильные ведомства' },
 ]
 
 const TRUST_STATS = [
@@ -77,47 +103,25 @@ const TRUST_STATS = [
   { value: '0 ₽', label: 'старт без регистрации', icon: 'i-lucide-sparkles' },
 ]
 
-const POPULAR_COMPANIES = [
-  {
-    inn: '7017097811',
-    name: 'ООО «Северный Ветер»',
-    region: 'Томская область',
-    riskLevel: 'low' as const,
-    score: 78,
-    metric: '185 млн ₽',
-    metricLabel: 'выручка · 2025',
-    bars: [76, 88, 100],
-  },
-  {
-    inn: '7721581040',
-    name: 'ООО «ДЕЙТА КЬЮ»',
-    region: 'г. Москва',
-    riskLevel: 'medium' as const,
-    score: 68,
-    metric: '273,6 млн ₽',
-    metricLabel: 'выручка · 2025',
-    bars: [75, 100],
-  },
-  {
-    inn: '7017098759',
-    name: 'ООО «Волга-Логистик»',
-    region: 'Нижегородская область',
-    riskLevel: 'medium' as const,
-    score: 78,
-    metric: '98 млн ₽',
-    metricLabel: 'выручка · 2025',
-    bars: [87, 100, 56],
-  },
-  {
-    inn: '7017099270',
-    name: 'ООО «ТехноПарк-Инвест»',
-    region: 'Республика Татарстан',
-    riskLevel: 'high' as const,
-    score: 32,
-    metric: '74 млн ₽',
-    metricLabel: 'выручка · 2025',
-    bars: [100, 91],
-  },
+const MINI_FINANCE = [
+  { year: '2023', revenue: 140, profit: 15 },
+  { year: '2024', revenue: 162, profit: 24 },
+  { year: '2025', revenue: 185, profit: 35 },
+]
+
+const MINI_RISKS = [
+  { label: 'Статус ЕГРЮЛ', value: 'Действующая', tone: 'ok' },
+  { label: 'Недоимка', value: '0 ₽', tone: 'ok' },
+  { label: 'Арбитраж', value: '0 дел', tone: 'ok' },
+]
+
+const MINI_REGISTRIES = [
+  { icon: 'i-lucide-gavel', label: 'Арбитраж', value: '0 дел' },
+  { icon: 'i-lucide-file-text', label: 'ФССП', value: '0' },
+  { icon: 'i-lucide-scale', label: 'Банкротство', value: 'нет' },
+  { icon: 'i-lucide-search-check', label: 'Проверки', value: '0' },
+  { icon: 'i-lucide-file-signature', label: 'Госзакупки', value: '0' },
+  { icon: 'i-lucide-badge-check', label: 'Лицензии', value: '0' },
 ]
 
 const NEWS_ITEMS = [
@@ -1016,35 +1020,158 @@ onBeforeUnmount(() => {
             <div class="ls-idle__head">
               <div>
                 <p class="ls-kicker">Что внутри досье</p>
-                <h2 class="ls-idle__title">Что показывает проверка</h2>
+                <h2 class="ls-idle__title">
+                  <UIcon name="i-lucide-layers" class="ls-h2__ico" aria-hidden="true" />
+                  <span>Что показывает проверка</span>
+                </h2>
               </div>
               <a href="#ls-title" class="ls-idle__cta">
                 Проверить компанию
                 <UIcon name="i-lucide-arrow-up-right" aria-hidden="true" />
               </a>
             </div>
-            <dl class="ls-idle__grid">
-              <div class="ls-idle__item">
-                <span class="ls-idle__ico" aria-hidden="true"><UIcon name="i-lucide-building-2" /></span>
-                <dt><span aria-hidden="true">01</span>Реквизиты и статус</dt>
-                <dd>ЕГРЮЛ/ЕГРИП, ИНН, ОГРН, КПП, ОКВЭД, адрес, руководитель и учредители.</dd>
-              </div>
-              <div class="ls-idle__item">
-                <span class="ls-idle__ico" aria-hidden="true"><UIcon name="i-lucide-chart-column" /></span>
-                <dt><span aria-hidden="true">02</span>Финансы и налоги</dt>
-                <dd>Бухгалтерская отчётность по годам, налоги, численность и задолженность.</dd>
-              </div>
-              <div class="ls-idle__item">
-                <span class="ls-idle__ico" aria-hidden="true"><UIcon name="i-lucide-shield-check" /></span>
-                <dt><span aria-hidden="true">03</span>Риски и надёжность</dt>
-                <dd>Факторы риска с severity, источником и evidence — без ИИ-оценок.</dd>
-              </div>
-              <div class="ls-idle__item">
-                <span class="ls-idle__ico" aria-hidden="true"><UIcon name="i-lucide-gavel" /></span>
-                <dt><span aria-hidden="true">04</span>Суды и реестры</dt>
-                <dd>Арбитраж, ФССП, банкротство, проверки, госзакупки, РНП и лицензии.</dd>
-              </div>
-            </dl>
+
+            <div class="ls-idle__grid">
+              <article class="ls-idle__card ls-idle__card--company">
+                <header class="ls-idle__card-head">
+                  <span class="ls-idle__num" aria-hidden="true">01</span>
+                  <h3 class="ls-idle__card-title">
+                    <UIcon name="i-lucide-building-2" aria-hidden="true" />
+                    <span>Реквизиты и статус</span>
+                  </h3>
+                  <p class="ls-idle__card-sub">ЕГРЮЛ, ИНН, ОГРН, КПП, ОКВЭД, руководитель</p>
+                </header>
+                <div class="ls-mock ls-mock--company">
+                  <div class="ls-mock-company__top">
+                    <span class="ls-mock-company__logo" aria-hidden="true"><UIcon name="i-lucide-building-2" /></span>
+                    <div class="ls-mock-company__id">
+                      <p class="ls-mock-company__name">ООО «Северный Ветер»</p>
+                      <p class="ls-mock-company__meta">ИНН 7017097811 · КПП 701701001</p>
+                    </div>
+                    <span class="ls-pill ls-pill--ok"><span class="ls-pill__dot" aria-hidden="true" />Действующая</span>
+                  </div>
+                  <dl class="ls-mock-company__rows">
+                    <div>
+                      <dt>ОГРН</dt>
+                      <dd>1187017000001</dd>
+                    </div>
+                    <div>
+                      <dt>ОКВЭД</dt>
+                      <dd>63.11</dd>
+                    </div>
+                    <div>
+                      <dt>Адрес</dt>
+                      <dd>Томская область, г. Томск</dd>
+                    </div>
+                    <div>
+                      <dt>Руководитель</dt>
+                      <dd>Иванов И. И.</dd>
+                    </div>
+                  </dl>
+                </div>
+              </article>
+
+              <article class="ls-idle__card ls-idle__card--finance">
+                <header class="ls-idle__card-head">
+                  <span class="ls-idle__num" aria-hidden="true">02</span>
+                  <h3 class="ls-idle__card-title">
+                    <UIcon name="i-lucide-chart-column" aria-hidden="true" />
+                    <span>Финансы и налоги</span>
+                  </h3>
+                  <p class="ls-idle__card-sub">Выручка, прибыль и налоги по годам</p>
+                </header>
+                <div class="ls-mock ls-mock--finance">
+                  <div class="ls-mock-finance__head">
+                    <div>
+                      <span class="ls-mock-finance__label">Выручка · 2025</span>
+                      <strong class="ls-mock-finance__value">185 млн ₽</strong>
+                    </div>
+                    <span class="ls-mock-trend">
+                      <UIcon name="i-lucide-trending-up" aria-hidden="true" />
+                      +14%
+                    </span>
+                  </div>
+                  <div class="ls-mock-chart" role="img" aria-label="Выручка 140, 162 и 185 млн рублей и прибыль 15, 24 и 35 млн рублей за 2023–2025 годы">
+                    <div
+                      v-for="(row, index) in MINI_FINANCE"
+                      :key="row.year"
+                      class="ls-mock-chart__group"
+                      aria-hidden="true"
+                    >
+                      <div class="ls-mock-chart__pair">
+                        <span
+                          class="ls-mock-chart__bar ls-mock-chart__bar--rev"
+                          :style="{ '--h': `${Math.round((row.revenue / 185) * 100)}%`, '--d': `${index * 90}ms` }"
+                        />
+                        <span
+                          class="ls-mock-chart__bar ls-mock-chart__bar--profit"
+                          :style="{ '--h': `${Math.round((row.profit / 35) * 100)}%`, '--d': `${index * 90 + 70}ms` }"
+                        />
+                      </div>
+                      <span class="ls-mock-chart__year">{{ row.year }}</span>
+                    </div>
+                  </div>
+                  <ul class="ls-mock-finance__stats">
+                    <li><span>Прибыль</span><strong>35 млн ₽</strong></li>
+                    <li><span>Налоги</span><strong>9,3 млн ₽</strong></li>
+                    <li><span>Штат</span><strong>14</strong></li>
+                  </ul>
+                </div>
+              </article>
+
+              <article class="ls-idle__card ls-idle__card--risk">
+                <header class="ls-idle__card-head">
+                  <span class="ls-idle__num" aria-hidden="true">03</span>
+                  <h3 class="ls-idle__card-title">
+                    <UIcon name="i-lucide-shield-check" aria-hidden="true" />
+                    <span>Риски и надёжность</span>
+                  </h3>
+                  <p class="ls-idle__card-sub">Скоринг и факторы риска с источником</p>
+                </header>
+                <div class="ls-mock ls-mock--risk">
+                  <div class="ls-mock-risk__score-row">
+                    <div class="ls-mock-risk__gauge" role="img" aria-label="Скоринг надёжности 78 из 100, низкий риск">
+                      <svg viewBox="0 0 120 68" aria-hidden="true" focusable="false">
+                        <path class="ls-mock-risk__track" d="M10 60 A50 50 0 0 1 110 60" pathLength="100" />
+                        <path class="ls-mock-risk__arc" d="M10 60 A50 50 0 0 1 110 60" pathLength="100" />
+                      </svg>
+                      <div class="ls-mock-risk__score"><strong>78</strong><span>из 100</span></div>
+                    </div>
+                    <div class="ls-mock-risk__verdict">
+                      <span class="ls-pill ls-pill--ok"><span class="ls-pill__dot" aria-hidden="true" />Низкий риск</span>
+                      <span class="ls-mock-risk__rules">правила 2026.12</span>
+                    </div>
+                  </div>
+                  <ul class="ls-mock-risk__factors">
+                    <li v-for="risk in MINI_RISKS" :key="risk.label">
+                      <span class="ls-mock-dot" :class="`ls-mock-dot--${risk.tone}`" aria-hidden="true" />
+                      <span>{{ risk.label }}</span>
+                      <strong>{{ risk.value }}</strong>
+                    </li>
+                  </ul>
+                </div>
+              </article>
+
+              <article class="ls-idle__card ls-idle__card--registries">
+                <header class="ls-idle__card-head">
+                  <span class="ls-idle__num" aria-hidden="true">04</span>
+                  <h3 class="ls-idle__card-title">
+                    <UIcon name="i-lucide-gavel" aria-hidden="true" />
+                    <span>Суды и реестры</span>
+                  </h3>
+                  <p class="ls-idle__card-sub">Арбитраж, ФССП, банкротство, проверки, закупки, лицензии</p>
+                </header>
+                <div class="ls-mock ls-mock--registries">
+                  <ul class="ls-mock-reg">
+                    <li v-for="item in MINI_REGISTRIES" :key="item.label" class="ls-mock-reg__item">
+                      <span class="ls-mock-reg__ico" aria-hidden="true"><UIcon :name="item.icon" /></span>
+                      <span class="ls-mock-reg__label">{{ item.label }}</span>
+                      <strong class="ls-mock-reg__val">{{ item.value }}</strong>
+                    </li>
+                  </ul>
+                </div>
+              </article>
+            </div>
           </div>
         </section>
 
@@ -1079,7 +1206,10 @@ onBeforeUnmount(() => {
         <ul class="ls-trust__grid">
           <li v-for="stat in TRUST_STATS" :key="stat.label" class="ls-trust__item">
             <span class="ls-trust__value">{{ stat.value }}</span>
-            <span class="ls-trust__label">{{ stat.label }}</span>
+            <span class="ls-trust__label">
+              <UIcon :name="stat.icon" class="ls-trust__ico" aria-hidden="true" />
+              <span>{{ stat.label }}</span>
+            </span>
           </li>
         </ul>
       </div>
@@ -1090,27 +1220,42 @@ onBeforeUnmount(() => {
       <div class="container ls-preview__grid">
         <div class="ls-preview__copy">
           <p class="ls-kicker">Отчёт по компании</p>
-          <h2 id="ls-preview-title" class="ls-h2">Пример отчёта</h2>
+          <h2 id="ls-preview-title" class="ls-h2">
+            <UIcon name="i-lucide-file-text" class="ls-h2__ico" aria-hidden="true" />
+            <span>Пример отчёта</span>
+          </h2>
           <p class="ls-body">
             Реквизиты и статус, риски с источниками, финансы и графики, суды, ФССП,
             банкротство, проверки, госзакупки, лицензии и связи — в одном отчёте.
           </p>
           <ul class="ls-preview__points">
             <li>
-              <span class="ls-preview__point-label">Реквизиты и статус</span>
-              <span class="ls-preview__point-value">ЕГРЮЛ, реестр МСП, Росстат — с датой обновления</span>
+              <span class="ls-preview__point-icon" aria-hidden="true"><UIcon name="i-lucide-building-2" /></span>
+              <span class="ls-preview__point-body">
+                <span class="ls-preview__point-label">Реквизиты и статус</span>
+                <span class="ls-preview__point-value">ЕГРЮЛ, реестр МСП, Росстат — с датой обновления</span>
+              </span>
             </li>
             <li>
-              <span class="ls-preview__point-label">Финансы и налоги</span>
-              <span class="ls-preview__point-value">Все годы БФО: выручка, прибыль, долги — графиком и таблицей</span>
+              <span class="ls-preview__point-icon" aria-hidden="true"><UIcon name="i-lucide-chart-column" /></span>
+              <span class="ls-preview__point-body">
+                <span class="ls-preview__point-label">Финансы и налоги</span>
+                <span class="ls-preview__point-value">Все годы БФО: выручка, прибыль, долги — графиком и таблицей</span>
+              </span>
             </li>
             <li>
-              <span class="ls-preview__point-label">Риски и суды</span>
-              <span class="ls-preview__point-value">Факторы риска, арбитраж, ФССП и банкротство с провенансом</span>
+              <span class="ls-preview__point-icon" aria-hidden="true"><UIcon name="i-lucide-shield-check" /></span>
+              <span class="ls-preview__point-body">
+                <span class="ls-preview__point-label">Риски и суды</span>
+                <span class="ls-preview__point-value">Факторы риска, арбитраж, ФССП и банкротство с провенансом</span>
+              </span>
             </li>
             <li>
-              <span class="ls-preview__point-label">Связи и лицензии</span>
-              <span class="ls-preview__point-value">Учредители, руководители, дочерние компании, ЦБ и Роспатент</span>
+              <span class="ls-preview__point-icon" aria-hidden="true"><UIcon name="i-lucide-network" /></span>
+              <span class="ls-preview__point-body">
+                <span class="ls-preview__point-label">Связи и лицензии</span>
+                <span class="ls-preview__point-value">Учредители, руководители, дочерние компании, ЦБ и Роспатент</span>
+              </span>
             </li>
           </ul>
           <a href="#ls-title" class="ls-text-link">
@@ -1207,7 +1352,10 @@ onBeforeUnmount(() => {
       <div class="container ls-graph__grid">
         <div class="ls-graph__copy">
           <p class="ls-kicker">Связи и аффилированность</p>
-          <h2 id="ls-graph-title" class="ls-h2">Граф связей компаний</h2>
+          <h2 id="ls-graph-title" class="ls-h2">
+            <UIcon name="i-lucide-network" class="ls-h2__ico" aria-hidden="true" />
+            <span>Граф связей компаний</span>
+          </h2>
           <p class="ls-body">
             Учредители, руководители, дочерние и связанные компании — на одной
             схеме. Узлы раскрашены по типу связи, доли и роли подписаны рядом,
@@ -1215,19 +1363,19 @@ onBeforeUnmount(() => {
           </p>
           <ul class="ls-graph__list">
             <li>
-              <span class="ls-graph__label">Учредители</span>
+              <span class="ls-graph__label"><UIcon name="i-lucide-users" aria-hidden="true" />Учредители</span>
               <span class="ls-graph__desc">доли в капитале и совместное владение</span>
             </li>
             <li>
-              <span class="ls-graph__label">Руководители</span>
+              <span class="ls-graph__label"><UIcon name="i-lucide-user-round" aria-hidden="true" />Руководители</span>
               <span class="ls-graph__desc">органы управления и периоды полномочий</span>
             </li>
             <li>
-              <span class="ls-graph__label">Дочерние компании</span>
+              <span class="ls-graph__label"><UIcon name="i-lucide-building" aria-hidden="true" />Дочерние компании</span>
               <span class="ls-graph__desc">зависимые общества и дочерние организации</span>
             </li>
             <li>
-              <span class="ls-graph__label">Связанные лица</span>
+              <span class="ls-graph__label"><UIcon name="i-lucide-link-2" aria-hidden="true" />Связанные лица</span>
               <span class="ls-graph__desc">общие директора и совладельцы</span>
             </li>
           </ul>
@@ -1246,60 +1394,16 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
-    <!-- Частые проверки / примеры компаний -->
-    <section class="ls-popular" aria-labelledby="ls-popular-title">
-      <div class="container">
-        <div class="ls-section-head">
-          <div>
-            <p class="ls-kicker">Демо-данные</p>
-            <h2 id="ls-popular-title" class="ls-h2">Частые проверки</h2>
-          </div>
-          <a href="#ls-title" class="ls-text-link">
-            Проверить свою компанию
-            <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
-          </a>
-        </div>
-        <div class="ls-popular__table">
-          <div class="ls-popular__head" aria-hidden="true">
-            <span>Компания</span>
-            <span>Риск</span>
-            <span>Выручка, 2025</span>
-            <span />
-          </div>
-          <ul class="ls-popular__grid">
-            <li v-for="company in POPULAR_COMPANIES" :key="company.inn">
-              <NuxtLink
-                :to="`/party/${company.inn}`"
-                class="ls-pop"
-                @click="rememberRecent({ inn: company.inn, name: company.name, status: 'ACTIVE' })"
-              >
-                <span class="ls-pop__company">
-                  <span class="ls-pop__name">{{ company.name }}</span>
-                  <span class="ls-pop__meta">ИНН {{ company.inn }} · {{ company.region }}</span>
-                </span>
-                <RiskBadge class="ls-pop__risk" :level="company.riskLevel" :score="company.score" />
-                <span class="ls-pop__metric">
-                  <strong>{{ company.metric }}</strong>
-                  <span>{{ company.metricLabel }}</span>
-                </span>
-                <span class="ls-pop__go">
-                  <span class="visually-hidden">Открыть карточку</span>
-                  <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
-                </span>
-              </NuxtLink>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
     <!-- Новости и обновления -->
     <section class="ls-news" aria-labelledby="ls-news-title">
       <div class="container">
         <div class="ls-section-head">
           <div>
             <p class="ls-kicker">Блог и обновления</p>
-            <h2 id="ls-news-title" class="ls-h2">Новости и статьи</h2>
+            <h2 id="ls-news-title" class="ls-h2">
+              <UIcon name="i-lucide-newspaper" class="ls-h2__ico" aria-hidden="true" />
+              <span>Новости и статьи</span>
+            </h2>
           </div>
           <NuxtLink to="/docs/find-party" class="ls-text-link">
             Документация API
@@ -1330,59 +1434,78 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
-    <!-- 3. Источники и методология -->
-    <section id="methodology" class="ls-method" aria-labelledby="ls-method-title">
-      <div class="container ls-method__grid">
-        <div class="ls-method__copy">
-          <p class="ls-kicker">Провенанс</p>
-          <h2 id="ls-method-title" class="ls-h2">Источники и методология</h2>
-          <p class="ls-method__lead">
-            Только официальные реестры и открытые данные. У каждого факта —
-            источник и дата; «нет данных» не приравнивается к нулю.
+    <!-- 3. Официальная информация -->
+    <section id="methodology" class="ls-official" aria-labelledby="ls-method-title">
+      <div class="container">
+        <div class="ls-official__head">
+          <div>
+            <p class="ls-kicker">Источники и методология</p>
+            <h2 id="ls-method-title" class="ls-h2">
+              <UIcon name="i-lucide-landmark" class="ls-h2__ico" aria-hidden="true" />
+              <span>Официальная информация</span>
+            </h2>
+          </div>
+          <p class="ls-official__lead">
+            Только официальные реестры и открытые данные. У каждого факта — источник и дата;
+            «нет данных» не приравнивается к нулю.
           </p>
-          <dl class="ls-principles">
-            <div>
-              <dt>Провенанс</dt>
-              <dd>source, updated_at / as_of у каждого значения и блока.</dd>
-            </div>
-            <div>
-              <dt>Честные пустоты</dt>
-              <dd>«Нет данных» и «источник недоступен» — разные состояния, а не 0.</dd>
-            </div>
-            <div>
-              <dt>Без ИИ-пересказов</dt>
-              <dd>Только факты и версионируемые правила с evidence.</dd>
-            </div>
-          </dl>
-          <p class="ls-method__links">
+        </div>
+
+        <ul class="ls-official__agencies" aria-label="Ведомства и реестры">
+          <li v-for="agency in AGENCIES" :key="agency.id">
+            <a
+              :href="agency.href"
+              class="ls-official__agency"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span class="ls-official__agency-ico" aria-hidden="true"><UIcon :name="agency.icon" /></span>
+              <span class="ls-official__agency-body">
+                <span class="ls-official__agency-name">{{ agency.label }}</span>
+                <span class="ls-official__agency-short">{{ agency.short }}</span>
+              </span>
+              <UIcon name="i-lucide-external-link" class="ls-official__agency-ext" aria-hidden="true" />
+            </a>
+          </li>
+        </ul>
+
+        <div class="ls-official__lists">
+          <div class="ls-official__col">
+            <h3 class="ls-official__subtitle">
+              <UIcon name="i-lucide-refresh-cw" aria-hidden="true" />
+              <span>Обновляются ежедневно</span>
+            </h3>
+            <ul class="ls-official__rows">
+              <li v-for="item in OFFICIAL_DAILY" :key="item.what">
+                <span class="ls-official__what">{{ item.what }}</span>
+                <span class="ls-official__src">{{ item.source }}</span>
+              </li>
+            </ul>
+          </div>
+          <div class="ls-official__col">
+            <h3 class="ls-official__subtitle">
+              <UIcon name="i-lucide-clock-3" aria-hidden="true" />
+              <span>Обновляются по мере появления изменений</span>
+            </h3>
+            <ul class="ls-official__rows">
+              <li v-for="item in OFFICIAL_CHANGES" :key="item.what">
+                <span class="ls-official__what">{{ item.what }}</span>
+                <span class="ls-official__src">{{ item.source }}</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ls-official__footer">
+          <p class="ls-official__disclaimer">
+            Сервис не является официальной выпиской из ЕГРЮЛ/ЕГРИП и не заменяет
+            первоисточники. Проверяйте актуальность данных в реестрах.
+          </p>
+          <p class="ls-official__links">
             <NuxtLink to="/docs/find-party">Документация API</NuxtLink>
             <NuxtLink to="/faq">Вопросы и ответы</NuxtLink>
             <NuxtLink to="/legal#policy">Политика обработки ПД (152-ФЗ)</NuxtLink>
             <NuxtLink to="/pricing">Тарифы и доступ</NuxtLink>
-          </p>
-        </div>
-        <div class="ls-method__sources">
-          <h3 class="ls-method__subtitle">Официальные источники</h3>
-          <ul class="ls-agencies">
-            <li v-for="source in AGENCY_LINKS" :key="source.id">
-              <a
-                :href="source.href"
-                class="ls-agency"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span class="ls-agency__ico" aria-hidden="true"><UIcon :name="source.icon" /></span>
-                <span class="ls-agency__body">
-                  <span class="ls-agency__name">{{ source.label }}</span>
-                  <span class="ls-agency__short">{{ source.short }}</span>
-                </span>
-                <UIcon name="i-lucide-external-link" class="ls-agency__ext" aria-hidden="true" />
-              </a>
-            </li>
-          </ul>
-          <p class="ls-method__disclaimer">
-            Сервис не является официальной выпиской из ЕГРЮЛ/ЕГРИП и не заменяет
-            первоисточники. Проверяйте актуальность данных в реестрах.
           </p>
         </div>
       </div>
@@ -1393,7 +1516,10 @@ onBeforeUnmount(() => {
       <div class="container ls-close__inner">
         <div class="ls-close__copy">
           <p class="ls-kicker">Начать проверку</p>
-          <h2 id="ls-close-title" class="ls-h2 ls-close__title">Проверьте контрагента по ИНН или названию</h2>
+          <h2 id="ls-close-title" class="ls-h2 ls-close__title">
+            <UIcon name="i-lucide-search" class="ls-h2__ico" aria-hidden="true" />
+            <span>Проверьте контрагента по ИНН или названию</span>
+          </h2>
           <p class="ls-close__lead">Реквизиты, риски, финансы, суды и связи — один отчёт за секунды.</p>
         </div>
         <div class="ls-close__actions">
@@ -1796,10 +1922,21 @@ onBeforeUnmount(() => {
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px 24px;
-  margin-bottom: 26px;
+  margin-bottom: 22px;
 }
 .ls-idle__head .ls-kicker { margin-bottom: 6px; }
-.ls-idle__title { margin: 0; color: var(--text); font-family: var(--font-sans); font-size: clamp(26px, 2.4vw, 32px); font-weight: 600; line-height: 1.2; letter-spacing: -0.018em; }
+.ls-idle__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: clamp(26px, 2.4vw, 32px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.018em;
+}
 .ls-idle__cta {
   display: inline-flex;
   align-items: center;
@@ -1819,28 +1956,331 @@ onBeforeUnmount(() => {
 .ls-idle__grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0;
+  gap: 16px;
   margin: 0;
-  border-top: 1px solid var(--line);
 }
-.ls-idle__item {
+.ls-idle__card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
   min-width: 0;
-  padding: 22px 24px 26px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  transition: border-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
 }
-.ls-idle__item + .ls-idle__item { padding-left: 24px; border-left: 1px solid var(--line); }
-.ls-idle__ico {
+.ls-idle__card:hover { border-color: var(--line-strong); }
+.ls-idle__card-head { min-width: 0; }
+.ls-idle__num {
+  display: inline-block;
+  margin-bottom: 6px;
+  color: var(--text-mute);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+.ls-idle__card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ls-idle__card-title .iconify, .ls-idle__card-title :deep(svg) {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  color: var(--brand);
+  stroke-width: 1.7;
+}
+.ls-idle__card-sub {
+  margin: 5px 0 0;
+  color: var(--text-soft);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.ls-mock {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  margin-top: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-page);
+}
+.ls-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-soft);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.ls-pill--ok { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok); }
+.ls-pill__dot { width: 5px; height: 5px; flex: none; border-radius: 50%; background: currentColor; }
+
+/* 01 — мини-карточка компании */
+.ls-mock--company { gap: 10px; justify-content: space-between; }
+.ls-mock-company__top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ls-mock-company__logo {
   display: inline-grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  margin-bottom: 12px;
-  color: var(--text-mute);
-  font-size: 20px;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border: 1px solid var(--brand-200);
+  border-radius: 6px;
+  background: var(--brand-bg);
+  color: var(--brand);
 }
-.ls-idle__ico :deep(svg), .ls-idle__ico .iconify { width: 20px; height: 20px; stroke-width: 1.5; }
-.ls-idle__item dt { color: var(--text); font-size: 16px; font-weight: 600; line-height: 1.35; }
-.ls-idle__item dt span { margin-right: 8px; color: var(--text-mute); font-family: var(--font-mono); font-size: 12px; font-weight: 500; }
-.ls-idle__item dd { max-width: 34ch; margin: 7px 0 0; color: var(--text-soft); font-size: 14.5px; line-height: 1.55; }
+.ls-mock-company__logo :deep(svg) { width: 16px; height: 16px; stroke-width: 1.7; }
+.ls-mock-company__id { flex: 1 1 110px; min-width: 0; }
+.ls-mock-company__name { margin: 0; color: var(--text); font-size: 13px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.ls-mock-company__meta {
+  margin: 2px 0 0;
+  color: var(--text-mute);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ls-mock-company__rows { display: flex; flex-direction: column; margin: 0; border-top: 1px solid var(--line); }
+.ls-mock-company__rows > div {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+.ls-mock-company__rows > div:last-child { padding-bottom: 0; border-bottom: 0; }
+.ls-mock-company__rows dt { color: var(--text-mute); font-size: 10.5px; line-height: 1.4; }
+.ls-mock-company__rows dd {
+  margin: 0;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* 02 — мини-график финансов */
+.ls-mock--finance { gap: 10px; justify-content: space-between; }
+.ls-mock-finance__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.ls-mock-finance__label { display: block; color: var(--text-mute); font-size: 10.5px; line-height: 1.35; }
+.ls-mock-finance__value {
+  display: block;
+  margin-top: 2px;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.ls-mock-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border: 1px solid var(--ok-border);
+  border-radius: 4px;
+  background: var(--ok-bg);
+  color: var(--ok);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ls-mock-trend :deep(svg) { width: 12px; height: 12px; }
+.ls-mock-chart {
+  display: flex;
+  align-items: stretch;
+  height: 102px;
+  padding: 8px 8px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+}
+.ls-mock-chart__group {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+  height: 100%;
+}
+.ls-mock-chart__pair {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  height: 66px;
+  flex: none;
+}
+.ls-mock-chart__bar {
+  display: block;
+  width: 12px;
+  max-width: 30%;
+  height: var(--h);
+  min-height: 2px;
+  border-radius: 2px 2px 0 0;
+  transform-origin: bottom;
+}
+.ls-mock-chart__bar--rev { background: var(--brand); opacity: 0.82; }
+.ls-mock-chart__bar--profit { background: var(--ok); opacity: 0.78; }
+.ls-mock-chart__year {
+  color: var(--text-mute);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.ls-mock-finance__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ls-mock-finance__stats li {
+  min-width: 0;
+  padding: 6px 7px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+}
+.ls-mock-finance__stats span { display: block; color: var(--text-mute); font-size: 10px; line-height: 1.3; }
+.ls-mock-finance__stats strong {
+  display: block;
+  margin-top: 2px;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 03 — скоринг и факторы риска */
+.ls-mock--risk { gap: 10px; justify-content: space-between; }
+.ls-mock-risk__score-row { display: flex; align-items: center; gap: 12px; }
+.ls-mock-risk__gauge { position: relative; width: 106px; flex: none; }
+.ls-mock-risk__gauge svg { display: block; width: 100%; height: auto; }
+.ls-mock-risk__track { fill: none; stroke: var(--line); stroke-width: 10; stroke-linecap: round; }
+.ls-mock-risk__arc {
+  fill: none;
+  stroke: var(--ok);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 22;
+}
+.ls-mock-risk__score { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; }
+.ls-mock-risk__score strong {
+  display: block;
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.ls-mock-risk__score span { display: block; margin-top: 2px; color: var(--text-mute); font-size: 9.5px; line-height: 1.2; }
+.ls-mock-risk__verdict { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; }
+.ls-mock-risk__rules { color: var(--text-mute); font-family: var(--font-mono); font-size: 10px; line-height: 1.35; }
+.ls-mock-risk__factors { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.ls-mock-risk__factors li {
+  display: grid;
+  grid-template-columns: 6px minmax(0, 1fr) auto;
+  gap: 7px;
+  align-items: center;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-soft);
+  font-size: 11px;
+  line-height: 1.35;
+}
+.ls-mock-risk__factors li:last-child { padding-bottom: 0; border-bottom: 0; }
+.ls-mock-risk__factors strong { color: var(--text); font-size: 11px; font-weight: 600; white-space: nowrap; }
+.ls-mock-dot { width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--text-mute); }
+.ls-mock-dot--ok { background: var(--ok); }
+
+/* 04 — счётчики судов и реестров */
+.ls-mock--registries { padding: 10px; }
+.ls-mock--registries .ls-mock-reg { flex: 1 1 auto; grid-auto-rows: 1fr; }
+.ls-mock-reg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ls-mock-reg__item {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  grid-template-areas:
+    "ico label"
+    "ico val";
+  align-items: center;
+  column-gap: 7px;
+  row-gap: 1px;
+  min-width: 0;
+  padding: 6px 7px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+}
+.ls-mock-reg__ico {
+  grid-area: ico;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  color: var(--text-mute);
+}
+.ls-mock-reg__ico :deep(svg) { width: 14px; height: 14px; stroke-width: 1.6; }
+.ls-mock-reg__label { grid-area: label; color: var(--text-soft); font-size: 10.5px; line-height: 1.3; overflow-wrap: anywhere; }
+.ls-mock-reg__val {
+  grid-area: val;
+  color: var(--ok);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes ls-mini-bar { from { transform: scaleY(0); opacity: 0.35; } to { transform: scaleY(1); opacity: 1; } }
+@keyframes ls-gauge-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 22; } }
+@media (prefers-reduced-motion: no-preference) {
+  .ls-idle__card:hover { transform: translateY(-2px); }
+  .ls-mock-chart__bar { animation: ls-mini-bar 0.55s var(--ease-out) var(--d, 0ms) both; }
+  .ls-mock-risk__arc { animation: ls-gauge-draw 0.9s 0.15s var(--ease-out) both; }
+}
 
 .ls-side { min-width: 0; order: 2; }
 .ls-recent { padding: 14px 18px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
@@ -1885,6 +2325,9 @@ onBeforeUnmount(() => {
   letter-spacing: 0;
 }
 .ls-h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
   color: var(--text);
   font-family: var(--font-sans);
@@ -1893,6 +2336,14 @@ onBeforeUnmount(() => {
   line-height: 1.18;
   letter-spacing: -0.02em;
   text-wrap: balance;
+}
+.ls-h2 > span { min-width: 0; }
+.ls-h2__ico {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  color: var(--brand);
+  stroke-width: 1.6;
 }
 .ls-body { max-width: 52ch; margin: 16px 0 0; color: var(--text-soft); font-size: 15.5px; line-height: 1.6; }
 .ls-text-link {
@@ -1952,7 +2403,15 @@ onBeforeUnmount(() => {
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
-.ls-trust__label { color: var(--text-mute); font-size: 13px; line-height: 1.4; }
+.ls-trust__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-mute);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.ls-trust__ico { width: 15px; height: 15px; flex: none; color: var(--text-mute); stroke-width: 1.6; }
 
 /* ===== Пример отчёта ===== */
 .ls-preview { padding: 76px 0 84px; background: var(--surface); }
@@ -1973,12 +2432,22 @@ onBeforeUnmount(() => {
   border-top: 1px solid var(--line);
 }
 .ls-preview__points li {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 9px;
+  align-items: start;
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
 }
+.ls-preview__point-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 18px;
+  color: var(--text-mute);
+}
+.ls-preview__point-icon :deep(svg) { width: 15px; height: 15px; stroke-width: 1.6; }
+.ls-preview__point-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ls-preview__point-label { color: var(--text); font-size: 14px; font-weight: 600; line-height: 1.4; }
 .ls-preview__point-value { color: var(--text-soft); font-size: 13.5px; line-height: 1.45; }
 
@@ -2099,45 +2568,9 @@ onBeforeUnmount(() => {
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
 }
-.ls-graph__label { color: var(--text); font-size: 14px; font-weight: 600; line-height: 1.4; }
+.ls-graph__label { display: inline-flex; align-items: center; gap: 8px; color: var(--text); font-size: 14px; font-weight: 600; line-height: 1.4; }
+.ls-graph__label :deep(svg) { width: 15px; height: 15px; flex: none; color: var(--brand); stroke-width: 1.6; }
 .ls-graph__desc { color: var(--text-soft); font-size: 13.5px; line-height: 1.45; }
-
-/* ===== Частые проверки ===== */
-.ls-popular { padding: 72px 0 80px; background: var(--bg-page); }
-.ls-popular__table {
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-}
-.ls-popular__head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 150px 190px 20px;
-  gap: 20px;
-  align-items: center;
-  padding: 10px 20px;
-  border-bottom: 1px solid var(--line);
-  background: var(--bg-subtle);
-  color: var(--text-mute);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.3;
-}
-.ls-popular__grid { margin: 0; padding: 0; list-style: none; }
-.ls-popular__grid > li + li { border-top: 1px solid var(--line); }
-.ls-pop { display: grid; grid-template-columns: minmax(0, 1fr) 150px 190px 20px; gap: 20px; align-items: center; padding: 16px 20px; color: inherit; transition: background var(--dur-fast) ease; }
-.ls-pop:hover { background: var(--bg-subtle); }
-.ls-pop__company { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.ls-pop__name { color: var(--brand); font-size: 15.5px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
-.ls-pop:hover .ls-pop__name { text-decoration: underline; text-underline-offset: 2px; }
-.ls-pop__meta { color: var(--text-mute); font-family: var(--font-mono); font-size: 12px; line-height: 1.4; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.ls-pop__risk { justify-self: start; }
-.ls-pop__metric { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.ls-pop__metric strong { color: var(--text); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.25; }
-.ls-pop__metric span { color: var(--text-mute); font-size: 12px; line-height: 1.35; }
-.ls-pop__go { display: inline-flex; align-items: center; justify-content: flex-end; color: var(--text-mute); }
-.ls-pop__go .iconify, .ls-pop__go :deep(svg) { width: 16px; height: 16px; transition: transform var(--dur-fast) var(--ease-out), color var(--dur-fast) ease; }
-.ls-pop:hover .ls-pop__go .iconify, .ls-pop:hover .ls-pop__go :deep(svg) { color: var(--brand); transform: translateX(3px); }
 
 /* ===== Новости ===== */
 .ls-news { padding: 72px 0 80px; background: var(--surface); }
@@ -2192,80 +2625,128 @@ onBeforeUnmount(() => {
 .ls-newscard__go .iconify, .ls-newscard__go :deep(svg) { width: 15px; height: 15px; transition: transform var(--dur-fast) var(--ease-out); }
 .ls-newscard:hover .ls-newscard__go .iconify, .ls-newscard:hover .ls-newscard__go :deep(svg) { transform: translateX(3px); }
 
-/* ===== Источники и методология ===== */
-.ls-method { padding: 76px 0 84px; background: var(--bg-page); color: var(--text); }
-.ls-method__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
-  gap: 56px;
-  align-items: start;
+/* ===== Официальная информация ===== */
+.ls-official { padding: 72px 0 80px; background: var(--bg-page); color: var(--text); }
+.ls-official__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 40px;
+  margin-bottom: 26px;
 }
-.ls-method__copy { min-width: 0; }
-.ls-method__lead { max-width: 54ch; margin: 16px 0 0; color: var(--text-soft); font-size: 15.5px; line-height: 1.6; }
-.ls-principles { display: flex; flex-direction: column; gap: 0; margin: 24px 0 0; border-top: 1px solid var(--line); }
-.ls-principles > div { padding: 12px 0; border-bottom: 1px solid var(--line); }
-.ls-principles dt { color: var(--text); font-family: var(--font-sans); font-size: 14px; font-weight: 600; line-height: 1.4; }
-.ls-principles dd { margin: 3px 0 0; color: var(--text-soft); font-size: 13.5px; line-height: 1.5; }
-.ls-method__links { display: flex; flex-wrap: wrap; gap: 2px 20px; margin: 18px 0 0; }
-.ls-method__links a {
+.ls-official__head .ls-kicker { margin-bottom: 6px; }
+.ls-official__lead { max-width: 48ch; margin: 0; color: var(--text-soft); font-size: 14.5px; line-height: 1.55; }
+.ls-official__agencies {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ls-official__agencies > li { min-width: 0; }
+.ls-official__agency {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 14px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  min-height: 72px;
+  padding: 12px 12px 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+.ls-official__agency:hover { border-color: var(--brand-200); background: var(--brand-bg); }
+.ls-official__agency-ico {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  color: var(--brand);
+  transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+.ls-official__agency:hover .ls-official__agency-ico { border-color: var(--brand-200); background: var(--surface); }
+.ls-official__agency-ico :deep(svg) { width: 20px; height: 20px; stroke-width: 1.6; }
+.ls-official__agency-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ls-official__agency-name { color: var(--text); font-size: 13.5px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; transition: color var(--dur-fast) ease; }
+.ls-official__agency:hover .ls-official__agency-name { color: var(--brand); }
+.ls-official__agency-short { color: var(--text-mute); font-size: 11.5px; line-height: 1.35; overflow-wrap: anywhere; }
+.ls-official__agency-ext {
+  width: 13px;
+  height: 13px;
+  color: var(--text-mute);
+  opacity: 0.7;
+  transition: transform var(--dur-fast) var(--ease-out), color var(--dur-fast) ease, opacity var(--dur-fast) ease;
+}
+.ls-official__agency:hover .ls-official__agency-ext { color: var(--brand); opacity: 1; transform: translate(2px, -2px); }
+
+.ls-official__lists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 40px;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.ls-official__col { min-width: 0; }
+.ls-official__subtitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ls-official__subtitle :deep(svg) { width: 16px; height: 16px; flex: none; color: var(--brand); stroke-width: 1.7; }
+.ls-official__rows { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.ls-official__rows li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 44%);
+  gap: 4px 16px;
+  align-items: baseline;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.ls-official__what { color: var(--text); font-size: 13.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.ls-official__src { color: var(--text-mute); font-size: 12px; line-height: 1.4; text-align: right; overflow-wrap: anywhere; }
+
+.ls-official__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 32px;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.ls-official__disclaimer { max-width: 62ch; margin: 0; color: var(--text-mute); font-size: 12.5px; line-height: 1.55; }
+.ls-official__links { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 0; }
+.ls-official__links a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   color: var(--brand);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 500;
   text-decoration: underline;
   text-decoration-color: transparent;
   text-underline-offset: 3px;
   transition: text-decoration-color var(--dur-fast) ease;
 }
-.ls-method__links a:hover { text-decoration-color: currentColor; color: var(--brand-hover); }
-.ls-method__sources { min-width: 0; }
-.ls-method__subtitle { margin: 0 0 12px; color: var(--text); font-family: var(--font-sans); font-size: 17px; font-weight: 600; line-height: 1.3; }
-.ls-agencies {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 32px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--line);
-}
-.ls-agencies > li { min-width: 0; border-bottom: 1px solid var(--line); }
-.ls-agency {
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) 16px;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 56px;
-  padding: 10px 0;
-  color: var(--text);
-  transition: color var(--dur-fast) ease;
-}
-.ls-agency__ico {
-  display: inline-grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  color: var(--text-mute);
-  transition: color var(--dur-fast) ease;
-}
-.ls-agency__ico :deep(svg), .ls-agency__ico .iconify { width: 20px; height: 20px; stroke-width: 1.5; }
-.ls-agency:hover .ls-agency__ico { color: var(--brand); }
-.ls-agency__body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.ls-agency__name { color: var(--text); font-size: 14.5px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; transition: color var(--dur-fast) ease; }
-.ls-agency:hover .ls-agency__name { color: var(--brand); }
-.ls-agency__short { color: var(--text-mute); font-size: 12.5px; line-height: 1.35; overflow-wrap: anywhere; }
-.ls-agency__ext {
-  width: 14px;
-  height: 14px;
-  color: var(--text-mute);
-  opacity: 0.7;
-  transition: transform var(--dur-fast) var(--ease-out), color var(--dur-fast) ease, opacity var(--dur-fast) ease;
-}
-.ls-agency:hover .ls-agency__ext { color: var(--brand); opacity: 1; transform: translate(2px, -2px); }
-.ls-method__disclaimer { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--text-mute); font-size: 12.5px; line-height: 1.55; }
+.ls-official__links a:hover { text-decoration-color: currentColor; color: var(--brand-hover); }
 
 /* ===== Финальный CTA ===== */
 .ls-close {
@@ -2276,6 +2757,7 @@ onBeforeUnmount(() => {
 }
 .ls-close .ls-kicker { color: rgba(255, 255, 255, 0.72); }
 .ls-close .ls-h2 { color: var(--on-brand); }
+.ls-close .ls-h2__ico { color: rgba(255, 255, 255, 0.78); }
 .ls-close__inner { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 40px; }
 .ls-close__copy { min-width: 0; }
 .ls-close__title { max-width: 24ch; }
@@ -2326,14 +2808,14 @@ onBeforeUnmount(() => {
   .ls-btn, .ls-card, .ls-example,
   .ls-text-link .iconify, .ls-idle__cta, .ls-idle__cta .iconify,
   .ls-newscard__media img, .ls-newscard__go .iconify, .ls-newscard__title,
-  .ls-agency__ico, .ls-agency__name, .ls-agency__ext, .ls-pop__go .iconify,
+  .ls-official__agency-ico, .ls-official__agency-name, .ls-official__agency-ext,
   .ls-features__ico, .ls-card__go .iconify,
-  .ls-appframe__open .iconify { animation: none; transition: none; }
+  .ls-appframe__open .iconify, .ls-idle__card, .ls-mock-chart__bar, .ls-mock-risk__arc { animation: none; transition: none; }
   .ls-btn:active, .ls-btn:hover, .ls-card:hover, .ls-example:hover,
   .ls-idle__cta:hover, .ls-newscard:hover .ls-newscard__media img,
-  .ls-agency:hover .ls-agency__ext, .ls-pop:hover .ls-pop__go .iconify,
+  .ls-official:hover .ls-official__agency-ext, .ls-official__agency:hover .ls-official__agency-ext,
   .ls-newscard:hover .ls-newscard__go .iconify, .ls-card:hover .ls-card__go .iconify,
-  .ls-appframe__open:hover .iconify, .ls-idle__cta:hover .iconify { transform: none; box-shadow: none; }
+  .ls-appframe__open:hover .iconify, .ls-idle__cta:hover .iconify, .ls-idle__card:hover { transform: none; box-shadow: none; }
   .ls-text-link:hover .iconify, .ls-text-link:hover :deep(svg) { transform: none; }
 }
 
@@ -2344,6 +2826,9 @@ onBeforeUnmount(() => {
   .ls-hero__decor--right { width: 320px; opacity: 0.9; }
 }
 
+@media (max-width: 1100px) {
+  .ls-idle__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 960px) {
   .ls-hero { min-height: 0; padding: 40px 0 36px; }
   .ls-hero__decor { display: none; }
@@ -2351,19 +2836,15 @@ onBeforeUnmount(() => {
   .ls-features { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 16px; }
   .ls-title { max-width: 22ch; }
   .ls-preview__grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .ls-idle__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ls-idle__item { padding: 20px 24px 22px 0; }
-  .ls-idle__item:nth-child(3) { padding-left: 0; border-left: 0; }
-  .ls-idle__item:nth-child(n + 3) { border-top: 1px solid var(--line); }
-  .ls-idle__item:nth-child(3), .ls-idle__item:nth-child(4) { padding-top: 22px; }
   .ls-trust__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 22px; }
   .ls-trust__item:nth-child(3) { padding-left: 0; border-left: 0; }
-  .ls-graph, .ls-method, .ls-preview, .ls-popular, .ls-news { padding: 56px 0 60px; }
-  .ls-graph__grid, .ls-method__grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .ls-graph, .ls-official, .ls-preview, .ls-news { padding: 56px 0 60px; }
+  .ls-graph__grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .ls-official__agencies { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ls-official__lists { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .ls-news__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; }
   .ls-news__grid > li:last-child { grid-column: 1 / -1; max-width: calc(50% - 12px); }
   .ls-appframe__tabs { display: none; }
-  .ls-popular__head, .ls-pop { grid-template-columns: minmax(0, 1fr) 130px 150px 20px; gap: 14px; }
 }
 
 @media (max-width: 640px) {
@@ -2384,11 +2865,8 @@ onBeforeUnmount(() => {
   .ls-card { padding: 14px; }
   .ls-idle__head { margin-bottom: 20px; }
   .ls-idle__cta { min-height: 40px; padding: 0; }
-  .ls-idle__grid { grid-template-columns: minmax(0, 1fr); }
-  .ls-idle__item,
-  .ls-idle__item + .ls-idle__item { padding: 18px 0 20px; border-left: 0; border-top: 1px solid var(--line); }
-  .ls-idle__item:first-child { border-top: 0; padding-top: 14px; }
-  .ls-idle__item dd { max-width: none; }
+  .ls-idle__grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .ls-idle__card { padding: 14px; }
   .ls-trust { padding: 0 0 36px; }
   .ls-trust__grid { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
   .ls-trust__item,
@@ -2402,17 +2880,16 @@ onBeforeUnmount(() => {
   .ls-appframe__facts > div:nth-child(3) { padding-left: 0; border-left: 0; }
   .ls-appframe__facts > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
   .ls-appframe__charts { grid-template-columns: minmax(0, 1fr); }
-  .ls-popular__head { display: none; }
-  .ls-pop { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "company risk" "metric go"; gap: 10px 14px; padding: 14px; }
-  .ls-pop__company { grid-area: company; }
-  .ls-pop__risk { grid-area: risk; justify-self: end; }
-  .ls-pop__metric { grid-area: metric; }
-  .ls-pop__go { grid-area: go; }
   .ls-news__grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .ls-news__grid > li:last-child { grid-column: auto; max-width: none; }
-  .ls-agencies { grid-template-columns: minmax(0, 1fr); }
-  .ls-principles > div { padding: 10px 0; }
-  .ls-method__links { gap: 0 16px; }
+  .ls-official__agencies { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ls-official__agency { grid-template-columns: 34px minmax(0, 1fr); min-height: 64px; padding: 10px; gap: 8px; }
+  .ls-official__agency-ico { width: 34px; height: 34px; border-radius: 6px; }
+  .ls-official__agency-ico :deep(svg) { width: 18px; height: 18px; }
+  .ls-official__agency-ext { display: none; }
+  .ls-official__rows li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .ls-official__src { text-align: left; }
+  .ls-official__links { gap: 0 16px; }
   .ls-close { padding: 44px 0; }
   .ls-close__actions { width: 100%; }
   .ls-close__btn { width: 100%; }

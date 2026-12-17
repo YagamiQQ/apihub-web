@@ -520,7 +520,7 @@ defineExpose({ focusTab: focusVisibleAt })
 .ptab__tab--measure {
   pointer-events: none;
 }
-.ptab__icon { display: none; }
+.ptab__icon { display: inline-block; width: 14px; height: 14px; flex: none; opacity: 0.8; }
 .ptab__label { white-space: nowrap; }
 
 .ptab__count {

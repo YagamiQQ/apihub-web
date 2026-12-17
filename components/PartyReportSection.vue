@@ -31,6 +31,10 @@ const SECTION_ICONS: Record<string, string> = {
   registries: 'i-lucide-database',
   relations: 'i-lucide-network',
   events: 'i-lucide-history',
+  headcount: 'i-lucide-users',
+  debt: 'i-lucide-receipt-text',
+  cbr: 'i-lucide-banknote',
+  msp: 'i-lucide-badge-check',
 }
 
 const props = defineProps<{
@@ -119,7 +123,8 @@ const overallState = computed(() =>
             :id="`${props.id}-${block.key}-title`"
             class="pr-block__title"
           >
-            {{ block.label }}
+            <UIcon :name="SECTION_ICONS[block.key] || 'i-lucide-file-text'" class="pr-block__icon" aria-hidden="true" />
+            <span>{{ block.label }}</span>
           </h3>
           <StatusBadge
             v-if="blocks.length > 1 && block.state !== overallState"
@@ -314,7 +319,8 @@ const overallState = computed(() =>
 .pr-block--panel:first-child { padding-top: 0; border-top: 0; }
 .pr-block--panel + .pr-block--panel { margin-top: 0; }
 .pr-block__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 12px; }
-.pr-block__title { margin: 0; color: var(--text); font-family: var(--font-sans); font-size: 16px; font-weight: 600; line-height: 1.35; }
+.pr-block__title { display: inline-flex; align-items: center; gap: 7px; margin: 0; color: var(--text); font-family: var(--font-sans); font-size: 16px; font-weight: 600; line-height: 1.35; }
+.pr-block__icon { width: 15px; height: 15px; flex: none; color: var(--brand); stroke-width: 1.7; }
 .pr-block__provenance { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-left: auto; min-width: 0; }
 .pr-block__source-link {
   color: var(--brand);

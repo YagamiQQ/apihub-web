@@ -485,7 +485,10 @@ function evidenceText(evidence: unknown): string {
 
     <div class="pr-verdict" :data-state="riskSectionState" :data-risk="riskLevel">
       <div class="pr-verdict__head">
-        <h2 class="pr-verdict__title">Вердикт риска</h2>
+        <h2 class="pr-verdict__title">
+          <UIcon name="i-lucide-shield-alert" aria-hidden="true" />
+          <span>Вердикт риска</span>
+        </h2>
         <div class="pr-verdict__badges">
           <RiskBadge :level="riskLevel" :label="riskLabel" :score="report.scoring?.score ?? null" />
           <StatusBadge
@@ -527,7 +530,10 @@ function evidenceText(evidence: unknown): string {
 
     <section class="pr-facts" aria-labelledby="pr-facts-title">
       <div class="pr-facts__head">
-        <h2 id="pr-facts-title" class="pr-facts__title">Ключевые факты</h2>
+        <h2 id="pr-facts-title" class="pr-facts__title">
+          <UIcon name="i-lucide-list-checks" aria-hidden="true" />
+          <span>Ключевые факты</span>
+        </h2>
         <span class="pr-facts__hint" aria-hidden="true">Сводка по официальным источникам</span>
       </div>
       <ul class="pr-facts__grid">
@@ -726,7 +732,8 @@ function evidenceText(evidence: unknown): string {
 .pr-verdict[data-state="pro"] { border-left-color: var(--brass); }
 .pr-verdict[data-risk="low"] { border-left-color: var(--ok); }
 .pr-verdict__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
-.pr-verdict__title { margin: 0; color: var(--text); font-family: var(--font-sans); font-size: 15px; font-weight: 600; line-height: 1.25; }
+.pr-verdict__title { display: inline-flex; align-items: center; gap: 7px; margin: 0; color: var(--text); font-family: var(--font-sans); font-size: 15px; font-weight: 600; line-height: 1.25; }
+.pr-verdict__title :deep(svg) { width: 16px; height: 16px; flex: none; color: var(--brand); stroke-width: 1.7; }
 .pr-verdict__badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .pr-verdict__summary { margin: 8px 0 0; color: var(--text-soft); font-size: 13px; line-height: 1.5; }
 .pr-verdict__summary--bad { color: var(--bad); font-weight: 600; }
@@ -738,7 +745,8 @@ function evidenceText(evidence: unknown): string {
 
 .pr-facts { grid-area: facts; padding: 16px 24px 6px; min-width: 0; }
 .pr-facts__head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-.pr-facts__title { margin: 0; color: var(--text); font-family: var(--font-sans); font-size: 15px; font-weight: 600; line-height: 1.3; }
+.pr-facts__title { display: inline-flex; align-items: center; gap: 7px; margin: 0; color: var(--text); font-family: var(--font-sans); font-size: 15px; font-weight: 600; line-height: 1.3; }
+.pr-facts__title :deep(svg) { width: 16px; height: 16px; flex: none; color: var(--brand); stroke-width: 1.7; }
 .pr-facts__hint { color: var(--text-mute); font-size: 12px; }
 .pr-facts__grid {
   display: grid;

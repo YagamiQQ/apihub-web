@@ -807,7 +807,10 @@ const riskList = computed(() => report.value?.risks || [])
           <div v-if="activeTab === 'summary'" class="rp-summary">
             <section class="rp-card" aria-labelledby="rp-metrics-title">
               <div class="rp-card__head">
-                <h2 id="rp-metrics-title" class="rp-card__title">Ключевые показатели</h2>
+                <h2 id="rp-metrics-title" class="rp-card__title">
+                  <UIcon name="i-lucide-layout-dashboard" aria-hidden="true" />
+                  <span>Ключевые показатели</span>
+                </h2>
               </div>
               <ul class="rp-metrics">
                 <li
@@ -826,7 +829,10 @@ const riskList = computed(() => report.value?.risks || [])
             <div class="rp-summary-grid">
               <section class="rp-card" aria-labelledby="rp-mini-chart-title">
                 <div class="rp-card__head">
-                  <h2 id="rp-mini-chart-title" class="rp-card__title">Динамика выручки</h2>
+                  <h2 id="rp-mini-chart-title" class="rp-card__title">
+                    <UIcon name="i-lucide-trending-up" aria-hidden="true" />
+                    <span>Динамика выручки</span>
+                  </h2>
                   <button type="button" class="rp-linkbtn" @click="goToTab('finance')">
                     Все финансы
                     <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
@@ -859,7 +865,10 @@ const riskList = computed(() => report.value?.risks || [])
 
               <section class="rp-card" aria-labelledby="rp-summary-risks-title">
                 <div class="rp-card__head">
-                  <h2 id="rp-summary-risks-title" class="rp-card__title">Риски и надёжность</h2>
+                  <h2 id="rp-summary-risks-title" class="rp-card__title">
+                    <UIcon name="i-lucide-shield-check" aria-hidden="true" />
+                    <span>Риски и надёжность</span>
+                  </h2>
                   <button type="button" class="rp-linkbtn" @click="goToTab('reliability')">
                     Подробнее
                     <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
@@ -899,7 +908,10 @@ const riskList = computed(() => report.value?.risks || [])
 
             <section class="rp-card" aria-labelledby="rp-latest-events-title">
               <div class="rp-card__head">
-                <h2 id="rp-latest-events-title" class="rp-card__title">Последние события</h2>
+                <h2 id="rp-latest-events-title" class="rp-card__title">
+                  <UIcon name="i-lucide-history" aria-hidden="true" />
+                  <span>Последние события</span>
+                </h2>
                 <button type="button" class="rp-linkbtn" @click="goToTab('history')">
                   Вся история
                   <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
@@ -1054,7 +1066,10 @@ const riskList = computed(() => report.value?.risks || [])
           <div v-else-if="activeTab === 'reliability'" class="rp-tab-body">
             <section class="rp-card" aria-labelledby="rp-scoring-title">
               <div class="rp-card__head">
-                <h2 id="rp-scoring-title" class="rp-card__title">Скоринг надёжности</h2>
+                <h2 id="rp-scoring-title" class="rp-card__title">
+                  <UIcon name="i-lucide-gauge" aria-hidden="true" />
+                  <span>Скоринг надёжности</span>
+                </h2>
                 <StatusBadge
                   :label="scoringData.score !== undefined && scoringData.score !== null ? `Оценка ${scoringData.grade || ''} · ${scoringData.score}/100` : 'Нет данных'"
                   :tone="scoringData.score !== undefined && scoringData.score !== null ? 'ok' : 'neutral'"
@@ -1200,7 +1215,10 @@ const riskList = computed(() => report.value?.risks || [])
           aria-labelledby="rp-sources-title"
         >
           <div class="rp-card__head">
-            <h2 id="rp-sources-title" class="rp-card__title">Источники и методология</h2>
+            <h2 id="rp-sources-title" class="rp-card__title">
+              <UIcon name="i-lucide-library" aria-hidden="true" />
+              <span>Источники и методология</span>
+            </h2>
             <StatusBadge :label="stateBadgeLabel(sourcesState)" :tone="stateTone(sourcesState)" />
           </div>
           <p class="rp-small">
@@ -1315,7 +1333,7 @@ const riskList = computed(() => report.value?.risks || [])
   line-height: 1.3;
   letter-spacing: -0.015em;
 }
-.rp-card__title :deep(.iconify) { width: 18px; height: 18px; color: var(--brand); }
+.rp-card__title :deep(.iconify), .rp-card__title :deep(svg) { width: 18px; height: 18px; flex: none; color: var(--brand); }
 .rp-linkbtn {
   display: inline-flex;
   align-items: center;
