@@ -61,7 +61,7 @@ const FEATURES = [
   {
     label: 'Оценка рисков',
     icon: 'i-lucide-shield-check',
-    to: '/party/7017097811?tab=reliability',
+    to: '/party/7017097811?tab=reliability&demo=1',
     ink: '#08793A',
     tint: '#E3F7EA',
     border: '#A9E3C0',
@@ -69,7 +69,7 @@ const FEATURES = [
   {
     label: 'Реквизиты ЕГРЮЛ',
     icon: 'i-lucide-building-2',
-    to: '/party/7017097811?tab=requisites',
+    to: '/party/7017097811?tab=requisites&demo=1',
     ink: '#245FD8',
     tint: '#EAF1FF',
     border: '#B9D0FF',
@@ -77,7 +77,7 @@ const FEATURES = [
   {
     label: 'Финансы и налоги',
     icon: 'i-lucide-chart-column',
-    to: '/party/7017097811?tab=finance',
+    to: '/party/7017097811?tab=finance&demo=1',
     ink: '#8A4B00',
     tint: '#FFF3D9',
     border: '#F0D08A',
@@ -85,7 +85,7 @@ const FEATURES = [
   {
     label: 'Суды и ФССП',
     icon: 'i-lucide-gavel',
-    to: '/party/7017097811?tab=arbitration',
+    to: '/party/7017097811?tab=arbitration&demo=1',
     ink: '#C62F2F',
     tint: '#FDECEC',
     border: '#F2B8B8',
@@ -93,7 +93,7 @@ const FEATURES = [
   {
     label: 'Госзакупки и РНП',
     icon: 'i-lucide-file-signature',
-    to: '/party/7017097811?tab=procurement',
+    to: '/party/7017097811?tab=procurement&demo=1',
     ink: '#0B6770',
     tint: '#E1F4F6',
     border: '#A9DCE2',
@@ -101,7 +101,7 @@ const FEATURES = [
   {
     label: 'Связи и граф',
     icon: 'i-lucide-network',
-    to: '/party/7017097811?tab=relations',
+    to: '/party/7017097811?tab=relations&demo=1',
     ink: '#143B8F',
     tint: '#E6EEFF',
     border: '#B9D0FF',
@@ -190,7 +190,7 @@ const NEWS_ITEMS = [
     title: 'Финансы 2024–2025 в ГИР БО',
     text: 'Выручка, прибыль и долги по годам — на графиках и в таблице отчёта.',
     image: '/img/home/news-finance.svg',
-    to: '/party/7017097811',
+    to: '/party/7017097811?demo=1',
   },
   {
     tag: 'Сервис',
@@ -1397,7 +1397,7 @@ onBeforeUnmount(() => {
               <SourceBadge source="Реестр МСП" updated-at="2026-12-12T23:00:00Z" />
             </div>
 
-            <NuxtLink to="/party/7017097811" class="ls-appframe__open">
+            <NuxtLink to="/party/7017097811?demo=1" class="ls-appframe__open">
               Открыть пример отчёта
               <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
             </NuxtLink>

@@ -99,16 +99,36 @@ async function loadReport() {
     const params = new URLSearchParams({ [parsed.kind]: parsed.value })
     const headers: Record<string, string> = { Accept: 'application/json' }
     if (accessToken.value) headers.Authorization = `Bearer ${accessToken.value}`
-    const response = await fetch(`/api/v1/party/check?${params.toString()}`, {
-      headers,
-      signal: local.signal,
-    })
-
+    let response: Response | null = null
     let json: any = null
-    try {
-      json = await response.json()
-    } catch {
-      json = null
+    if (String(route.query.demo ?? '') === '1') {
+      try {
+        const demoResponse = await fetch(`/demo/party/${parsed.value}.json`, {
+          headers: { Accept: 'application/json' },
+          signal: local.signal,
+        })
+        if (demoResponse.ok) {
+          response = demoResponse
+          try {
+            json = await demoResponse.json()
+          } catch {
+            json = null
+          }
+        }
+      } catch {
+        // при отсутствии демо-файла/сбое идём в обычный API
+      }
+    }
+    if (!response) {
+      response = await fetch(`/api/v1/party/check?${params.toString()}`, {
+        headers,
+        signal: local.signal,
+      })
+      try {
+        json = await response.json()
+      } catch {
+        json = null
+      }
     }
 
     if (!response.ok) {
