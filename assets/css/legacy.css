@@ -1652,3 +1652,9 @@ select {
     grid-template-columns: 1fr;
   }
 }
+
+/* Shared chart bar-growth keyframe (used by PartyFinanceChart & landing app-frame) */
+@keyframes ls-bar-grow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
