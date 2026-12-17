@@ -1,25 +1,750 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import {
   type PartyCheck,
+  type PartyMaskedField,
+  type PartySection,
   type SectionState,
   MSP_CATEGORY_LABELS,
-  RISK_SEVERITY_LABELS,
+  courtRoleLabel,
+  formatDateRu,
+  formatDateTimeRu,
+  formatNumberRu,
+  formatRubString,
   getMaskedFields,
   getPublicFields,
   getSection,
   latestFinanceYear,
-  noDataReason,
+  normalizeDisplayName,
+  riskSeverityLabel,
+  riskSeverityTone,
   sectionState,
   sourceLabel,
-  stateBadgeLabel,
-  stateTone,
-  formatNumberRu,
+  taxModeLabel,
 } from '~/utils/party-report'
 
 const props = defineProps<{
   report: PartyCheck
 }>()
+
+const emit = defineEmits<{
+  (e: 'open-tab', id: string): void
+}>()
+
+const { openPaywall } = usePaywallModal()
+
+function showTab(id: string) {
+  emit('open-tab', id)
+}
+
+function sec(key: string): PartySection | null {
+  return getSection(props.report, key)
+}
+
+function stateOf(key: string, section: PartySection | null = sec(key)): SectionState {
+  return sectionState(key, section)
+}
+
+function maskedOf(key: string, section: PartySection | null = sec(key)): PartyMaskedField[] {
+  return getMaskedFields(section)
+}
+
+function publicOf(key: string, section: PartySection | null = sec(key)): PartyMaskedField[] {
+  return getPublicFields(section)
+}
+
+function pickMasks(key: string, preferred: string[], limit = 4, section: PartySection | null = sec(key)): PartyMaskedField[] {
+  const list = maskedOf(key, section)
+  if (!list.length) return []
+  const chosen: PartyMaskedField[] = []
+  for (const pref of preferred) {
+    const hit = list.find(f => f.key === pref)
+    if (hit && !chosen.includes(hit)) chosen.push(hit)
+  }
+  for (const f of list) {
+    if (chosen.length >= limit) break
+    if (!chosen.includes(f)) chosen.push(f)
+  }
+  return chosen.slice(0, limit)
+}
+
+function openMask(field: PartyMaskedField, title: string, preview?: string | null) {
+  openPaywall({
+    title: field.label,
+    context: title || undefined,
+    preview: field.missing ? (field.hint || undefined) : (field.hint || preview || undefined),
+    missing: field.missing === true,
+  })
+}
+
+function groupStateOf(entries: Array<{ key: string; section: PartySection | null }>): SectionState {
+  if (!entries.length) return 'no-data'
+  const states = entries.map(e => sectionState(e.key, e.section))
+  if (states.includes('has-data')) return 'has-data'
+  if (states.includes('pro')) return 'pro'
+  if (states.includes('unavailable')) return 'unavailable'
+  return 'no-data'
+}
+
+function finite(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') return null
+  const n = typeof value === 'number' ? value : Number(String(value).replace(/\s/g, '').replace(',', '.'))
+  return Number.isFinite(n) ? n : null
+}
+
+function plural(n: number, one: string, few: string, many: string): string {
+  const mod10 = Math.abs(n) % 10
+  const mod100 = Math.abs(n) % 100
+  if (mod10 === 1 && mod100 !== 11) return one
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few
+  return many
+}
+
+function moneyParts(value: unknown): { num: string; unit: string } {
+  const n = finite(value)
+  if (n === null) return { num: '—', unit: '' }
+  const abs = Math.abs(n)
+  const sign = n < 0 ? '−' : ''
+  if (abs >= 1_000_000_000) {
+    return { num: `${sign}${(abs / 1_000_000_000).toFixed(1).replace('.', ',').replace(',0', '')}`, unit: 'млрд ₽' }
+  }
+  if (abs >= 1_000_000) {
+    return { num: `${sign}${(abs / 1_000_000).toFixed(1).replace('.', ',').replace(',0', '')}`, unit: 'млн ₽' }
+  }
+  if (abs >= 1_000) {
+    return { num: `${sign}${(abs / 1_000).toFixed(1).replace('.', ',').replace(',0', '')}`, unit: 'тыс. ₽' }
+  }
+  return { num: `${sign}${new Intl.NumberFormat('ru-RU').format(abs)}`, unit: '₽' }
+}
+
+function moneyText(value: unknown): string {
+  const p = moneyParts(value)
+  return p.unit ? `${p.num} ${p.unit}` : p.num
+}
+
+function formatDateAny(raw: unknown): string {
+  if (!raw) return ''
+  const value = String(raw)
+  if (/^\d{2}\.\d{2}\.\d{4}$/.test(value)) return value
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return formatDateRu(value)
+}
+
+function lowercaseFirst(text: string): string {
+  return text ? text.charAt(0).toLowerCase() + text.slice(1) : text
+}
+
+/* ===== Компания: шапка-плитка (реквизиты ЕГРЮЛ) ===== */
+
+const egrulSec = computed(() => sec('egrul'))
+const egrulState = computed(() => stateOf('egrul', egrulSec.value))
+const egrulData = computed<Record<string, any>>(() => {
+  const s = egrulSec.value
+  return s && !s.locked && s.available !== false && s.data && typeof s.data === 'object' ? s.data : {}
+})
+const egrulPub = computed<Record<string, string>>(() => {
+  const map: Record<string, string> = {}
+  for (const f of publicOf('egrul', egrulSec.value)) map[f.key] = String(f.value ?? '')
+  return map
+})
+const egrulMasks = computed(() => maskedOf('egrul', egrulSec.value))
+
+const linksData = computed<Record<string, any>>(() => {
+  const s = sec('links')
+  return s && !s.locked && s.available !== false && s.data && typeof s.data === 'object' ? s.data : {}
+})
+
+const linkPeople = computed(() => {
+  const nodes = Array.isArray(linksData.value.nodes) ? linksData.value.nodes : []
+  const edges = Array.isArray(linksData.value.edges) ? linksData.value.edges : []
+  const byId = new Map<string, Record<string, any>>()
+  for (const node of nodes) {
+    if (node && node.id) byId.set(String(node.id), node)
+  }
+  const founders: Array<{ name: string; inn: string; share: string; amount: string }> = []
+  const managers: Array<{ name: string; inn: string; position: string; since: string }> = []
+  for (const edge of edges) {
+    const type = String(edge.type || edge.edgeType || '').toUpperCase()
+    if (!type.includes('FOUNDER') && !type.includes('MANAGER')) continue
+    const evidence = (edge.evidence && typeof edge.evidence === 'object') ? edge.evidence : {}
+    const companyInn = String(evidence.companyInn || '')
+    if (companyInn && companyInn !== String(props.report.inn || '')) continue
+    const person = byId.get(String(edge.from ?? edge.fromKey ?? '')) || byId.get(String(edge.to ?? edge.toKey ?? '')) || {}
+    const name = normalizeDisplayName(String(person.name || person.shortName || evidence.name || ''))
+    if (!name) continue
+    const inn = String(person.innfl || person.inn || evidence.innfl || '—')
+    if (type.includes('FOUNDER')) {
+      const shareRaw = evidence.share ?? evidence.sharePercent ?? evidence.share_percent
+      const amountRaw = evidence.shareAmount ?? evidence.share_amount
+      const share = shareRaw !== undefined && shareRaw !== null && String(shareRaw) !== ''
+        ? `${String(shareRaw).replace('.', ',')}%`
+        : '—'
+      const amount = amountRaw !== undefined && amountRaw !== null && String(amountRaw) !== '' && Number.isFinite(Number(amountRaw))
+        ? `${new Intl.NumberFormat('ru-RU').format(Number(amountRaw))} ₽`
+        : '—'
+      if (!founders.some(f => f.name === name)) founders.push({ name, inn, share, amount })
+    } else if (!managers.some(m => m.name === name)) {
+      managers.push({
+        name,
+        inn,
+        position: String(evidence.role || evidence.roleType || 'Руководитель'),
+        since: String(edge.validFrom || evidence.date || ''),
+      })
+    }
+  }
+  return { founders, managers }
+})
+
+const hcSec = computed(() => sec('headcount'))
+const hcState = computed(() => stateOf('headcount', hcSec.value))
+const hcData = computed<Record<string, any>>(() => {
+  const s = hcSec.value
+  return s && !s.locked && s.available !== false && s.data && typeof s.data === 'object' ? s.data : {}
+})
+const hcMasks = computed(() => maskedOf('headcount', hcSec.value))
+const hcCountMask = computed(() => hcState.value === 'pro' ? (hcMasks.value.find(f => f.key === 'count') || null) : null)
+const hcSalaryMask = computed(() => hcState.value === 'pro' ? (hcMasks.value.find(f => f.key === 'avg_salary') || null) : null)
+
+const taxesSec = computed(() => sec('taxes'))
+const taxesState = computed(() => stateOf('taxes', taxesSec.value))
+
+const debtSec = computed(() => sec('debt'))
+
+const company = computed(() => {
+  const ed = egrulData.value
+  const pub = egrulPub.value
+  const id = props.report.identity
+
+  let manager: { position: string; name: string; inn?: string; since?: string } | null = null
+  const rawManager = ed.manager
+  if (rawManager && typeof rawManager === 'object') {
+    const name = normalizeDisplayName(rawManager.name || rawManager.fio || '')
+    if (name) {
+      manager = {
+        position: String(rawManager.position || rawManager.role || 'Руководитель'),
+        name,
+        inn: rawManager.inn || rawManager.innfl ? String(rawManager.inn || rawManager.innfl) : undefined,
+        since: rawManager.since || rawManager.date ? String(rawManager.since || rawManager.date) : undefined,
+      }
+    }
+  }
+  if (!manager && linkPeople.value.managers.length) {
+    const m = linkPeople.value.managers[0]
+    manager = {
+      position: m.position || 'Руководитель',
+      name: m.name,
+      inn: m.inn && m.inn !== '—' ? m.inn : undefined,
+      since: m.since || undefined,
+    }
+  }
+  if (!manager && pub.manager) {
+    const value = pub.manager
+    const idx = value.indexOf(':')
+    if (idx > 0) manager = { position: value.slice(0, idx).trim(), name: value.slice(idx + 1).trim() }
+    else manager = { position: 'Руководитель', name: value.trim() }
+  }
+
+  const ogrn = String(ed.ogrn || id.ogrn || props.report.ogrn || pub.ogrn || '')
+  const regDate = formatDateAny(ed.registration_date || ed.dateReg || ed.dateOgrn || ed.date_reg || pub.registration_date || '')
+  const inn = String(ed.inn || id.inn || props.report.inn || '')
+  const kpp = String(ed.kpp || id.kpp || '')
+  const innKpp = pub.inn_kpp || (inn && kpp ? `${inn} / ${kpp}` : (inn || kpp))
+
+  let rawCapital: any = ed.capital ?? ed.charterCapital
+  if (rawCapital && typeof rawCapital === 'object') {
+    rawCapital = rawCapital.amount ?? rawCapital.value ?? rawCapital.sum ?? rawCapital.size ?? null
+  }
+  let capital = ''
+  if (rawCapital !== null && rawCapital !== undefined && rawCapital !== '') {
+    capital = typeof rawCapital === 'number' || /^\d+$/.test(String(rawCapital))
+      ? formatRubString(rawCapital)
+      : String(rawCapital)
+  } else {
+    capital = pub.capital || ''
+  }
+
+  const address = String(ed.address || id.address || pub.address || '')
+
+  let okvedCode = String(ed.okved || id.okved || '')
+  let okvedName = String(ed.okved_name || ed.okvedText || id.okved_name || '')
+  const pubOkved = pub.okved || ''
+  if (pubOkved) {
+    const m = pubOkved.match(/^(\d+(?:\.\d+)*)\s*[—–-]\s*(.+)$/)
+    if (m) {
+      okvedCode = m[1]
+      okvedName = m[2]
+    } else if (!okvedCode && !okvedName) {
+      okvedName = pubOkved
+    }
+  }
+
+  const rawAdditional = ed.additionalOkved ?? ed.additional_okved
+  const extraCount = Array.isArray(rawAdditional)
+    ? rawAdditional.length
+    : (typeof rawAdditional === 'number' ? rawAdditional : 1)
+  const activitiesCount = (okvedCode || okvedName ? 1 : 0) + extraCount
+
+  const taxAuthority = String(ed.tax_authority || ed.taxAuthority || ed.taxOffice || pub.tax_authority || '')
+
+  let taxMode = ''
+  const tSec = taxesSec.value
+  if (tSec && !tSec.locked && tSec.available !== false && tSec.data) {
+    const modes = tSec.data.tax_modes
+    if (Array.isArray(modes) && modes.length) taxMode = modes.map((m: any) => taxModeLabel(String(m))).join(', ')
+  }
+  if (!taxMode) taxMode = pub.tax_mode || ''
+
+  let msp = ''
+  const mspSec = sec('msp')
+  if (mspSec && !mspSec.locked && mspSec.available !== false && mspSec.data) {
+    const d = mspSec.data as Record<string, any>
+    const included = d.included === true || props.report.identity?.is_msp === true
+    if (!included) {
+      msp = 'Не входит в реестр МСП'
+    } else {
+      const catRaw = d.category || id.msp_category
+      const cat = catRaw ? (MSP_CATEGORY_LABELS[String(catRaw)] || String(catRaw)) : ''
+      const datePart = d.included_date ? ` (с ${formatDateRu(d.included_date)})` : ''
+      msp = `${cat ? `Включён: ${lowercaseFirst(cat)}` : 'В реестре МСП'}${datePart}`
+    }
+  }
+  if (!msp) msp = pub.msp || (id.is_msp ? 'В реестре МСП' : '')
+
+  let headcountText = ''
+  if (hcState.value === 'has-data') {
+    const count = finite(hcData.value.count)
+    if (count !== null) headcountText = `${formatNumberRu(count)}${hcData.value.year ? ` в ${hcData.value.year} году` : ''}`
+  }
+  if (!headcountText) headcountText = pub.headcount || ''
+
+  let salaryText = ''
+  if (hcState.value === 'has-data') {
+    const salary = finite(hcData.value.avg_salary)
+    if (salary !== null) salaryText = `${formatRubString(salary)}${hcData.value.year ? ` в ${hcData.value.year} году` : ''}`
+  }
+
+  const statCodes: string[] = []
+  const rosSec = sec('rosstat')
+  if (rosSec && !rosSec.locked && rosSec.available !== false && rosSec.data && typeof rosSec.data === 'object') {
+    const d = rosSec.data as Record<string, any>
+    const pairs: Array<[string, string]> = [
+      ['okpo', 'ОКПО'], ['okato', 'ОКАТО'], ['oktmo', 'ОКТМО'], ['okfs', 'ОКФС'], ['okogu', 'ОКОГУ'], ['okopf', 'ОКОПФ'],
+    ]
+    for (const [k, label] of pairs) {
+      if (d[k] !== null && d[k] !== undefined && d[k] !== '') statCodes.push(`${label} ${d[k]}`)
+    }
+  }
+  if (!statCodes.length && pub.stat_codes) {
+    for (const part of pub.stat_codes.split('·')) {
+      if (part.trim()) statCodes.push(part.trim())
+    }
+  }
+  if (!statCodes.length) {
+    const pairs: Array<[string, string]> = [
+      ['okpo', 'ОКПО'], ['okato', 'ОКАТО'], ['oktmo', 'ОКТМО'], ['okfs', 'ОКФС'], ['okogu', 'ОКОГУ'], ['okopf', 'ОКОПФ'],
+    ]
+    for (const [k, label] of pairs) {
+      if (ed[k] !== null && ed[k] !== undefined && ed[k] !== '') statCodes.push(`${label} ${ed[k]}`)
+    }
+  }
+
+  return {
+    ogrn, regDate, innKpp, capital, address, okvedCode, okvedName, activitiesCount,
+    taxAuthority, taxMode, msp, manager, headcountText, salaryText, statCodes,
+  }
+})
+
+/* ===== Контакты (открытые/маски) ===== */
+
+interface ContactItem {
+  label: string
+  value: string
+  href?: string
+  mask?: PartyMaskedField
+}
+
+const contacts = computed<ContactItem[]>(() => {
+  const out: ContactItem[] = []
+  const c = egrulData.value.contacts
+  if (c && typeof c === 'object') {
+    const phones = Array.isArray(c.phones) ? c.phones : (c.phone ? [c.phone] : [])
+    for (const p of phones.slice(0, 2)) {
+      const val = String(p)
+      out.push({ label: 'Телефон', value: val, href: `tel:${val.replace(/[^\d+]/g, '')}` })
+    }
+    const rawEmails = c.emails ?? c.email
+    const emails = Array.isArray(rawEmails) ? rawEmails : (rawEmails ? [rawEmails] : [])
+    for (const e of emails.slice(0, 2)) {
+      const val = String(e)
+      out.push({ label: 'Email', value: val, href: `mailto:${val}` })
+    }
+    const rawSites = c.sites ?? c.site ?? c.websites
+    const sites = Array.isArray(rawSites) ? rawSites : (rawSites ? [rawSites] : [])
+    for (const s of sites.slice(0, 2)) {
+      const val = String(s)
+      const href = /^https?:\/\//i.test(val) ? val : `https://${val}`
+      out.push({ label: 'Сайт', value: val, href })
+    }
+  }
+  for (const mf of egrulMasks.value) {
+    const k = String(mf.key || '').toLowerCase()
+    if (['phone', 'email', 'website', 'site'].includes(k)) {
+      out.push({ label: mf.label || 'Контакт', value: mf.value, mask: mf })
+    }
+  }
+  return out
+})
+
+/* ===== Финансы ===== */
+
+const financeSec = computed(() => sec('finance'))
+const financeState = computed(() => stateOf('finance', financeSec.value))
+const financeData = computed<Record<string, any>>(() => {
+  const s = financeSec.value
+  return s && !s.locked && s.available !== false && s.data && typeof s.data === 'object' ? s.data : {}
+})
+const financeYears = computed(() => {
+  const raw = Array.isArray(financeData.value.years) ? financeData.value.years : []
+  return raw
+    .map((y: any) => ({
+      year: Number(y?.year),
+      revenue: finite(y?.revenue),
+      profit: finite(y?.profit),
+      expenses: finite(y?.expenses),
+    }))
+    .filter(y => Number.isFinite(y.year))
+    .sort((a, b) => b.year - a.year)
+})
+const financeLatest = computed(() => financeYears.value[0] || null)
+const financePrev = computed(() => financeYears.value[1] || null)
+const financePoints = computed(() =>
+  [...financeYears.value]
+    .reverse()
+    .filter(y => y.revenue !== null)
+    .map(y => ({ year: y.year, value: Number(y.revenue) })),
+)
+
+function deltaPct(curr: number | null, prev: number | null): { text: string; up: boolean } | null {
+  if (curr === null || prev === null || prev === 0) return null
+  const pct = ((curr - prev) / Math.abs(prev)) * 100
+  const digits = Math.abs(pct) >= 100 ? 0 : 1
+  const absText = Math.abs(pct).toFixed(digits).replace('.', ',').replace(',0', '')
+  return { text: `${pct >= 0 ? '+' : '−'}${absText} %`, up: pct >= 0 }
+}
+
+const financeKpis = computed(() => {
+  const l = financeLatest.value
+  const p = financePrev.value
+  return [
+    { key: 'revenue', label: 'Выручка', parts: moneyParts(l?.revenue ?? null), delta: deltaPct(l?.revenue ?? null, p?.revenue ?? null) },
+    { key: 'profit', label: 'Прибыль', parts: moneyParts(l?.profit ?? null), delta: deltaPct(l?.profit ?? null, p?.profit ?? null) },
+    { key: 'expenses', label: 'Расходы', parts: moneyParts(l?.expenses ?? null), delta: deltaPct(l?.expenses ?? null, p?.expenses ?? null) },
+  ]
+})
+const financeMasks = computed(() => pickMasks('finance', ['revenue', 'net_profit', 'net_assets', 'financial_stability'], 3, financeSec.value))
+
+/* ===== Учредители и руководитель ===== */
+
+const foundersSec = computed(() => sec('founders'))
+const foundersState = computed<SectionState>(() => {
+  if (foundersSec.value) return stateOf('founders', foundersSec.value)
+  return egrulState.value === 'pro' ? 'pro' : egrulState.value
+})
+const foundersItems = computed<Array<{ name: string; inn: string; share: string; amount: string }>>(() => {
+  const raw = Array.isArray(egrulData.value.founders) ? egrulData.value.founders : []
+  const fromEgrul = raw.map((f: any) => ({
+    name: normalizeDisplayName(f.name || f.fio || f.short_name || 'Учредитель'),
+    inn: String(f.inn || f.innfl || '—'),
+    share: f.share_percent !== undefined && f.share_percent !== null
+      ? `${String(f.share_percent).replace('.', ',')}%`
+      : (f.share !== undefined && f.share !== null ? `${String(f.share).replace('.', ',')}%` : '—'),
+    amount: f.share_amount !== undefined && f.share_amount !== null
+      ? `${new Intl.NumberFormat('ru-RU').format(Number(f.share_amount))} ₽`
+      : (f.shareAmount !== undefined && f.shareAmount !== null
+        ? `${new Intl.NumberFormat('ru-RU').format(Number(f.shareAmount))} ₽`
+        : '—'),
+  })).filter((f: any) => Boolean(f.name))
+  if (fromEgrul.length) return fromEgrul
+  if (linkPeople.value.founders.length) return linkPeople.value.founders
+  const relSec = sec('relations')
+  if (relSec && !relSec.locked && relSec.data) {
+    const items = Array.isArray(relSec.data.items) ? relSec.data.items : []
+    return items
+      .filter((item: any) => /учред|founder|owner|participant/i.test(`${item.kind || ''} ${item.role || ''} ${item.basis || ''} ${item.relation_type || ''}`))
+      .map((item: any) => ({
+        name: normalizeDisplayName(item.name || item.person || item.company || 'Учредитель'),
+        inn: String(item.inn || item.innfl || '—'),
+        share: item.share_percent !== undefined && item.share_percent !== null ? `${item.share_percent}%` : '—',
+        amount: '—',
+      }))
+  }
+  return []
+})
+const foundersMasks = computed(() => {
+  if (foundersSec.value?.locked) return pickMasks('founders', ['founder_name', 'share', 'inn', 'manager', 'relations'], 4, foundersSec.value)
+  if (egrulState.value === 'pro') return pickMasks('egrul', ['founder_name', 'share', 'manager'], 3, egrulSec.value)
+  return []
+})
+const foundersPublic = computed(() => foundersSec.value?.locked
+  ? publicOf('founders', foundersSec.value).slice(0, 2)
+  : publicOf('egrul', egrulSec.value).filter(f => /manager|founder|capital|учред|руковод/i.test(`${f.key} ${f.label}`)).slice(0, 2))
+
+/* ===== ФССП ===== */
+
+const fsspPair = computed(() => {
+  if (sec('fssp')) return { key: 'fssp', section: sec('fssp') }
+  if (sec('enforcement')) return { key: 'enforcement', section: sec('enforcement') }
+  return null
+})
+const fsspSec = computed(() => fsspPair.value?.section || null)
+const fsspState = computed<SectionState>(() => fsspPair.value ? sectionState(fsspPair.value.key, fsspPair.value.section) : 'no-data')
+const fsspData = computed<Record<string, any>>(() => {
+  const s = fsspSec.value
+  return s && !s.locked && s.available !== false && s.data && typeof s.data === 'object' ? s.data : {}
+})
+const fsspItems = computed<Array<Record<string, any>>>(() => Array.isArray(fsspData.value.items) ? fsspData.value.items : [])
+const fsspTotal = computed<number | null>(() => {
+  if (fsspState.value !== 'has-data') return null
+  return finite(fsspData.value.total ?? fsspItems.value.length)
+})
+const fsspAmount = computed<number | null>(() => fsspState.value === 'has-data' ? finite(fsspData.value.amount) : null)
+const fsspMasks = computed(() => {
+  if (!fsspPair.value) return []
+  return pickMasks(fsspPair.value.key, ['status', 'subject', 'amount', 'state_fee', 'fines'], 4, fsspSec.value)
+})
+
+/* ===== Товарные знаки ===== */
+
+const tmSec = computed(() => sec('trademarks'))
+const tmState = computed(() => stateOf('trademarks', tmSec.value))
+const tmData = computed<Record<string, any>>(() => {
+  const s = tmSec.value
+  return s && !s.locked && s.available !== false && s.data && typeof s.data === 'object' ? s.data : {}
+})
+const tmCount = computed<number | null>(() => {
+  const d = tmData.value
+  if (Array.isArray(d.items)) return d.items.length
+  if (Array.isArray(d.records)) return d.records.length
+  if (finite(d.total) !== null) return finite(d.total)
+  if (finite(d.count) !== null) return finite(d.count)
+  return null
+})
+const tmMasks = computed(() => pickMasks('trademarks', ['number', 'status', 'type', 'registration_date', 'expires'], 4, tmSec.value))
+
+/* ===== Госзакупки ===== */
+
+const procurementEntries = computed(() => ['contracts', 'rnp'].map(key => ({ key, section: sec(key) })))
+const procurementState = computed(() => groupStateOf(procurementEntries.value))
+const contractsData = computed<Record<string, any>>(() => {
+  const s = sec('contracts')
+  return s && !s.locked && s.available !== false && s.data && typeof s.data === 'object' ? s.data : {}
+})
+const rnpData = computed<Record<string, any>>(() => {
+  const s = sec('rnp')
+  return s && !s.locked && s.available !== false && s.data && typeof s.data === 'object' ? s.data : {}
+})
+const procurementMasks = computed<PartyMaskedField[]>(() => {
+  const out: PartyMaskedField[] = []
+  for (const key of ['contracts', 'rnp']) {
+    for (const f of pickMasks(key, ['role', 'amount', 'customer', 'top_customers', 'registry_number'], 4, sec(key))) {
+      if (out.length < 4) out.push(f)
+    }
+  }
+  return out
+})
+
+/* ===== Проверки ===== */
+
+const inspSec = computed(() => sec('inspections'))
+const inspState = computed(() => stateOf('inspections', inspSec.value))
+const inspData = computed<Record<string, any>>(() => {
+  const s = inspSec.value
+  return s && !s.locked && s.available !== false && s.data && typeof s.data === 'object' ? s.data : {}
+})
+const inspMasks = computed(() => pickMasks('inspections', ['kind', 'authority', 'date', 'result', 'violations'], 4, inspSec.value))
+
+/* ===== Филиалы ===== */
+
+const branches = computed<Array<Record<string, any>>>(() => {
+  if (egrulState.value !== 'has-data') return []
+  const b = egrulData.value.branches
+  return Array.isArray(b) ? b : []
+})
+const showBranches = computed(() => egrulState.value === 'has-data' && Array.isArray(egrulData.value.branches))
+
+/* ===== Арбитраж ===== */
+
+const courtsSec = computed(() => sec('courts'))
+const courtsState = computed(() => stateOf('courts', courtsSec.value))
+const courtsData = computed<Record<string, any>>(() => {
+  const s = courtsSec.value
+  return s && !s.locked && s.available !== false && s.data && typeof s.data === 'object' ? s.data : {}
+})
+const courtsSummary = computed<Record<string, any>>(() => courtsData.value.summary && typeof courtsData.value.summary === 'object' ? courtsData.value.summary : {})
+const courtsAllItems = computed<Array<Record<string, any>>>(() => Array.isArray(courtsData.value.items) ? courtsData.value.items : [])
+const courtsItems = computed<Array<Record<string, any>>>(() =>
+  [...courtsAllItems.value].sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0, 2),
+)
+const courtsTotal = computed<number | null>(() => {
+  if (courtsState.value !== 'has-data') return null
+  return finite(courtsSummary.value.total) ?? courtsAllItems.value.length
+})
+const courtsAmount = computed<number | null>(() => finite(courtsSummary.value.total_amount))
+const courtsMasks = computed(() => pickMasks('courts', ['role', 'status', 'case_number', 'amount', 'outcome'], 4, courtsSec.value))
+const generalCourtsVisible = computed(() => {
+  const s = courtsSec.value
+  if (!s || s.locked || s.available === false || !s.data) return false
+  const d = s.data as Record<string, any>
+  if (d.general && typeof d.general === 'object') return true
+  const items = Array.isArray(d.items) ? d.items : []
+  return items.some((item: any) => /общей|general|soyu|районн|миров/i.test(`${item.court_type || item.type || item.court_system || item.court || ''}`))
+})
+
+/* ===== Связи ===== */
+
+const relationCandidateKeys = ['relations', 'links', 'graph', 'affiliations', 'graph_risks']
+const relationSection = computed<{ key: string; section: PartySection } | null>(() => {
+  for (const key of relationCandidateKeys) {
+    const s = sec(key)
+    if (!s) continue
+    if (!s.locked && s.available !== false && s.data) return { key, section: s }
+  }
+  for (const key of relationCandidateKeys) {
+    const s = sec(key)
+    if (s && s.locked) return { key, section: s }
+  }
+  return null
+})
+const relationState = computed<SectionState>(() => {
+  const r = relationSection.value
+  if (!r) return 'no-data'
+  if (r.section.locked) return 'pro'
+  return sectionState(r.key, r.section)
+})
+const relationMasks = computed(() => {
+  const r = relationSection.value
+  if (!r?.section.locked) return []
+  return pickMasks(r.key, ['manager', 'founders', 'links', 'nodes', 'affiliates'], 4, r.section)
+})
+
+/* ===== Налоги ===== */
+
+const taxesData = computed<Record<string, any>>(() => {
+  const s = taxesSec.value
+  return s && !s.locked && s.available !== false && s.data && typeof s.data === 'object' ? s.data : {}
+})
+const taxYears = computed<Array<{ year: number; total: number | null; by_type: Array<Record<string, any>>; tax_modes: string[] }>>(() => {
+  const d = taxesData.value
+  const raw = Array.isArray(d.years) ? d.years : (Array.isArray(d.by_year) ? d.by_year : [])
+  if (raw.length) {
+    return raw
+      .filter((y: any) => y && y.year !== null && y.year !== undefined && y.year !== '')
+      .map((y: any) => ({
+        year: Number(y.year),
+        total: finite(y.total ?? y.amount),
+        by_type: Array.isArray(y.by_type) ? y.by_type : (Array.isArray(y.byType) ? y.byType : []),
+        tax_modes: Array.isArray(y.tax_modes) ? y.tax_modes.map(String) : (Array.isArray(y.taxModes) ? y.taxModes.map(String) : []),
+      }))
+      .filter(y => Number.isFinite(y.year))
+      .sort((a, b) => b.year - a.year)
+  }
+  if (d.total !== undefined || d.year !== undefined || Array.isArray(d.by_type)) {
+    return [{
+      year: Number(d.year) || 0,
+      total: finite(d.total),
+      by_type: Array.isArray(d.by_type) ? d.by_type : [],
+      tax_modes: Array.isArray(d.tax_modes) ? d.tax_modes.map(String) : [],
+    }]
+  }
+  return []
+})
+const selectedTaxYear = ref<number | null>(null)
+const taxCurrent = computed(() => taxYears.value.find(y => y.year === selectedTaxYear.value) || taxYears.value[0] || null)
+const taxByType = computed<Array<Record<string, any>>>(() => taxCurrent.value?.by_type || [])
+const taxContrib = computed(() => taxByType.value
+  .filter((i: any) => /взнос|страхов|социаль/i.test(String(i.type || i.name || '')))
+  .reduce((sum: number, i: any) => sum + Number(i.amount || 0), 0))
+const taxOwn = computed(() => {
+  const total = finite(taxCurrent.value?.total) ?? 0
+  if (taxByType.value.length) {
+    const own = taxByType.value
+      .filter((i: any) => !/взнос|страхов|социаль/i.test(String(i.type || i.name || '')))
+      .reduce((sum: number, i: any) => sum + Number(i.amount || 0), 0)
+    if (own > 0) return own
+    return Math.max(0, total - taxContrib.value)
+  }
+  return total
+})
+const taxesTotal = computed<number | null>(() => finite(taxCurrent.value?.total))
+const debtAmount = computed<number | null>(() => {
+  const s = debtSec.value
+  if (!s || s.locked || s.available === false || !s.data) return null
+  return finite((s.data as Record<string, any>).amount)
+})
+const taxesMasks = computed(() => pickMasks('taxes', ['taxes', 'contributions', 'tax_burden', 'avg_salary'], 4, taxesSec.value))
+const taxesPublic = computed(() => publicOf('taxes', taxesSec.value).filter(f => ['tax_mode', 'tax_debt'].includes(f.key)).slice(0, 2))
+
+/* ===== Сущфакты ===== */
+
+const factsKey = computed(() => {
+  for (const key of ['sf', 'facts', 'essential_facts', 'sud_facts']) {
+    if (sec(key)) return key
+  }
+  return ''
+})
+const factsSec = computed(() => factsKey.value ? sec(factsKey.value) : null)
+const factsState = computed<SectionState>(() => factsSec.value ? stateOf(factsKey.value, factsSec.value) : 'no-data')
+const factsMasks = computed(() => factsKey.value ? pickMasks(factsKey.value, ['date', 'fact_type', 'content', 'amount'], 4, factsSec.value) : [])
+const factsCount = computed<number | null>(() => {
+  if (factsState.value !== 'has-data' || !factsSec.value?.data) return null
+  const d = factsSec.value.data as Record<string, any>
+  if (Array.isArray(d.items)) return d.items.length
+  if (Array.isArray(d.records)) return d.records.length
+  return finite(d.count ?? d.total)
+})
+
+/* ===== Лизинг / залоги / лицензии ===== */
+
+const leasingSec = computed(() => sec('leasing'))
+const leasingState = computed(() => stateOf('leasing', leasingSec.value))
+const leasingMasks = computed(() => pickMasks('leasing', ['lessor', 'subject', 'amount', 'date'], 4, leasingSec.value))
+const leasingCount = computed<number | null>(() => {
+  if (leasingState.value !== 'has-data' || !leasingSec.value?.data) return null
+  const d = leasingSec.value.data as Record<string, any>
+  if (Array.isArray(d.items)) return d.items.length
+  if (Array.isArray(d.records)) return d.records.length
+  return finite(d.count ?? d.total)
+})
+
+const pledgeKey = computed(() => {
+  for (const key of ['pledges', 'zalogi', 'pledge']) if (sec(key)) return key
+  return ''
+})
+const pledgeSec = computed(() => pledgeKey.value ? sec(pledgeKey.value) : null)
+const pledgeState = computed<SectionState>(() => pledgeSec.value ? stateOf(pledgeKey.value, pledgeSec.value) : 'no-data')
+const pledgeMasks = computed(() => pledgeKey.value ? pickMasks(pledgeKey.value, ['pledgee', 'subject', 'amount', 'number'], 4, pledgeSec.value) : [])
+
+const licenseEntries = computed(() => ['licenses', 'cbr', 'fns_licenses'].map(key => ({ key, section: sec(key) })).filter(e => e.section))
+const licensesState = computed(() => groupStateOf(licenseEntries.value))
+const licenseData = computed<Record<string, any>>(() => {
+  const s = sec('licenses')
+  return s && !s.locked && s.available !== false && s.data && typeof s.data === 'object' ? s.data : {}
+})
+const licenseItems = computed<Array<Record<string, any>>>(() => Array.isArray(licenseData.value.items) ? licenseData.value.items : [])
+const cbrData = computed<Record<string, any>>(() => {
+  const s = sec('cbr')
+  return s && !s.locked && s.available !== false && s.data && typeof s.data === 'object' ? s.data : {}
+})
+const licensesMasks = computed<PartyMaskedField[]>(() => {
+  for (const key of ['licenses', 'cbr', 'fns_licenses']) {
+    const list = pickMasks(key, ['activity', 'number', 'authority', 'status', 'records'], 4, sec(key))
+    if (list.length) return list
+  }
+  return []
+})
+
+/* ===== Надёжность (aside) ===== */
 
 const riskLevel = computed<'low' | 'medium' | 'high' | 'critical' | 'unknown'>(() => {
   const level = props.report.risk_level
@@ -28,7 +753,6 @@ const riskLevel = computed<'low' | 'medium' | 'high' | 'critical' | 'unknown'>((
   if (level === 'HIGH') return 'high'
   return 'unknown'
 })
-
 const riskLabel = computed(() => {
   const level = props.report.risk_level
   if (level === 'LOW') return 'Низкий риск'
@@ -37,645 +761,1177 @@ const riskLabel = computed(() => {
   if (level === 'INFO') return 'Информационный уровень'
   return 'Недостаточно данных'
 })
-
-const statusTone = computed<'ok' | 'bad' | 'neutral'>(() => {
-  const status = props.report.status
-  if (!status) return 'neutral'
-  if (status.active) return 'ok'
-  if (status.code === 'LIQUIDATED' || status.code === 'BANKRUPT') return 'bad'
-  return 'neutral'
+const scoringScore = computed<number | null>(() => finite(props.report.scoring?.score))
+const scoringGrade = computed(() => props.report.scoring?.grade ? String(props.report.scoring.grade) : '')
+const scoringText = computed(() => {
+  if (scoringScore.value !== null) return `${scoringGrade.value ? `${scoringGrade.value} · ` : ''}${Math.round(scoringScore.value)}/100`
+  return scoringGrade.value
 })
+const riskList = computed(() => Array.isArray(props.report.risks) ? props.report.risks : [])
 
-const riskSection = computed(() => getSection(props.report, 'risks'))
-const riskSectionState = computed<SectionState>(() => sectionState('risks', riskSection.value))
+/* ===== Реестры ФНС (aside) ===== */
 
-const egrulSection = computed(() => getSection(props.report, 'egrul'))
-const egrulData = computed<Record<string, any>>(() => egrulSection.value?.data || {})
-const profileMaskedFields = computed(() => getMaskedFields(egrulSection.value))
-const profilePublicFields = computed(() => getPublicFields(egrulSection.value))
-
-const profileRows = computed<Array<{ label: string; value: string }>>(() => {
-  const rows: Array<{ label: string; value: string }> = []
-  const regDate = egrulData.value.registration_date || egrulData.value.dateReg || egrulData.value.date_reg
-  if (regDate) {
-    const date = new Date(regDate)
-    rows.push({
-      label: 'Дата регистрации',
-      value: Number.isNaN(date.getTime())
-        ? String(regDate)
-        : new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date),
-    })
-  }
-  const address = egrulData.value.address || props.report.identity?.address
-  if (address) rows.push({ label: 'Адрес', value: String(address) })
-  const okvedCode = egrulData.value.okved || props.report.identity?.okved
-  const okvedName = egrulData.value.okved_name || egrulData.value.okvedText || props.report.identity?.okved_name
-  if (okvedCode) {
-    rows.push({
-      label: 'Основной ОКВЭД',
-      value: okvedName ? `${okvedCode} — ${okvedName}` : String(okvedCode),
-    })
-  }
-  const capital = egrulData.value.capital ?? egrulData.value.charterCapital
-  if (capital !== null && capital !== undefined && capital !== '') {
-    rows.push({ label: 'Уставный капитал', value: formatRub(capital) })
-  }
-  const managerName = egrulData.value.manager?.name
-  if (managerName) {
-    rows.push({
-      label: 'Руководитель',
-      value: `${egrulData.value.manager.position || 'Руководитель'}: ${managerName}`,
-    })
-  }
-  return rows
+const registriesSec = computed(() => sec('registries'))
+const registriesState = computed(() => stateOf('registries', registriesSec.value))
+const registriesData = computed<Record<string, any>>(() => {
+  const s = registriesSec.value
+  return s && !s.locked && s.available !== false && s.data && typeof s.data === 'object' ? s.data : {}
 })
+const registriesItems = computed<Array<Record<string, any>>>(() => {
+  const d = registriesData.value
+  if (Array.isArray(d.items)) return d.items
+  if (Array.isArray(d.registries)) return d.registries
+  return []
+})
+const registriesCount = computed<number | null>(() => {
+  if (registriesState.value !== 'has-data') return null
+  return registriesItems.value.length
+})
+const registriesMasks = computed(() => pickMasks('registries', ['registry', 'status', 'number', 'date'], 4, registriesSec.value))
 
-function formatRub(value: unknown): string {
-  if (value === null || value === undefined || value === '') return '—'
-  const numeric = typeof value === 'number' ? value : Number(String(value).replace(/\s/g, '').replace(',', '.'))
-  if (!Number.isFinite(numeric)) return String(value)
-  return new Intl.NumberFormat('ru-RU', {
-    style: 'currency',
-    currency: 'RUB',
-    maximumFractionDigits: 0,
-  }).format(numeric)
-}
+/* ===== Риски сотрудничества (aside) ===== */
 
-function plural(n: number, one: string, few: string, many: string): string {
-  const mod10 = n % 10
-  const mod100 = n % 100
-  if (mod10 === 1 && mod100 !== 11) return one
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few
-  return many
-}
-
-interface KeyFact {
+interface CoopRow {
   key: string
-  label: string
+  title: string
+  text: string
   state: SectionState
-  value: string
-  amount: number | null
-  currency: string
-  caption: string
-  reason: string
-  section: ReturnType<typeof getSection>
+  tab: string | null
 }
 
-function factState(key: string): { state: SectionState; section: ReturnType<typeof getSection> } {
-  // Для МСП базовый признак есть в identity (доступен анониму), но провенанс и
-  // состояние берём из секции msp, если она пришла в ответе.
-  const section = getSection(props.report, key)
-  return { state: sectionState(key, section), section }
+function coopRow(key: string, tab: string | null, title: string, describe: (data: Record<string, any>) => string): CoopRow {
+  const s = sec(key)
+  const st = stateOf(key, s)
+  if (st === 'has-data' && s?.data && typeof s.data === 'object') {
+    return { key, title, state: st, tab, text: describe(s.data as Record<string, any>) }
+  }
+  if (st === 'pro') return { key, title, state: st, tab, text: 'Доступно в тарифе PRO' }
+  if (st === 'unavailable') return { key, title, state: st, tab, text: 'Источник недоступен' }
+  return { key, title, state: 'no-data', tab, text: 'Нет данных' }
 }
 
-const keyFacts = computed<KeyFact[]>(() => {
-  const facts: KeyFact[] = []
+const coopRows = computed<CoopRow[]>(() => [
+  coopRow('bankruptcy', 'reliability', 'Банкротство', d => d.has_bankruptcy ? 'Есть сообщения о банкротстве' : 'Сообщений о банкротстве не обнаружено'),
+  coopRow('sanctions', 'sanctions', 'Санкционные списки', d => {
+    const matches = Array.isArray(d.matches) ? d.matches.length : Number(d.count || 0)
+    return matches > 0 ? 'Обнаружены совпадения' : 'Совпадений не найдено'
+  }),
+  coopRow('cbr', 'reliability', 'Чёрный список ЦБ', d => d.warning_list ? 'Организация в warning-list ЦБ' : 'Не включена в warning-list ЦБ'),
+])
 
-  // 1. Выручка (последний доступный отчётный год)
-  {
-    const { state, section } = factState('finance')
-    const fact: KeyFact = {
-      key: 'finance',
-      label: 'Выручка',
-      state,
-      value: '',
-      amount: null,
-      currency: 'RUB',
-      caption: '',
-      reason: section?.error || '',
-      section,
-    }
-    if (state === 'pro') {
-      fact.value = 'Доступно в PRO'
-    } else if (state === 'unavailable') {
-      fact.value = 'Источник недоступен'
-    } else if (state === 'no-data') {
-      fact.value = 'Нет данных'
-      fact.caption = noDataReason('finance', section)
-    } else {
-      const latest = latestFinanceYear(section)
-      const currency = section?.data?.currency || 'RUB'
-      if (latest && latest.revenue !== null && latest.revenue !== undefined) {
-        fact.amount = Number(latest.revenue)
-        fact.currency = currency
-        fact.value = formatRub(latest.revenue)
-        fact.caption = `за ${latest.year} год`
-      } else {
-        fact.value = 'Нет данных'
-        fact.caption = 'Отчётность за доступные годы не содержит выручки'
-      }
-    }
-    facts.push(fact)
+/* ===== События (aside) ===== */
+
+const eventsSec = computed(() => sec('events'))
+const historySec = computed(() => sec('history'))
+const eventsOverallState = computed<SectionState>(() => {
+  const states: SectionState[] = []
+  if (eventsSec.value) states.push(stateOf('events', eventsSec.value))
+  if (historySec.value) states.push(stateOf('history', historySec.value))
+  if (states.includes('has-data')) return 'has-data'
+  if (states.includes('pro')) return 'pro'
+  if (states.includes('unavailable')) return 'unavailable'
+  return 'no-data'
+})
+const historyEvents = computed<Array<{ date: string; title: string; description: string; source: string }>>(() => {
+  const out: Array<{ date: string; title: string; description: string; source: string }> = []
+  const push = (item: any) => {
+    if (!item || typeof item !== 'object') return
+    const date = String(item.date || item.event_date || item.created_at || '')
+    const type = String(item.type || item.kind || item.event_type || '')
+    const desc = String(item.description || item.message || item.event || item.title || 'Событие')
+    const title = String(item.title || type || '')
+    out.push({ date, title: title && title !== desc ? title : '', description: desc, source: item.source ? sourceLabel(item.source) : '' })
   }
-
-  // 2. Суды
-  {
-    const { state, section } = factState('courts')
-    const fact: KeyFact = {
-      key: 'courts',
-      label: 'Суды',
-      state,
-      value: '',
-      amount: null,
-      currency: 'RUB',
-      caption: '',
-      reason: section?.error || '',
-      section,
-    }
-    if (state === 'pro') {
-      fact.value = 'Доступно в PRO'
-    } else if (state === 'unavailable') {
-      fact.value = 'Источник недоступен'
-    } else if (state === 'no-data') {
-      fact.value = 'Нет данных'
-    } else {
-      const total = Number(section?.data?.summary?.total ?? 0)
-      fact.value = `${formatNumberRu(total)} ${plural(total, 'дело', 'дела', 'дел')}`
-      const amount = Number(section?.data?.summary?.total_amount ?? 0)
-      fact.caption = amount > 0 ? `Сумма исков: ${formatRub(amount)}` : 'Иски без указанной суммы'
-    }
-    facts.push(fact)
+  const es = eventsSec.value
+  if (es && !es.locked && es.data && Array.isArray(es.data.items)) es.data.items.forEach(push)
+  const hs = historySec.value
+  if (hs && !hs.locked && hs.data) {
+    const list = Array.isArray(hs.data.events) ? hs.data.events : (Array.isArray(hs.data.items) ? hs.data.items : [])
+    list.forEach(push)
   }
-
-  // 3. ФССП
-  {
-    const { state, section } = factState('fssp')
-    const fact: KeyFact = {
-      key: 'fssp',
-      label: 'Исполнительные производства',
-      state,
-      value: '',
-      amount: null,
-      currency: 'RUB',
-      caption: '',
-      reason: section?.error || '',
-      section,
-    }
-    if (state === 'pro') {
-      fact.value = 'Доступно в PRO'
-    } else if (state === 'unavailable') {
-      fact.value = 'Источник недоступен'
-    } else if (state === 'no-data') {
-      fact.value = 'Нет данных'
-    } else {
-      const total = Number(section?.data?.total ?? 0)
-      const amount = Number(section?.data?.amount ?? 0)
-      fact.value = `${formatNumberRu(total)} ${plural(total, 'производство', 'производства', 'производств')}`
-      fact.caption = amount > 0 ? `На сумму ${formatRub(amount)}` : 'Сумма не указана'
-    }
-    facts.push(fact)
-  }
-
-  // 4. Банкротство
-  {
-    const { state, section } = factState('bankruptcy')
-    const fact: KeyFact = {
-      key: 'bankruptcy',
-      label: 'Банкротство',
-      state,
-      value: '',
-      amount: null,
-      currency: 'RUB',
-      caption: '',
-      reason: section?.error || '',
-      section,
-    }
-    if (state === 'pro') {
-      fact.value = 'Доступно в PRO'
-    } else if (state === 'unavailable') {
-      fact.value = 'Источник недоступен'
-    } else if (state === 'no-data') {
-      fact.value = 'Нет данных'
-    } else if (section?.data?.has_bankruptcy) {
-      const messages = Array.isArray(section?.data?.messages) ? section.data.messages.length : 0
-      fact.value = 'Есть сообщения'
-      fact.caption = `Сообщений в Федресурсе: ${formatNumberRu(messages)}`
-    } else {
-      fact.value = 'Не обнаружено'
-      fact.caption = 'Сообщений о банкротстве нет'
-    }
-    facts.push(fact)
-  }
-
-  // 5. МСП
-  {
-    const { state, section } = factState('msp')
-    const fact: KeyFact = {
-      key: 'msp',
-      label: 'Реестр МСП',
-      state,
-      value: '',
-      amount: null,
-      currency: 'RUB',
-      caption: '',
-      reason: section?.error || '',
-      section,
-    }
-    if (state === 'pro') {
-      fact.value = 'Доступно в PRO'
-    } else if (state === 'unavailable') {
-      fact.value = 'Источник недоступен'
-    } else if (state === 'no-data') {
-      fact.value = 'Нет данных'
-    } else {
-      if (props.report.identity.is_msp) {
-        fact.value = 'В реестре МСП'
-        const category = props.report.identity.msp_category
-          ? MSP_CATEGORY_LABELS[props.report.identity.msp_category] ?? props.report.identity.msp_category
-          : ''
-        fact.caption = category || 'Признак субъекта МСП'
-      } else {
-        fact.value = 'Не входит в МСП'
-        fact.caption = 'Организация не включена в реестр МСП'
-      }
-    }
-    facts.push(fact)
-  }
-
-  return facts
+  if (egrulState.value === 'has-data' && Array.isArray(egrulData.value.history)) egrulData.value.history.forEach(push)
+  const seen = new Set<string>()
+  const unique = out.filter((item) => {
+    const key = `${item.date}|${item.description}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+  return unique.sort((a, b) => b.date.localeCompare(a.date))
+})
+const eventsLatest = computed(() => historyEvents.value.slice(0, 4))
+const eventsMasks = computed(() => {
+  if (eventsSec.value?.locked) return pickMasks('events', ['event_date', 'event_type', 'description'], 3, eventsSec.value)
+  if (historySec.value?.locked) return pickMasks('history', ['date', 'type', 'description'], 3, historySec.value)
+  return []
+})
+const eventsCounts = computed(() => {
+  const historyCount = historyEvents.value.length || (historySec.value && !historySec.value.locked ? finite(historySec.value.data?.count) : null)
+  const eventsItems = eventsSec.value && !eventsSec.value.locked && Array.isArray(eventsSec.value.data?.items)
+    ? eventsSec.value.data.items.length
+    : null
+  return [
+    { label: 'События', value: eventsItems },
+    { label: 'Изменения ЕГРЮЛ', value: historyCount },
+    { label: 'Арбитраж', value: courtsTotal.value },
+    { label: 'Исполнительные производства', value: fsspTotal.value },
+    { label: 'Бухотчётность', value: financeYears.value.length || null },
+    { label: 'Реестры ФНС', value: registriesCount.value },
+  ]
 })
 
-const visibleKeyFacts = computed(() => {
-  const active = keyFacts.value.filter(fact => fact.state === 'has-data' || fact.state === 'pro')
-  return active.length ? active : keyFacts.value
+/* ===== Краткая справка (aside) ===== */
+
+const briefText = computed(() => {
+  const c = company.value
+  const parts: string[] = []
+  const name = props.report.identity?.name?.short_with_opf || props.report.identity?.name?.full_with_opf || props.report.inn
+  if (name) parts.push(name)
+  if (c.regDate) parts.push(`зарегистрировано ${c.regDate}`)
+  if (props.report.identity?.region) parts.push(props.report.identity.region)
+  if (props.report.status?.label) parts.push(`статус: ${props.report.status.label}`)
+  let text = parts.join(', ')
+  if (text) text += '.'
+  const extra: string[] = []
+  if (c.okvedCode || c.okvedName) {
+    extra.push(`Основной ОКВЭД ${c.okvedCode}${c.okvedName ? ` — ${c.okvedName}` : ''}.`)
+  }
+  if (c.manager?.name) extra.push(`Руководитель: ${c.manager.position} ${c.manager.name}.`)
+  if (c.msp) extra.push(`Реестр МСП: ${c.msp}.`)
+  return [text, ...extra].filter(Boolean).join(' ')
 })
-
-function sourceLabelOrEmpty(source?: string | null): string {
-  return source ? sourceLabel(source) : ''
-}
-
-const FACT_SOURCE_LABELS: Record<string, string> = {
-  egrul: 'ЕГРЮЛ',
-  bfo: 'ГИР БО',
-  kad: 'КАД',
-  msp: 'МСП',
-  fssp: 'ФССП',
-  fedresurs: 'Федресурс',
-  rules: 'Правила',
-  erp: 'ЕРП',
-  eis: 'ЕИС',
-  rnp: 'РНП',
-  cbr: 'ЦБ РФ',
-  licenses: 'Лицензии',
-  rosstat: 'Росстат',
-  registries: 'Реестры',
-  paytax: 'ФНС',
-  sshr: 'Росстат',
-  debtam: 'ФНС',
-}
-
-function factSourceLabel(source?: string | null): string {
-  if (!source) return ''
-  return FACT_SOURCE_LABELS[source.toLowerCase()] || sourceLabel(source)
-}
-
-function evidenceText(evidence: unknown): string {
-  if (!evidence || typeof evidence !== 'object') return ''
-  const record = evidence as Record<string, unknown>
-  if (typeof record.as_of === 'string') return `на ${record.as_of}`
-  if (typeof record.year === 'number') return `за ${record.year} год`
-  return ''
-}
 </script>
 
 <template>
   <div class="pr-tiles">
-    <div class="pr-hero__cols">
-      <section class="pr-hero__tile pr-hero__tile--profile" aria-labelledby="pr-profile-title">
-        <h2 id="pr-profile-title" class="pr-hero__tile-title">Реквизиты и основные сведения</h2>
-        <PartyMaskedFields
-          v-if="profileMaskedFields.length"
-          :fields="profileMaskedFields"
-          :public-fields="profilePublicFields"
-          section-title="Реквизиты и основные сведения"
-          :preview="egrulSection?.preview"
-          compact
-        />
-        <dl v-else-if="profileRows.length" class="pr-profile" aria-label="Реквизиты и основные сведения">
-          <div v-for="row in profileRows" :key="row.label" class="pr-profile__item">
-            <dt>{{ row.label }}</dt>
-            <dd>{{ row.value }}</dd>
+    <!-- Полноширинная плитка: основные сведения о компании (как company-info у Rusprofile) -->
+    <section class="pr-tile pr-ci" data-tile="company" aria-labelledby="pr-ci-title">
+      <h2 id="pr-ci-title" class="visually-hidden">Основные сведения о компании</h2>
+      <div class="pr-ci__cols">
+        <div class="pr-ci__col">
+          <div class="pr-ci__grid2">
+            <div v-if="company.ogrn || company.regDate" class="pr-ci__row">
+              <div class="pr-ci__label">ОГРН</div>
+              <div v-if="company.ogrn" class="pr-ci__value">{{ company.ogrn }}</div>
+              <div v-if="company.regDate" class="pr-ci__sub">от {{ company.regDate }}</div>
+            </div>
+            <div v-if="company.innKpp" class="pr-ci__row">
+              <div class="pr-ci__label">ИНН/КПП</div>
+              <div class="pr-ci__value">{{ company.innKpp }}</div>
+            </div>
+            <div v-if="company.regDate" class="pr-ci__row">
+              <div class="pr-ci__label">Дата регистрации</div>
+              <div class="pr-ci__value">{{ company.regDate }}</div>
+            </div>
+            <div v-if="company.capital" class="pr-ci__row">
+              <div class="pr-ci__label">Уставный капитал</div>
+              <div class="pr-ci__value">{{ company.capital }}</div>
+            </div>
           </div>
-        </dl>
-        <p v-else class="pr-hero__empty">Реквизиты не переданы в отчёте.</p>
-        <div class="pr-hero__meta">
-          <p class="pr-hero__meta-item">
-            <span class="pr-hero__meta-label">Дата актуальности</span>
-            <DateValue :value="report.checked_at" mode="datetime" />
-          </p>
-          <p class="pr-hero__meta-item">
-            <span class="pr-hero__meta-label">Источников:</span>
-            <a class="pr-hero__meta-link" href="#sources">{{ report.sources.length }}</a>
-            <span v-if="report.sources.filter(s => s.available === false).length" class="pr-hero__meta-warn">
-              · недоступно: {{ report.sources.filter(s => s.available === false).length }}
-            </span>
-          </p>
-          <p v-if="report.rules_version" class="pr-hero__meta-item">
-            <span class="pr-hero__meta-label">Версия правил:</span>
-            <span>{{ report.rules_version }}</span>
-          </p>
-        </div>
-      </section>
 
-      <div class="pr-verdict" :data-state="riskSectionState" :data-risk="riskLevel">
-        <div class="pr-verdict__head">
-          <h2 class="pr-verdict__title">
-            <UIcon name="i-lucide-shield-alert" aria-hidden="true" />
-            <span>Вердикт риска</span>
-          </h2>
-          <div class="pr-verdict__badges">
-            <RiskBadge :level="riskLevel" :label="riskLabel" :score="report.scoring?.score ?? null" />
-            <StatusBadge
-              v-if="riskSectionState !== 'has-data'"
-              :label="stateBadgeLabel(riskSectionState)"
-              :tone="stateTone(riskSectionState)"
-            />
+          <button type="button" class="pr-linkbtn pr-ci__all-link" @click="showTab('requisites')">
+            Все реквизиты
+          </button>
+
+          <div v-if="company.address" class="pr-ci__row pr-ci__row--section">
+            <div class="pr-ci__label">Юридический адрес</div>
+            <div class="pr-ci__value pr-ci__value--light">{{ company.address }}</div>
+          </div>
+
+          <div v-if="company.manager" class="pr-ci__row pr-ci__row--section">
+            <div class="pr-ci__label">Руководитель</div>
+            <div class="pr-ci__value pr-ci__value--light">{{ company.manager.position }}</div>
+            <div class="pr-ci__value pr-ci__value--name">{{ company.manager.name }}</div>
+            <div v-if="company.manager.since" class="pr-ci__sub">с {{ formatDateAny(company.manager.since) }} г.</div>
+          </div>
+
+          <div v-if="company.headcountText || hcCountMask" class="pr-ci__row pr-ci__row--section">
+            <div class="pr-ci__label">Среднесписочная численность</div>
+            <div v-if="company.headcountText" class="pr-ci__value pr-ci__value--light">{{ company.headcountText }}</div>
+            <button v-else-if="hcCountMask" type="button" class="pr-mask pr-ci__mask" @click="openMask(hcCountMask, 'Среднесписочная численность')">{{ hcCountMask.value }}</button>
+          </div>
+
+          <div v-if="company.salaryText || hcSalaryMask" class="pr-ci__row pr-ci__row--section">
+            <div class="pr-ci__label">Среднемесячная зарплата</div>
+            <div v-if="company.salaryText" class="pr-ci__value pr-ci__value--light">{{ company.salaryText }}</div>
+            <button v-else-if="hcSalaryMask" type="button" class="pr-mask pr-ci__mask" @click="openMask(hcSalaryMask, 'Среднемесячная зарплата')">{{ hcSalaryMask.value }}</button>
+          </div>
+
+          <div v-if="company.taxMode" class="pr-ci__row pr-ci__row--section">
+            <div class="pr-ci__label">Специальный налоговый режим</div>
+            <div class="pr-ci__value pr-ci__value--light">{{ company.taxMode }}</div>
+          </div>
+
+          <div v-if="company.msp" class="pr-ci__row pr-ci__row--section">
+            <div class="pr-ci__label">Реестр МСП</div>
+            <div class="pr-ci__value pr-ci__value--light">{{ company.msp }}</div>
           </div>
         </div>
-        <template v-if="riskSectionState === 'has-data'">
-          <p v-if="report.risks.length" class="pr-verdict__summary">
-            Факторов риска: {{ report.risks.length }}
-            <template v-if="report.scoring?.grade"> · оценка {{ report.scoring.grade }}</template>
+
+        <div class="pr-ci__col pr-ci__col--right">
+          <div v-if="company.okvedCode || company.okvedName" class="pr-ci__row">
+            <div class="pr-ci__label">Основной вид деятельности</div>
+            <div class="pr-ci__value pr-ci__value--light">
+              {{ company.okvedName }}<template v-if="company.okvedCode"> ({{ company.okvedCode }})</template>
+            </div>
+            <button v-if="company.activitiesCount > 0" type="button" class="pr-linkbtn pr-ci__inline-link" @click="showTab('activities')">
+              Все виды деятельности ({{ company.activitiesCount }})
+            </button>
+          </div>
+
+          <div v-if="company.taxAuthority" class="pr-ci__row pr-ci__row--section">
+            <div class="pr-ci__label">Налоговый орган</div>
+            <div class="pr-ci__value pr-ci__value--light">{{ company.taxAuthority }}</div>
+          </div>
+
+          <div v-if="company.statCodes.length" class="pr-ci__row pr-ci__row--section">
+            <div class="pr-ci__label">Коды статистики</div>
+            <div class="pr-codes">
+              <div v-for="code in company.statCodes" :key="code" class="pr-codes__item">{{ code }}</div>
+            </div>
+          </div>
+
+          <div v-if="contacts.length" class="pr-ci__row pr-ci__row--section">
+            <div class="pr-ci__label">Контакты</div>
+            <ul class="pr-contacts">
+              <li v-for="(item, idx) in contacts" :key="`${item.label}-${idx}`" class="pr-contacts__item">
+                <span class="pr-contacts__label">{{ item.label }}:</span>
+                <button
+                  v-if="item.mask"
+                  type="button"
+                  class="pr-mask"
+                  @click="openMask(item.mask, 'Контакты', egrulSec?.preview)"
+                >{{ item.value }}</button>
+                <a v-else-if="item.href" :href="item.href" class="pr-link">{{ item.value }}</a>
+                <span v-else>{{ item.value }}</span>
+              </li>
+            </ul>
+          </div>
+
+          <p v-if="props.report.checked_at" class="pr-ci__actual">
+            Актуально на {{ formatDateRu(String(props.report.checked_at).slice(0, 10)) }}
           </p>
-          <ul v-if="report.risks.length" class="pr-verdict__factors">
-            <li v-for="risk in report.risks" :key="risk.code + risk.message" class="pr-factor">
-              <StatusBadge
-                :label="RISK_SEVERITY_LABELS[risk.severity] || risk.severity"
-                :tone="risk.severity === 'HIGH' ? 'bad' : risk.severity === 'MEDIUM' ? 'warn' : 'neutral'"
-              />
-              <span class="pr-factor__body">
-                <span class="pr-factor__message">{{ risk.message }}</span>
-                <span class="pr-factor__meta">
-                  {{ sourceLabelOrEmpty(risk.source) }}<template v-if="evidenceText(risk.evidence)"> · {{ evidenceText(risk.evidence) }}</template>
-                </span>
-              </span>
+        </div>
+      </div>
+    </section>
+
+    <div class="pr-tiles__wrapper">
+      <div class="pr-tiles__main">
+        <!-- ЛЕВАЯ КОЛОНКА -->
+        <div class="pr-tiles__col pr-tiles__col--left">
+          <!-- Финансы -->
+          <section class="pr-tile" data-tile="finance" aria-labelledby="pr-fin-title">
+            <h2 id="pr-fin-title" class="pr-tile__title">Финансы</h2>
+            <template v-if="financeState === 'has-data'">
+              <p class="pr-lead">Основные показатели за {{ financeLatest?.year }} год:</p>
+              <div class="pr-kpi pr-kpi--3">
+                <div v-for="kpi in financeKpis" :key="kpi.key" class="pr-kpi__item">
+                  <div class="pr-kpi__label">{{ kpi.label }}</div>
+                  <div class="pr-kpi__big">
+                    <span class="pr-kpi__num">{{ kpi.parts.num }}</span>
+                    <span v-if="kpi.parts.unit" class="pr-kpi__unit">{{ kpi.parts.unit }}</span>
+                  </div>
+                  <div v-if="kpi.delta" class="pr-kpi__delta" :class="kpi.delta.up ? 'pr-kpi__delta--up' : 'pr-kpi__delta--down'">
+                    {{ kpi.delta.up ? '↑' : '↓' }}{{ kpi.delta.text }}
+                  </div>
+                </div>
+              </div>
+              <div v-if="financePoints.length > 1" class="pr-fin__chart">
+                <div class="pr-subtitle">Динамика выручки</div>
+                <PartyFinanceChart
+                  id="summary-finance-revenue"
+                  title="Выручка, ₽"
+                  unit="RUB"
+                  :points="financePoints"
+                  compact
+                  bare
+                />
+              </div>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('finance')">
+                Смотреть детальный анализ финансовых показателей ›
+              </button>
+              <div class="pr-outline-link">
+                <button type="button" class="pr-outline-link__btn" @click="showTab('finance')">
+                  <UIcon name="i-lucide-file-text" aria-hidden="true" />
+                  <span>Бухгалтерская отчётность {{ financeYears[financeYears.length - 1]?.year }}–{{ financeLatest?.year }}</span>
+                </button>
+                <span class="pr-outline-link__hint">СМОТРЕТЬ</span>
+              </div>
+            </template>
+            <template v-else-if="financeState === 'pro'">
+              <p class="pr-lead">Доступно в тарифе PRO</p>
+              <div v-if="financeMasks.length" class="pr-kpi pr-kpi--3">
+                <div v-for="field in financeMasks" :key="field.key" class="pr-kpi__item">
+                  <div class="pr-kpi__label">{{ field.label }}</div>
+                  <button type="button" class="pr-mask pr-mask--big" @click="openMask(field, 'Финансы', financeSec?.preview)">{{ field.value }}</button>
+                </div>
+              </div>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('finance')">Подробнее о финансах ›</button>
+            </template>
+            <template v-else-if="financeState === 'unavailable'">
+              <p class="pr-compact pr-compact--bad">Источник недоступен<template v-if="financeSec?.error">: {{ financeSec.error }}</template></p>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('finance')">Подробнее о финансах ›</button>
+            </template>
+            <template v-else>
+              <p class="pr-compact">Нет данных бухгалтерской отчётности</p>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('finance')">Подробнее о финансах ›</button>
+            </template>
+          </section>
+
+          <!-- Учредители и бенефициары -->
+          <section class="pr-tile" data-tile="founders" aria-labelledby="pr-founders-title">
+            <h2 id="pr-founders-title" class="pr-tile__title">Учредители и бенефициары</h2>
+            <template v-if="foundersState === 'has-data'">
+              <p v-if="company.manager" class="pr-text">
+                Руководитель: {{ company.manager.position }} — {{ company.manager.name }}<template v-if="company.manager.inn"> · ИНН {{ company.manager.inn }}</template>
+              </p>
+              <template v-if="foundersItems.length">
+                <p class="pr-lead">
+                  Согласно данным ЕГРЮЛ учредителем{{ foundersItems.length > 1 ? 'ами' : '' }} является {{ foundersItems.length }} {{ plural(foundersItems.length, 'лицо', 'лица', 'лиц') }}:
+                </p>
+                <ul class="pr-founders">
+                  <li v-for="(f, idx) in foundersItems" :key="`${f.name}-${idx}`" class="pr-founders__item">
+                    <div class="pr-founders__name">{{ f.name }}</div>
+                    <div class="pr-founders__meta">Доля: {{ f.amount !== '—' ? f.amount : f.share }}<template v-if="f.share !== '—' && f.amount !== '—'"> ({{ f.share }})</template></div>
+                    <div v-if="f.inn && f.inn !== '—'" class="pr-founders__meta">ИНН: {{ f.inn }}</div>
+                  </li>
+                </ul>
+              </template>
+              <p v-else-if="!company.manager" class="pr-compact">Нет данных об учредителях</p>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('founders')">Все учредители и руководители ›</button>
+            </template>
+            <template v-else-if="foundersState === 'pro'">
+              <dl v-if="foundersPublic.length" class="pr-pub-list">
+                <div v-for="f in foundersPublic" :key="f.key" class="pr-pub-list__row">
+                  <dt>{{ f.label }}</dt><dd>{{ f.value }}</dd>
+                </div>
+              </dl>
+              <div v-if="foundersMasks.length" class="pr-mask-grid">
+                <div v-for="field in foundersMasks" :key="field.key" class="pr-mask-grid__item">
+                  <span class="pr-mask-grid__label">{{ field.label }}</span>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Учредители и руководитель', foundersSec?.preview || egrulSec?.preview)">{{ field.value }}</button>
+                </div>
+              </div>
+              <p v-else class="pr-compact">Доступно в тарифе PRO</p>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('founders')">Подробнее ›</button>
+            </template>
+            <template v-else-if="foundersState === 'unavailable'">
+              <p class="pr-compact pr-compact--bad">Источник недоступен</p>
+            </template>
+            <template v-else>
+              <p class="pr-compact">Нет данных</p>
+            </template>
+          </section>
+
+          <!-- Исполнительные производства -->
+          <section class="pr-tile" data-tile="fssp" aria-labelledby="pr-fssp-title">
+            <h2 id="pr-fssp-title" class="pr-tile__title">Исполнительные производства</h2>
+            <template v-if="fsspState === 'has-data'">
+              <p class="pr-lead">
+                {{ (fsspTotal || 0) > 0 ? 'Найдены сведения о наличии исполнительных производств в отношении компании:' : 'Исполнительных производств в отношении компании не найдено.' }}
+              </p>
+              <div class="pr-kpi pr-kpi--2">
+                <div class="pr-kpi__item">
+                  <div class="pr-kpi__stat-label">Производств</div>
+                  <div class="pr-kpi__num24">{{ fsspTotal ?? 0 }}</div>
+                </div>
+                <div class="pr-kpi__item">
+                  <div class="pr-kpi__stat-label">Сумма</div>
+                  <div class="pr-kpi__num24">{{ fsspAmount !== null ? moneyText(fsspAmount) : '—' }}</div>
+                </div>
+              </div>
+              <ul v-if="fsspItems.length" class="pr-mini-list">
+                <li v-for="(item, idx) in fsspItems.slice(0, 2)" :key="`${item.number || idx}-${idx}`" class="pr-mini-list__item">
+                  <span class="pr-mini-list__title">{{ item.number || 'Производство' }}</span>
+                  <span class="pr-mini-list__meta">{{ formatDateRu(item.date) }}<template v-if="item.subject"> · {{ item.subject }}</template></span>
+                </li>
+              </ul>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('fssp')">Все исполнительные производства ›</button>
+            </template>
+            <template v-else-if="fsspState === 'pro'">
+              <div v-if="fsspMasks.length" class="pr-mask-grid">
+                <div v-for="field in fsspMasks" :key="field.key" class="pr-mask-grid__item">
+                  <span class="pr-mask-grid__label">{{ field.label }}</span>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Исполнительные производства', fsspSec?.preview)">{{ field.value }}</button>
+                </div>
+              </div>
+              <p v-else class="pr-compact">Доступно в тарифе PRO</p>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('fssp')">Подробнее ›</button>
+            </template>
+            <template v-else-if="fsspState === 'unavailable'">
+              <p class="pr-compact pr-compact--bad">Источник недоступен</p>
+            </template>
+            <template v-else>
+              <p class="pr-compact">Нет данных</p>
+            </template>
+          </section>
+
+          <!-- Товарные знаки -->
+          <section class="pr-tile" data-tile="trademarks" aria-labelledby="pr-tm-title">
+            <h2 id="pr-tm-title" class="pr-tile__title">Товарные знаки</h2>
+            <template v-if="tmState === 'has-data'">
+              <p class="pr-lead">Товарные знаки компании</p>
+              <div class="pr-kpi pr-kpi--2">
+                <div class="pr-kpi__item">
+                  <div class="pr-kpi__stat-label">Всего</div>
+                  <div class="pr-kpi__num24">{{ tmCount ?? '—' }}</div>
+                </div>
+              </div>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('trademarks')">Все товарные знаки ›</button>
+            </template>
+            <template v-else-if="tmState === 'pro'">
+              <p class="pr-lead">Доступно в тарифе PRO</p>
+              <div v-if="tmMasks.length" class="pr-mask-grid">
+                <div v-for="field in tmMasks" :key="field.key" class="pr-mask-grid__item">
+                  <span class="pr-mask-grid__label">{{ field.label }}</span>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Товарные знаки', tmSec?.preview)">{{ field.value }}</button>
+                </div>
+              </div>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('trademarks')">Подробнее ›</button>
+            </template>
+            <template v-else-if="tmState === 'unavailable'">
+              <p class="pr-compact pr-compact--bad">Источник недоступен</p>
+            </template>
+            <template v-else>
+              <p class="pr-compact">Нет данных</p>
+            </template>
+          </section>
+
+          <!-- Топ компаний в отрасли -->
+          <section class="pr-tile pr-tile--compact" data-tile="top_okved" aria-labelledby="pr-top-title">
+            <h2 id="pr-top-title" class="pr-tile__title">Топ компаний в отрасли</h2>
+            <p class="pr-compact">Нет данных по отрасли</p>
+          </section>
+
+          <!-- Госзакупки -->
+          <section class="pr-tile" data-tile="gz" aria-labelledby="pr-gz-title">
+            <h2 id="pr-gz-title" class="pr-tile__title">Госзакупки</h2>
+            <template v-if="procurementState === 'has-data'">
+              <div class="pr-kpi pr-kpi--2">
+                <div class="pr-kpi__item">
+                  <div class="pr-kpi__stat-label">Контрактов</div>
+                  <div class="pr-kpi__num24">{{ contractsData.total ?? 0 }}</div>
+                </div>
+                <div class="pr-kpi__item">
+                  <div class="pr-kpi__stat-label">Сумма</div>
+                  <div class="pr-kpi__num24">{{ moneyText(contractsData.amount) }}</div>
+                </div>
+              </div>
+              <dl class="pr-kv-rows">
+                <div class="pr-kv-rows__row"><dt>Как поставщик</dt><dd>{{ contractsData.as_supplier_count ?? 0 }}<template v-if="contractsData.as_supplier_amount"> · {{ moneyText(contractsData.as_supplier_amount) }}</template></dd></div>
+                <div class="pr-kv-rows__row"><dt>Как заказчик</dt><dd>{{ contractsData.as_customer_count ?? 0 }}<template v-if="contractsData.as_customer_amount"> · {{ moneyText(contractsData.as_customer_amount) }}</template></dd></div>
+                <div class="pr-kv-rows__row"><dt>В РНП ФАС</dt><dd>{{ rnpData.in_rnp ? 'Да' : 'Нет' }}</dd></div>
+              </dl>
+            </template>
+            <template v-else-if="procurementState === 'pro'">
+              <p class="pr-lead">Доступно в тарифе PRO</p>
+              <div v-if="procurementMasks.length" class="pr-mask-grid">
+                <div v-for="field in procurementMasks" :key="field.key" class="pr-mask-grid__item">
+                  <span class="pr-mask-grid__label">{{ field.label }}</span>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Госзакупки', sec('contracts')?.preview || sec('rnp')?.preview)">{{ field.value }}</button>
+                </div>
+              </div>
+            </template>
+            <template v-else-if="procurementState === 'unavailable'">
+              <p class="pr-compact pr-compact--bad">Источник недоступен</p>
+            </template>
+            <template v-else><p class="pr-compact">Нет данных</p></template>
+          </section>
+
+          <!-- Проверки -->
+          <section class="pr-tile" data-tile="inspections" aria-labelledby="pr-insp-title">
+            <h2 id="pr-insp-title" class="pr-tile__title">Проверки</h2>
+            <template v-if="inspState === 'has-data'">
+              <div class="pr-kpi pr-kpi--3">
+                <div class="pr-kpi__item">
+                  <div class="pr-kpi__stat-label">Всего</div>
+                  <div class="pr-kpi__num24">{{ inspData.total ?? 0 }}</div>
+                </div>
+                <div class="pr-kpi__item">
+                  <div class="pr-kpi__stat-label">Плановых</div>
+                  <div class="pr-kpi__num24">{{ inspData.planned ?? 0 }}</div>
+                </div>
+                <div class="pr-kpi__item">
+                  <div class="pr-kpi__stat-label">Внеплановых</div>
+                  <div class="pr-kpi__num24">{{ inspData.unplanned ?? 0 }}</div>
+                </div>
+              </div>
+              <p v-if="inspData.violations" class="pr-compact">С нарушениями: {{ inspData.violations }}</p>
+            </template>
+            <template v-else-if="inspState === 'pro'">
+              <p class="pr-lead">Доступно в тарифе PRO</p>
+              <div v-if="inspMasks.length" class="pr-mask-grid">
+                <div v-for="field in inspMasks" :key="field.key" class="pr-mask-grid__item">
+                  <span class="pr-mask-grid__label">{{ field.label }}</span>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Проверки', inspSec?.preview)">{{ field.value }}</button>
+                </div>
+              </div>
+            </template>
+            <template v-else-if="inspState === 'unavailable'">
+              <p class="pr-compact pr-compact--bad">Источник недоступен</p>
+            </template>
+            <template v-else><p class="pr-compact">Нет данных</p></template>
+          </section>
+
+          <!-- Филиалы и представительства -->
+          <section v-if="showBranches" class="pr-tile" data-tile="branches" aria-labelledby="pr-branches-title">
+            <h2 id="pr-branches-title" class="pr-tile__title">Филиалы и представительства</h2>
+            <template v-if="branches.length">
+              <ul class="pr-mini-list">
+                <li v-for="(b, idx) in branches.slice(0, 3)" :key="idx" class="pr-mini-list__item">
+                  <span class="pr-mini-list__title">{{ b.name || b.title || 'Филиал' }}</span>
+                  <span v-if="b.address" class="pr-mini-list__meta">{{ b.address }}</span>
+                </li>
+              </ul>
+            </template>
+            <p v-else class="pr-compact">Филиалы и представительства не обнаружены</p>
+          </section>
+        </div>
+
+        <!-- ПРАВАЯ КОЛОНКА -->
+        <div class="pr-tiles__col pr-tiles__col--right">
+          <!-- Арбитражные дела -->
+          <section class="pr-tile" data-tile="arbitr" aria-labelledby="pr-arb-title">
+            <h2 id="pr-arb-title" class="pr-tile__title">Арбитражные дела</h2>
+            <template v-if="courtsState === 'has-data'">
+              <p class="pr-lead">Арбитражные дела с участием компании</p>
+              <p class="pr-big-line">
+                <strong>{{ courtsTotal ?? 0 }}</strong> {{ plural(courtsTotal ?? 0, 'дело', 'дела', 'дел') }}
+                <template v-if="courtsAmount !== null"> на сумму <strong>{{ moneyText(courtsAmount) }}</strong></template>
+              </p>
+              <div class="pr-role-row">
+                <span><strong>{{ courtsSummary.as_defendant ?? 0 }}</strong> Ответчик</span>
+                <span><strong>{{ courtsSummary.as_plaintiff ?? 0 }}</strong> Истец</span>
+                <span><strong>{{ courtsSummary.as_other ?? 0 }}</strong> Иные роли</span>
+              </div>
+              <ul v-if="courtsItems.length" class="pr-mini-list">
+                <li v-for="(item, idx) in courtsItems" :key="`${item.case_no || idx}-${idx}`" class="pr-mini-list__item">
+                  <span class="pr-mini-list__title">{{ item.case_no || 'Дело' }}</span>
+                  <span class="pr-mini-list__meta">{{ courtRoleLabel(item.role) }}<template v-if="item.amount"> · {{ moneyText(item.amount) }}</template> · {{ item.status || '—' }}<template v-if="item.result"> · {{ item.result }}</template></span>
+                </li>
+              </ul>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('arbitration')">Все дела подробно ›</button>
+            </template>
+            <template v-else-if="courtsState === 'pro'">
+              <div v-if="courtsMasks.length" class="pr-mask-grid">
+                <div v-for="field in courtsMasks" :key="field.key" class="pr-mask-grid__item">
+                  <span class="pr-mask-grid__label">{{ field.label }}</span>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Арбитражные дела', courtsSec?.preview)">{{ field.value }}</button>
+                </div>
+              </div>
+              <p v-else class="pr-compact">Доступно в тарифе PRO</p>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('arbitration')">Подробнее ›</button>
+            </template>
+            <template v-else-if="courtsState === 'unavailable'">
+              <p class="pr-compact pr-compact--bad">Источник недоступен</p>
+            </template>
+            <template v-else>
+              <p class="pr-compact">Арбитражных дел не найдено</p>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('arbitration')">Подробнее ›</button>
+            </template>
+          </section>
+
+          <!-- Суды общей юрисдикции -->
+          <section v-if="generalCourtsVisible" class="pr-tile" data-tile="sou" aria-labelledby="pr-sou-title">
+            <h2 id="pr-sou-title" class="pr-tile__title">Суды общей юрисдикции</h2>
+            <p class="pr-compact">Найдены сведения о делах в судах общей юрисдикции</p>
+            <button type="button" class="pr-linkbtn pr-see" @click="showTab('courts-general')">Все дела подробно ›</button>
+          </section>
+
+          <!-- Связи -->
+          <section class="pr-tile" data-tile="connections" aria-labelledby="pr-rel-title">
+            <h2 id="pr-rel-title" class="pr-tile__title">Связи</h2>
+            <template v-if="relationState === 'has-data' && relationSection">
+              <PartyRelationsSection :section="relationSection.section" :report="report" compact />
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('relations')">Все связи ›</button>
+            </template>
+            <template v-else-if="relationState === 'pro'">
+              <div v-if="relationMasks.length" class="pr-mask-grid">
+                <div v-for="field in relationMasks" :key="field.key" class="pr-mask-grid__item">
+                  <span class="pr-mask-grid__label">{{ field.label }}</span>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Связи', relationSection?.section?.preview)">{{ field.value }}</button>
+                </div>
+              </div>
+              <p v-else class="pr-compact">Доступно в тарифе PRO</p>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('relations')">Подробнее ›</button>
+            </template>
+            <template v-else>
+              <p class="pr-compact">Связей не найдено</p>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('relations')">Все связи ›</button>
+            </template>
+          </section>
+
+          <!-- Налоги и сборы -->
+          <section class="pr-tile" data-tile="taxes" aria-labelledby="pr-tax-title">
+            <h2 id="pr-tax-title" class="pr-tile__title">Налоги и сборы</h2>
+            <template v-if="taxesState === 'has-data'">
+              <p class="pr-lead">
+                Найдены сведения о налогах и сборах<template v-if="taxCurrent?.year"> за {{ taxCurrent.year }} год</template>:
+              </p>
+              <div v-if="taxYears.length > 1" class="pr-year-select">
+                <label for="summary-tax-year">Год</label>
+                <select id="summary-tax-year" :value="selectedTaxYear ?? taxCurrent?.year ?? ''" @change="selectedTaxYear = Number(($event.target as HTMLSelectElement).value)">
+                  <option v-for="y in taxYears" :key="y.year" :value="y.year">{{ y.year }}</option>
+                </select>
+              </div>
+              <div class="pr-kpi pr-kpi--3">
+                <div class="pr-kpi__item">
+                  <div class="pr-kpi__stat-label">Налоги</div>
+                  <div class="pr-kpi__num24">{{ moneyText(taxOwn) }}</div>
+                </div>
+                <div class="pr-kpi__item">
+                  <div class="pr-kpi__stat-label">Взносы</div>
+                  <div class="pr-kpi__num24">{{ taxContrib > 0 ? moneyText(taxContrib) : '—' }}</div>
+                </div>
+                <div class="pr-kpi__item">
+                  <div class="pr-kpi__stat-label">Недоимка</div>
+                  <div class="pr-kpi__num24">{{ debtAmount !== null ? moneyText(debtAmount) : '—' }}</div>
+                </div>
+              </div>
+              <dl v-if="taxByType.length" class="pr-kv-rows">
+                <div v-for="(item, idx) in taxByType.slice(0, 3)" :key="`${item.type || idx}-${idx}`" class="pr-kv-rows__row">
+                  <dt>{{ item.type || item.name || 'Платёж' }}</dt>
+                  <dd>{{ moneyText(item.amount) }}</dd>
+                </div>
+              </dl>
+              <p v-if="taxesTotal !== null" class="pr-compact">Начислено всего: {{ moneyText(taxesTotal) }}</p>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('taxes')">Подробнее по каждому налогу и взносу ›</button>
+            </template>
+            <template v-else-if="taxesState === 'pro'">
+              <dl v-if="taxesPublic.length" class="pr-pub-list">
+                <div v-for="f in taxesPublic" :key="f.key" class="pr-pub-list__row">
+                  <dt>{{ f.label }}</dt><dd>{{ f.value }}</dd>
+                </div>
+              </dl>
+              <div v-if="taxesMasks.length" class="pr-mask-grid">
+                <div v-for="field in taxesMasks" :key="field.key" class="pr-mask-grid__item">
+                  <span class="pr-mask-grid__label">{{ field.label }}</span>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Налоги', taxesSec?.preview)">{{ field.value }}</button>
+                </div>
+              </div>
+              <p v-if="!taxesPublic.length && !taxesMasks.length" class="pr-compact">Доступно в тарифе PRO</p>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('taxes')">Подробнее ›</button>
+            </template>
+            <template v-else-if="taxesState === 'unavailable'">
+              <p class="pr-compact pr-compact--bad">Источник недоступен</p>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('taxes')">Подробнее ›</button>
+            </template>
+            <template v-else>
+              <p class="pr-compact">Нет данных</p>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('taxes')">Подробнее ›</button>
+            </template>
+          </section>
+
+          <!-- Сообщения о сущфактах -->
+          <section v-if="factsSec" class="pr-tile" data-tile="facts" aria-labelledby="pr-facts-title">
+            <h2 id="pr-facts-title" class="pr-tile__title">Сообщения о сущфактах</h2>
+            <template v-if="factsState === 'has-data'">
+              <div class="pr-kpi pr-kpi--2">
+                <div class="pr-kpi__item">
+                  <div class="pr-kpi__stat-label">Сообщений</div>
+                  <div class="pr-kpi__num24">{{ factsCount ?? '—' }}</div>
+                </div>
+              </div>
+            </template>
+            <template v-else-if="factsState === 'pro'">
+              <p class="pr-lead">Доступно в тарифе PRO</p>
+              <div v-if="factsMasks.length" class="pr-mask-grid">
+                <div v-for="field in factsMasks" :key="field.key" class="pr-mask-grid__item">
+                  <span class="pr-mask-grid__label">{{ field.label }}</span>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Сущфакты', factsSec?.preview)">{{ field.value }}</button>
+                </div>
+              </div>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('facts')">Подробнее ›</button>
+            </template>
+            <template v-else-if="factsState === 'unavailable'">
+              <p class="pr-compact pr-compact--bad">Источник недоступен</p>
+            </template>
+            <template v-else><p class="pr-compact">Нет данных</p></template>
+          </section>
+
+          <!-- Лизинг -->
+          <section v-if="leasingSec" class="pr-tile" data-tile="leasing" aria-labelledby="pr-leasing-title">
+            <h2 id="pr-leasing-title" class="pr-tile__title">Лизинг</h2>
+            <template v-if="leasingState === 'has-data'">
+              <p class="pr-lead">Договоры лизинга</p>
+              <div class="pr-kpi pr-kpi--2">
+                <div class="pr-kpi__item">
+                  <div class="pr-kpi__stat-label">Договоров</div>
+                  <div class="pr-kpi__num24">{{ leasingCount ?? '—' }}</div>
+                </div>
+              </div>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('leasing')">Подробнее ›</button>
+            </template>
+            <template v-else-if="leasingState === 'pro'">
+              <p class="pr-lead">Доступно в тарифе PRO</p>
+              <div v-if="leasingMasks.length" class="pr-mask-grid">
+                <div v-for="field in leasingMasks" :key="field.key" class="pr-mask-grid__item">
+                  <span class="pr-mask-grid__label">{{ field.label }}</span>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Лизинг', leasingSec?.preview)">{{ field.value }}</button>
+                </div>
+              </div>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('leasing')">Подробнее ›</button>
+            </template>
+            <template v-else-if="leasingState === 'unavailable'">
+              <p class="pr-compact pr-compact--bad">Источник недоступен</p>
+            </template>
+            <template v-else><p class="pr-compact">Нет данных</p></template>
+          </section>
+
+          <!-- Залоги -->
+          <section v-if="pledgeSec" class="pr-tile" data-tile="pledge" aria-labelledby="pr-pledge-title">
+            <h2 id="pr-pledge-title" class="pr-tile__title">Залоги</h2>
+            <template v-if="pledgeState === 'has-data'">
+              <p class="pr-compact">Сведения о залогах переданы</p>
+            </template>
+            <template v-else-if="pledgeState === 'pro'">
+              <p class="pr-lead">Доступно в тарифе PRO</p>
+              <div v-if="pledgeMasks.length" class="pr-mask-grid">
+                <div v-for="field in pledgeMasks" :key="field.key" class="pr-mask-grid__item">
+                  <span class="pr-mask-grid__label">{{ field.label }}</span>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Залоги', pledgeSec?.preview)">{{ field.value }}</button>
+                </div>
+              </div>
+            </template>
+            <template v-else-if="pledgeState === 'unavailable'">
+              <p class="pr-compact pr-compact--bad">Источник недоступен</p>
+            </template>
+            <template v-else><p class="pr-compact">Нет данных</p></template>
+          </section>
+
+          <!-- Лицензии -->
+          <section class="pr-tile" data-tile="licenses" aria-labelledby="pr-lic-title">
+            <h2 id="pr-lic-title" class="pr-tile__title">Лицензии</h2>
+            <template v-if="licensesState === 'has-data'">
+              <p class="pr-lead">Лицензий: {{ licenseItems.length }}</p>
+              <ul v-if="licenseItems.length" class="pr-mini-list">
+                <li v-for="(item, idx) in licenseItems.slice(0, 2)" :key="`${item.number || idx}-${idx}`" class="pr-mini-list__item">
+                  <span class="pr-mini-list__title">{{ item.activity || 'Лицензия' }}{{ item.number ? ` · ${item.number}` : '' }}</span>
+                  <span class="pr-mini-list__meta">{{ [item.authority, item.status].filter(Boolean).join(' · ') }}</span>
+                </li>
+              </ul>
+              <p v-if="cbrData.warning_list !== undefined" class="pr-compact">
+                Warning-list ЦБ: {{ cbrData.warning_list ? 'обнаружено' : 'не обнаружено' }}
+              </p>
+            </template>
+            <template v-else-if="licensesState === 'pro'">
+              <p class="pr-lead">Доступно в тарифе PRO</p>
+              <div v-if="licensesMasks.length" class="pr-mask-grid">
+                <div v-for="field in licensesMasks" :key="field.key" class="pr-mask-grid__item">
+                  <span class="pr-mask-grid__label">{{ field.label }}</span>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Лицензии', sec('licenses')?.preview || sec('cbr')?.preview)">{{ field.value }}</button>
+                </div>
+              </div>
+            </template>
+            <template v-else-if="licensesState === 'unavailable'">
+              <p class="pr-compact pr-compact--bad">Источник недоступен</p>
+            </template>
+            <template v-else><p class="pr-compact">Нет данных</p></template>
+          </section>
+        </div>
+      </div>
+
+      <!-- ASIDE -->
+      <aside class="pr-tiles__aside">
+        <!-- Надёжность -->
+        <section class="pr-tile" data-tile="reliability" aria-labelledby="pr-relb-title">
+          <h2 id="pr-relb-title" class="pr-tile__title">Надёжность</h2>
+          <template v-if="scoringScore !== null || scoringGrade || riskList.length">
+            <div class="pr-reliability__head">
+              <RiskBadge :level="riskLevel" :label="riskLabel" :score="scoringScore" />
+              <span v-if="scoringText" class="pr-reliability__score">{{ scoringText }}</span>
+            </div>
+            <p v-if="props.report.scoring?.summary" class="pr-text">{{ props.report.scoring.summary }}</p>
+            <ul v-if="riskList.length" class="pr-risk-list">
+              <li v-for="risk in riskList.slice(0, 3)" :key="`${risk.code}-${risk.message}`" class="pr-risk-list__item">
+                <StatusBadge :label="riskSeverityLabel(risk.severity)" :tone="riskSeverityTone(risk.severity)" />
+                <span>{{ risk.message }}</span>
+              </li>
+            </ul>
+            <p v-else class="pr-text">Рисков не выявлено по доступным правилам.</p>
+            <button type="button" class="pr-linkbtn pr-see" @click="showTab('reliability')">
+              {{ riskList.length > 3 ? `Ещё ${riskList.length - 3} факторов ›` : 'Подробнее о надёжности ›' }}
+            </button>
+          </template>
+          <template v-else>
+            <p class="pr-compact">Нет данных для оценки надёжности</p>
+          </template>
+        </section>
+
+        <!-- Реестры ФНС -->
+        <section class="pr-tile" data-tile="reesters" aria-labelledby="pr-reg-title">
+          <h2 id="pr-reg-title" class="pr-tile__title">Реестры ФНС</h2>
+          <template v-if="registriesState === 'has-data'">
+            <template v-if="registriesItems.length">
+              <ul class="pr-mini-list">
+                <li v-for="(item, idx) in registriesItems.slice(0, 4)" :key="idx" class="pr-mini-list__item">
+                  <span class="pr-mini-list__title">{{ item.title || item.name || item.registry || 'Реестр' }}</span>
+                  <span class="pr-mini-list__meta">{{ [item.status, item.date ? formatDateRu(item.date) : ''].filter(Boolean).join(' · ') }}</span>
+                </li>
+              </ul>
+            </template>
+            <p v-else class="pr-compact">Записей не найдено</p>
+          </template>
+          <template v-else-if="registriesState === 'pro'">
+            <div v-if="registriesMasks.length" class="pr-mask-grid">
+              <div v-for="field in registriesMasks" :key="field.key" class="pr-mask-grid__item">
+                <span class="pr-mask-grid__label">{{ field.label }}</span>
+                <button type="button" class="pr-mask" @click="openMask(field, 'Реестры ФНС', registriesSec?.preview)">{{ field.value }}</button>
+              </div>
+            </div>
+            <p v-else class="pr-compact">Доступно в тарифе PRO</p>
+          </template>
+          <template v-else-if="registriesState === 'unavailable'">
+            <p class="pr-compact pr-compact--bad">Источник недоступен</p>
+          </template>
+          <template v-else><p class="pr-compact">{{ registriesSec ? 'Записей не найдено' : 'Нет данных' }}</p></template>
+        </section>
+
+        <!-- Риски сотрудничества -->
+        <section class="pr-tile" data-tile="risks" aria-labelledby="pr-coop-title">
+          <h2 id="pr-coop-title" class="pr-tile__title">Риски сотрудничества</h2>
+          <ul class="pr-coop">
+            <li v-for="row in coopRows" :key="row.key" class="pr-coop__item">
+              <div class="pr-coop__title">{{ row.title }}</div>
+              <div class="pr-coop__text" :class="{ 'pr-compact--bad': row.state === 'unavailable' }">{{ row.text }}</div>
+              <button
+                v-if="row.state !== 'has-data' && row.tab"
+                type="button"
+                class="pr-btn-sm"
+                @click="showTab(row.tab)"
+              >Проверить</button>
             </li>
           </ul>
-          <p v-else class="pr-verdict__summary">Рисков не выявлено по доступным правилам.</p>
-        </template>
-        <p v-else-if="riskSectionState === 'pro'" class="pr-verdict__summary">
-          Оценка рисков и факторы доступны в тарифе PRO.
-        </p>
-        <p v-else-if="riskSectionState === 'unavailable'" class="pr-verdict__summary pr-verdict__summary--bad">
-          Источник недоступен<template v-if="riskSection?.error">: {{ riskSection.error }}</template>
-        </p>
-        <p v-else class="pr-verdict__summary">Нет данных для оценки риска.</p>
-      </div>
-    </div>
+        </section>
 
-    <section class="pr-facts pr-hero__tile" aria-labelledby="pr-facts-title">
-      <div class="pr-facts__head">
-        <h2 id="pr-facts-title" class="pr-hero__tile-title pr-facts__title">
-          <UIcon name="i-lucide-list-checks" aria-hidden="true" />
-          <span>Ключевые факты</span>
-        </h2>
-        <span class="pr-facts__hint" aria-hidden="true">Сводка по официальным источникам</span>
-      </div>
-      <ul class="pr-facts__grid">
-        <li
-          v-for="fact in visibleKeyFacts"
-          :key="fact.key"
-          class="pr-fact"
-          :class="`pr-fact--${fact.state}`"
-          :data-fact="fact.key"
-          :data-state="fact.state"
-        >
-          <p class="pr-fact__label">{{ fact.label }}</p>
-          <p class="pr-fact__value">
-            <AmountValue
-              v-if="fact.amount !== null && fact.state === 'has-data'"
-              :value="fact.amount"
-              :currency="fact.currency"
-            />
-            <template v-else>{{ fact.value }}</template>
-          </p>
-          <p v-if="fact.caption" class="pr-fact__caption">{{ fact.caption }}</p>
-          <div class="pr-fact__meta">
-            <StatusBadge
-              v-if="fact.state !== 'has-data'"
-              :label="stateBadgeLabel(fact.state)"
-              :tone="stateTone(fact.state)"
-            />
-            <SourceBadge
-              v-if="fact.section?.source"
-              :source="factSourceLabel(fact.section.source)"
-              :updated-at="fact.section.updated_at"
-              :as-of="fact.section.as_of"
-              :available="fact.section.available !== false"
-              :reason="fact.section.error || ''"
-            />
-          </div>
-        </li>
-      </ul>
-    </section>
+        <!-- События -->
+        <section class="pr-tile" data-tile="history" aria-labelledby="pr-events-title">
+          <h2 id="pr-events-title" class="pr-tile__title">События</h2>
+          <ul class="pr-event-counts">
+            <li v-for="c in eventsCounts" :key="c.label" class="pr-event-counts__item">
+              <span class="pr-event-counts__label">{{ c.label }}</span>
+              <span class="pr-event-counts__num">{{ c.value === null ? '—' : formatNumberRu(c.value) }}</span>
+            </li>
+          </ul>
+          <template v-if="eventsLatest.length">
+            <div class="pr-subtitle pr-events__sub">Последние изменения:</div>
+            <ul class="pr-history">
+              <li v-for="(e, idx) in eventsLatest" :key="`${e.date}-${idx}`" class="pr-history__item">
+                <div class="pr-history__date">{{ formatDateRu(e.date) }}</div>
+                <div class="pr-history__desc">{{ e.description }}</div>
+              </li>
+            </ul>
+          </template>
+          <template v-else-if="eventsOverallState === 'pro'">
+            <div v-if="eventsMasks.length" class="pr-mask-grid">
+              <div v-for="field in eventsMasks" :key="field.key" class="pr-mask-grid__item">
+                <span class="pr-mask-grid__label">{{ field.label }}</span>
+                <button type="button" class="pr-mask" @click="openMask(field, 'История', eventsSec?.preview || historySec?.preview)">{{ field.value }}</button>
+              </div>
+            </div>
+            <p v-else class="pr-compact">Доступно в тарифе PRO</p>
+          </template>
+          <template v-else-if="eventsOverallState === 'unavailable'">
+            <p class="pr-compact pr-compact--bad">Источник недоступен</p>
+          </template>
+          <template v-else>
+            <p class="pr-compact">Изменений не найдено</p>
+          </template>
+          <button type="button" class="pr-linkbtn pr-see" @click="showTab('history')">Вся история ›</button>
+        </section>
+
+        <!-- Краткая справка -->
+        <section class="pr-tile pr-tile--compact" data-tile="resume" aria-labelledby="pr-resume-title">
+          <h2 id="pr-resume-title" class="pr-tile__title">Краткая справка</h2>
+          <p v-if="briefText" class="pr-text pr-text--light">{{ briefText }}</p>
+          <p v-else class="pr-compact">Нет данных</p>
+        </section>
+      </aside>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .pr-tiles {
-  --rp-blue: #346df1;
-  --rp-ink: #0c0e31;
-  --rp-text: #35383b;
-  --rp-mute: #666;
+  --pr-blue: #346df1;
+  --pr-ink: #0c0e31;
+  --pr-text: #35383b;
+  --pr-mute: #666;
+  --w-main: 74.544987%;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  row-gap: 24px;
   min-width: 0;
-  color: var(--rp-text);
+  padding-bottom: 12px;
+  color: var(--pr-text);
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 19px;
 }
-.pr-hero__cols {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  align-items: start;
-  gap: 16px;
+.pr-tile {
   min-width: 0;
-}
-.pr-hero__tile {
-  min-width: 0;
-  padding: 14px 15px 16px;
+  padding: 12px 16px 16px;
   border: 0;
-  border-radius: 0;
+  border-radius: 4px;
   background: #fff;
+  box-shadow: none;
 }
-.pr-hero__tile-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 12px;
-  color: var(--rp-ink);
+.pr-tile--compact { padding-bottom: 14px; }
+.pr-tile__title {
+  margin: 0 0 8px;
+  color: var(--pr-ink);
   font-family: var(--font-sans);
   font-size: 20px;
   font-weight: 500;
-  line-height: 24px;
+  line-height: 28px;
   letter-spacing: 0;
 }
-.pr-hero__tile-title :deep(svg) { width: 18px; height: 18px; flex: none; color: var(--rp-blue); stroke-width: 1.7; }
-.pr-hero__empty { margin: 0; color: var(--rp-mute); font-size: 13px; line-height: 19px; }
+.pr-lead { margin: 0 0 16px; color: var(--pr-text); font-size: 14px; font-weight: 300; line-height: 19px; }
+.pr-text { margin: 0 0 10px; color: var(--pr-text); font-size: 14px; font-weight: 300; line-height: 20px; overflow-wrap: anywhere; }
+.pr-text--light { color: #35383b; }
+.pr-compact { margin: 0 0 8px; color: var(--pr-text); font-size: 14px; font-weight: 300; line-height: 20px; overflow-wrap: anywhere; }
+.pr-compact:last-child { margin-bottom: 0; }
+.pr-compact--bad { color: #c62f2f; }
+.pr-subtitle { margin: 16px 0 12px; color: var(--pr-text); font-size: 14px; font-weight: 500; line-height: 19px; }
 
-.pr-profile {
+/* ===== Полноширинная плитка компании ===== */
+.pr-ci { padding-top: 12px; }
+.pr-ci__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 580fr) minmax(0, 420fr);
+  column-gap: 24px;
+  align-items: start;
+}
+.pr-ci__col { min-width: 0; }
+.pr-ci__col--right { padding-left: 0; }
+.pr-ci__grid2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 28px;
-  margin: 0;
+  column-gap: 20px;
+  row-gap: 0;
+  margin-bottom: 12px;
 }
-.pr-profile__item { min-width: 0; padding: 0; border: 0; }
-.pr-profile__item dt {
-  color: #666;
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 16px;
+.pr-ci__row { min-width: 0; margin-bottom: 12px; }
+.pr-ci__grid2 .pr-ci__row { margin-bottom: 14px; }
+.pr-ci__row--section { margin-top: 14px; margin-bottom: 0; }
+.pr-ci__label {
+  margin: 0 0 5px;
+  color: var(--pr-ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 19px;
 }
-.pr-profile__item dd {
-  margin: 2px 0 0;
-  color: var(--rp-text);
+.pr-ci__value {
+  color: var(--pr-text);
   font-size: 14px;
   font-weight: 400;
   line-height: 19px;
   overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
 }
-.pr-profile__item:first-child dd { font-weight: 500; color: var(--rp-ink); }
+.pr-ci__value--light { font-weight: 300; line-height: 20px; }
+.pr-ci__value--name { color: #346df1; }
+.pr-ci__sub { margin-top: 1px; color: var(--pr-mute); font-size: 14px; font-weight: 300; line-height: 19px; }
+.pr-ci__all-link { margin: -4px 0 10px; }
+.pr-ci__inline-link { display: flex; margin-top: 5px; text-align: left; }
+.pr-ci__mask { font-size: 14px; line-height: 20px; }
+.pr-ci__actual { margin: 18px 0 0; padding-top: 12px; border-top: 1px solid #ececec; color: var(--pr-mute); font-size: 12px; font-weight: 300; line-height: 16px; }
+.pr-codes { display: flex; flex-direction: column; gap: 2px; }
+.pr-codes__item { color: var(--pr-text); font-size: 14px; font-weight: 300; line-height: 19px; }
+.pr-contacts { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.pr-contacts__item { color: var(--pr-text); font-size: 14px; font-weight: 300; line-height: 20px; overflow-wrap: anywhere; }
+.pr-contacts__label { margin-right: 4px; color: var(--pr-mute); font-weight: 400; }
 
-.pr-hero__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-  margin-top: 14px;
-  padding-top: 10px;
-  border-top: 1px solid #ececec;
-  color: #666;
-  font-size: 12px;
-  line-height: 16px;
-}
-.pr-hero__meta-item { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 5px; margin: 0; }
-.pr-hero__meta-label { color: #666; }
-.pr-hero__meta-item :deep(.ds-date__value) { color: var(--rp-text); font-weight: 400; }
-.pr-hero__meta-link { color: #2c63e6; font-weight: 400; text-decoration: none; }
-.pr-hero__meta-link:hover { text-decoration: underline; text-underline-offset: 2px; }
-.pr-hero__meta-warn { color: var(--bad); font-weight: 500; }
+/* ===== Сетка: main (2 колонки) + aside ===== */
+.pr-tiles__wrapper { display: flex; column-gap: 24px; min-width: 0; align-items: flex-start; }
+.pr-tiles__main { display: flex; column-gap: 24px; width: var(--w-main); flex-shrink: 1; min-width: 0; align-items: flex-start; }
+.pr-tiles__col { display: flex; flex-direction: column; row-gap: 24px; flex: 1 1 0; min-width: 0; }
+.pr-tiles__aside { display: flex; flex-direction: column; row-gap: 24px; width: calc(100% - var(--w-main)); flex-shrink: 0; min-width: 0; }
 
-.pr-verdict {
-  min-width: 0;
-  padding: 14px 15px 16px;
-  border: 0;
-  border-left: 3px solid var(--rp-blue);
-  border-radius: 0;
-  background: #fff;
-}
-.pr-verdict[data-risk="medium"] { border-left-color: var(--brass); }
-.pr-verdict[data-risk="high"], .pr-verdict[data-risk="critical"] { border-left-color: var(--coral); }
-.pr-verdict[data-state="unavailable"] { border-left-color: var(--bad); }
-.pr-verdict[data-state="pro"] { border-left-color: var(--brass); }
-.pr-verdict[data-risk="low"] { border-left-color: var(--ok); }
-.pr-verdict__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
-.pr-verdict__title {
+/* ===== KPI / блоки ===== */
+.pr-kpi { display: grid; column-gap: 16px; row-gap: 10px; margin: 0 0 14px; }
+.pr-kpi--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pr-kpi--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pr-kpi__item { min-width: 0; }
+.pr-kpi__label { margin-bottom: 4px; color: var(--pr-text); font-size: 14px; font-weight: 400; line-height: 19px; }
+.pr-kpi__big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 4px; }
+.pr-kpi__num { color: var(--pr-text); font-size: 32px; font-weight: 500; line-height: 32px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.pr-kpi__unit { color: var(--pr-text); font-size: 14px; font-weight: 300; line-height: 19px; }
+.pr-kpi__delta { margin-top: 3px; font-size: 14px; font-weight: 300; line-height: 19px; font-variant-numeric: tabular-nums; }
+.pr-kpi__delta--up { color: #1f7a45; }
+.pr-kpi__delta--down { color: #b42318; }
+.pr-kpi__stat-label { margin: 0 0 3px; color: var(--pr-text); font-size: 14px; font-weight: 500; line-height: 19px; }
+.pr-kpi__num24 { color: var(--pr-ink); font-size: 24px; font-weight: 500; line-height: 29px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pr-role-row { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 8px 0 12px; color: var(--pr-text); font-size: 14px; font-weight: 300; }
+.pr-role-row strong { color: var(--pr-ink); font-weight: 500; }
+
+.pr-link, .pr-linkbtn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  margin: 0;
-  color: var(--rp-ink);
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--pr-blue);
   font-family: var(--font-sans);
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 22px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 19px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
 }
-.pr-verdict__title :deep(svg) { width: 17px; height: 17px; flex: none; color: var(--rp-blue); stroke-width: 1.7; }
-.pr-verdict__badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.pr-verdict__summary { margin: 8px 0 0; color: var(--rp-text); font-size: 13px; line-height: 19px; }
-.pr-verdict__summary--bad { color: var(--bad); font-weight: 500; }
-.pr-verdict__factors {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 10px 0 0;
-  padding: 10px 0 0;
-  border-top: 1px solid #ececec;
-  list-style: none;
-}
-.pr-factor { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 8px; color: var(--rp-text); font-size: 12.5px; line-height: 17px; }
-.pr-factor__body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.pr-factor__message { color: var(--rp-text); font-weight: 400; overflow-wrap: anywhere; }
-.pr-factor__meta { color: var(--rp-mute); font-size: 11.5px; }
-
-.pr-facts { padding: 14px 15px 14px; }
-.pr-facts__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin-bottom: 10px; }
-.pr-facts__title { margin: 0; }
-.pr-facts__hint { color: #666; font-size: 12px; line-height: 16px; }
-.pr-facts__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+.pr-link:hover, .pr-linkbtn:hover { color: #2459d0; text-decoration: underline; text-underline-offset: 2px; }
+.pr-link:focus-visible, .pr-linkbtn:focus-visible { outline: 2px solid var(--pr-blue); outline-offset: 2px; border-radius: 2px; }
+.pr-see { margin-top: 12px; }
+.pr-mask {
+  display: inline;
   margin: 0;
   padding: 0;
-  list-style: none;
-  border-top: 1px solid #ececec;
-}
-.pr-fact {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-  padding: 11px 14px 2px 0;
-  border-right: 1px solid #ececec;
+  border: 0;
   background: transparent;
-}
-.pr-fact + .pr-fact { padding-left: 14px; }
-.pr-fact:last-child { border-right: 0; padding-right: 0; }
-.pr-fact__label {
-  margin: 0;
-  color: #666;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 16px;
-}
-.pr-fact__value {
-  margin: 0;
-  color: var(--rp-ink);
-  font-size: 17px;
+  color: var(--pr-blue);
+  font-family: var(--font-sans);
+  font-size: inherit;
   font-weight: 500;
-  line-height: 22px;
+  line-height: inherit;
+  letter-spacing: 0.02em;
+  text-align: left;
+  cursor: pointer;
   overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
 }
-.pr-fact--unavailable .pr-fact__value { color: var(--bad); }
-.pr-fact--pro .pr-fact__value { color: var(--brass); }
-.pr-fact--no-data .pr-fact__value { color: var(--rp-mute); font-weight: 400; }
-.pr-fact__caption { margin: 0; color: #666; font-size: 12px; line-height: 16px; }
-.pr-fact__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin-top: auto; padding-top: 6px; }
-.pr-fact :deep(.ds-source) { font-size: 11px; line-height: 1.4; gap: 1px 4px; }
-.pr-fact :deep(.ds-source__name) { gap: 3px; }
-.pr-fact :deep(.ds-source__dot) { width: 4px; height: 4px; }
+.pr-mask:hover { text-decoration: underline; text-underline-offset: 2px; }
+.pr-mask:focus-visible { outline: 2px solid var(--pr-blue); outline-offset: 2px; border-radius: 2px; }
+.pr-mask--big { font-size: 20px; line-height: 26px; }
+.pr-outline-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid #dedede;
+  border-radius: 4px;
+}
+.pr-outline-link__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--pr-blue);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+.pr-outline-link__btn :deep(.iconify) { width: 16px; height: 16px; flex: none; }
+.pr-outline-link__btn:hover { text-decoration: underline; text-underline-offset: 2px; }
+.pr-outline-link__hint { flex: none; color: var(--pr-mute); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
+.pr-fin__chart { margin: 4px 0 8px; }
+.pr-fin__chart :deep(.pfc) { margin: 0; }
+.pr-fin__chart :deep(.pfc__plot) { min-height: 0; }
 
+.pr-mask-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin: 0 0 8px; }
+.pr-mask-grid__item { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.pr-mask-grid__label { color: var(--pr-mute); font-size: 12px; font-weight: 400; line-height: 16px; }
+.pr-pub-list { display: flex; flex-direction: column; gap: 4px; margin: 0 0 10px; }
+.pr-pub-list__row { display: flex; flex-wrap: wrap; gap: 2px 6px; font-size: 14px; line-height: 19px; }
+.pr-pub-list__row dt { margin: 0; color: var(--pr-mute); font-weight: 400; }
+.pr-pub-list__row dd { margin: 0; color: var(--pr-text); font-weight: 300; overflow-wrap: anywhere; }
+.pr-kv-rows { display: flex; flex-direction: column; gap: 5px; margin: 0 0 10px; }
+.pr-kv-rows__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 14px; line-height: 19px; }
+.pr-kv-rows__row dt { margin: 0; color: var(--pr-mute); font-weight: 300; }
+.pr-kv-rows__row dd { margin: 0; color: var(--pr-text); font-weight: 400; font-variant-numeric: tabular-nums; }
+.pr-big-line { margin: 0 0 8px; color: var(--pr-text); font-size: 14px; font-weight: 300; line-height: 20px; }
+.pr-big-line strong { color: var(--pr-blue); font-size: 24px; font-weight: 500; line-height: 28px; }
+.pr-mini-list { display: flex; flex-direction: column; gap: 8px; margin: 0 0 8px; padding: 0; list-style: none; }
+.pr-mini-list__item { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pr-mini-list__title { color: var(--pr-ink); font-size: 14px; font-weight: 500; line-height: 19px; overflow-wrap: anywhere; }
+.pr-mini-list__meta { color: var(--pr-mute); font-size: 12px; font-weight: 300; line-height: 16px; overflow-wrap: anywhere; }
+.pr-founders { display: flex; flex-direction: column; gap: 10px; margin: 0 0 8px; padding: 0; list-style: none; }
+.pr-founders__item { min-width: 0; }
+.pr-founders__name { margin-bottom: 4px; color: var(--pr-blue); font-size: 14px; font-weight: 400; line-height: 18px; }
+.pr-founders__meta { color: var(--pr-text); font-size: 14px; font-weight: 300; line-height: 19px; }
+.pr-year-select { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; color: var(--pr-mute); font-size: 12px; }
+.pr-year-select select { min-height: 32px; padding: 2px 8px; border: 1px solid #ccc; border-radius: 4px; background: #fff; color: var(--pr-text); font: inherit; font-size: 13px; }
+
+/* ===== Aside: надёжность, реестры, риски, события, справка ===== */
+.pr-reliability__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 10px; }
+.pr-reliability__score { color: var(--pr-ink); font-size: 14px; font-weight: 500; line-height: 19px; font-variant-numeric: tabular-nums; }
+.pr-risk-list { display: flex; flex-direction: column; gap: 7px; margin: 0 0 10px; padding: 0; list-style: none; }
+.pr-risk-list__item { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 8px; color: var(--pr-text); font-size: 13px; font-weight: 300; line-height: 18px; overflow-wrap: anywhere; }
+.pr-coop { display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.pr-coop__item { min-width: 0; }
+.pr-coop__title { margin-bottom: 4px; color: var(--pr-ink); font-size: 14px; font-weight: 500; line-height: 19px; }
+.pr-coop__text { margin-bottom: 6px; color: var(--pr-text); font-size: 14px; font-weight: 300; line-height: 19px; overflow-wrap: anywhere; }
+.pr-btn-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--pr-blue);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 18px;
+  cursor: pointer;
+}
+.pr-btn-sm:hover { background: #2459d0; }
+.pr-btn-sm:focus-visible { outline: 2px solid var(--pr-blue); outline-offset: 2px; }
+.pr-event-counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; margin: 0 0 12px; padding: 0; list-style: none; }
+.pr-event-counts__item { display: flex; flex-direction: column; min-width: 0; }
+.pr-event-counts__label { margin-bottom: 2px; color: var(--pr-text); font-size: 12px; font-weight: 500; line-height: 16px; }
+.pr-event-counts__num { color: var(--pr-ink); font-size: 20px; font-weight: 500; line-height: 25px; font-variant-numeric: tabular-nums; }
+.pr-events__sub { margin: 4px 0 8px; font-weight: 400; }
+.pr-history { display: flex; flex-direction: column; gap: 10px; margin: 0 0 10px; padding: 0; list-style: none; }
+.pr-history__item { min-width: 0; }
+.pr-history__date { margin-bottom: 3px; color: var(--pr-ink); font-size: 14px; font-weight: 500; line-height: 18px; }
+.pr-history__desc { color: var(--pr-text); font-size: 14px; font-weight: 300; line-height: 20px; overflow-wrap: anywhere; }
+
+/* ===== Адаптив (как Rusprofile: 1119 / 767 / 1370) ===== */
+@media (max-width: 1370px) {
+  .pr-tiles { --w-main: calc(100% - 336px); }
+  .pr-tiles__aside { width: 336px; }
+  .pr-tiles__main { column-gap: 24px; }
+  .pr-tiles__col { row-gap: 24px; }
+}
 @media (max-width: 1119px) {
-  .pr-hero__cols { grid-template-columns: minmax(0, 1fr); }
-  .pr-facts__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .pr-fact, .pr-fact:nth-child(3) { border-right: 1px solid #ececec; }
-  .pr-fact:nth-child(3n) { border-right: 0; padding-right: 0; }
-  .pr-fact:nth-child(3n + 1) { padding-left: 0; }
-  .pr-fact:nth-child(n + 4) { border-top: 1px solid #ececec; }
+  .pr-tiles { row-gap: 16px; padding-bottom: 16px; }
+  .pr-tiles__main { width: 100%; column-gap: 16px; }
+  .pr-tiles__col { row-gap: 16px; }
+  .pr-tiles__aside { display: none; }
+  .pr-ci__cols { grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); }
 }
 @media (max-width: 767px) {
-  .pr-tiles { gap: 12px; }
-  .pr-hero__cols { gap: 12px; }
-  .pr-hero__tile { padding: 12px; }
-  .pr-hero__tile-title { font-size: 18px; line-height: 24px; }
-  .pr-profile { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .pr-hero__meta { margin-top: 12px; padding-top: 8px; }
-  .pr-verdict { padding: 12px; }
-  .pr-facts { padding: 12px 12px 10px; }
-  .pr-facts__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pr-fact, .pr-fact:nth-child(3n), .pr-fact:nth-child(3n + 1) { border-right: 1px solid #ececec; border-top: 0; padding: 10px 12px 2px 0; }
-  .pr-fact:nth-child(even) { border-right: 0; padding-right: 0; padding-left: 12px; border-left: 1px solid #ececec; }
-  .pr-fact:nth-child(odd) { padding-left: 0; border-left: 0; }
-  .pr-fact:nth-child(n + 3) { border-top: 1px solid #ececec; }
+  .pr-tiles { row-gap: 8px; padding-bottom: 8px; }
+  .pr-tiles__main { flex-direction: column; gap: 8px; width: 100%; }
+  .pr-tiles__col { width: 100%; flex: none; row-gap: 8px; }
+  .pr-ci__cols { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+  .pr-ci__grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+  .pr-tile__title { font-size: 20px; line-height: 28px; }
+  .pr-kpi__num { font-size: 26px; line-height: 28px; }
+  .pr-outline-link { flex-wrap: wrap; }
+}
+@media (max-width: 640px) {
+  .pr-tile[data-tile="connections"] :deep(.prg) { display: none; }
 }
 @media (max-width: 420px) {
-  .pr-facts__grid { grid-template-columns: minmax(0, 1fr); }
-  .pr-fact, .pr-fact:nth-child(3n), .pr-fact:nth-child(3n + 1),
-  .pr-fact:nth-child(even), .pr-fact:nth-child(odd) { border-right: 0; border-left: 0; padding: 10px 0 2px; border-top: 1px solid #ececec; }
-  .pr-fact:first-child { border-top: 0; }
+  .pr-ci__grid2 { grid-template-columns: minmax(0, 1fr); }
+  .pr-mask-grid { grid-template-columns: minmax(0, 1fr); }
+  .pr-kpi--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 10px; }
+  .pr-kpi__num24 { font-size: 19px; line-height: 24px; }
+  .pr-kpi__num { font-size: 23px; line-height: 25px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr-link, .pr-linkbtn, .pr-mask, .pr-btn-sm { transition: none; }
 }
 </style>
