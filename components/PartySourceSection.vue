@@ -4,6 +4,7 @@ import {
   type PartyCheck,
   type PartySection,
   getMaskedFields,
+  getPublicFields,
   getSection,
   noDataReason,
   sectionState,
@@ -43,6 +44,7 @@ const section = computed<PartySection | null>(() => {
 
 const state = computed(() => sectionState(sectionKey.value, section.value))
 const maskedFields = computed(() => getMaskedFields(section.value))
+const publicFields = computed(() => getPublicFields(section.value))
 
 const data = computed<Record<string, any> | null>(() => {
   const value = section.value?.data
@@ -169,6 +171,7 @@ const reasonText = computed(() => {
       <PartyMaskedFields
         v-if="maskedFields.length"
         :fields="maskedFields"
+        :public-fields="publicFields"
         :section-title="props.title"
         :preview="section?.preview"
       />

@@ -4,6 +4,7 @@ import {
   type PartyCheck,
   type PartySection,
   getSection,
+  getPublicFields,
   pickMaskedFields,
   sectionState,
   stateBadgeLabel,
@@ -15,6 +16,7 @@ const props = defineProps<{ report: PartyCheck }>()
 const section = computed<PartySection | null>(() => getSection(props.report, 'egrul'))
 const state = computed(() => sectionState('egrul', section.value))
 const maskedFields = computed(() => pickMaskedFields(section.value, ['branches', 'branch', 'filials', 'filial']))
+const publicFields = computed(() => getPublicFields(section.value))
 const data = computed<Record<string, any>>(() => section.value?.data || {})
 const branches = computed<Array<Record<string, any>>>(() =>
   Array.isArray(data.value.branches) ? data.value.branches : [],
@@ -35,6 +37,7 @@ const branches = computed<Array<Record<string, any>>>(() =>
       <PartyMaskedFields
         v-if="maskedFields.length"
         :fields="maskedFields"
+        :public-fields="publicFields"
         section-title="Филиалы"
         :preview="section?.preview"
       />

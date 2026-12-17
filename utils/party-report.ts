@@ -55,6 +55,8 @@ export interface PartyMaskedField {
   value: string
   format?: string
   hint?: string
+  /** Поле помечено как отсутствующее в нашем источнике (UI подсвечивает amber). */
+  missing?: boolean
 }
 
 export interface PartySection {
@@ -68,6 +70,8 @@ export interface PartySection {
   data?: any
   /** Только для locked-секций: подписи и маскированные значения `░`. */
   masked_fields?: PartyMaskedField[] | null
+  /** Только для locked-секций: открытые публичные поля (label/value без маски). */
+  public_fields?: PartyMaskedField[] | null
 }
 
 export interface PartyCheck {
@@ -235,6 +239,7 @@ export function normalizeMaskedFields(raw: unknown): PartyMaskedField[] {
     if (typeof format === 'string' && format.trim()) field.format = format.trim()
     const hint = rec.hint
     if (typeof hint === 'string' && hint.trim()) field.hint = hint.trim()
+    if (rec.missing === true || rec.missing === 'true') field.missing = true
     out.push(field)
   })
   return out
@@ -243,6 +248,12 @@ export function normalizeMaskedFields(raw: unknown): PartyMaskedField[] {
 export function getMaskedFields(section?: PartySection | null): PartyMaskedField[] {
   if (!section || typeof section !== 'object') return []
   const raw = (section as any).masked_fields ?? (section as any).maskedFields
+  return normalizeMaskedFields(raw)
+}
+
+export function getPublicFields(section?: PartySection | null): PartyMaskedField[] {
+  if (!section || typeof section !== 'object') return []
+  const raw = (section as any).public_fields ?? (section as any).publicFields
   return normalizeMaskedFields(raw)
 }
 
@@ -379,8 +390,13 @@ export function normalizePartyReport(report: PartyCheck): PartyCheck {
   for (const [key, section] of Object.entries(sections)) {
     if (!section || typeof section !== 'object') continue
     const fields = getMaskedFields(section)
-    if (fields.length) {
-      sections[key] = { ...section, masked_fields: fields }
+    const publicFields = getPublicFields(section)
+    if (fields.length || publicFields.length) {
+      sections[key] = {
+        ...section,
+        ...(fields.length ? { masked_fields: fields } : {}),
+        ...(publicFields.length ? { public_fields: publicFields } : {}),
+      }
     }
   }
 

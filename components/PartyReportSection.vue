@@ -7,6 +7,7 @@ import {
   SECTION_BLOCK_LABELS,
   buildSectionSummary,
   getMaskedFields,
+  getPublicFields,
   groupState,
   noDataReason,
   sectionSourceUrl,
@@ -61,6 +62,7 @@ interface Block {
   state: ReturnType<typeof sectionState>
   summary: ReturnType<typeof buildSectionSummary>
   maskedFields: ReturnType<typeof getMaskedFields>
+  publicFields: ReturnType<typeof getPublicFields>
   reason: string
   sourceUrl: string
 }
@@ -75,6 +77,7 @@ const blocks = computed<Block[]>(() =>
       state: sectionState(key, section),
       summary: buildSectionSummary(key, section),
       maskedFields: getMaskedFields(section),
+      publicFields: getPublicFields(section),
       reason: section?.error || '',
       sourceUrl: sectionSourceUrl(props.report, section?.source),
     }
@@ -157,6 +160,7 @@ const overallState = computed(() =>
           <PartyMaskedFields
             v-if="block.maskedFields.length"
             :fields="block.maskedFields"
+            :public-fields="block.publicFields"
             :section-title="block.label"
             :preview="block.section?.preview"
           />

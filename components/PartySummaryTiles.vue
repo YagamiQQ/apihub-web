@@ -6,6 +6,7 @@ import {
   MSP_CATEGORY_LABELS,
   RISK_SEVERITY_LABELS,
   getMaskedFields,
+  getPublicFields,
   getSection,
   latestFinanceYear,
   noDataReason,
@@ -51,6 +52,7 @@ const riskSectionState = computed<SectionState>(() => sectionState('risks', risk
 const egrulSection = computed(() => getSection(props.report, 'egrul'))
 const egrulData = computed<Record<string, any>>(() => egrulSection.value?.data || {})
 const profileMaskedFields = computed(() => getMaskedFields(egrulSection.value))
+const profilePublicFields = computed(() => getPublicFields(egrulSection.value))
 
 const profileRows = computed<Array<{ label: string; value: string }>>(() => {
   const rows: Array<{ label: string; value: string }> = []
@@ -339,6 +341,7 @@ function evidenceText(evidence: unknown): string {
         <PartyMaskedFields
           v-if="profileMaskedFields.length"
           :fields="profileMaskedFields"
+          :public-fields="profilePublicFields"
           section-title="Реквизиты и основные сведения"
           :preview="egrulSection?.preview"
           compact

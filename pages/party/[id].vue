@@ -5,6 +5,7 @@ import {
   type PartyDictionaries,
   type PartySection,
   getMaskedFields,
+  getPublicFields,
   getSection,
   groupState,
   navCountLabel,
@@ -37,6 +38,18 @@ const errorMessage = ref('')
 const errorHint = ref('')
 const errorKind = ref<'bad' | 'not-found' | 'payment' | 'unavailable' | 'network' | 'timeout' | 'unknown'>('unknown')
 const slowHint = ref(false)
+const stickyDismissed = ref(false)
+
+const hasLockedMaskedSections = computed(() => {
+  const sections = report.value?.sections
+  if (!sections) return false
+  return Object.values(sections).some(section =>
+    Boolean(section?.locked && getMaskedFields(section).length > 0),
+  )
+})
+const showStickyPaywall = computed(() =>
+  state.value === 'success' && hasLockedMaskedSections.value && !stickyDismissed.value,
+)
 
 let controller: AbortController | null = null
 let requestSeq = 0
@@ -70,6 +83,7 @@ async function loadReport() {
   const seq = ++requestSeq
 
   report.value = null
+  stickyDismissed.value = false
   slowHint.value = false
   state.value = 'loading'
   errorTitle.value = ''
@@ -413,6 +427,7 @@ const activitiesCount = computed(() => {
 
 const courtsSection = computed<PartySection | null>(() => getSection(report.value, 'courts'))
 const courtsMaskedFields = computed(() => getMaskedFields(courtsSection.value))
+const courtsPublicFields = computed(() => getPublicFields(courtsSection.value))
 
 function isGeneralCourtItem(item: Record<string, any>): boolean {
   const marker = `${item.court_type || item.type || item.court_system || item.court || ''}`.toLowerCase()
@@ -519,11 +534,14 @@ const tabs = computed<PartyTabItem[]>(() => {
         return extraTabState(['pledges', 'zalogi', 'pledge'])
       case 'facts':
         return extraTabState(['sf', 'facts', 'essential_facts', 'sud_facts'])
-      case 'founders':
+      case 'founders': {
+        const foundersSec = sectionFor('founders')
+        if (foundersSec?.locked) return { state: 'pro', countLabel: 'PRO' }
         return {
           state: sectionState('egrul', egrulSection.value),
           countLabel: sectionState('egrul', egrulSection.value) === 'has-data' ? String(foundersCount.value) : undefined,
         }
+      }
       case 'reliability': {
         const risks = sectionFor('risks')
         const st = sectionState('risks', risks)
@@ -782,7 +800,7 @@ const riskList = computed(() => report.value?.risks || [])
 </script>
 
 <template>
-  <div class="rp">
+  <div class="rp" :class="{ 'rp--sticky-offset': showStickyPaywall }">
     <div class="container">
       <nav class="rp-crumbs" aria-label="Навигация к поиску">
         <NuxtLink to="/" class="rp-back">
@@ -959,6 +977,7 @@ const riskList = computed(() => report.value?.risks || [])
                 <PartyMaskedFields
                   v-if="courtsMaskedFields.length"
                   :fields="courtsMaskedFields"
+                  :public-fields="courtsPublicFields"
                   section-title="Арбитражные дела"
                   :preview="courtsSection.preview"
                 />
@@ -1014,6 +1033,7 @@ const riskList = computed(() => report.value?.risks || [])
               <PartyMaskedFields
                 v-if="courtsMaskedFields.length"
                 :fields="courtsMaskedFields"
+                :public-fields="courtsPublicFields"
                 section-title="Суды общей юрисдикции"
                 :preview="courtsSection.preview"
               />
@@ -1285,6 +1305,7 @@ const riskList = computed(() => report.value?.risks || [])
         </section>
       </div>
     </div>
+    <PartyStickyPaywall v-if="showStickyPaywall" @close="stickyDismissed = true" />
   </div>
 </template>
 
@@ -1311,6 +1332,7 @@ const riskList = computed(() => report.value?.risks || [])
   line-height: 19px;
   overflow-x: clip;
 }
+.rp--sticky-offset { padding-bottom: 128px; }
 .rp .container { max-width: 1440px; padding: 0 12px; }
 .rp-crumbs { margin-bottom: 10px; }
 .rp-back {
@@ -1601,6 +1623,7 @@ const riskList = computed(() => report.value?.risks || [])
   .rp-summary-grid { gap: 12px; }
 }
 @media (max-width: 640px) {
+  .rp--sticky-offset { padding-bottom: 156px; }
   .rp-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
   .rp-metric,
   .rp-metric:nth-child(3n + 1) { padding: 0 12px 0 0; border-left: 0; }

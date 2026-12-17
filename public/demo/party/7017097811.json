@@ -182,6 +182,73 @@
         "preview": "Доступно в тарифе PRO: раздел «Реквизиты и ЕГРЮЛ» содержит проверяемые факты с источником и датой.",
         "error": null,
         "data": null,
+        "public_fields": [
+          {
+            "key": "name",
+            "label": "Наименование",
+            "value": "ООО \"Северный Ветер\""
+          },
+          {
+            "key": "ogrn",
+            "label": "ОГРН",
+            "value": "1187017000001"
+          },
+          {
+            "key": "registration_date",
+            "label": "Дата регистрации",
+            "value": "12.04.2018"
+          },
+          {
+            "key": "inn_kpp",
+            "label": "ИНН/КПП",
+            "value": "7017097811 / 701701001"
+          },
+          {
+            "key": "capital",
+            "label": "Уставный капитал",
+            "value": "100 000 ₽"
+          },
+          {
+            "key": "address",
+            "label": "Юридический адрес",
+            "value": "634050, Томская область, г. Томск, пр-кт Ленина, д. 40, офис 12"
+          },
+          {
+            "key": "manager",
+            "label": "Руководитель",
+            "value": "Генеральный директор: Иванов Иван Иванович"
+          },
+          {
+            "key": "headcount",
+            "label": "Среднесписочная численность",
+            "value": "14 чел. (2025)"
+          },
+          {
+            "key": "tax_mode",
+            "label": "Специальный налоговый режим",
+            "value": "УСН (2025)"
+          },
+          {
+            "key": "msp",
+            "label": "Реестр МСП",
+            "value": "Включён: микропредприятие (с 01.08.2019)"
+          },
+          {
+            "key": "okved",
+            "label": "Основной ОКВЭД",
+            "value": "63.11 — Деятельность по обработке данных, предоставление услуг по размещению информации и связанная с этим деятельность"
+          },
+          {
+            "key": "tax_authority",
+            "label": "Налоговый орган",
+            "value": "Межрайонная ИФНС России № 7 по Томской области"
+          },
+          {
+            "key": "stat_codes",
+            "label": "Коды статистики",
+            "value": "ОКПО 12345678 · ОКТМО 45376000000"
+          }
+        ],
         "masked_fields": [
           {
             "key": "phone",
@@ -240,16 +307,63 @@
         "preview": "Доступно в тарифе PRO: раздел «Финансы» содержит проверяемые факты с источником и датой.",
         "error": null,
         "data": null,
+        "public_fields": [],
         "masked_fields": [
           {
-            "key": "profit",
-            "label": "Прибыль",
+            "key": "revenue",
+            "label": "Выручка",
             "value": "░░ ░░░ ░░░ ₽"
           },
           {
-            "key": "cost",
-            "label": "Стоимость",
-            "value": "░░░ ░░░ ░░░ ₽"
+            "key": "net_profit",
+            "label": "Чистая прибыль",
+            "value": "░░ ░░░ ░░░ ₽"
+          },
+          {
+            "key": "net_assets",
+            "label": "Чистые активы",
+            "value": "░░ ░░░ ░░░ ₽",
+            "missing": true
+          },
+          {
+            "key": "accounts_receivable",
+            "label": "Дебиторская задолженность",
+            "value": "░░ ░░░ ░░░ ₽",
+            "missing": true
+          },
+          {
+            "key": "accounts_payable",
+            "label": "Кредиторская задолженность",
+            "value": "░░ ░░░ ░░░ ₽",
+            "missing": true
+          },
+          {
+            "key": "dynamics_3y",
+            "label": "Динамика за 3 года",
+            "value": "░░ ░░ ░░"
+          },
+          {
+            "key": "financial_stability",
+            "label": "Финансовая устойчивость",
+            "value": "░",
+            "missing": true
+          },
+          {
+            "key": "solvency",
+            "label": "Платежеспособность",
+            "value": "░",
+            "missing": true
+          },
+          {
+            "key": "efficiency",
+            "label": "Эффективность",
+            "value": "░",
+            "missing": true
+          },
+          {
+            "key": "financial_statements",
+            "label": "Бухгалтерская отчётность",
+            "value": "░ ░░░ ░░"
           }
         ]
       },
@@ -262,16 +376,62 @@
         "preview": "Доступно в тарифе PRO: раздел «Налоги» содержит проверяемые факты с источником и датой.",
         "error": null,
         "data": null,
+        "public_fields": [
+          {
+            "key": "tax_mode",
+            "label": "Специальный налоговый режим",
+            "value": "УСН (2025)"
+          },
+          {
+            "key": "tax_debt",
+            "label": "Налоговая задолженность",
+            "value": "сведения не найдены"
+          }
+        ],
         "masked_fields": [
           {
-            "key": "total",
-            "label": "Начислено налогов",
+            "key": "taxes",
+            "label": "Налоги",
             "value": "░ ░░░ ░░░ ₽"
           },
           {
-            "key": "tax_mode",
-            "label": "Налоговый режим",
-            "value": "░░░"
+            "key": "contributions",
+            "label": "Взносы",
+            "value": "░ ░░░ ░░░ ₽"
+          },
+          {
+            "key": "tax_burden",
+            "label": "Налоговая нагрузка",
+            "value": "░ %",
+            "missing": true
+          },
+          {
+            "key": "losses",
+            "label": "Убытки",
+            "value": "░ ₽"
+          },
+          {
+            "key": "expenses",
+            "label": "Расходы",
+            "value": "░░ ░░░ ░░░ ₽"
+          },
+          {
+            "key": "avg_salary",
+            "label": "Средняя зарплата",
+            "value": "░░ ░░░ ₽",
+            "missing": true
+          },
+          {
+            "key": "sales_profitability",
+            "label": "Рентабельность продаж",
+            "value": "░ %",
+            "missing": true
+          },
+          {
+            "key": "assets_profitability",
+            "label": "Рентабельность активов",
+            "value": "░ %",
+            "missing": true
           }
         ]
       },
@@ -323,21 +483,70 @@
         "preview": "Доступно в тарифе PRO: раздел «Арбитражные дела» содержит проверяемые факты с источником и датой.",
         "error": null,
         "data": null,
+        "public_fields": [],
         "masked_fields": [
           {
-            "key": "roles",
-            "label": "Роли",
-            "value": "░░░"
+            "key": "role",
+            "label": "Роль",
+            "value": "░"
           },
           {
-            "key": "categories",
-            "label": "Категории",
-            "value": "░░░░░░░░░░"
+            "key": "status",
+            "label": "Статус",
+            "value": "░"
           },
           {
-            "key": "outcomes",
-            "label": "Исходы",
-            "value": "░░░░░"
+            "key": "outcome",
+            "label": "Исход",
+            "value": "░",
+            "missing": true
+          },
+          {
+            "key": "category",
+            "label": "Категория",
+            "value": "░",
+            "missing": true
+          },
+          {
+            "key": "case_number",
+            "label": "Номер дела",
+            "value": "░"
+          },
+          {
+            "key": "date",
+            "label": "Дата",
+            "value": "░░.░░.░░░░"
+          },
+          {
+            "key": "amount",
+            "label": "Сумма",
+            "value": "░ ₽"
+          },
+          {
+            "key": "type",
+            "label": "Тип",
+            "value": "░"
+          },
+          {
+            "key": "plaintiff",
+            "label": "Истец",
+            "value": "░"
+          },
+          {
+            "key": "defendant",
+            "label": "Ответчик",
+            "value": "░"
+          },
+          {
+            "key": "other_persons",
+            "label": "Иные лица",
+            "value": "░"
+          },
+          {
+            "key": "instances_events",
+            "label": "Инстанции и события",
+            "value": "░",
+            "missing": true
           }
         ]
       },
@@ -350,11 +559,72 @@
         "preview": "Доступно в тарифе PRO: раздел «Исполнительные производства» содержит проверяемые факты с источником и датой.",
         "error": null,
         "data": null,
+        "public_fields": [],
         "masked_fields": [
           {
-            "key": "debt_balance",
-            "label": "Остаток задолженности",
+            "key": "status",
+            "label": "Статус",
+            "value": "░"
+          },
+          {
+            "key": "subject",
+            "label": "Предмет",
+            "value": "░",
+            "missing": true
+          },
+          {
+            "key": "state_fee",
+            "label": "Госпошлина",
+            "value": "░ ₽",
+            "missing": true
+          },
+          {
+            "key": "fines",
+            "label": "Штрафы",
+            "value": "░ ₽",
+            "missing": true
+          },
+          {
+            "key": "amount",
+            "label": "Сумма",
             "value": "░ ₽"
+          },
+          {
+            "key": "balance",
+            "label": "Остаток",
+            "value": "░ ₽"
+          },
+          {
+            "key": "production_number",
+            "label": "№ производства",
+            "value": "░"
+          },
+          {
+            "key": "date",
+            "label": "Дата",
+            "value": "░░.░░.░░░░"
+          },
+          {
+            "key": "reason",
+            "label": "Причина",
+            "value": "░",
+            "missing": true
+          },
+          {
+            "key": "enforcement_document",
+            "label": "Исполнительный документ",
+            "value": "░",
+            "missing": true
+          },
+          {
+            "key": "debtor",
+            "label": "Должник",
+            "value": "░"
+          },
+          {
+            "key": "address",
+            "label": "Юридический адрес",
+            "value": "░░░"
           }
         ]
       },
@@ -367,10 +637,36 @@
         "preview": "Доступно в тарифе PRO: раздел «Банкротство» содержит проверяемые факты с источником и датой.",
         "error": null,
         "data": null,
+        "public_fields": [],
         "masked_fields": [
           {
             "key": "messages",
             "label": "Сообщения",
+            "value": "░"
+          },
+          {
+            "key": "date",
+            "label": "Дата",
+            "value": "░░.░░.░░░░"
+          },
+          {
+            "key": "procedure_type",
+            "label": "Тип процедуры",
+            "value": "░"
+          },
+          {
+            "key": "court",
+            "label": "Суд",
+            "value": "░"
+          },
+          {
+            "key": "case_number",
+            "label": "Номер дела",
+            "value": "░"
+          },
+          {
+            "key": "status",
+            "label": "Статус",
             "value": "░"
           }
         ]
@@ -384,10 +680,31 @@
         "preview": "Доступно в тарифе PRO: раздел «Проверки» содержит проверяемые факты с источником и датой.",
         "error": null,
         "data": null,
+        "public_fields": [],
         "masked_fields": [
           {
-            "key": "results",
-            "label": "Результаты",
+            "key": "kind",
+            "label": "Вид проверки",
+            "value": "░"
+          },
+          {
+            "key": "authority",
+            "label": "Орган",
+            "value": "░"
+          },
+          {
+            "key": "date",
+            "label": "Дата",
+            "value": "░░.░░.░░░░"
+          },
+          {
+            "key": "result",
+            "label": "Результат",
+            "value": "░"
+          },
+          {
+            "key": "violations",
+            "label": "Нарушения",
             "value": "░"
           }
         ]
@@ -401,7 +718,43 @@
         "preview": "Доступно в тарифе PRO: раздел «Госзакупки» содержит проверяемые факты с источником и датой.",
         "error": null,
         "data": null,
+        "public_fields": [],
         "masked_fields": [
+          {
+            "key": "role",
+            "label": "Роль",
+            "value": "░"
+          },
+          {
+            "key": "registry_number",
+            "label": "Реестровый номер",
+            "value": "░"
+          },
+          {
+            "key": "date",
+            "label": "Дата",
+            "value": "░░.░░.░░░░"
+          },
+          {
+            "key": "subject",
+            "label": "Предмет контракта",
+            "value": "░"
+          },
+          {
+            "key": "amount",
+            "label": "Сумма",
+            "value": "░ ₽"
+          },
+          {
+            "key": "customer",
+            "label": "Заказчик",
+            "value": "░"
+          },
+          {
+            "key": "status",
+            "label": "Статус",
+            "value": "░"
+          },
           {
             "key": "categories",
             "label": "Категории закупок",
@@ -423,10 +776,31 @@
         "preview": "Доступно в тарифе PRO: раздел «РНП ФАС» содержит проверяемые факты с источником и датой.",
         "error": null,
         "data": null,
+        "public_fields": [],
         "masked_fields": [
           {
-            "key": "records",
-            "label": "Записи",
+            "key": "registry_number",
+            "label": "Реестровый номер",
+            "value": "░"
+          },
+          {
+            "key": "date",
+            "label": "Дата",
+            "value": "░░.░░.░░░░"
+          },
+          {
+            "key": "subject",
+            "label": "Предмет",
+            "value": "░"
+          },
+          {
+            "key": "customer",
+            "label": "Заказчик",
+            "value": "░"
+          },
+          {
+            "key": "reason",
+            "label": "Причина",
             "value": "░"
           }
         ]
@@ -457,10 +831,31 @@
         "preview": "Доступно в тарифе PRO: раздел «Лицензии» содержит проверяемые факты с источником и датой.",
         "error": null,
         "data": null,
+        "public_fields": [],
         "masked_fields": [
           {
-            "key": "items",
-            "label": "Лицензии",
+            "key": "activity",
+            "label": "Вид деятельности",
+            "value": "░"
+          },
+          {
+            "key": "number",
+            "label": "Номер",
+            "value": "░"
+          },
+          {
+            "key": "date",
+            "label": "Дата",
+            "value": "░░.░░.░░░░"
+          },
+          {
+            "key": "authority",
+            "label": "Лицензирующий орган",
+            "value": "░"
+          },
+          {
+            "key": "status",
+            "label": "Статус",
             "value": "░"
           }
         ]
@@ -474,6 +869,7 @@
         "preview": "Доступно в тарифе PRO: раздел «Коды статистики» содержит проверяемые факты с источником и датой.",
         "error": null,
         "data": null,
+        "public_fields": [],
         "masked_fields": [
           {
             "key": "okpo",
@@ -481,9 +877,29 @@
             "value": "░░░░░░░░"
           },
           {
+            "key": "okato",
+            "label": "ОКАТО",
+            "value": "░░░░░░░░░░░"
+          },
+          {
             "key": "oktmo",
             "label": "ОКТМО",
             "value": "░░░░░░░░░░░"
+          },
+          {
+            "key": "okfs",
+            "label": "ОКФС",
+            "value": "░░"
+          },
+          {
+            "key": "okogu",
+            "label": "ОКОГУ",
+            "value": "░░░░░░░"
+          },
+          {
+            "key": "okopf",
+            "label": "ОКОПФ",
+            "value": "░░░░░"
           }
         ]
       },
@@ -496,10 +912,26 @@
         "preview": "Доступно в тарифе PRO: раздел «Прочие реестры» содержит проверяемые факты с источником и датой.",
         "error": null,
         "data": null,
+        "public_fields": [],
         "masked_fields": [
           {
-            "key": "items",
-            "label": "Записи",
+            "key": "registry",
+            "label": "Реестр",
+            "value": "░"
+          },
+          {
+            "key": "number",
+            "label": "Номер",
+            "value": "░"
+          },
+          {
+            "key": "date",
+            "label": "Дата",
+            "value": "░░.░░.░░░░"
+          },
+          {
+            "key": "status",
+            "label": "Статус",
             "value": "░"
           }
         ]
@@ -513,6 +945,7 @@
         "preview": "Доступно в тарифе PRO: раздел «Связи» содержит проверяемые факты с источником и датой.",
         "error": null,
         "data": null,
+        "public_fields": [],
         "masked_fields": [
           {
             "key": "nodes",
@@ -523,6 +956,26 @@
             "key": "links",
             "label": "Связи",
             "value": "░░"
+          },
+          {
+            "key": "manager",
+            "label": "Руководитель",
+            "value": "░"
+          },
+          {
+            "key": "founders",
+            "label": "Учредители",
+            "value": "░"
+          },
+          {
+            "key": "affiliates",
+            "label": "Аффилированные лица",
+            "value": "░"
+          },
+          {
+            "key": "company_groups",
+            "label": "Группы компаний",
+            "value": "░"
           }
         ]
       },
@@ -535,10 +988,123 @@
         "preview": "Доступно в тарифе PRO: раздел «История» содержит проверяемые факты с источником и датой.",
         "error": null,
         "data": null,
+        "public_fields": [],
         "masked_fields": [
           {
-            "key": "events",
-            "label": "События",
+            "key": "bankruptcy_messages",
+            "label": "Сообщения о банкротстве",
+            "value": "░",
+            "missing": true
+          },
+          {
+            "key": "manager_change",
+            "label": "Смена руководителя",
+            "value": "░"
+          },
+          {
+            "key": "founder_change",
+            "label": "Смена учредителя",
+            "value": "░"
+          },
+          {
+            "key": "address_change",
+            "label": "Смена адреса",
+            "value": "░"
+          },
+          {
+            "key": "name_change",
+            "label": "Смена названия",
+            "value": "░"
+          },
+          {
+            "key": "arbitration_plaintiff",
+            "label": "Арбитраж: истец",
+            "value": "░"
+          },
+          {
+            "key": "arbitration_defendant",
+            "label": "Арбитраж: ответчик",
+            "value": "░"
+          },
+          {
+            "key": "new_enforcements",
+            "label": "Новые исп. производства",
+            "value": "░",
+            "missing": true
+          },
+          {
+            "key": "contracts_supplier",
+            "label": "Контракты: поставщик",
+            "value": "░",
+            "missing": true
+          },
+          {
+            "key": "unreliable_manager",
+            "label": "Недостоверность руководителя",
+            "value": "░",
+            "missing": true
+          },
+          {
+            "key": "unreliable_founder",
+            "label": "Недостоверность учредителя",
+            "value": "░",
+            "missing": true
+          },
+          {
+            "key": "unreliable_address",
+            "label": "Недостоверность адреса",
+            "value": "░",
+            "missing": true
+          },
+          {
+            "key": "disqualification",
+            "label": "Дисквалификация должностного лица",
+            "value": "░",
+            "missing": true
+          },
+          {
+            "key": "mass_manager",
+            "label": "Массовый руководитель",
+            "value": "░",
+            "missing": true
+          },
+          {
+            "key": "mass_founder",
+            "label": "Массовый учредитель",
+            "value": "░",
+            "missing": true
+          },
+          {
+            "key": "mass_address",
+            "label": "Массовый адрес",
+            "value": "░",
+            "missing": true
+          },
+          {
+            "key": "no_reporting",
+            "label": "Непредоставление отчетности",
+            "value": "░",
+            "missing": true
+          },
+          {
+            "key": "tax_arrears",
+            "label": "Налоговые задолженности",
+            "value": "░",
+            "missing": true
+          },
+          {
+            "key": "event_date",
+            "label": "Дата события",
+            "value": "░░.░░.░░░░"
+          },
+          {
+            "key": "event_type",
+            "label": "Тип события",
+            "value": "░"
+          },
+          {
+            "key": "description",
+            "label": "Описание",
             "value": "░"
           }
         ]
@@ -552,7 +1118,13 @@
         "preview": "Доступно в тарифе PRO: раздел «Товарные знаки» содержит проверяемые факты с источником и датой.",
         "error": null,
         "data": null,
+        "public_fields": [],
         "masked_fields": [
+          {
+            "key": "number",
+            "label": "Номер",
+            "value": "░"
+          },
           {
             "key": "status",
             "label": "Статус",
@@ -584,11 +1156,166 @@
         "preview": "Доступно в тарифе PRO: раздел «Санкции» содержит проверяемые факты с источником и датой.",
         "error": null,
         "data": null,
+        "public_fields": [],
         "masked_fields": [
           {
             "key": "matches",
             "label": "Совпадения",
             "value": "░"
+          },
+          {
+            "key": "list_category",
+            "label": "Список/Категория",
+            "value": "░"
+          },
+          {
+            "key": "included_date",
+            "label": "Дата включения",
+            "value": "░░.░░.░░░░"
+          },
+          {
+            "key": "basis",
+            "label": "Основание",
+            "value": "░"
+          },
+          {
+            "key": "related_persons",
+            "label": "Связанные лица",
+            "value": "░"
+          }
+        ]
+      },
+      "founders": {
+        "available": true,
+        "locked": true,
+        "source": "egrul",
+        "updated_at": "2026-12-14T18:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": "Доступно в тарифе PRO: раздел «Учредители и руководитель» содержит проверяемые факты с источником и датой.",
+        "error": null,
+        "data": null,
+        "public_fields": [
+          {
+            "key": "capital",
+            "label": "Уставный капитал",
+            "value": "10 000 ₽"
+          },
+          {
+            "key": "status",
+            "label": "Статус",
+            "value": "Актуальные (1)"
+          },
+          {
+            "key": "period",
+            "label": "Период",
+            "value": "с 01.11.2019 по настоящее время"
+          }
+        ],
+        "masked_fields": [
+          {
+            "key": "founder_name",
+            "label": "Наименование учредителя",
+            "value": "░"
+          },
+          {
+            "key": "share",
+            "label": "Доля",
+            "value": "░ %"
+          },
+          {
+            "key": "inn",
+            "label": "ИНН",
+            "value": "░░░░░░░░░░"
+          },
+          {
+            "key": "manager",
+            "label": "Руководитель",
+            "value": "░"
+          },
+          {
+            "key": "relations",
+            "label": "Связи",
+            "value": "░"
+          }
+        ]
+      },
+      "pledges": {
+        "available": true,
+        "locked": true,
+        "source": "fedresurs",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": "Доступно в тарифе PRO: раздел «Залоги» содержит проверяемые факты с источником и датой.",
+        "error": null,
+        "data": null,
+        "public_fields": [],
+        "masked_fields": [
+          {
+            "key": "pledgee",
+            "label": "Залогодержатель",
+            "value": "░",
+            "missing": true
+          },
+          {
+            "key": "number",
+            "label": "Номер",
+            "value": "░",
+            "missing": true
+          },
+          {
+            "key": "date",
+            "label": "Дата",
+            "value": "░░.░░.░░░░",
+            "missing": true
+          },
+          {
+            "key": "subject",
+            "label": "Предмет залога",
+            "value": "░",
+            "missing": true
+          },
+          {
+            "key": "amount",
+            "label": "Сумма",
+            "value": "░ ₽",
+            "missing": true
+          }
+        ]
+      },
+      "facts": {
+        "available": true,
+        "locked": true,
+        "source": "fedresurs",
+        "updated_at": "2026-12-14T12:00:00Z",
+        "as_of": "2026-12-15",
+        "preview": "Доступно в тарифе PRO: раздел «Сущфакты» содержит проверяемые факты с источником и датой.",
+        "error": null,
+        "data": null,
+        "public_fields": [],
+        "masked_fields": [
+          {
+            "key": "date",
+            "label": "Дата",
+            "value": "░░.░░.░░░░",
+            "missing": true
+          },
+          {
+            "key": "fact_type",
+            "label": "Тип факта",
+            "value": "░",
+            "missing": true
+          },
+          {
+            "key": "content",
+            "label": "Содержание",
+            "value": "░",
+            "missing": true
+          },
+          {
+            "key": "amount",
+            "label": "Сумма",
+            "value": "░ ₽",
+            "missing": true
           }
         ]
       }

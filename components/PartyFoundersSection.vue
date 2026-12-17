@@ -4,6 +4,8 @@ import {
   type PartyCheck,
   type PartySection,
   formatDateRu,
+  getPublicFields,
+  getMaskedFields,
   getSection,
   pickMaskedFields,
   normalizeDisplayName,
@@ -17,8 +19,23 @@ const props = defineProps<{
 }>()
 
 const section = computed<PartySection | null>(() => getSection(props.report, 'egrul'))
+const foundersSection = computed<PartySection | null>(() => getSection(props.report, 'founders'))
+const lockedFoundersSection = computed<PartySection | null>(() =>
+  foundersSection.value?.locked ? foundersSection.value : null,
+)
 const state = computed(() => sectionState('egrul', section.value))
-const maskedFields = computed(() => pickMaskedFields(section.value, ['founders', 'founder', 'manager', 'manager_position', 'manager_history', 'owners']))
+const displayState = computed(() => (lockedFoundersSection.value ? 'pro' : state.value))
+const maskedFields = computed(() =>
+  lockedFoundersSection.value
+    ? getMaskedFields(lockedFoundersSection.value)
+    : pickMaskedFields(section.value, ['founders', 'founder', 'manager', 'manager_position', 'manager_history', 'owners']),
+)
+const publicFields = computed(() =>
+  lockedFoundersSection.value
+    ? getPublicFields(lockedFoundersSection.value)
+    : getPublicFields(section.value),
+)
+const activeLockedSection = computed(() => lockedFoundersSection.value || section.value)
 const egrul = computed<Record<string, any>>(() => section.value?.data || {})
 const relations = computed<Record<string, any>>(() => getSection(props.report, 'relations')?.data || {})
 
@@ -72,20 +89,21 @@ const managerHistory = computed<Array<Record<string, any>>>(() => {
         <UIcon name="i-lucide-users" class="pfo__icon" aria-hidden="true" />
         Учредители и руководитель
       </h2>
-      <StatusBadge :label="stateBadgeLabel(state)" :tone="stateTone(state)" />
+      <StatusBadge :label="stateBadgeLabel(displayState)" :tone="stateTone(displayState)" />
     </header>
 
-    <template v-if="state === 'pro'">
+    <template v-if="displayState === 'pro'">
       <PartyMaskedFields
         v-if="maskedFields.length"
         :fields="maskedFields"
+        :public-fields="publicFields"
         section-title="Учредители и руководитель"
-        :preview="section?.preview"
+        :preview="activeLockedSection?.preview"
       />
       <PartyPaywallCard
         v-else
         title="Учредители и руководитель"
-        :preview="section?.preview || 'Раздел доступен в тарифе PRO.'"
+        :preview="activeLockedSection?.preview || 'Раздел доступен в тарифе PRO.'"
         upgrade-url="/pricing"
         variant="table"
         compact

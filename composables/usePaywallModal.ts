@@ -8,6 +8,8 @@ export interface PaywallModalPayload {
   preview?: string | null
   /** Название раздела (например, «Реквизиты»). */
   context?: string | null
+  /** Поле отсутствует в нашем источнике — показать пояснение. */
+  missing?: boolean
 }
 
 export function usePaywallModal() {
@@ -15,11 +17,13 @@ export function usePaywallModal() {
   const title = useState<string>('paywallModal:title', () => '')
   const preview = useState<string>('paywallModal:preview', () => '')
   const context = useState<string>('paywallModal:context', () => '')
+  const missing = useState<boolean>('paywallModal:missing', () => false)
 
   function openPaywall(payload: PaywallModalPayload = {}) {
     title.value = payload.title || ''
     preview.value = payload.preview || ''
     context.value = payload.context || ''
+    missing.value = payload.missing === true
     isOpen.value = true
   }
 
@@ -27,5 +31,5 @@ export function usePaywallModal() {
     isOpen.value = false
   }
 
-  return { isOpen, title, preview, context, openPaywall, close }
+  return { isOpen, title, preview, context, missing, openPaywall, close }
 }
