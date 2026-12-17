@@ -63,10 +63,10 @@ const title = computed(() => {
   border-radius: 0;
   background: transparent;
   color: var(--text-mute);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  line-height: 1.5;
-  letter-spacing: 0.01em;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.45;
+  letter-spacing: 0;
 }
 .ds-source__name {
   display: inline-flex;

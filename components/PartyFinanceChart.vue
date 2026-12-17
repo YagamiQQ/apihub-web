@@ -16,12 +16,12 @@ const props = withDefaults(defineProps<{
   unit: '₽',
 })
 
-const W = 360
-const H = 176
-const PAD_L = 14
-const PAD_R = 14
-const PAD_T = 34
-const PAD_B = 28
+const W = 420
+const H = 200
+const PAD_L = 16
+const PAD_R = 16
+const PAD_T = 38
+const PAD_B = 30
 const PLOT_W = W - PAD_L - PAD_R
 const PLOT_H = H - PAD_T - PAD_B
 
@@ -56,7 +56,7 @@ const bars = computed(() => {
   const list = ordered.value
   const count = list.length || 1
   const colW = PLOT_W / count
-  const barW = Math.min(58, Math.max(18, colW * 0.46))
+  const barW = Math.min(64, Math.max(22, colW * 0.4))
   const latestIndex = list.length - 1
   return list.map((point, index) => {
     const cx = PAD_L + colW * index + colW / 2
@@ -286,33 +286,27 @@ function onKeydown(event: KeyboardEvent) {
 .pfc {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   margin: 0;
   min-width: 0;
-  padding: 10px 12px 9px;
+  padding: 12px 14px 10px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: 6px;
   background: var(--surface);
-  box-shadow: var(--shadow-xs);
-  transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) ease, border-color var(--dur-base) ease;
-}
-.pfc:hover {
-  transform: translateY(-2px);
-  border-color: var(--brand-200);
-  box-shadow: 0 6px 18px var(--overlay-soft);
 }
 .pfc__title {
-  margin: 0 0 2px;
+  margin: 0;
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 600;
   line-height: 1.35;
 }
 .pfc__hint {
-  margin: 0 0 2px;
+  margin: 0;
   color: var(--text-mute);
-  font-size: 10.5px;
+  font-family: var(--font-sans);
+  font-size: 12px;
   line-height: 1.4;
 }
 .pfc__body { min-width: 0; }
@@ -320,7 +314,6 @@ function onKeydown(event: KeyboardEvent) {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 190px;
   overflow: visible;
 }
 .pfc__svg:focus-visible {
@@ -336,11 +329,11 @@ function onKeydown(event: KeyboardEvent) {
 .pfc__grid .pfc__grid-base {
   stroke: var(--line-strong);
   stroke-dasharray: none;
-  opacity: 0.55;
+  opacity: 0.5;
 }
 .pfc__hit { fill: transparent; cursor: pointer; }
 .pfc__bar {
-  fill: var(--brand-300);
+  fill: var(--brand-200);
   transform-box: fill-box;
   transform-origin: bottom;
   transition: fill var(--dur-fast) ease, opacity var(--dur-fast) ease;
@@ -351,23 +344,23 @@ function onKeydown(event: KeyboardEvent) {
 .pfc__bar--neg.pfc__bar--active { fill: var(--coral); opacity: 0.85; }
 .pfc__line {
   fill: none;
-  stroke: var(--teal);
-  stroke-width: 2;
+  stroke: var(--text-soft);
+  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
   pointer-events: none;
 }
 .pfc__dot {
   fill: var(--surface);
-  stroke: var(--teal);
+  stroke: var(--text-soft);
   stroke-width: 1.8;
   transition: r var(--dur-fast) var(--ease-out);
 }
-.pfc__dot--active { fill: var(--surface); stroke-width: 2.4; }
+.pfc__dot--active { fill: var(--surface); stroke: var(--brand); stroke-width: 2.4; }
 .pfc__value {
   fill: var(--text-soft);
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
@@ -376,7 +369,7 @@ function onKeydown(event: KeyboardEvent) {
 .pfc__year {
   fill: var(--text-mute);
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 .pfc__year--active { fill: var(--brand); font-weight: 500; }
@@ -385,7 +378,7 @@ function onKeydown(event: KeyboardEvent) {
 .pfc__tip-text {
   fill: var(--on-brand);
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 .pfc__foot {
@@ -394,8 +387,8 @@ function onKeydown(event: KeyboardEvent) {
   gap: 6px;
   margin: 0;
   color: var(--text-mute);
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-family: var(--font-sans);
+  font-size: 12px;
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
 }
@@ -403,7 +396,7 @@ function onKeydown(event: KeyboardEvent) {
   width: 14px;
   height: 2px;
   border-radius: 1px;
-  background: var(--teal);
+  background: var(--text-soft);
 }
 
 @keyframes pfc-line-draw {
@@ -435,8 +428,7 @@ function onKeydown(event: KeyboardEvent) {
   .pfc__tip { animation: pfc-tip-in 0.14s ease both; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pfc, .pfc__bar, .pfc__dot { transition: none; }
-  .pfc:hover { transform: none; }
+  .pfc__bar, .pfc__dot { transition: none; }
   .pfc__bar, .pfc__line, .pfc__dot, .pfc__tip { animation: none; }
 }
 </style>

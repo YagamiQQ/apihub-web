@@ -97,7 +97,6 @@ const sourceDate = computed(() => {
       <PartyFinanceChart
         v-if="revenuePoints.length"
         id="finance-chart-revenue"
-        class="pfs__chart--wide"
         title="Выручка по годам, ₽"
         unit="RUB"
         :points="revenuePoints"
@@ -172,9 +171,8 @@ const sourceDate = computed(() => {
 
 <style scoped>
 .pfs { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.pfs__charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; min-width: 0; }
-.pfs__chart--wide { grid-column: 1 / -1; }
-.pfs__note { margin: 0; color: var(--text-mute); font-size: 12px; line-height: 1.55; max-width: 92ch; }
+.pfs__charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; min-width: 0; }
+.pfs__note { margin: 0; color: var(--text-mute); font-size: 12.5px; line-height: 1.55; max-width: 92ch; }
 .pfs :deep(th[scope="row"]) { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pfs :deep(.b4-table) { min-width: 680px; }
 .pfs :deep(.b4-table td:last-child) { white-space: nowrap; }
