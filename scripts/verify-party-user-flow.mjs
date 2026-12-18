@@ -120,6 +120,36 @@ async function checkAllCards(companies) {
   }
 }
 
+async function verifyOpaqueServerOutput(companies) {
+  const company = companies[0]
+  const id = identifierOf(company)
+  const param = company.inn ? 'inn' : 'ogrn'
+  const bffUrl = `${WEB_BASE}/api/party-card?${param}=${encodeURIComponent(id)}`
+  const res = await fetch(bffUrl)
+  const text = await res.text()
+  let json = null
+  try { json = JSON.parse(text) } catch { json = null }
+  assert(res.status === 200, `bff party-card: expected HTTP 200, got ${res.status}`)
+  assert(json?.ok === true, 'bff party-card: ok must be true')
+  assert(typeof json?.env === 'string' && json.env.startsWith('v1.'), 'bff party-card: env must be opaque v1 envelope')
+  assert(json?.data === undefined && json?.report === undefined, 'bff party-card: raw data/report object must not be returned')
+  assert(!text.includes('masked_fields') && !text.includes('"sections"') && !text.includes('"identity"'),
+    'bff party-card: response leaks structured company object')
+  assert(!text.includes('Аслалиев') && !text.includes('Новация'), 'bff party-card: response leaks plaintext company fields')
+
+  const pageRes = await fetch(`${WEB_BASE}/party/${encodeURIComponent(id)}`)
+  const html = await pageRes.text()
+  assert(pageRes.status === 200, `ssr card: expected HTTP 200, got ${pageRes.status}`)
+  const match = html.match(/<script[^>]*id="__NUXT_DATA__"[^>]*>([\s\S]*?)<\/script>/)
+  const payload = match ? match[1] : ''
+  assert(Boolean(payload), 'ssr card: __NUXT_DATA__ payload missing')
+  assert(payload.includes('v1.'), 'ssr card: payload must contain opaque envelope')
+  assert(!payload.includes('masked_fields') && !payload.includes('"sections"') && !payload.includes('"identity"'),
+    'ssr card: __NUXT_DATA__ leaks structured company object')
+  assert(!html.includes('class="rp-skeleton'), 'ssr card: rendered skeleton instead of card')
+  return { bffBytes: Buffer.byteLength(text, 'utf8'), payloadBytes: Buffer.byteLength(payload, 'utf8') }
+}
+
 async function findQueryFor(company, requireFirst = false) {
   const words = String(company.short_name || company.name || '')
     .replace(/[«»"']/g, ' ')
@@ -159,7 +189,9 @@ async function main() {
   const companies = await loadCompanies()
   console.log(`[flow] companies=${companies.length}`)
   const apiStats = await checkAllCards(companies)
+  const opaqueStats = await verifyOpaqueServerOutput(companies)
   console.log(`[flow] gateway cards: ${JSON.stringify(apiStats)}`)
+  console.log(`[flow] opaque output: ${JSON.stringify(opaqueStats)}`)
 
   const browser = await chromium.launch({ headless: true })
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
@@ -207,7 +239,7 @@ async function main() {
       await new Promise(resolve => setTimeout(resolve, 400))
       await route.continue()
     }
-    await page.route('**/api/v1/party/check**', delayed)
+    await page.route('**/api/party-card**', delayed)
     const item = await openSuggestion(page, skeletonQuery, skeletonId)
     const started = performance.now()
     await item.click()
@@ -222,7 +254,7 @@ async function main() {
     await page.waitForSelector('.rp-report', { timeout: 12000 })
     const elapsed = performance.now() - started
     assert(elapsed >= 300, `skeleton ${skeletonId}: delayed response finished too early (${round(elapsed)} ms)`)
-    await page.unroute('**/api/v1/party/check**', delayed)
+    await page.unroute('**/api/party-card**', delayed)
     console.log(`[flow] skeleton ok (${skeletonId}), delayed total=${round(elapsed)} ms`)
   }
 
@@ -256,6 +288,7 @@ async function main() {
   const summary = {
     companies: companies.length,
     gatewayCardMs: apiStats,
+    opaqueOutput: opaqueStats,
     browserSample: browserStats.length,
     browserClickToCardMs: {
       min: clickToCard.length ? round(Math.min(...clickToCard)) : 0,
