@@ -459,6 +459,7 @@ const financeYears = computed(() => {
     .sort((a, b) => b.year - a.year)
 })
 const financeLatest = computed(() => financeYears.value[0] || null)
+const compareFinance = computed(() => financeState.value === 'has-data' && !freeView.value && financeYears.value.some(y => y.revenue != null || y.profit != null || y.expenses != null))
 const financePrev = computed(() => financeYears.value[1] || null)
 const financePoints = computed(() =>
   [...financeYears.value]
@@ -805,10 +806,6 @@ const riskLabel = computed(() => {
 })
 const scoringScore = computed<number | null>(() => finite(props.report.scoring?.score))
 const scoringGrade = computed(() => props.report.scoring?.grade ? String(props.report.scoring.grade) : '')
-const scoringText = computed(() => {
-  if (scoringScore.value !== null) return `${scoringGrade.value ? `${scoringGrade.value} · ` : ''}${Math.round(scoringScore.value)}/100`
-  return scoringGrade.value
-})
 const riskList = computed(() => Array.isArray(props.report.risks) ? props.report.risks : [])
 
 /* ===== Реестры ФНС (aside) ===== */
@@ -945,6 +942,14 @@ const eventsCounts = computed(() => {
 
 /* ===== Краткая справка (aside) ===== */
 
+const group = ref('profile')
+const groups = [
+  {id:'profile', label:'Профиль', icon:'i-lucide-building-2'},
+  {id:'claims', label:'Суды и риски', icon:'i-lucide-scale'},
+  {id:'owners', label:'Владельцы и связи', icon:'i-lucide-network'},
+  {id:'business', label:'Деятельность', icon:'i-lucide-briefcase-business'},
+  {id:'assets', label:'Активы и обязательства', icon:'i-lucide-landmark'},
+]
 const briefText = computed(() => {
   const c = company.value
   const parts: string[] = []
@@ -967,10 +972,18 @@ const briefText = computed(() => {
 
 <template>
   <div class="pr-tiles">
-    <!-- Полноширинная плитка: основные сведения о компании (как company-info у Rusprofile) -->
-    <section class="pr-tile pr-ci" data-tile="company" aria-labelledby="pr-ci-title">
-      <h2 id="pr-ci-title" class="visually-hidden">
-        {{ isIndividual ? 'Основные сведения об индивидуальном предпринимателе' : 'Основные сведения о компании' }}
+    <FinancialComparison v-if="compareFinance" :years="financeYears" class="overview-chart">
+      <button class="full-finance" @click="showTab('finance')">Вся отчётность <UIcon name="i-lucide-arrow-up-right" /></button>
+    </FinancialComparison>
+    <div class="summary-groups" role="group" aria-label="Детали сводки">
+      <button v-for="g in groups" :key="g.id" :aria-pressed="group===g.id" @click="group=g.id">
+        <UIcon :name="g.icon" aria-hidden="true" />{{ g.label }}
+      </button>
+    </div>
+    <slot v-if="group==='profile'" />
+    <section v-if="group==='profile'" class="pr-tile pr-ci" data-tile="company" aria-labelledby="pr-ci-title">
+      <h2 id="pr-ci-title" class="pr-tile__title">
+        {{ isIndividual ? 'Реквизиты ИП' : 'Реквизиты компании' }}
       </h2>
       <div class="pr-ci__cols">
         <div class="pr-ci__col">
@@ -1092,7 +1105,7 @@ const briefText = computed(() => {
         <!-- ЛЕВАЯ КОЛОНКА -->
         <div class="pr-tiles__col pr-tiles__col--left">
           <!-- Финансы -->
-          <section class="pr-tile" data-tile="finance" aria-labelledby="pr-fin-title">
+          <section v-if="!compareFinance && group==='profile'" class="pr-tile" data-tile="finance" aria-labelledby="pr-fin-title">
             <h2 id="pr-fin-title" class="pr-tile__title">Финансы</h2>
             <template v-if="financeState === 'has-data'">
               <p class="pr-lead">Основные показатели за {{ financeLatest?.year }} год:</p>
@@ -1114,14 +1127,14 @@ const briefText = computed(() => {
                     <span class="pr-kpi__num">{{ kpi.parts.num }}</span>
                     <span v-if="kpi.parts.unit" class="pr-kpi__unit">{{ kpi.parts.unit }}</span>
                   </div>
-                  <div v-if="kpi.delta" class="pr-kpi__delta" :class="kpi.delta.up ? 'pr-kpi__delta--up' : 'pr-kpi__delta--down'">
+                  <div v-if="kpi.delta && (!freeView || kpi.key === 'revenue')" class="pr-kpi__delta" :class="kpi.delta.up ? 'pr-kpi__delta--up' : 'pr-kpi__delta--down'">
                     {{ kpi.delta.up ? '↑' : '↓' }}{{ kpi.delta.text }}
                   </div>
                 </div>
               </div>
               <div v-if="financePoints.length > 1" class="pr-fin__chart">
                 <div class="pr-subtitle">Динамика выручки</div>
-                <div v-if="freeView" class="pr-fin__locked-chart" aria-hidden="true">
+                <div v-if="freeView" class="pr-fin__locked-chart">
                   <span v-for="n in 5" :key="n" class="pr-fin__locked-bar" :style="{ height: `${32 + (n % 3) * 18}%` }" />
                   <button
                     type="button"
@@ -1133,15 +1146,6 @@ const briefText = computed(() => {
                     <UIcon name="i-lucide-lock-keyhole" aria-hidden="true" />
                   </button>
                 </div>
-                <PartyFinanceChart
-                  v-else
-                  id="summary-finance-revenue"
-                  title="Выручка, ₽"
-                  unit="RUB"
-                  :points="financePoints"
-                  compact
-                  bare
-                />
               </div>
               <button type="button" class="pr-linkbtn pr-see" @click="showTab('finance')">
                 Смотреть детальный анализ финансовых показателей ›
@@ -1175,7 +1179,7 @@ const briefText = computed(() => {
           </section>
 
           <!-- Учредители и бенефициары -->
-          <section v-if="!isIndividual" class="pr-tile" data-tile="founders" aria-labelledby="pr-founders-title">
+          <section v-if="group==='owners' && !isIndividual" class="pr-tile" data-tile="founders" aria-labelledby="pr-founders-title">
             <h2 id="pr-founders-title" class="pr-tile__title">Учредители и бенефициары</h2>
             <template v-if="foundersState === 'has-data'">
               <p v-if="company.manager" class="pr-text">
@@ -1220,7 +1224,7 @@ const briefText = computed(() => {
           </section>
 
           <!-- Исполнительные производства -->
-          <section class="pr-tile" data-tile="fssp" aria-labelledby="pr-fssp-title">
+          <section v-if="group==='claims'" class="pr-tile" data-tile="fssp" aria-labelledby="pr-fssp-title">
             <h2 id="pr-fssp-title" class="pr-tile__title">Исполнительные производства</h2>
             <template v-if="fsspState === 'has-data'">
               <p class="pr-lead">
@@ -1263,7 +1267,7 @@ const briefText = computed(() => {
           </section>
 
           <!-- Товарные знаки -->
-          <section class="pr-tile" data-tile="trademarks" aria-labelledby="pr-tm-title">
+          <section v-if="group==='assets'" class="pr-tile" data-tile="trademarks" aria-labelledby="pr-tm-title">
             <h2 id="pr-tm-title" class="pr-tile__title">Товарные знаки</h2>
             <template v-if="tmState === 'has-data'">
               <p class="pr-lead">Товарные знаки компании</p>
@@ -1294,13 +1298,13 @@ const briefText = computed(() => {
           </section>
 
           <!-- Топ компаний в отрасли -->
-          <section class="pr-tile pr-tile--compact" data-tile="top_okved" aria-labelledby="pr-top-title">
+          <section v-if="group==='business'" class="pr-tile pr-tile--compact" data-tile="top_okved" aria-labelledby="pr-top-title">
             <h2 id="pr-top-title" class="pr-tile__title">Топ компаний в отрасли</h2>
             <p class="pr-compact">Нет данных по отрасли</p>
           </section>
 
           <!-- Госзакупки -->
-          <section class="pr-tile" data-tile="gz" aria-labelledby="pr-gz-title">
+          <section v-if="group==='business'" class="pr-tile" data-tile="gz" aria-labelledby="pr-gz-title">
             <h2 id="pr-gz-title" class="pr-tile__title">Госзакупки</h2>
             <template v-if="procurementState === 'has-data'">
               <div class="pr-kpi pr-kpi--2">
@@ -1335,7 +1339,7 @@ const briefText = computed(() => {
           </section>
 
           <!-- Проверки -->
-          <section class="pr-tile" data-tile="inspections" aria-labelledby="pr-insp-title">
+          <section v-if="group==='claims'" class="pr-tile" data-tile="inspections" aria-labelledby="pr-insp-title">
             <h2 id="pr-insp-title" class="pr-tile__title">Проверки</h2>
             <template v-if="inspState === 'has-data'">
               <div class="pr-kpi pr-kpi--3">
@@ -1370,7 +1374,7 @@ const briefText = computed(() => {
           </section>
 
           <!-- Филиалы и представительства -->
-          <section v-if="showBranches" class="pr-tile" data-tile="branches" aria-labelledby="pr-branches-title">
+          <section v-if="group==='owners' && showBranches" class="pr-tile" data-tile="branches" aria-labelledby="pr-branches-title">
             <h2 id="pr-branches-title" class="pr-tile__title">Филиалы и представительства</h2>
             <template v-if="branches.length">
               <ul class="pr-mini-list">
@@ -1387,7 +1391,7 @@ const briefText = computed(() => {
         <!-- ПРАВАЯ КОЛОНКА -->
         <div class="pr-tiles__col pr-tiles__col--right">
           <!-- Арбитражные дела -->
-          <section class="pr-tile" data-tile="arbitr" aria-labelledby="pr-arb-title">
+          <section v-if="group==='claims'" class="pr-tile" data-tile="arbitr" aria-labelledby="pr-arb-title">
             <h2 id="pr-arb-title" class="pr-tile__title">Арбитражные дела</h2>
             <template v-if="courtsState === 'has-data'">
               <p class="pr-lead">Арбитражные дела с участием компании</p>
@@ -1428,14 +1432,14 @@ const briefText = computed(() => {
           </section>
 
           <!-- Суды общей юрисдикции -->
-          <section v-if="generalCourtsVisible" class="pr-tile" data-tile="sou" aria-labelledby="pr-sou-title">
+          <section v-if="group==='claims' && generalCourtsVisible" class="pr-tile" data-tile="sou" aria-labelledby="pr-sou-title">
             <h2 id="pr-sou-title" class="pr-tile__title">Суды общей юрисдикции</h2>
             <p class="pr-compact">Найдены сведения о делах в судах общей юрисдикции</p>
             <button type="button" class="pr-linkbtn pr-see" @click="showTab('courts-general')">Все дела подробно ›</button>
           </section>
 
           <!-- Связи -->
-          <section class="pr-tile" data-tile="connections" aria-labelledby="pr-rel-title">
+          <section v-if="group==='owners'" class="pr-tile" data-tile="connections" aria-labelledby="pr-rel-title">
             <h2 id="pr-rel-title" class="pr-tile__title">Связи</h2>
             <template v-if="relationState === 'has-data' && relationSection">
               <PartyRelationsSection :section="relationSection.section" :report="report" compact />
@@ -1458,7 +1462,7 @@ const briefText = computed(() => {
           </section>
 
           <!-- Налоги и сборы -->
-          <section class="pr-tile" data-tile="taxes" aria-labelledby="pr-tax-title">
+          <section v-if="group==='assets'" class="pr-tile" data-tile="taxes" aria-labelledby="pr-tax-title">
             <h2 id="pr-tax-title" class="pr-tile__title">Налоги и сборы</h2>
             <template v-if="taxesState === 'has-data'">
               <p class="pr-lead">
@@ -1526,7 +1530,7 @@ const briefText = computed(() => {
           </section>
 
           <!-- Сообщения о сущфактах -->
-          <section v-if="factsSec" class="pr-tile" data-tile="facts" aria-labelledby="pr-facts-title">
+          <section v-if="group==='business' && factsSec" class="pr-tile" data-tile="facts" aria-labelledby="pr-facts-title">
             <h2 id="pr-facts-title" class="pr-tile__title">Сообщения о сущфактах</h2>
             <template v-if="factsState === 'has-data'">
               <div class="pr-kpi pr-kpi--2">
@@ -1553,7 +1557,7 @@ const briefText = computed(() => {
           </section>
 
           <!-- Лизинг -->
-          <section v-if="leasingSec" class="pr-tile" data-tile="leasing" aria-labelledby="pr-leasing-title">
+          <section v-if="group==='assets' && leasingSec" class="pr-tile" data-tile="leasing" aria-labelledby="pr-leasing-title">
             <h2 id="pr-leasing-title" class="pr-tile__title">Лизинг</h2>
             <template v-if="leasingState === 'has-data'">
               <p class="pr-lead">Договоры лизинга</p>
@@ -1582,7 +1586,7 @@ const briefText = computed(() => {
           </section>
 
           <!-- Залоги -->
-          <section v-if="pledgeSec" class="pr-tile" data-tile="pledge" aria-labelledby="pr-pledge-title">
+          <section v-if="group==='assets' && pledgeSec" class="pr-tile" data-tile="pledge" aria-labelledby="pr-pledge-title">
             <h2 id="pr-pledge-title" class="pr-tile__title">Залоги</h2>
             <template v-if="pledgeState === 'has-data'">
               <p class="pr-compact">Сведения о залогах переданы</p>
@@ -1603,7 +1607,7 @@ const briefText = computed(() => {
           </section>
 
           <!-- Лицензии -->
-          <section class="pr-tile" data-tile="licenses" aria-labelledby="pr-lic-title">
+          <section v-if="group==='business'" class="pr-tile" data-tile="licenses" aria-labelledby="pr-lic-title">
             <h2 id="pr-lic-title" class="pr-tile__title">Лицензии</h2>
             <template v-if="licensesState === 'has-data'">
               <p class="pr-lead">Лицензий: {{ licenseItems.length }}</p>
@@ -1640,14 +1644,21 @@ const briefText = computed(() => {
         <section class="pr-tile" data-tile="reliability" aria-labelledby="pr-relb-title">
           <h2 id="pr-relb-title" class="pr-tile__title">Надёжность</h2>
           <template v-if="scoringScore !== null || scoringGrade || riskList.length">
-            <div class="pr-reliability__head">
-              <RiskBadge :level="riskLevel" :label="riskLabel" :score="scoringScore" />
-              <span v-if="scoringText" class="pr-reliability__score">{{ scoringText }}</span>
+            <div class="rating">
+              <svg v-if="scoringScore !== null" viewBox="0 0 220 124" aria-hidden="true">
+                <g v-for="i in 40" :key="i" :transform="`rotate(${(i-1)*180/39} 110 110)`">
+                  <rect x="5" y="107.4" width="21" height="5.2" rx="2.6"
+                    :fill="i > scoringScore*.4 ? '#e5eaf4' : i<12 ? '#fa5969' : i<28 ? '#ffae32' : '#00b88d'" />
+                </g>
+                <text x="110" y="93" text-anchor="middle" fill="currentColor" style="font:600 52px Rubik,sans-serif">{{ Math.round(scoringScore) }}</text>
+                <text x="110" y="115" text-anchor="middle" fill="currentColor" font-size="14">из 100</text>
+              </svg>
+              <RiskBadge :level="riskLevel" :label="riskLabel" />
             </div>
             <p v-if="props.report.scoring?.summary" class="pr-text">{{ props.report.scoring.summary }}</p>
             <ul v-if="riskList.length" class="pr-risk-list">
               <li v-for="risk in riskList.slice(0, 3)" :key="`${risk.code}-${risk.message}`" class="pr-risk-list__item">
-                <StatusBadge :label="riskSeverityLabel(risk.severity)" :tone="riskSeverityTone(risk.severity)" />
+                <StatusBadge v-if="riskList.length>1" :label="riskSeverityLabel(risk.severity)" :tone="riskSeverityTone(risk.severity)" />
                 <span>{{ risk.message }}</span>
               </li>
             </ul>
@@ -1662,7 +1673,7 @@ const briefText = computed(() => {
         </section>
 
         <!-- Реестры ФНС -->
-        <section class="pr-tile" data-tile="reesters" aria-labelledby="pr-reg-title">
+        <section v-if="group==='profile'" class="pr-tile" data-tile="reesters" aria-labelledby="pr-reg-title">
           <h2 id="pr-reg-title" class="pr-tile__title">Реестры ФНС</h2>
           <template v-if="registriesState === 'has-data'">
             <template v-if="registriesItems.length">
@@ -1684,7 +1695,7 @@ const briefText = computed(() => {
         </section>
 
         <!-- Риски сотрудничества -->
-        <section class="pr-tile" data-tile="risks" aria-labelledby="pr-coop-title">
+        <section v-if="group==='claims'" class="pr-tile" data-tile="risks" aria-labelledby="pr-coop-title">
           <h2 id="pr-coop-title" class="pr-tile__title">Риски сотрудничества</h2>
           <ul class="pr-coop">
             <li v-for="row in coopRows" :key="row.key" class="pr-coop__item">
@@ -1701,7 +1712,7 @@ const briefText = computed(() => {
         </section>
 
         <!-- События -->
-        <section class="pr-tile" data-tile="history" aria-labelledby="pr-events-title">
+        <section v-if="group==='profile'" class="pr-tile" data-tile="history" aria-labelledby="pr-events-title">
           <h2 id="pr-events-title" class="pr-tile__title">События</h2>
           <ul class="pr-event-counts">
             <li v-for="c in eventsCounts" :key="c.label" class="pr-event-counts__item">
@@ -1737,11 +1748,11 @@ const briefText = computed(() => {
         </section>
 
         <!-- Краткая справка -->
-        <section class="pr-tile pr-tile--compact" data-tile="resume" aria-labelledby="pr-resume-title">
-          <h2 id="pr-resume-title" class="pr-tile__title">Краткая справка</h2>
+        <details v-if="group==='profile'" class="pr-tile pr-tile--compact" data-tile="resume">
+          <summary>Краткая справка</summary>
           <p v-if="briefText" class="pr-text pr-text--light">{{ briefText }}</p>
           <p v-else class="pr-compact">Нет данных</p>
-        </section>
+        </details>
       </aside>
     </div>
   </div>
@@ -1749,10 +1760,10 @@ const briefText = computed(() => {
 
 <style scoped>
 .pr-tiles {
-  --pr-blue: #346df1;
-  --pr-ink: #0c0e31;
-  --pr-text: #35383b;
-  --pr-mute: #666;
+  --pr-blue: var(--brand);
+  --pr-ink: var(--desk-ink);
+  --pr-text: var(--text);
+  --pr-mute: var(--text-mute);
   --w-main: 74.544987%;
   display: flex;
   flex-direction: column;
@@ -1766,9 +1777,9 @@ const briefText = computed(() => {
 }
 .pr-tile {
   min-width: 0;
-  padding: 12px 16px 16px;
-  border: 0;
-  border-radius: 4px;
+  padding: 18px;
+  border: 1px solid var(--desk-line);
+  border-radius: var(--desk-radius);
   background: #fff;
   box-shadow: none;
 }
@@ -1812,9 +1823,9 @@ const briefText = computed(() => {
 .pr-ci__row--section { margin-top: 14px; margin-bottom: 0; }
 .pr-ci__label {
   margin: 0 0 5px;
-  color: var(--pr-ink);
-  font-size: 14px;
-  font-weight: 500;
+  color: var(--text-mute);
+  font-size: 13px;
+  font-weight: 400;
   line-height: 19px;
 }
 .pr-ci__value {
@@ -2075,5 +2086,64 @@ const briefText = computed(() => {
 }
 @media (prefers-reduced-motion: reduce) {
   .pr-link, .pr-linkbtn, .pr-mask, .pr-btn-sm { transition: none; }
+}
+.pr-tiles .pr-tile {
+  border: 0; border-top: 1px solid var(--desk-line); border-radius: 0;
+  padding: clamp(16px,1.5vw,22px); background: white; box-shadow: none;
+}
+.pr-tiles .pr-tile__title { font: 600 21px/1.25 var(--font-display); color: var(--desk-ink); margin-bottom: 16px; letter-spacing: -.025em; }
+.pr-tiles .pr-ci__value { font: 500 15px/1.45 var(--font-sans); color: var(--desk-ink); }
+.pr-tiles .pr-ci__label { font-size: 13px; margin-bottom: 2px; }
+.pr-tiles .pr-linkbtn, .pr-tiles .pr-mask, .pr-tiles .pr-outline-link__btn { color: var(--brand); }
+.pr-tiles .pr-kpi__num { font-variant-numeric: tabular-nums; color: var(--desk-ink); }
+.pr-tiles .pr-tile[data-tile="reliability"] { border-top: 3px solid var(--desk-ink); }
+.pr-tiles .pr-tiles__aside { display: flex; width: auto; min-width: 0; row-gap: 12px; }
+.pr-tiles .pr-tiles__wrapper { display: contents; }
+.pr-tiles .pr-tiles__main { width: auto; min-width: 0; gap: 12px; }
+.pr-tiles .pr-tiles__col { gap: 12px; }
+@media (min-width: 1024px) {
+  .pr-tiles { display: grid; grid-template-columns: minmax(0,1fr) clamp(282px,25vw,340px); grid-template-rows: auto auto 1fr; gap: 12px 20px; align-items: start; }
+  .pr-tiles .pr-tiles__aside { grid-column: 2; grid-row: 1/4; }
+  .pr-tiles .pr-ci__cols { grid-template-columns: 1fr 1fr; gap: 32px; }
+  .pr-tiles .pr-ci__col--right { border-left: 1px solid var(--desk-line); padding-left: 24px; }
+}
+@media (max-width: 1023px) {
+  .pr-tiles { display: flex; flex-direction: column; gap: 12px; }
+  .pr-tiles .pr-tiles__aside { display: contents; }
+  .pr-tiles [data-tile="reliability"] { order: -1; }
+}
+.pr-tiles .pr-tile { border:0; border-radius:18px; padding:22px; min-width:0 }
+.pr-tiles .pr-tile__title { font:500 20px/1.3 Rubik,var(--font-sans); letter-spacing:-.03em }
+.pr-tiles .pr-tile[data-tile="reliability"] { border:0; display:flex; flex-direction:column; gap:12px }
+.rating { display:grid; justify-items:center; gap:10px; margin:auto 0 }
+.rating svg { width:min(100%,222px); color:var(--desk-ink) }
+.pr-tiles [data-tile="reliability"] .pr-see { margin-top:auto; padding:12px; border-radius:12px; background:var(--brand-bg); text-align:center }
+.full-finance { color:#80ecdd; display:flex; align-items:center; gap:6px; min-height:36px; cursor:pointer; font-weight:600 }
+.full-finance:hover { text-decoration:underline }
+.pr-tiles .pr-tiles__aside { display:contents }
+.pr-tiles { gap:16px }
+.summary-groups { display:flex; flex-wrap:wrap; gap:6px; background:white; padding:7px; border-radius:16px }
+.summary-groups button { flex:auto; display:flex; align-items:center; justify-content:center; gap:8px; padding:8px 12px; min-height:44px; cursor:pointer; font:500 14px/1.3 var(--font-sans); color:var(--text-soft); border-radius:11px }
+.summary-groups button:hover { background:var(--brand-bg) }
+.summary-groups button[aria-pressed=true] { background:var(--desk-ink); color:white }
+.summary-groups .iconify { font-size:18px }
+.pr-tiles summary { cursor:pointer; font-weight:600 }
+.pr-tiles .pr-tiles__main,.pr-tiles .pr-tiles__col { display:contents }
+@media(min-width:900px) {
+  .pr-tiles { display:grid; grid-template-columns:minmax(0,1fr) clamp(282px,23vw,358px); grid-template-rows:auto; align-items:start }
+  .pr-tiles .pr-tiles__aside [data-tile="reliability"] { grid-column:2; grid-row:1; align-self:stretch }
+  .pr-tiles:has(.overview-chart) .summary-groups { grid-column:1/-1 }
+  .pr-tiles:not(:has(.overview-chart)) .summary-groups { grid-column:1; grid-row:1 }
+  .pr-tiles:not(:has(.overview-chart)) .pr-tiles__aside [data-tile="reliability"] { grid-row:1/3 }
+  .pr-tiles .pr-ci { grid-column:1; grid-row:span 2 }
+  .pr-tiles:has(.overview-chart) [data-tile="reesters"] { grid-row:3/5; grid-column:2 }
+  .pr-tiles [data-tile="history"] { grid-column:2 }
+  .pr-tiles [data-tile="connections"],.pr-tiles [data-tile="arbitr"] { grid-column:1; grid-row:3/5 }
+  .pr-tiles:not(:has(.overview-chart)) :is([data-tile="connections"],[data-tile="arbitr"]) { grid-row:auto }
+  .pr-tiles [data-tile="resume"] { grid-column:1/-1 }
+}
+@media(max-width:899px) {
+  .pr-tiles .overview-chart { order:-2 }
+  .pr-tiles .pr-tile { padding:18px }
 }
 </style>

@@ -2,12 +2,18 @@
 const { user, isAuth, isAdmin, logout, accessToken, fetchMe } = useAuth()
 const { openLogin, openSignup } = useAuthModal()
 const route = useRoute()
+const lookup = ref('')
+const inReport = computed(() => route.path.startsWith('/party/'))
+function searchCompany() {
+  const q = lookup.value.trim()
+  if (q) return navigateTo({ path: '/', query: { q } })
+}
 
 const navItems = [
-  { label: 'Проверка контрагента', to: '/#ls-title', icon: 'i-lucide-shield-check', match: ['/', '/products/party-check', '/products/find-party', '/party'] },
+  { label: 'Проверка', to: '/#ls-title', icon: 'i-lucide-shield-check', match: ['/', '/products/party-check', '/products/find-party', '/party'] },
   { label: 'Подбор компаний', to: '/companies', icon: 'i-lucide-building-2', match: ['/companies'] },
   { label: 'Тарифы', to: '/pricing', icon: 'i-lucide-receipt-text', match: ['/pricing'] },
-  { label: 'API/Документация', to: '/docs/find-party', icon: 'i-lucide-book-open', match: ['/docs'] },
+  { label: 'API', to: '/docs/find-party', icon: 'i-lucide-book-open', match: ['/docs'] },
 ]
 
 const drawerItems = navItems.map((item, i) => ({ ...item, num: `0${i + 1}` }))
@@ -83,6 +89,10 @@ onUnmounted(() => {
         <AppLogo />
       </div>
 
+      <form v-if="inReport" role="search" class="hd-lookup" @submit.prevent="searchCompany">
+        <input v-model="lookup" type="search" required maxlength="250" placeholder="ИНН или название" aria-label="Поиск другой компании">
+        <button type="submit" aria-label="Найти компанию"><UIcon name="i-lucide-search" aria-hidden="true" /></button>
+      </form>
       <nav class="hd__nav" aria-label="Главное меню">
         <NuxtLink
           v-for="item in navItems"
@@ -92,13 +102,12 @@ onUnmounted(() => {
           :class="{ 'hd__link--active': isActive(item) }"
           :aria-current="isActive(item) ? 'page' : undefined"
         >
-          <UIcon :name="item.icon" class="hd__link-icon" aria-hidden="true" />
           <span>{{ item.label }}</span>
         </NuxtLink>
       </nav>
 
       <div class="hd__actions">
-        <NuxtLink to="/#ls-title" class="hd__quick" aria-label="Проверить компанию">
+        <NuxtLink v-if="!inReport && route.path !== '/'" to="/#ls-title" class="hd__quick" aria-label="Проверить компанию">
           <UIcon name="i-lucide-search" aria-hidden="true" />
           <span>Проверить</span>
         </NuxtLink>
@@ -617,4 +626,39 @@ onUnmounted(() => {
   }
   .hd__btn:active { transform: none; }
 }
+.hd { border-bottom: 1px solid var(--desk-line); box-shadow: none; }
+.hd__inner .hd__link { font-size: 15px; font-weight: 500; }
+.hd__inner .hd__btn--login { background: var(--desk-ink); color: white; padding: 0 17px; border-radius: 8px; min-height: 38px; }
+.hd__inner .hd__btn--login .iconify { color: inherit; }
+.hd__inner .hd__btn--login:hover { background: var(--brand); }
+@media (max-width: 1150px) { .hd__inner .hd__link { font-size: 13px; } }
+.hd-lookup { display: flex; align-items: center; flex: 1 1 290px; min-width: 0; max-width: 390px; border: 1px solid var(--desk-field); border-radius: 8px; background: var(--desk-surface); }
+.hd-lookup input { flex: 1; min-width: 0; width: 100%; padding: 8px 0 8px 12px; font-size: 15px; }
+.hd-lookup input::placeholder { color: var(--text-mute); }
+.hd-lookup button { display: grid; place-items: center; min-width: 38px; min-height: 38px; color: var(--brand); cursor: pointer; }
+.hd-lookup:focus-within { outline: 2px solid var(--brand); }
+@media (max-width: 1180px) {
+  .hd__inner:has(.hd-lookup) { gap: 12px; }
+  .hd-lookup ~ .hd__nav .hd__link-icon { display: none; }
+}
+@media (max-width: 640px) {
+  .hd__inner:has(.hd-lookup) .hd__brand { border: 0; padding: 0; }
+  .hd__inner:has(.hd-lookup) :deep(.logo__text) { display: none; }
+  .hd-lookup input { font-size: 16px; }
+  .hd-lookup button, .hd__burger { flex-shrink: 0; min-width: 44px; min-height: 44px; }
+}
+.hd { background: var(--desk-ink); border-bottom-color: var(--etch); }
+.hd__inner .hd__brand { border: 0; padding-right: 0; }
+.hd__brand :deep(.logo) { color: white; }
+.hd__brand :deep(.logo .logo__mark) { color: var(--signal); }
+.hd__inner .hd__nav { margin: 0 auto 0 8px; gap: 8px; }
+.hd__inner .hd__link, .hd__inner .hd__quick { color: white; background: none; }
+.hd__inner .hd__quick .iconify, .hd__inner .hd__link:is(:hover,.hd__link--active) { color: var(--signal); }
+.hd__inner .hd__link::after { background: var(--signal); }
+.hd__inner .hd__btn { border: 1px solid var(--etch); color: white; border-radius: 5px; }
+.hd__inner .hd__btn:hover { color: var(--desk-ink); background: var(--signal); }
+.hd__inner .hd__burger { background: white; border: 0; }
+.hd__inner :is(button,a):focus-visible { outline: 2px solid var(--signal); outline-offset: -2px; }
+.hd-lookup input { box-shadow: none; border: 0; background: transparent; }
+@media (min-width: 961px) { .hd-lookup { order: 1; } .hd__actions { order: 2; } }
 </style>

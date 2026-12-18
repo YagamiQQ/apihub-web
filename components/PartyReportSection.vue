@@ -316,9 +316,9 @@ const overallState = computed(() =>
 <style scoped>
 .pr-section {
   min-width: 0;
-  padding: 14px 15px 16px;
-  border: 0;
-  border-radius: 0;
+  padding: 20px 24px;
+  border: 1px solid var(--desk-line);
+  border-radius: var(--desk-radius);
   background: #fff;
   box-shadow: none;
   scroll-margin-top: calc(var(--header-h) + 16px);

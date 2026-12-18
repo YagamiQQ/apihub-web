@@ -92,7 +92,7 @@ function formatCompact(value: number): string {
 
 function formatShortTick(value: number): string {
   const abs = Math.abs(value)
-  if (abs < 1) return '0'
+  if (!abs) return '0'
   const formatted = new Intl.NumberFormat('ru-RU', {
     notation: 'compact',
     maximumFractionDigits: 1,
@@ -141,10 +141,10 @@ const ticks = computed(() => {
 
 const hasNegative = computed(() => values.value.some(v => v < 0))
 
-const padL = 64
-const PAD_R2 = 10
+const padL = 76
+const PAD_R2 = 24
 const padT = computed(() => (props.bare ? 18 : (props.compact ? 46 : 52)))
-const padB = computed(() => (hasNegative.value ? 68 : 42))
+const padB = computed(() => 40)
 const plotW = computed(() => Math.max(60, W.value - padL - PAD_R2))
 const plotH = computed(() => Math.max(60, H.value - padT.value - padB.value))
 
@@ -156,42 +156,23 @@ const yOf = (value: number): number => {
 
 const baselineY = computed(() => yOf(0))
 
+const yearStep = computed(() => {
+  const rows = ordered.value
+  return plotW.value / Math.max(1, (rows.at(-1)?.year ?? 0) - (rows[0]?.year ?? 0))
+})
+const labelStep = computed(() => Math.ceil(48 / yearStep.value))
 const bars = computed(() => {
   const list = ordered.value
-  const count = list.length || 1
-  const colW = plotW.value / count
-  const barW = Math.min(64, Math.max(16, colW * 0.44))
-  const latestIndex = list.length - 1
-  const labels = list.map(p => formatCompact(p.value))
-  const estimate = (text: string) => text.length * 7.9
-  const widest = labels.reduce((m, t) => Math.max(m, estimate(t)), 0)
-  const stagger = count > 1 && widest > Math.max(36, colW - 8)
-
   return list.map((point, index) => {
-    const cx = padL + colW * index + colW / 2
-    const valueY = yOf(point.value)
-    const negative = point.value < 0
-    const top = Math.min(valueY, baselineY.value)
-    const height = Math.max(2, Math.abs(baselineY.value - valueY))
-    const bottom = top + height
-    const row = stagger ? (index % 2) : 0
-    const labelY = negative
-      ? bottom + 18 + row * 20
-      : top - 9 - row * 20
+    const cx = padL + (list.length === 1 ? plotW.value / 2 : yearStep.value * (point.year - list[0].year))
     return {
       ...point,
       index,
       cx,
-      barX: cx - barW / 2,
-      barW,
-      top,
-      bottom,
-      height,
-      negative,
-      latest: index === latestIndex,
-      compact: labels[index],
+      negative: point.value < 0,
+      showYear: (list[list.length - 1].year - point.year) % labelStep.value === 0,
+      compact: formatCompact(point.value),
       full: formatRubString(point.value),
-      labelY,
     }
   })
 })
@@ -235,7 +216,7 @@ function deltaBetween(index: number): Delta | null {
   if (index <= 0) return null
   const prev = bars.value[index - 1]
   const curr = bars.value[index]
-  if (!prev || !curr) return null
+  if (!prev || !curr || curr.year !== prev.year + 1) return null
   const diff = curr.value - prev.value
   const pct = prev.value !== 0 ? (diff / Math.abs(prev.value)) * 100 : null
   const digits = pct !== null && Math.abs(pct) >= 10 ? 0 : 1
@@ -264,31 +245,23 @@ const activeDeltaText = computed(() => {
   return `${d.pctText} к ${d.toYear} · ${d.dirText}`
 })
 
-const totalAbs = computed(() => values.value.reduce((sum, v) => sum + Math.abs(v), 0))
-const activeShare = computed(() => {
-  const bar = activeBar.value
-  if (!bar || totalAbs.value <= 0) return ''
-  const share = Math.round((Math.abs(bar.value) / totalAbs.value) * 100)
-  return `${share}% от суммы значений за период`
-})
-
-/* Tooltip panel (HTML overlay) positioned over the active column, clamped inside the plot. */
-const TIP_HALF = 118
 const tipX = computed(() => {
   const bar = activeBar.value
   if (!bar) return 0
-  return Math.min(W.value - TIP_HALF, Math.max(TIP_HALF, bar.cx))
+  const half = Math.min(118, W.value / 2)
+  const desired = bar.cx + (bar.cx > W.value / 2 ? -1 : 1) * (half + 12)
+  return Math.min(W.value - half, Math.max(half, desired))
 })
 
 const linePath = computed(() => {
   if (!bars.value.length) return ''
   return bars.value
-    .map((bar, index) => `${index === 0 ? 'M' : 'L'}${bar.cx.toFixed(1)} ${yOf(bar.value).toFixed(1)}`)
+    .map((bar, index, list) => `${index === 0 || bar.year !== list[index - 1].year + 1 ? 'M' : 'L'}${bar.cx.toFixed(1)} ${yOf(bar.value).toFixed(1)}`)
     .join(' ')
 })
 
 const areaPath = computed(() => {
-  if (bars.value.length < 2) return ''
+  if (bars.value.length < 2 || linePath.value.includes(' M')) return ''
   const first = bars.value[0]
   const last = bars.value[bars.value.length - 1]
   const line = bars.value
@@ -343,8 +316,6 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
-const gradId = computed(() => `pfc-bar-${props.id.replace(/[^a-zA-Z0-9_-]/g, '')}`)
-const negGradId = computed(() => `pfc-neg-${props.id.replace(/[^a-zA-Z0-9_-]/g, '')}`)
 const areaGradId = computed(() => `pfc-area-${props.id.replace(/[^a-zA-Z0-9_-]/g, '')}`)
 </script>
 
@@ -353,7 +324,7 @@ const areaGradId = computed(() => `pfc-area-${props.id.replace(/[^a-zA-Z0-9_-]/g
     class="pfc"
     :class="[`pfc--${scheme}`, { 'pfc--compact': props.compact, 'pfc--bare': props.bare }]"
     :data-chart="props.id"
-    :aria-labelledby="`${props.id}-title`"
+    :aria-label="props.title"
     @mouseleave="setActive(null)"
   >
     <header v-if="!props.bare" class="pfc__head">
@@ -410,14 +381,6 @@ const areaGradId = computed(() => `pfc-area-${props.id.replace(/[^a-zA-Z0-9_-]/g
         <desc :id="`${props.id}-svg-desc`">{{ summary }}</desc>
 
         <defs>
-          <linearGradient :id="gradId" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" class="pfc__grad-strong" />
-            <stop offset="100%" class="pfc__grad-soft" />
-          </linearGradient>
-          <linearGradient :id="negGradId" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#E36A6A" />
-            <stop offset="100%" stop-color="#C62F2F" />
-          </linearGradient>
           <linearGradient :id="areaGradId" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" class="pfc__area-strong" />
             <stop offset="100%" class="pfc__area-soft" />
@@ -454,7 +417,7 @@ const areaGradId = computed(() => `pfc-area-${props.id.replace(/[^a-zA-Z0-9_-]/g
           aria-hidden="true"
         />
 
-        <!-- столбцы -->
+        <!-- Область попадания соответствует одному календарному году. -->
         <g class="pfc__bars">
           <g
             v-for="bar in bars"
@@ -464,27 +427,12 @@ const areaGradId = computed(() => `pfc-area-${props.id.replace(/[^a-zA-Z0-9_-]/g
             @pointerdown="setActive(bar.index)"
           >
             <rect
-              class="pfc__bar"
-              :class="{
-                'pfc__bar--latest': bar.latest,
-                'pfc__bar--neg': bar.negative,
-                'pfc__bar--active': activeIndex === bar.index,
-                'pfc__bar--dim': activeIndex !== null && activeIndex !== bar.index,
-              }"
-              :x="bar.barX"
-              :y="bar.top"
-              :width="bar.barW"
-              :height="bar.height"
-              rx="6"
-              :fill="bar.negative ? `url(#${negGradId})` : `url(#${gradId})`"
-              :style="{ '--bar-index': bar.index }"
-            />
-            <rect
               class="pfc__hit"
-              :x="bar.cx - plotW / (bars.length * 2)"
+              :x="Math.max(padL - 14, bar.cx - yearStep / 2)"
               :y="padT"
-              :width="plotW / bars.length"
+              :width="Math.min(W, bar.cx + yearStep / 2) - Math.max(padL - 14, bar.cx - yearStep / 2)"
               :height="plotH"
+              @mouseleave="setActive(null)"
             />
           </g>
         </g>
@@ -523,21 +471,7 @@ const areaGradId = computed(() => `pfc-area-${props.id.replace(/[^a-zA-Z0-9_-]/g
         <!-- подписи значений и годов -->
         <g class="pfc__labels">
           <text
-            v-for="bar in bars"
-            :key="`val-${bar.year}`"
-            class="pfc__value"
-            :class="{
-              'pfc__value--active': activeIndex === bar.index,
-              'pfc__value--neg': bar.negative,
-              'pfc__value--latest': bar.latest,
-            }"
-            :x="bar.cx"
-            :y="bar.labelY"
-            text-anchor="middle"
-            :style="{ '--bar-index': bar.index }"
-          >{{ bar.compact }}</text>
-          <text
-            v-for="bar in bars"
+            v-for="bar in bars.filter(point => point.showYear)"
             :key="`year-${bar.year}`"
             class="pfc__year"
             :class="{ 'pfc__year--active': activeIndex === bar.index }"
@@ -552,7 +486,7 @@ const areaGradId = computed(() => `pfc-area-${props.id.replace(/[^a-zA-Z0-9_-]/g
         v-if="activeBar"
         class="pfc__tip"
         role="tooltip"
-        :style="{ left: `${tipX}px`, top: `${props.compact ? 6 : 8}px` }"
+        :style="{ left: `${tipX}px`, top: yOf(activeBar.value) < H / 2 ? '48%' : '4px' }"
       >
         <div class="pfc__tip-head">
           <span class="pfc__tip-year">{{ activeBar.year }}</span>
@@ -565,8 +499,7 @@ const areaGradId = computed(() => `pfc-area-${props.id.replace(/[^a-zA-Z0-9_-]/g
         <span v-if="activeDelta" class="pfc__tip-delta" :class="`pfc__delta--${activeDelta.tone}`">
           {{ activeDelta.pctText }} к {{ activeDelta.toYear }} ({{ activeDelta.absText }}) · {{ activeDelta.dirText }}
         </span>
-        <span v-else class="pfc__tip-delta pfc__delta--flat">первый год периода</span>
-        <span v-if="activeShare" class="pfc__tip-share">{{ activeShare }}</span>
+        <span v-else class="pfc__tip-delta pfc__delta--flat">{{ activeDeltaText }}</span>
       </div>
     </div>
 
@@ -574,12 +507,8 @@ const areaGradId = computed(() => `pfc-area-${props.id.replace(/[^a-zA-Z0-9_-]/g
 
     <div class="pfc__legend">
       <span class="pfc__legend-item">
-        <span class="pfc__legend-bar" aria-hidden="true" />
-        Значение за год, {{ unitLabel }}
-      </span>
-      <span class="pfc__legend-item">
         <span class="pfc__legend-line" aria-hidden="true" />
-        Динамика
+        {{ props.title.includes(unitLabel) ? props.title : `${props.title}, ${unitLabel}` }}
       </span>
       <span v-if="hasNegative" class="pfc__legend-item pfc__legend-item--neg">
         <span class="pfc__legend-neg" aria-hidden="true">−</span>
@@ -592,11 +521,10 @@ const areaGradId = computed(() => `pfc-area-${props.id.replace(/[^a-zA-Z0-9_-]/g
 
 <style scoped>
 .pfc {
-  --pfc-strong: #245FD8;
-  --pfc-mid: #4F86EA;
-  --pfc-soft: #A9C6FF;
-  --pfc-tint: #EAF1FF;
-  --pfc-ink: #1C4FBF;
+  --pfc-strong: var(--brand);
+  --pfc-mid: #2b9977;
+  --pfc-tint: var(--brand-bg);
+  --pfc-ink: var(--desk-ink);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -606,15 +534,14 @@ const areaGradId = computed(() => `pfc-area-${props.id.replace(/[^a-zA-Z0-9_-]/g
   border: 1px solid var(--line);
   border-radius: 10px;
   container-type: inline-size;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--pfc-tint) 55%, var(--surface)) 0%, var(--surface) 92px);
+  background: var(--surface);
 }
 .pfc--profit {
-  --pfc-strong: #0B7A6E;
-  --pfc-mid: #18A08F;
+  --pfc-strong: #155677;
+  --pfc-mid: #4f97b1;
   --pfc-soft: #8EDDD2;
-  --pfc-tint: #E3F6F2;
-  --pfc-ink: #0B6B61;
+  --pfc-tint: #e4f2f7;
+  --pfc-ink: #155677;
 }
 .pfc--debt {
   --pfc-strong: #B45309;
@@ -760,7 +687,7 @@ const areaGradId = computed(() => `pfc-area-${props.id.replace(/[^a-zA-Z0-9_-]/g
 .pfc__svg {
   display: block;
   width: 100%;
-  height: auto;
+  height: v-bind("H + 'px'");
   overflow: visible;
   touch-action: manipulation;
 }
@@ -794,16 +721,6 @@ const areaGradId = computed(() => `pfc-area-${props.id.replace(/[^a-zA-Z0-9_-]/g
 .pfc__area-soft { stop-color: var(--pfc-mid); stop-opacity: 0.02; }
 
 .pfc__hit { fill: transparent; cursor: pointer; }
-.pfc__bar {
-  transform-box: fill-box;
-  transform-origin: bottom;
-  transition: opacity var(--dur-fast) ease, filter var(--dur-fast) ease;
-}
-.pfc__bar--neg { transform-origin: top; }
-.pfc__bar--dim { opacity: 0.55; }
-.pfc__bar--active { filter: saturate(1.12) brightness(0.94); }
-.pfc__bar--latest { filter: drop-shadow(0 3px 6px color-mix(in srgb, var(--pfc-strong) 28%, transparent)); }
-.pfc__bar--latest.pfc__bar--active { filter: saturate(1.12) brightness(0.94) drop-shadow(0 3px 6px color-mix(in srgb, var(--pfc-strong) 32%, transparent)); }
 .pfc__col { outline: none; }
 
 .pfc__active-guide {
@@ -864,10 +781,10 @@ const areaGradId = computed(() => `pfc-area-${props.id.replace(/[^a-zA-Z0-9_-]/g
   flex-direction: column;
   gap: 2px;
   width: max-content;
-  max-width: 236px;
+  max-width: min(236px, 100%);
   padding: 10px 12px 11px;
   border-radius: 8px;
-  background: #16202E;
+  background: var(--desk-ink);
   color: #FFFFFF;
   box-shadow: 0 8px 22px rgba(15, 23, 42, 0.22);
   transform: translateX(-50%);
@@ -977,10 +894,6 @@ const areaGradId = computed(() => `pfc-area-${props.id.replace(/[^a-zA-Z0-9_-]/g
 }
 .pfc--compact .pfc__legend-hint { display: none; }
 
-@keyframes pfc-bar-grow {
-  from { transform: scaleY(0); }
-  to { transform: scaleY(1); }
-}
 @keyframes pfc-line-draw {
   from { stroke-dasharray: 1; stroke-dashoffset: 1; }
   to { stroke-dasharray: 1; stroke-dashoffset: 0; }
@@ -1003,10 +916,6 @@ const areaGradId = computed(() => `pfc-area-${props.id.replace(/[^a-zA-Z0-9_-]/g
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .pfc__bar {
-    animation: pfc-bar-grow 0.66s var(--ease-out) both;
-    animation-delay: calc(0.08s + var(--bar-index, 0) * 0.09s);
-  }
   .pfc__area {
     animation: pfc-fade-in 0.5s 0.32s ease both;
   }
@@ -1057,4 +966,10 @@ const areaGradId = computed(() => `pfc-area-${props.id.replace(/[^a-zA-Z0-9_-]/g
   .pfc__kpi-value { font-size: 20px; }
   .pfc__legend { gap: 5px 12px; }
 }
+.pfc .pfc__kpis { border: 0; border-block: 1px solid var(--desk-line); border-radius: 0; padding: 14px 0; }
+.pfc .pfc__kpi-value { font-size: 26px; font-weight: 600; }
+.pfc .pfc__title { font: 600 18px/1.3 var(--font-display); }
+.pfc .pfc__tip-value { color: var(--signal); }
+.pfc .pfc__dot--active { fill: var(--signal); stroke: var(--desk-ink); }
+.pfc .pfc__line { stroke-width: 2.8; }
 </style>

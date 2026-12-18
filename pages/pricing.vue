@@ -25,9 +25,11 @@ type ProTier = {
   priceMonthNum?: number
   quota: string
   features: string[]
-  highlight?: boolean
+  included?: number
+  extra?: number
 }
 
+const monthly = ref(false)
 const proTiers: ProTier[] = [
   {
     kind: 'free',
@@ -53,6 +55,8 @@ const proTiers: ProTier[] = [
     priceYearNum: 9900,
     priceMonth: '990 ₽ / мес',
     priceMonthNum: 990,
+    included: 100,
+    extra: 15,
     quota: '100 PRO-проверок в месяц, далее 15 ₽',
     features: [
       'Всё из бесплатной проверки',
@@ -72,17 +76,19 @@ const proTiers: ProTier[] = [
     priceMonth: '2 990 ₽ / мес',
     priceMonthNum: 2990,
     quota: '500 PRO-проверок в месяц, далее 10 ₽',
-    highlight: true,
+    included: 500,
+    extra: 10,
     features: [
       'Всё из PRO Start',
       '500 PRO-проверок в месяц',
-      'Overage 10 ₽ за проверку',
+      'Сверх лимита — 10 ₽ за проверку',
       'Приоритет в очереди',
       'Мониторинг и API',
     ],
   },
   {
     kind: 'payg',
+    extra: 15,
     name: 'Разовая проверка',
     tagline: 'Одна проверка без подписки',
     price: '15 ₽',
@@ -97,9 +103,17 @@ const proTiers: ProTier[] = [
   },
 ]
 
+const volume = ref(100)
+const estimates = computed(() => proTiers.filter(t => t.kind !== 'free').map(t => {
+  const fee = (monthly.value ? t.priceMonthNum : t.priceYearNum) ?? 0
+  const extra = Math.max(0, volume.value - (t.included ?? 0)) * (t.extra ?? 0)
+  return { name:t.name, total: fee + extra * (monthly.value ? 1 : 12) }
+}))
+const lowest = computed(() => Math.min(...estimates.value.map(t => t.total)))
+const best = (name:string) => estimates.value.some(t => t.name === name && t.total === lowest.value)
 const proCompare: Array<{ label: string; free: string; pro: string }> = [
   { label: 'Идентификация, МСП, финансы, налоги, численность, долг', free: 'Да', pro: 'Да' },
-  { label: 'Базовые риски с источником и evidence', free: 'Да', pro: 'Да' },
+  { label: 'Базовые риски с обоснованием и источником', free: 'Да', pro: 'Да' },
   { label: 'ЕГРЮЛ-карточка', free: '—', pro: 'Да' },
   { label: 'Граф связей и аффилированность', free: '—', pro: 'Да' },
   { label: 'Суды, ФССП, банкротство', free: '—', pro: 'Да' },
@@ -211,23 +225,38 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
   <section class="pricing-page">
     <div class="container">
       <header class="pricing-head">
-        <p class="pricing-kicker"><span aria-hidden="true" />Доступ к досье</p>
-        <h1 class="pricing-head__title">Тарифы</h1>
+        <h1 class="pricing-head__title">Тарифы на проверку</h1>
         <p class="pricing-head__lead">
-          Одна понятная сетка: бесплатная базовая проверка, PRO для полного отчёта
-          и разовая проверка без подписки. Цена указана за период и единицу
-          измерения — без перечёркнутых скидок.
+          Начните с бесплатного отчёта. Полные сведения можно открыть для одной компании или по подписке.
         </p>
+        <div class="estimate">
+          <div class="estimate-input">
+            <label for="volume">Полных проверок в месяц <strong>{{ volume }}</strong></label>
+            <input id="volume" v-model.number="volume" type="range" min="1" max="1000" step="1">
+            <div class="volumes">
+              <button v-for="n in [1,50,100,250,500,1000]" :key="n" type="button" :aria-pressed="volume===n" @click="volume=n">{{ n }}</button>
+            </div>
+          </div>
+          <div class="estimate-output" aria-live="polite">
+            <h2>Расходы за {{ monthly ? 'месяц' : 'год' }}</h2>
+            <div v-for="e in estimates" :key="e.name" :class="{best:best(e.name)}">
+              <span>{{ e.name }}</span><strong>{{ e.total.toLocaleString('ru-RU') }} ₽</strong>
+            </div>
+          </div>
+          <p>Оценка при одинаковом объёме каждый месяц. Сверх лимита Start — 15 ₽ за проверку, Business — 10 ₽. Разовая оплата — 15 ₽ за успешную проверку.</p>
+        </div>
+        <div class="price-options">
+          <div class="period" role="group" aria-label="Период подписки PRO">
+            <button type="button" :aria-pressed="!monthly" @click="monthly = false">За год</button>
+            <button type="button" :aria-pressed="monthly" @click="monthly = true">За месяц</button>
+          </div>
+          <a class="compare-link" href="#compare">Сравнить возможности <UIcon name="i-lucide-arrow-down" aria-hidden="true" /></a>
+        </div>
       </header>
 
       <section id="pro" class="pricing-block pricing-pro" aria-labelledby="pricing-pro-title">
-        <div class="pricing-block__head">
+        <div class="visually-hidden">
           <h2 id="pricing-pro-title" class="block-label">Проверка контрагента</h2>
-          <p class="block-lead">
-            Базовые данные доступны бесплатно и без входа. PRO-разделы — ЕГРЮЛ,
-            связи, суды, ФССП, банкротство, лицензии и контакты — открываются по
-            подписке PRO или разовой оплатой.
-          </p>
         </div>
 
         <div class="tiers tiers--pro">
@@ -235,11 +264,11 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
             v-for="t in proTiers"
             :key="t.name"
             class="tier"
-            :class="{ 'tier--highlight': t.highlight, 'tier--free': t.kind === 'free' }"
+            :class="{ 'tier--highlight': best(t.name), 'tier--free': t.kind === 'free' }"
           >
             <div class="tier__badges">
-              <span v-if="t.highlight" class="tier__badge tier__badge--rec">Рекомендуем</span>
-              <span v-else-if="t.kind === 'free'" class="tier__badge">Free</span>
+              <span v-if="best(t.name)" class="tier__badge tier__badge--rec">Минимум по расчёту</span>
+              <span v-else-if="t.kind === 'free'" class="tier__badge">Базовый доступ</span>
               <span v-else-if="t.kind === 'payg'" class="tier__badge tier__badge--payg">Без подписки</span>
               <span v-else class="tier__badge tier__badge--pro">PRO</span>
             </div>
@@ -247,12 +276,12 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
             <div class="tier__head">
               <h3 class="tier__name">{{ t.name }}</h3>
               <p class="tier__tagline">{{ t.tagline }}</p>
-              <p class="tier__price">
-                <span class="tier__price-num">{{ t.price }}</span>
-                <span class="tier__price-period">{{ t.priceNote }}</span>
+              <p :key="String(monthly && t.kind === 'paid')" class="tier__price" aria-live="polite">
+                <span class="tier__price-num">{{ monthly && t.priceMonth ? t.priceMonth.split('/')[0].trim() : t.price }}</span>
+                <span class="tier__price-period">{{ monthly && t.priceMonth ? '/ мес' : t.priceNote }}</span>
               </p>
               <p v-if="t.kind === 'paid' && t.priceMonth" class="tier__price-alt">
-                Или {{ t.priceMonth }} при помесячной оплате
+                {{ monthly ? `Или ${t.price} за год` : `Или ${t.priceMonth}` }}
               </p>
               <p class="tier__limit">{{ t.quota }}</p>
             </div>
@@ -281,31 +310,32 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
 
               <template v-else>
                 <button
+                  v-if="!monthly"
                   type="button"
                   class="tier__btn tier__btn--primary"
-                  :class="{ 'tier__btn--highlight': t.highlight }"
+                  :class="{ 'tier__btn--highlight': best(t.name) }"
                   :aria-label="'Оформить за год — тариф «' + t.name + '», ' + t.price"
                   @click="onProCta(t, 'year')"
                 >Оформить за год</button>
                 <button
-                  v-if="t.priceMonth"
+                  v-if="monthly && t.priceMonth"
                   type="button"
-                  class="tier__btn tier__btn--secondary"
-                  :aria-label="t.priceMonth + ' — тариф «' + t.name + '», помесячная оплата'"
+                  class="tier__btn tier__btn--primary"
+                  :aria-label="'Оформить на месяц — тариф «' + t.name + '», ' + t.priceMonth"
                   @click="onProCta(t, 'month')"
-                >{{ t.priceMonth }}</button>
+                >Оформить на месяц</button>
                 <button
                   v-if="isAuth"
                   type="button"
                   class="tier__btn tier__btn--ghost"
-                  @click="openInvoice(t.priceYearNum!)"
+                  @click="openInvoice(monthly ? t.priceMonthNum! : t.priceYearNum!)"
                 >По счёту</button>
               </template>
             </div>
           </article>
         </div>
 
-        <div class="pro-compare">
+        <div id="compare" class="pro-compare">
           <h3 class="pro-compare__title">Бесплатно или PRO</h3>
           <div class="pro-compare__scroll" tabindex="0" role="region" aria-label="Сравнение бесплатной проверки и PRO">
             <table class="pro-compare__table">
@@ -742,5 +772,64 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
 @media (prefers-reduced-motion: reduce) {
   .tier__btn, .pr-modal__submit, .enterprise__link, .pr-modal__close, .tier { transition: none; }
   .tier__btn:active, .tier:hover, .tier__btn:hover { transform: none; box-shadow: none; }
+}
+.pricing-page { background: var(--desk-surface); }
+.pricing-page .pricing-head { background: transparent; padding: 18px 0 0; border: none; box-shadow: none; }
+.pricing-head .pricing-head__title { font-size: var(--desk-heading); color: var(--desk-ink); letter-spacing: -.035em; }
+.pricing-head .pricing-kicker { text-transform: uppercase; font-size: 13px; }
+.compare-link { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; font-weight: 500; color: var(--brand); }
+#compare { scroll-margin-top: calc(var(--header-h) + 16px); }
+.tiers .tier { border-radius: var(--desk-radius); box-shadow: none; border-color: var(--desk-line); padding: clamp(16px, 1.5vw, 22px); }
+.tiers .tier--highlight { border-color: var(--brand); background: var(--surface); box-shadow: inset 0 5px var(--brand); }
+.tier .tier__price-num { color: var(--desk-ink); font-size: clamp(28px, 2.45vw, 36px); letter-spacing: -.04em; }
+.tier .tier__price-alt { font-size: 12px; font-family: var(--font-sans); }
+.tier .tier__badge { font-size: 12px; }
+.tier .tier__features { padding-top: 16px; border-top: 1px solid var(--desk-line); }
+.tier .tier__btn { min-height: 44px; }
+@media (min-width: 641px) { .tier .tier__head { display: grid; grid-template-rows: auto 44px auto 36px auto; align-content: start; } .tier__limit { grid-row: 5; } }
+@media (prefers-reduced-motion: no-preference) {
+  .tiers .tier:hover { transform: translateY(-2px); border-color: var(--brand); }
+  .compare-link .iconify { transition: transform .18s; }
+  .compare-link:hover .iconify { transform: translateY(3px); }
+}
+.pricing-page .pricing-head { max-width: none; margin-bottom: 20px; }
+.pricing-head .pricing-head__title { font-family: var(--font-display); }
+.price-options { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.period { display: inline-flex; background: white; border: 1px solid var(--desk-field); padding: 3px; border-radius: 6px; }
+.period button { min-height: 44px; padding: 0 24px; font-size: 15px; border-radius: 4px; cursor: pointer; }
+.period button[aria-pressed=true] { background: var(--desk-ink); color: white; }
+.pricing-block .tiers { gap: 1px; border: 1px solid var(--desk-line); background: var(--desk-line); }
+.pricing-block .tier { border: 0; border-radius: 0; box-shadow: none; padding-block: 28px; }
+.tier .tier__name { font: 600 23px/1.2 var(--font-display); letter-spacing: -.025em; }
+.tier .tier__features li, .tier .tier__tagline, .tier .tier__limit { font-size: 14px; }
+.tier .tier__btn--primary { background: var(--desk-ink); color: white; }
+.pricing-block .tier--highlight { background: var(--desk-ink); color: white; }
+.tier--highlight :is(.tier__name,.tier__price-num,.tier__features li,.tier__limit) { color: white; }
+.tier--highlight :is(.tier__tagline,.tier__price-alt,.tier__price-period) { color: var(--ink-secondary); }
+.tier--highlight .tier__features, .tier--highlight .tier__limit { border-color: var(--etch); }
+.tier--highlight .tier__badge--rec, .tier--highlight .tier__btn--primary { background: var(--signal); color: var(--desk-ink); border-color: transparent; }
+.tier--highlight .tier__check, .tier--highlight .tier__btn--ghost { color: var(--signal); }
+.tier .tier__btn:hover { color: white; background: var(--brand); }
+@media (prefers-reduced-motion: no-preference) {
+  .tier__price { animation: price-update .2s ease-out; }
+  @keyframes price-update { from { opacity: .5; transform: translateY(5px); } }
+}
+.estimate { margin-top:26px; display:grid; grid-template-columns:1.2fr 1fr; gap:16px 6%; padding:24px 32px; border-radius:20px; background:var(--desk-ink); color:white; text-align:left }
+.estimate-input label,.estimate-output div,.volumes { display:flex; justify-content:space-between; align-items:center; gap:8px }
+.estimate-input label,.estimate-output h2 { font:500 18px/1.35 Rubik,var(--font-sans); color:white; margin:0 }
+.estimate-input strong { font-size:26px; color:var(--signal) }
+.estimate-input input { width:100%; min-height:44px; margin:6px 0; cursor:pointer; accent-color:var(--signal) }
+.volumes button { flex:1; min-height:44px; border-radius:10px; background:#2b3a5e; color:white; cursor:pointer; font-weight:500; font-size:14px }
+.volumes button:is(:hover,[aria-pressed=true]) { background:var(--signal); color:var(--desk-ink) }
+.estimate-output div { margin-top:8px; font-size:15px; font-variant-numeric:tabular-nums }
+.estimate-output .best { color:var(--signal) }
+.estimate p { grid-column:1/-1; margin:0; color:var(--ink-secondary); font-size:14px; line-height:1.5 }
+.pricing-block .tiers { background:transparent; border:0; gap:14px }
+.pricing-block .tier { border-radius:18px; transition:background .18s }
+.pricing-block .tier__btn { border-radius:12px }
+@media(max-width:850px) {
+  .estimate { grid-template-columns:minmax(0,1fr); padding:18px }
+  .volumes { flex-wrap:wrap }
+  .volumes button { flex-basis:26% }
 }
 </style>

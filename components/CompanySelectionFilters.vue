@@ -1067,6 +1067,7 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
 }
 
 .csf__group {
+  padding: 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -1477,4 +1478,7 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
     transition: none;
   }
 }
+.csf .csf__title { font: 600 20px/1.3 var(--font-display); }
+.csf .csf__group-head { min-height: 44px; font-size: 15px; }
+.csf .csf__check { min-height: 32px; }
 </style>

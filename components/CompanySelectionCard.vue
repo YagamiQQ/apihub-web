@@ -9,7 +9,7 @@ import {
   typeLabel,
 } from '~/utils/selection'
 
-const props = defineProps<{ item: SelectionItem }>()
+const props = defineProps<{ item: SelectionItem; compact?: boolean }>()
 
 const status = computed(() => statusMeta(props.item.status))
 const profileUrl = computed(() => `/party/${encodeURIComponent(props.item.inn || props.item.ogrn || '')}`)
@@ -25,7 +25,20 @@ function deltaText(delta: number | null): string {
 </script>
 
 <template>
-  <NuxtLink :to="profileUrl" class="csc">
+  <NuxtLink v-if="compact" :to="profileUrl" class="csc company-row">
+    <div class="row-identity">
+      <h2>{{ item.name || 'Без названия' }}</h2>
+      <span>ИНН {{ item.inn || '—' }} · {{ regionText || kind }}</span>
+      <StatusBadge :label="status.label" :tone="status.tone" />
+    </div>
+    <div v-for="field in (['revenue','profit'] as const)" :key="field" class="row-metric">
+      <span>{{ field === 'revenue' ? 'Выручка' : 'Прибыль' }} {{ item.revenue_year }}</span>
+      <strong :class="{loss:(item[field] ?? 0)<0}">{{ formatMoney(item[field]) }}</strong>
+      <small v-if="item[`${field}_delta`] != null" :class="{loss:item[`${field}_delta`]! < 0}">{{ deltaText(item[`${field}_delta`]) }}</small>
+    </div>
+    <UIcon name="i-lucide-arrow-up-right" aria-hidden="true" />
+  </NuxtLink>
+  <NuxtLink v-else :to="profileUrl" class="csc">
     <div class="csc__head">
       <div class="csc__title-wrap">
         <h2 class="csc__title">{{ item.name || 'Без названия' }}</h2>
@@ -452,5 +465,27 @@ function deltaText(delta: number | null): string {
   .csc:hover {
     transform: none;
   }
+}
+.csc { border: 0; border-left: 3px solid transparent; box-shadow: none; border-radius: 0; padding: 20px; }
+.csc:is(:hover,:focus-visible) { transform: none; border-left-color: var(--brand); box-shadow: none; }
+.csc .csc__title { font: 600 19px/1.3 var(--font-sans); color: var(--desk-ink); }
+.csc:is(:hover, :focus-visible) .csc__title { color: var(--brand); }
+.csc .csc__metric-value { font-variant-numeric: tabular-nums; }
+.csc .csc__ids { padding: 8px 0; border-block: 1px solid var(--desk-line); border-radius: 0; background: white; }
+.csc .csc__metric { border: 0; background: var(--bg-subtle); border-radius: 3px; }
+.csc .csc__metric-value { font: 600 20px/1.3 var(--font-sans); }
+@media(max-width: 640px) { .csc { padding: 14px; } }
+.csc.company-row { display:grid; grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr)) 22px; align-items:center; gap:14px; padding:18px 22px; background:white; color:var(--text); font-variant-numeric:tabular-nums }
+.company-row:hover { background:#f9faff }
+.company-row .iconify { color:var(--brand); font-size:20px }
+.row-identity,.row-metric { display:grid; gap:4px; justify-items:start; font-size:13px; color:var(--text-mute); overflow-wrap:anywhere }
+.row-identity h2,.row-metric strong { font:500 17px/1.35 Rubik,var(--font-sans); color:var(--text); margin:0 }
+.company-row:hover h2 { color:var(--brand) }
+.row-metric small { color:#007253; font-size:13px }
+.row-metric .loss { color:#b02746 }
+@media(max-width:760px) {
+  .csc.company-row { grid-template-columns:1fr 1fr; position:relative; padding:16px }
+  .row-identity { grid-column:1/-1; padding-right:22px }
+  .company-row > .iconify { position:absolute; top:16px; right:14px }
 }
 </style>

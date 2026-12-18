@@ -1,0 +1,2617 @@
+{
+  "base": "http://localhost:3000",
+  "generatedAt": "2026-12-18T20:23:43.917Z",
+  "axe": [
+    {
+      "slug": "home",
+      "viewport": "1440",
+      "file": "../../../../../tmp/audit-redesign2/axe/home-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "pricing",
+      "viewport": "1440",
+      "file": "../../../../../tmp/audit-redesign2/axe/pricing-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "selection",
+      "viewport": "1440",
+      "file": "../../../../../tmp/audit-redesign2/axe/selection-1440.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "report-full",
+      "viewport": "1440",
+      "file": "../../../../../tmp/audit-redesign2/axe/report-full-1440.json",
+      "violations": 2,
+      "seriousCritical": 2,
+      "blocking": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "slug": "report-free",
+      "viewport": "1440",
+      "file": "../../../../../tmp/audit-redesign2/axe/report-free-1440.json",
+      "violations": 2,
+      "seriousCritical": 2,
+      "blocking": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "slug": "report-no-data",
+      "viewport": "1440",
+      "file": "../../../../../tmp/audit-redesign2/axe/report-no-data-1440.json",
+      "violations": 2,
+      "seriousCritical": 2,
+      "blocking": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "slug": "report-unavailable",
+      "viewport": "1440",
+      "file": "../../../../../tmp/audit-redesign2/axe/report-unavailable-1440.json",
+      "violations": 2,
+      "seriousCritical": 2,
+      "blocking": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "slug": "report-relations",
+      "viewport": "1440",
+      "file": "../../../../../tmp/audit-redesign2/axe/report-relations-1440.json",
+      "violations": 2,
+      "seriousCritical": 2,
+      "blocking": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "slug": "home",
+      "viewport": "1280",
+      "file": "../../../../../tmp/audit-redesign2/axe/home-1280.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "pricing",
+      "viewport": "1280",
+      "file": "../../../../../tmp/audit-redesign2/axe/pricing-1280.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "selection",
+      "viewport": "1280",
+      "file": "../../../../../tmp/audit-redesign2/axe/selection-1280.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "report-full",
+      "viewport": "1280",
+      "file": "../../../../../tmp/audit-redesign2/axe/report-full-1280.json",
+      "violations": 2,
+      "seriousCritical": 2,
+      "blocking": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "slug": "report-free",
+      "viewport": "1280",
+      "file": "../../../../../tmp/audit-redesign2/axe/report-free-1280.json",
+      "violations": 2,
+      "seriousCritical": 2,
+      "blocking": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "slug": "report-no-data",
+      "viewport": "1280",
+      "file": "../../../../../tmp/audit-redesign2/axe/report-no-data-1280.json",
+      "violations": 2,
+      "seriousCritical": 2,
+      "blocking": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "slug": "report-unavailable",
+      "viewport": "1280",
+      "file": "../../../../../tmp/audit-redesign2/axe/report-unavailable-1280.json",
+      "violations": 2,
+      "seriousCritical": 2,
+      "blocking": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "slug": "report-relations",
+      "viewport": "1280",
+      "file": "../../../../../tmp/audit-redesign2/axe/report-relations-1280.json",
+      "violations": 2,
+      "seriousCritical": 2,
+      "blocking": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "slug": "home",
+      "viewport": "1024",
+      "file": "../../../../../tmp/audit-redesign2/axe/home-1024.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "pricing",
+      "viewport": "1024",
+      "file": "../../../../../tmp/audit-redesign2/axe/pricing-1024.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "selection",
+      "viewport": "1024",
+      "file": "../../../../../tmp/audit-redesign2/axe/selection-1024.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "report-full",
+      "viewport": "1024",
+      "file": "../../../../../tmp/audit-redesign2/axe/report-full-1024.json",
+      "violations": 2,
+      "seriousCritical": 2,
+      "blocking": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "slug": "report-free",
+      "viewport": "1024",
+      "file": "../../../../../tmp/audit-redesign2/axe/report-free-1024.json",
+      "violations": 2,
+      "seriousCritical": 2,
+      "blocking": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "slug": "report-no-data",
+      "viewport": "1024",
+      "file": "../../../../../tmp/audit-redesign2/axe/report-no-data-1024.json",
+      "violations": 2,
+      "seriousCritical": 2,
+      "blocking": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "slug": "report-unavailable",
+      "viewport": "1024",
+      "file": "../../../../../tmp/audit-redesign2/axe/report-unavailable-1024.json",
+      "violations": 2,
+      "seriousCritical": 2,
+      "blocking": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "slug": "report-relations",
+      "viewport": "1024",
+      "file": "../../../../../tmp/audit-redesign2/axe/report-relations-1024.json",
+      "violations": 2,
+      "seriousCritical": 2,
+      "blocking": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "slug": "home",
+      "viewport": "768",
+      "file": "../../../../../tmp/audit-redesign2/axe/home-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "pricing",
+      "viewport": "768",
+      "file": "../../../../../tmp/audit-redesign2/axe/pricing-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "selection",
+      "viewport": "768",
+      "file": "../../../../../tmp/audit-redesign2/axe/selection-768.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "report-full",
+      "viewport": "768",
+      "file": "../../../../../tmp/audit-redesign2/axe/report-full-768.json",
+      "violations": 2,
+      "seriousCritical": 2,
+      "blocking": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "slug": "report-free",
+      "viewport": "768",
+      "file": "../../../../../tmp/audit-redesign2/axe/report-free-768.json",
+      "violations": 2,
+      "seriousCritical": 2,
+      "blocking": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "slug": "report-no-data",
+      "viewport": "768",
+      "file": "../../../../../tmp/audit-redesign2/axe/report-no-data-768.json",
+      "violations": 2,
+      "seriousCritical": 2,
+      "blocking": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "slug": "report-unavailable",
+      "viewport": "768",
+      "file": "../../../../../tmp/audit-redesign2/axe/report-unavailable-768.json",
+      "violations": 2,
+      "seriousCritical": 2,
+      "blocking": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "slug": "report-relations",
+      "viewport": "768",
+      "file": "../../../../../tmp/audit-redesign2/axe/report-relations-768.json",
+      "violations": 2,
+      "seriousCritical": 2,
+      "blocking": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "slug": "home",
+      "viewport": "375",
+      "file": "../../../../../tmp/audit-redesign2/axe/home-375.json",
+      "violations": 1,
+      "seriousCritical": 1,
+      "blocking": [
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "slug": "pricing",
+      "viewport": "375",
+      "file": "../../../../../tmp/audit-redesign2/axe/pricing-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "selection",
+      "viewport": "375",
+      "file": "../../../../../tmp/audit-redesign2/axe/selection-375.json",
+      "violations": 0,
+      "seriousCritical": 0,
+      "blocking": []
+    },
+    {
+      "slug": "report-full",
+      "viewport": "375",
+      "file": "../../../../../tmp/audit-redesign2/axe/report-full-375.json",
+      "violations": 2,
+      "seriousCritical": 2,
+      "blocking": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "slug": "report-free",
+      "viewport": "375",
+      "file": "../../../../../tmp/audit-redesign2/axe/report-free-375.json",
+      "violations": 2,
+      "seriousCritical": 2,
+      "blocking": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "slug": "report-no-data",
+      "viewport": "375",
+      "file": "../../../../../tmp/audit-redesign2/axe/report-no-data-375.json",
+      "violations": 2,
+      "seriousCritical": 2,
+      "blocking": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "slug": "report-unavailable",
+      "viewport": "375",
+      "file": "../../../../../tmp/audit-redesign2/axe/report-unavailable-375.json",
+      "violations": 2,
+      "seriousCritical": 2,
+      "blocking": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "slug": "report-relations",
+      "viewport": "375",
+      "file": "../../../../../tmp/audit-redesign2/axe/report-relations-375.json",
+      "violations": 2,
+      "seriousCritical": 2,
+      "blocking": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "slug": "home",
+      "viewport": "1440",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": true,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": null,
+      "paywallSkeletons": 0,
+      "graph": {
+        "nodes": 5,
+        "edges": 5,
+        "legend": 4,
+        "edgeAnimation": "none",
+        "pulseAnimation": "none"
+      }
+    },
+    {
+      "slug": "pricing",
+      "viewport": "1440",
+      "path": "/pricing",
+      "title": "Тарифы на проверку контрагентов — ApiHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Тарифы",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": {
+        "tiers": 4,
+        "hasStrike": false,
+        "emailCompanyLinks": 0
+      },
+      "report": null,
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "selection",
+      "viewport": "1440",
+      "path": "/companies",
+      "title": "Подбор компаний по фильтрам — ApiHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Подбор компаний",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": null,
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "report-full",
+      "viewport": "1440",
+      "path": "/party/0101000078",
+      "title": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\" — ИНН 0101000078 — проверка контрагента | ApiHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\"",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Rubik, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": false
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": null,
+        "navTop": 0,
+        "headerHeight": 56,
+        "verdictText": "",
+        "nav": null
+      },
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "report-free",
+      "viewport": "1440",
+      "path": "/party/0101000078",
+      "title": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\" — ИНН 0101000078 — проверка контрагента | ApiHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\"",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Rubik, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": false
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": null,
+        "navTop": 0,
+        "headerHeight": 56,
+        "verdictText": "",
+        "nav": null
+      },
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "report-no-data",
+      "viewport": "1440",
+      "path": "/party/7017100260",
+      "title": "Компания 7017100260 — ИНН 7017100260 — проверка контрагента | ApiHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "7017100260",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Rubik, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": false
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": null,
+        "navTop": 0,
+        "headerHeight": 56,
+        "verdictText": "",
+        "nav": null
+      },
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "report-unavailable",
+      "viewport": "1440",
+      "path": "/party/7017097836",
+      "title": "Компания 7017097836 — ИНН 7017097836 — проверка контрагента | ApiHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "7017097836",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Rubik, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": false
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": null,
+        "navTop": 0,
+        "headerHeight": 56,
+        "verdictText": "",
+        "nav": null
+      },
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "report-relations",
+      "viewport": "1440",
+      "path": "/party/0101000078",
+      "title": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\" — ИНН 0101000078 — проверка контрагента | ApiHub",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\"",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Rubik, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": false
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": null,
+        "navTop": 0,
+        "headerHeight": 56,
+        "verdictText": "",
+        "nav": null
+      },
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "home",
+      "viewport": "1280",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": true,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": null,
+      "paywallSkeletons": 0,
+      "graph": {
+        "nodes": 5,
+        "edges": 5,
+        "legend": 4,
+        "edgeAnimation": "none",
+        "pulseAnimation": "none"
+      }
+    },
+    {
+      "slug": "pricing",
+      "viewport": "1280",
+      "path": "/pricing",
+      "title": "Тарифы на проверку контрагентов — ApiHub",
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Тарифы",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": {
+        "tiers": 4,
+        "hasStrike": false,
+        "emailCompanyLinks": 0
+      },
+      "report": null,
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "selection",
+      "viewport": "1280",
+      "path": "/companies",
+      "title": "Подбор компаний по фильтрам — ApiHub",
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Подбор компаний",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": null,
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "report-full",
+      "viewport": "1280",
+      "path": "/party/0101000078",
+      "title": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\" — ИНН 0101000078 — проверка контрагента | ApiHub",
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\"",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Rubik, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": false
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": null,
+        "navTop": 0,
+        "headerHeight": 56,
+        "verdictText": "",
+        "nav": null
+      },
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "report-free",
+      "viewport": "1280",
+      "path": "/party/0101000078",
+      "title": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\" — ИНН 0101000078 — проверка контрагента | ApiHub",
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\"",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Rubik, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": false
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": null,
+        "navTop": 0,
+        "headerHeight": 56,
+        "verdictText": "",
+        "nav": null
+      },
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "report-no-data",
+      "viewport": "1280",
+      "path": "/party/7017100260",
+      "title": "Компания 7017100260 — ИНН 7017100260 — проверка контрагента | ApiHub",
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "7017100260",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Rubik, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": false
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": null,
+        "navTop": 0,
+        "headerHeight": 56,
+        "verdictText": "",
+        "nav": null
+      },
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "report-unavailable",
+      "viewport": "1280",
+      "path": "/party/7017097836",
+      "title": "Компания 7017097836 — ИНН 7017097836 — проверка контрагента | ApiHub",
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "7017097836",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Rubik, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": false
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": null,
+        "navTop": 0,
+        "headerHeight": 56,
+        "verdictText": "",
+        "nav": null
+      },
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "report-relations",
+      "viewport": "1280",
+      "path": "/party/0101000078",
+      "title": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\" — ИНН 0101000078 — проверка контрагента | ApiHub",
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\"",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Rubik, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": false
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": null,
+        "navTop": 0,
+        "headerHeight": 56,
+        "verdictText": "",
+        "nav": null
+      },
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "home",
+      "viewport": "1024",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": true,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": null,
+      "paywallSkeletons": 0,
+      "graph": {
+        "nodes": 5,
+        "edges": 5,
+        "legend": 4,
+        "edgeAnimation": "none",
+        "pulseAnimation": "none"
+      }
+    },
+    {
+      "slug": "pricing",
+      "viewport": "1024",
+      "path": "/pricing",
+      "title": "Тарифы на проверку контрагентов — ApiHub",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Тарифы",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": {
+        "tiers": 4,
+        "hasStrike": false,
+        "emailCompanyLinks": 0
+      },
+      "report": null,
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "selection",
+      "viewport": "1024",
+      "path": "/companies",
+      "title": "Подбор компаний по фильтрам — ApiHub",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Подбор компаний",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": null,
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "report-full",
+      "viewport": "1024",
+      "path": "/party/0101000078",
+      "title": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\" — ИНН 0101000078 — проверка контрагента | ApiHub",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\"",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Rubik, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": false
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": null,
+        "navTop": 0,
+        "headerHeight": 56,
+        "verdictText": "",
+        "nav": null
+      },
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "report-free",
+      "viewport": "1024",
+      "path": "/party/0101000078",
+      "title": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\" — ИНН 0101000078 — проверка контрагента | ApiHub",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\"",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Rubik, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": false
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": null,
+        "navTop": 0,
+        "headerHeight": 56,
+        "verdictText": "",
+        "nav": null
+      },
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "report-no-data",
+      "viewport": "1024",
+      "path": "/party/7017100260",
+      "title": "Компания 7017100260 — ИНН 7017100260 — проверка контрагента | ApiHub",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "7017100260",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Rubik, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": false
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": null,
+        "navTop": 0,
+        "headerHeight": 56,
+        "verdictText": "",
+        "nav": null
+      },
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "report-unavailable",
+      "viewport": "1024",
+      "path": "/party/7017097836",
+      "title": "Компания 7017097836 — ИНН 7017097836 — проверка контрагента | ApiHub",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "7017097836",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Rubik, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": false
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": null,
+        "navTop": 0,
+        "headerHeight": 56,
+        "verdictText": "",
+        "nav": null
+      },
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "report-relations",
+      "viewport": "1024",
+      "path": "/party/0101000078",
+      "title": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\" — ИНН 0101000078 — проверка контрагента | ApiHub",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\"",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Rubik, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": false
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": null,
+        "navTop": 0,
+        "headerHeight": 56,
+        "verdictText": "",
+        "nav": null
+      },
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "home",
+      "viewport": "768",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": true,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": null,
+      "paywallSkeletons": 0,
+      "graph": {
+        "nodes": 5,
+        "edges": 5,
+        "legend": 4,
+        "edgeAnimation": "none",
+        "pulseAnimation": "none"
+      }
+    },
+    {
+      "slug": "pricing",
+      "viewport": "768",
+      "path": "/pricing",
+      "title": "Тарифы на проверку контрагентов — ApiHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Тарифы",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": {
+        "tiers": 4,
+        "hasStrike": false,
+        "emailCompanyLinks": 0
+      },
+      "report": null,
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "selection",
+      "viewport": "768",
+      "path": "/companies",
+      "title": "Подбор компаний по фильтрам — ApiHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Подбор компаний",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": null,
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "report-full",
+      "viewport": "768",
+      "path": "/party/0101000078",
+      "title": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\" — ИНН 0101000078 — проверка контрагента | ApiHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\"",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Rubik, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": false
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": null,
+        "navTop": 0,
+        "headerHeight": 56,
+        "verdictText": "",
+        "nav": null
+      },
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "report-free",
+      "viewport": "768",
+      "path": "/party/0101000078",
+      "title": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\" — ИНН 0101000078 — проверка контрагента | ApiHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\"",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Rubik, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": false
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": null,
+        "navTop": 0,
+        "headerHeight": 56,
+        "verdictText": "",
+        "nav": null
+      },
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "report-no-data",
+      "viewport": "768",
+      "path": "/party/7017100260",
+      "title": "Компания 7017100260 — ИНН 7017100260 — проверка контрагента | ApiHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "7017100260",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Rubik, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": false
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": null,
+        "navTop": 0,
+        "headerHeight": 56,
+        "verdictText": "",
+        "nav": null
+      },
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "report-unavailable",
+      "viewport": "768",
+      "path": "/party/7017097836",
+      "title": "Компания 7017097836 — ИНН 7017097836 — проверка контрагента | ApiHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "7017097836",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Rubik, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": false
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": null,
+        "navTop": 0,
+        "headerHeight": 56,
+        "verdictText": "",
+        "nav": null
+      },
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "report-relations",
+      "viewport": "768",
+      "path": "/party/0101000078",
+      "title": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\" — ИНН 0101000078 — проверка контрагента | ApiHub",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\"",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Rubik, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": false
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": null,
+        "navTop": 0,
+        "headerHeight": 56,
+        "verdictText": "",
+        "nav": null
+      },
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "home",
+      "viewport": "375",
+      "path": "/",
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Проверка контрагента по ИНН, ОГРН или названию",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": true,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": null,
+      "paywallSkeletons": 0,
+      "graph": {
+        "nodes": 5,
+        "edges": 5,
+        "legend": 4,
+        "edgeAnimation": "none",
+        "pulseAnimation": "none"
+      }
+    },
+    {
+      "slug": "pricing",
+      "viewport": "375",
+      "path": "/pricing",
+      "title": "Тарифы на проверку контрагентов — ApiHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Тарифы",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": {
+        "tiers": 4,
+        "hasStrike": false,
+        "emailCompanyLinks": 0
+      },
+      "report": null,
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "selection",
+      "viewport": "375",
+      "path": "/companies",
+      "title": "Подбор компаний по фильтрам — ApiHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "Подбор компаний",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": true
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": null,
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "report-full",
+      "viewport": "375",
+      "path": "/party/0101000078",
+      "title": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\" — ИНН 0101000078 — проверка контрагента | ApiHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\"",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Rubik, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": false
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": null,
+        "navTop": 0,
+        "headerHeight": 56,
+        "verdictText": "",
+        "nav": null
+      },
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "report-free",
+      "viewport": "375",
+      "path": "/party/0101000078",
+      "title": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\" — ИНН 0101000078 — проверка контрагента | ApiHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\"",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Rubik, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": false
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": null,
+        "navTop": 0,
+        "headerHeight": 56,
+        "verdictText": "",
+        "nav": null
+      },
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "report-no-data",
+      "viewport": "375",
+      "path": "/party/7017100260",
+      "title": "Компания 7017100260 — ИНН 7017100260 — проверка контрагента | ApiHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "7017100260",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Rubik, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": false
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": null,
+        "navTop": 0,
+        "headerHeight": 56,
+        "verdictText": "",
+        "nav": null
+      },
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "report-unavailable",
+      "viewport": "375",
+      "path": "/party/7017097836",
+      "title": "Компания 7017097836 — ИНН 7017097836 — проверка контрагента | ApiHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "7017097836",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Rubik, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": false
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": null,
+        "navTop": 0,
+        "headerHeight": 56,
+        "verdictText": "",
+        "nav": null
+      },
+      "paywallSkeletons": 0,
+      "graph": null
+    },
+    {
+      "slug": "report-relations",
+      "viewport": "375",
+      "path": "/party/0101000078",
+      "title": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\" — ИНН 0101000078 — проверка контрагента | ApiHub",
+      "scrollWidth": 375,
+      "innerWidth": 375,
+      "horizontalOverflow": false,
+      "h1Count": 1,
+      "h1Text": "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"БЫТОВИК\"",
+      "bodyBg": "rgb(237, 241, 245)",
+      "bodyColor": "rgb(31, 41, 55)",
+      "h1Font": "Rubik, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "monoFont": "",
+      "fontsReady": "loaded",
+      "fontChecks": {
+        "lora": true,
+        "plexSans": true,
+        "plexMono": false
+      },
+      "appFrameVisible": null,
+      "exportControls": [],
+      "paidDataInFree": false,
+      "pricing": null,
+      "report": {
+        "navPosition": null,
+        "navTop": 0,
+        "headerHeight": 56,
+        "verdictText": "",
+        "nav": null
+      },
+      "paywallSkeletons": 0,
+      "graph": null
+    }
+  ],
+  "console": [
+    {
+      "slug": "home",
+      "viewport": "1440",
+      "errors": [
+        "Hydration completed but contains mismatches."
+      ]
+    },
+    {
+      "slug": "selection",
+      "viewport": "1440",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "slug": "report-full",
+      "viewport": "1440",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "slug": "report-free",
+      "viewport": "1440",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "slug": "report-no-data",
+      "viewport": "1440",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Hydration completed but contains mismatches."
+      ]
+    },
+    {
+      "slug": "report-unavailable",
+      "viewport": "1440",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Hydration completed but contains mismatches."
+      ]
+    },
+    {
+      "slug": "report-relations",
+      "viewport": "1440",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "slug": "home",
+      "viewport": "1280",
+      "errors": [
+        "Hydration completed but contains mismatches."
+      ]
+    },
+    {
+      "slug": "selection",
+      "viewport": "1280",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "slug": "report-full",
+      "viewport": "1280",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "slug": "report-free",
+      "viewport": "1280",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "slug": "report-no-data",
+      "viewport": "1280",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Hydration completed but contains mismatches."
+      ]
+    },
+    {
+      "slug": "report-unavailable",
+      "viewport": "1280",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Hydration completed but contains mismatches."
+      ]
+    },
+    {
+      "slug": "report-relations",
+      "viewport": "1280",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "slug": "home",
+      "viewport": "1024",
+      "errors": [
+        "Hydration completed but contains mismatches."
+      ]
+    },
+    {
+      "slug": "selection",
+      "viewport": "1024",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "slug": "report-full",
+      "viewport": "1024",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "slug": "report-free",
+      "viewport": "1024",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "slug": "report-no-data",
+      "viewport": "1024",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Hydration completed but contains mismatches."
+      ]
+    },
+    {
+      "slug": "report-unavailable",
+      "viewport": "1024",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Hydration completed but contains mismatches."
+      ]
+    },
+    {
+      "slug": "report-relations",
+      "viewport": "1024",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "slug": "home",
+      "viewport": "768",
+      "errors": [
+        "Hydration completed but contains mismatches."
+      ]
+    },
+    {
+      "slug": "selection",
+      "viewport": "768",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "slug": "report-full",
+      "viewport": "768",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "slug": "report-free",
+      "viewport": "768",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "slug": "report-no-data",
+      "viewport": "768",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Hydration completed but contains mismatches."
+      ]
+    },
+    {
+      "slug": "report-unavailable",
+      "viewport": "768",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Hydration completed but contains mismatches."
+      ]
+    },
+    {
+      "slug": "report-relations",
+      "viewport": "768",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "slug": "home",
+      "viewport": "375",
+      "errors": [
+        "Hydration completed but contains mismatches."
+      ]
+    },
+    {
+      "slug": "selection",
+      "viewport": "375",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "slug": "report-full",
+      "viewport": "375",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "slug": "report-free",
+      "viewport": "375",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    {
+      "slug": "report-no-data",
+      "viewport": "375",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Hydration completed but contains mismatches."
+      ]
+    },
+    {
+      "slug": "report-unavailable",
+      "viewport": "375",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Hydration completed but contains mismatches."
+      ]
+    },
+    {
+      "slug": "report-relations",
+      "viewport": "375",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    }
+  ],
+  "externalFontRequests": [],
+  "skipped": [
+    {
+      "step": "sticky-report",
+      "viewport": "1440",
+      "reason": "nav .pr-nav not found"
+    },
+    {
+      "step": "sticky-report",
+      "viewport": "1280",
+      "reason": "nav .pr-nav not found"
+    },
+    {
+      "step": "sticky-report",
+      "viewport": "1024",
+      "reason": "nav .pr-nav not found"
+    },
+    {
+      "step": "sticky-report",
+      "viewport": "768",
+      "reason": "nav .pr-nav not found"
+    },
+    {
+      "step": "sticky-report",
+      "viewport": "375",
+      "reason": "nav .pr-nav not found"
+    },
+    {
+      "step": "graph-animation",
+      "mode": "live",
+      "reason": "page.waitForSelector: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.prg__node') to be visible\u001b[22m\n"
+    },
+    {
+      "step": "graph-animation",
+      "mode": "reduce",
+      "reason": "page.waitForSelector: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.prg__node') to be visible\u001b[22m\n"
+    }
+  ],
+  "checks": {
+    "axeChecks": 40,
+    "axeSeriousCritical": 26,
+    "overflowStates": [],
+    "consoleErrors": 35,
+    "externalFontRequests": 0,
+    "tokensOk": true,
+    "fontsOk": false,
+    "fontFamiliesOk": false,
+    "appFrameOk": true,
+    "freeOk": false,
+    "pricingOk": true,
+    "drawerOk": true,
+    "reportOk": false,
+    "navLayoutOk": false,
+    "stickyReport": [],
+    "graphOk": null,
+    "animCheck": {
+      "live": null,
+      "reduce": null
+    },
+    "motionOk": false,
+    "motionCheck": {
+      "live": {
+        "title": "ls-rise-6ad7513d",
+        "appframe": "ls-frame-in-6ad7513d",
+        "bar": "pfc-bar-grow-9bc89402",
+        "buttonTransition": "0.12s, 0.12s, 0.12s, 0.12s"
+      },
+      "reduce": {
+        "title": "none",
+        "appframe": "none",
+        "bar": "none",
+        "buttonTransition": "1e-05s"
+      }
+    },
+    "exportControls": 0,
+    "pricingInfo": {
+      "tiers": 4,
+      "oldStrike": 0,
+      "emailCompanyLinks": 0,
+      "priceTexts": [
+        "0 ₽навсегда",
+        "9 900 ₽/ год",
+        "29 900 ₽/ год",
+        "15 ₽/ проверка"
+      ],
+      "hasDiscountWords": false
+    },
+    "freeInfo": {
+      "paidLeak": false,
+      "proStatuses": 0,
+      "previews": 0,
+      "skeletons": 0,
+      "charts": 0
+    },
+    "mobileDrawer": {
+      "open": {
+        "present": true,
+        "focusInside": true,
+        "ariaExpanded": "true"
+      },
+      "closed": {
+        "present": false,
+        "focusOnBurger": true
+      }
+    },
+    "singleInputOk": true,
+    "singleInput": {
+      "home": {
+        "inputs": 1,
+        "searchInputs": 1,
+        "queryInputs": 1,
+        "navHref": "/#ls-title",
+        "quickHref": "/#ls-title"
+      },
+      "legacy": {
+        "pathname": "/",
+        "hash": "#ls-title",
+        "inputs": 1,
+        "pcInputs": 0
+      },
+      "legacyInn": {
+        "pathname": "/party/7017097811",
+        "inputs": 0
+      }
+    },
+    "suggestionDropdownOk": false,
+    "suggestionDropdown": {
+      "1440-no-preference": {
+        "rect": {
+          "top": 536,
+          "bottom": 899,
+          "left": 240,
+          "right": 1030,
+          "width": 790,
+          "height": 363
+        },
+        "backgroundColor": "rgba(255, 255, 255, 0.95)",
+        "backgroundImage": "none",
+        "color": "rgb(31, 41, 55)",
+        "opacity": "1",
+        "position": "absolute",
+        "zIndex": "40",
+        "borderWidth": "1px",
+        "borderStyle": "solid",
+        "boxShadow": "rgba(20, 40, 80, 0.14) 0px 12px 30px 0px",
+        "hero": {
+          "overflow": "visible",
+          "zIndex": "20",
+          "position": "relative",
+          "bottom": 892
+        },
+        "form": {
+          "zIndex": "30",
+          "position": "relative"
+        },
+        "hits": [
+          {
+            "f": 0.05,
+            "inSuggest": true,
+            "hit": "SPAN.ls-suggest__name"
+          },
+          {
+            "f": 0.25,
+            "inSuggest": true,
+            "hit": "SPAN.ls-suggest__name"
+          },
+          {
+            "f": 0.5,
+            "inSuggest": true,
+            "hit": "LI.ls-suggest__item"
+          },
+          {
+            "f": 0.75,
+            "inSuggest": true,
+            "hit": "SPAN.ls-suggest__meta"
+          },
+          {
+            "f": 0.92,
+            "inSuggest": true,
+            "hit": "SPAN.ls-suggest__meta"
+          }
+        ],
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "opaqueWhite": false,
+        "hitsOk": true,
+        "styleOk": true,
+        "rectOk": true,
+        "ok": false
+      },
+      "1440-reduce": {
+        "rect": {
+          "top": 536,
+          "bottom": 899,
+          "left": 240,
+          "right": 1030,
+          "width": 790,
+          "height": 363
+        },
+        "backgroundColor": "rgba(255, 255, 255, 0.95)",
+        "backgroundImage": "none",
+        "color": "rgb(31, 41, 55)",
+        "opacity": "1",
+        "position": "absolute",
+        "zIndex": "40",
+        "borderWidth": "1px",
+        "borderStyle": "solid",
+        "boxShadow": "rgba(20, 40, 80, 0.14) 0px 12px 30px 0px",
+        "hero": {
+          "overflow": "visible",
+          "zIndex": "20",
+          "position": "relative",
+          "bottom": 892
+        },
+        "form": {
+          "zIndex": "30",
+          "position": "relative"
+        },
+        "hits": [
+          {
+            "f": 0.05,
+            "inSuggest": true,
+            "hit": "SPAN.ls-suggest__name"
+          },
+          {
+            "f": 0.25,
+            "inSuggest": true,
+            "hit": "SPAN.ls-suggest__name"
+          },
+          {
+            "f": 0.5,
+            "inSuggest": true,
+            "hit": "LI.ls-suggest__item"
+          },
+          {
+            "f": 0.75,
+            "inSuggest": true,
+            "hit": "SPAN.ls-suggest__meta"
+          },
+          {
+            "f": 0.92,
+            "inSuggest": true,
+            "hit": "SPAN.ls-suggest__meta"
+          }
+        ],
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "opaqueWhite": false,
+        "hitsOk": true,
+        "styleOk": true,
+        "rectOk": true,
+        "ok": false
+      },
+      "375-no-preference": {
+        "rect": {
+          "top": 406,
+          "bottom": 770,
+          "left": 16,
+          "right": 359,
+          "width": 343,
+          "height": 363
+        },
+        "backgroundColor": "rgba(255, 255, 255, 0.95)",
+        "backgroundImage": "none",
+        "color": "rgb(31, 41, 55)",
+        "opacity": "1",
+        "position": "absolute",
+        "zIndex": "40",
+        "borderWidth": "1px",
+        "borderStyle": "solid",
+        "boxShadow": "rgba(20, 40, 80, 0.14) 0px 12px 30px 0px",
+        "hero": {
+          "overflow": "visible",
+          "zIndex": "20",
+          "position": "relative",
+          "bottom": 942
+        },
+        "form": {
+          "zIndex": "30",
+          "position": "relative"
+        },
+        "hits": [
+          {
+            "f": 0.05,
+            "inSuggest": true,
+            "hit": "SPAN.ls-suggest__name"
+          },
+          {
+            "f": 0.25,
+            "inSuggest": true,
+            "hit": "SPAN.ls-suggest__name"
+          },
+          {
+            "f": 0.5,
+            "inSuggest": true,
+            "hit": "LI.ls-suggest__item"
+          },
+          {
+            "f": 0.75,
+            "inSuggest": true,
+            "hit": "SPAN.ls-suggest__meta"
+          },
+          {
+            "f": 0.92,
+            "inSuggest": true,
+            "hit": "SPAN.ls-suggest__meta"
+          }
+        ],
+        "scrollWidth": 375,
+        "innerWidth": 375,
+        "opaqueWhite": false,
+        "hitsOk": true,
+        "styleOk": true,
+        "rectOk": true,
+        "ok": false
+      },
+      "375-reduce": {
+        "rect": {
+          "top": 406,
+          "bottom": 770,
+          "left": 16,
+          "right": 359,
+          "width": 343,
+          "height": 363
+        },
+        "backgroundColor": "rgba(255, 255, 255, 0.95)",
+        "backgroundImage": "none",
+        "color": "rgb(31, 41, 55)",
+        "opacity": "1",
+        "position": "absolute",
+        "zIndex": "40",
+        "borderWidth": "1px",
+        "borderStyle": "solid",
+        "boxShadow": "rgba(20, 40, 80, 0.14) 0px 12px 30px 0px",
+        "hero": {
+          "overflow": "visible",
+          "zIndex": "20",
+          "position": "relative",
+          "bottom": 942
+        },
+        "form": {
+          "zIndex": "30",
+          "position": "relative"
+        },
+        "hits": [
+          {
+            "f": 0.05,
+            "inSuggest": true,
+            "hit": "SPAN.ls-suggest__name"
+          },
+          {
+            "f": 0.25,
+            "inSuggest": true,
+            "hit": "SPAN.ls-suggest__name"
+          },
+          {
+            "f": 0.5,
+            "inSuggest": true,
+            "hit": "LI.ls-suggest__item"
+          },
+          {
+            "f": 0.75,
+            "inSuggest": true,
+            "hit": "SPAN.ls-suggest__meta"
+          },
+          {
+            "f": 0.92,
+            "inSuggest": true,
+            "hit": "SPAN.ls-suggest__meta"
+          }
+        ],
+        "scrollWidth": 375,
+        "innerWidth": 375,
+        "opaqueWhite": false,
+        "hitsOk": true,
+        "styleOk": true,
+        "rectOk": true,
+        "ok": false
+      }
+    }
+  }
+}

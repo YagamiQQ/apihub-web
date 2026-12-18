@@ -45,6 +45,7 @@ const filters = ref<SelectionFilters>(initialFilters)
 const draft = ref<SelectionFilters>(cloneFilters(initialFilters))
 const searchInput = ref(initialFilters.q)
 const sortValue = ref(`${initialFilters.sort}:${initialFilters.order}`)
+const compact = ref(true)
 const page = ref(pageFromQuery(route.query as Record<string, any>))
 
 const response = ref<SelectionResponse | null>(null)
@@ -169,9 +170,7 @@ async function fetchResults() {
     if (err?.name === 'AbortError') {
       error.value = 'Запрос выполнялся слишком долго. Проверьте подключение и повторите попытку.'
     } else {
-      error.value = err?.message
-        ? `Не удалось загрузить подбор компаний: ${err.message}`
-        : 'Не удалось загрузить подбор компаний. Проверьте подключение к интернету и повторите попытку.'
+      error.value = 'Не удалось получить список компаний. Попробуйте ещё раз через минуту.'
     }
   } finally {
     window.clearTimeout(timeout)
@@ -381,15 +380,9 @@ onBeforeUnmount(() => {
   <div class="cs-page">
     <div class="container">
       <header class="cs-hero">
-        <p class="cs-hero__eyebrow">
-          <UIcon name="i-lucide-building-2" aria-hidden="true" />
-          Реестр организаций и предпринимателей
-        </p>
         <h1 class="cs-hero__title">Подбор компаний</h1>
         <p class="cs-hero__lead">
-          Найдите контрагентов по названию, ИНН, ОГРН или адресу и отфильтруйте
-          по региону, ОКВЭД, статусу, МСП, выручке, налогам и численности.
-          Данные ЕГРЮЛ/ЕГРИП и ГИР БО — с указанием источника.
+          Выберите регион, вид деятельности и финансовые показатели.
         </p>
 
         <form class="cs-search" role="search" @submit.prevent="submitSearch">
@@ -460,9 +453,13 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="cs-toolbar">
-            <p class="cs-toolbar__summary" aria-live="polite">{{ resultSummary }}</p>
+            <p class="cs-toolbar__summary" aria-live="polite">{{ error ? 'Результаты недоступны' : resultSummary }}</p>
 
             <div class="cs-toolbar__controls">
+              <div class="view-mode" role="group" aria-label="Вид результатов">
+                <button type="button" aria-label="Список" title="Список" :aria-pressed="compact" @click="compact=true"><UIcon name="i-lucide-list" /></button>
+                <button type="button" aria-label="Карточки" title="Карточки" :aria-pressed="!compact" @click="compact=false"><UIcon name="i-lucide-panels-top-left" /></button>
+              </div>
               <div class="cs-sort">
                 <label for="cs-sort-select" class="cs-sort__label">Сортировка</label>
                 <select
@@ -557,7 +554,7 @@ onBeforeUnmount(() => {
             <template v-else>
               <ul class="cs-list">
                 <li v-for="item in items" :key="`${item.inn}-${item.ogrn}`" class="cs-list__item">
-                  <CompanySelectionCard :item="item" />
+                  <CompanySelectionCard :item="item" :compact="compact" />
                 </li>
               </ul>
 
@@ -579,6 +576,7 @@ onBeforeUnmount(() => {
                   <button
                     type="button"
                     class="cs-pagination__btn cs-pagination__btn--nav"
+                    aria-label="Назад, предыдущая страница"
                     :disabled="loading || page <= 1"
                     @click="goToPage(page - 1)"
                   >
@@ -603,6 +601,7 @@ onBeforeUnmount(() => {
                   <button
                     type="button"
                     class="cs-pagination__btn cs-pagination__btn--nav"
+                    aria-label="Вперёд, следующая страница"
                     :disabled="loading || page >= totalPages"
                     @click="goToPage(page + 1)"
                   >
@@ -851,6 +850,7 @@ onBeforeUnmount(() => {
 
 .cs-results {
   min-width: 0;
+  padding: 0;
 }
 
 .cs-tabs {
@@ -1223,6 +1223,7 @@ onBeforeUnmount(() => {
   .cs-search {
     flex-wrap: wrap;
   }
+  .cs-search__icon, .cs-search__clear { top: 24px; }
   .cs-search__input {
     flex: 1 1 100%;
   }
@@ -1395,4 +1396,41 @@ onBeforeUnmount(() => {
     transition: none;
   }
 }
+.cs-page { background: var(--desk-surface); }
+.cs-page .cs-hero { padding: 18px 0 10px; background: none; border: 0; box-shadow: none; }
+.cs-hero .cs-hero__title { font: 600 var(--desk-heading)/1.1 var(--font-sans); letter-spacing: -.035em; color: var(--desk-ink); }
+.cs-hero .cs-hero__lead { font-size: 16px; }
+.cs-search .cs-search__input { background: var(--surface); border: 1px solid var(--desk-field); min-height: 48px; }
+.cs-search .cs-search__submit { min-height: 48px; }
+.cs-layout .cs-tabs, .cs-layout .cs-sidebar__sticky { box-shadow: none; border-color: var(--desk-line); border-radius: var(--desk-radius); }
+.cs-results .cs-tab { min-height: 44px; }
+.cs-results .cs-tab--active { background: var(--desk-ink); color: white; }
+.cs-tab--active .cs-tab__count { color: var(--desk-ink); background: white; }
+@media (min-width: 1024px) {
+  .cs-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 0 32px; }
+  .cs-hero .cs-search { grid-column: 2; grid-row: 1/4; }
+  .cs-hero .cs-hero__lead { margin-bottom: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cs-results .cs-list { animation: selection-in .22s ease-out; }
+  @keyframes selection-in { from { opacity: .6; transform: translateY(6px); } }
+}
+.cs-hero .cs-hero__title { font-family: var(--font-display); }
+.cs-page .cs-hero { padding-bottom: 24px; border-bottom: 1px solid var(--desk-field); border-radius: 0; }
+.cs-hero .cs-search__submit { background: var(--desk-ink); color: white; }
+.cs-layout .cs-sidebar__sticky { padding: 18px; border: 0; border-radius: 0; border-top: 3px solid var(--desk-ink); }
+.cs-layout .cs-tabs { background: transparent; border: 0; padding: 0; gap: 0; border-radius: 0; border-bottom: 1px solid var(--desk-line); }
+.cs-tabs .cs-tab { border-radius: 0; background: white; color: var(--desk-ink); flex-grow: 1; }
+.cs-tabs .cs-tab--active { background: var(--desk-ink); color: var(--signal); }
+.cs-tabs .cs-tab--active .cs-tab__count { background: var(--signal); color: var(--desk-ink); }
+.cs-panel .cs-list { gap: 1px; background: var(--desk-line); }
+.cs-toolbar .cs-toolbar__summary { font: 600 18px/1.35 var(--font-display); }
+.view-mode { display:flex; background:white; border-radius:12px; padding:3px }
+.view-mode button { display:grid; place-items:center; width:44px; height:44px; cursor:pointer; font-size:19px; border-radius:10px; color:var(--text-soft) }
+.view-mode button[aria-pressed=true] { background:var(--brand); color:white }
+.cs-panel .cs-list,.cs-layout .cs-sidebar__sticky,.cs-layout .cs-tabs { border:0; border-radius:16px; overflow:clip }
+.cs-layout .cs-sidebar__sticky { overflow: auto }
+.cs-tabs .cs-tab--active { background:var(--brand); color:white }
+.cs-toolbar .cs-toolbar__controls { flex-wrap:wrap }
+@media(max-width:640px) { .cs-toolbar .cs-sort { order:3; width:100% } }
 </style>

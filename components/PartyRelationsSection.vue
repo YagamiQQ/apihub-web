@@ -164,7 +164,7 @@ function closeDrawer() {
       </div>
     </dl>
 
-    <PartyRelationsGraph
+    <LazyPartyRelationsGraph
       v-if="filtered.length"
       :company-name="companyName"
       :inn="props.report?.inn || ''"

@@ -300,9 +300,9 @@ try {
     await page.goto(`${base}/`, { waitUntil: 'domcontentloaded' })
     await waitHydrated(page)
     const text = await page.locator('body').innerText()
-    if (!text.includes('Проверка контрагента по ИНН, ОГРН или названию')) throw new Error('h1/hero text missing')
+    if (!(await page.locator('#ls-title').textContent()).includes('Проверка контрагентов')) throw new Error('h1/hero text missing')
     if (text.includes('Подсказки сейчас недоступны')) throw new Error('old fallback text still present')
-    if (!text.includes('Источники и методология')) throw new Error('methodology block missing')
+    if (!/Источники и методология/i.test(text)) throw new Error('methodology block missing')
     if (!(await page.locator('a[href="https://egrul.nalog.ru/"]').count())) throw new Error('source link missing')
     if (!(await page.locator('.ls-example').count())) throw new Error('examples missing')
     const hidden = await page.evaluate(() => {
@@ -320,7 +320,7 @@ try {
     await setInput(page, '7017097811')
     await submitSearch(page)
     await page.waitForURL('**/party/7017097811', { timeout: 10000 })
-    await page.waitForSelector('.rp-company__name', { timeout: 15000 })
+    await page.waitForSelector('#pr-company-title', { timeout: 15000 })
     const text = await page.locator('body').innerText()
     if (!/Северный\s+Ветер/i.test(text)) throw new Error('report company name missing')
     if (text.trim().length < 200) throw new Error('report page looks empty')
@@ -339,8 +339,8 @@ try {
     if (!/Агро/i.test(cardText) || !cardText.includes('7017099865')) throw new Error(`unexpected result card: ${cardText}`)
     await page.locator('.ls-card').first().click()
     await page.waitForURL('**/party/7017099865', { timeout: 10000 })
-    await page.waitForSelector('.rp-company__name', { timeout: 15000 })
-    const name = await page.locator('.rp-company__name').innerText()
+    await page.waitForSelector('#pr-company-title', { timeout: 15000 })
+    const name = await page.locator('#pr-company-title').innerText()
     if (!/Агротрейд/i.test(name)) throw new Error(`unexpected report name: ${name}`)
     return name
   })
@@ -364,7 +364,7 @@ try {
     await page.keyboard.press('ArrowDown')
     await page.keyboard.press('Enter')
     await page.waitForURL('**/party/7017097811', { timeout: 10000 })
-    await page.waitForSelector('.rp-company__name', { timeout: 15000 })
+    await page.waitForSelector('#pr-company-title', { timeout: 15000 })
     return activeDescendant
   })
 
@@ -374,7 +374,7 @@ try {
     await setInput(page, '5077746329876')
     await submitSearch(page)
     await page.waitForURL('**/party/5077746329876', { timeout: 10000 })
-    await page.waitForSelector('.rp-company__name', { timeout: 15000 })
+    await page.waitForSelector('#pr-company-title', { timeout: 15000 })
     const text = await page.locator('body').innerText()
     if (!text.includes('7721581040')) throw new Error('report for OGRN did not resolve to INN 7721581040')
     return 'ogrn resolved'
@@ -456,21 +456,10 @@ try {
     return 'error → retry → results'
   })
 
-  await e2e('11 недавние проверки: сохранение и очистка', async (page) => {
-    await page.goto(`${base}/`, { waitUntil: 'domcontentloaded' })
-    await waitHydrated(page)
-    const recentCount = await page.locator('.ls-recent__link').count()
-    if (!recentCount) throw new Error('recent checks were not persisted in localStorage')
-    const recentText = await page.locator('.ls-recent').innerText()
-    if (!recentText.includes('7017097811') && !recentText.includes('7721581040')) {
-      throw new Error(`unexpected recent list: ${recentText}`)
-    }
-    await page.getByRole('button', { name: 'Очистить' }).click()
-    if (await page.locator('.ls-recent').count()) throw new Error('recent list not cleared')
-    await page.reload({ waitUntil: 'domcontentloaded' })
-    await waitHydrated(page)
-    if (await page.locator('.ls-recent').count()) throw new Error('recent list reappeared after reload')
-    return `had ${recentCount} items`
+  await e2e('11 возврат из карточки без истории на главной', async (page) => {
+    const { checkHomeHistory } = await import('./check-home-history.mjs')
+    await checkHomeHistory(page, base, false)
+    await checkHomeHistory(page, base, true)
   })
 
   if (!fullReportShot) {

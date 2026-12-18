@@ -16,16 +16,25 @@
    сдержанный лесной акцент, редкий латунный сигнал.
    ============================================================ */
 :root {
+  --desk-ink: #141e3b;
+  --desk-surface: #f1f4fa;
+  --desk-line: #dbe2ef;
+  --desk-field: #71837d;
+  --desk-radius: 6px;
+  --signal: #6ef1ce;
+  --etch: #465e91;
+  --ink-secondary: #c4d2ec;
+  --desk-heading: clamp(32px, 3.3vw, 46px);
   /* Fonts */
-  --font-display: 'Lora', Georgia, 'Times New Roman', serif;
+  --font-display: 'Rubik', 'IBM Plex Sans', sans-serif;
   --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
 
   /* Surface — cool light paper */
-  --bg:            #EDF1F5;
-  --bg-page:       #F9F9F9;
-  --bg-subtle:     #F5F8FB;
-  --bg-muted:      #DEE5EE;
+  --bg:            var(--desk-surface);
+  --bg-page:       var(--desk-surface);
+  --bg-subtle:     #f2f6f1;
+  --bg-muted:      #dce6df;
   --surface:       #FFFFFF;
   --surface-muted: #F5F7F3;
   --surface-raised:#FFFFFF;
@@ -33,13 +42,13 @@
   --overlay-soft:  rgba(14, 26, 21, 0.16);
 
   /* Borders */
-  --line:         #D5DDE8;
-  --line-strong:  #7B8A9E;
+  --line:         var(--desk-line);
+  --line-strong:  var(--desk-field);
 
   /* Text — deep forest graphite */
-  --text:         #1F2937;
-  --text-soft:    #3D4A5C;
-  --text-mute:    #5F6C7E;
+  --text:         #192440;
+  --text-soft:    #435170;
+  --text-mute:    #566580;
 
   /* Legacy aliases */
   --text-2:        var(--text-soft);
@@ -49,14 +58,14 @@
   --surface-solid: var(--surface);
 
   /* Accent — restrained forest green */
-  --brand:        #245FD8;
-  --brand-hover:  #1C4FBF;
-  --brand-dark:   #143B8F;
-  --brand-soft:   #D7E4FF;
-  --brand-bg:     #EAF1FF;
-  --brand-glow:   rgba(36, 95, 216, 0.20);
-  --brand-200:    #B9D0FF;
-  --brand-300:    #86AEFF;
+  --brand:        #354ad4;
+  --brand-hover:  #2436ae;
+  --brand-dark:   var(--desk-ink);
+  --brand-soft:   #d7ddff;
+  --brand-bg:     #ebeeff;
+  --brand-glow:   rgba(0, 94, 77, 0.15);
+  --brand-200:    #b1dbca;
+  --brand-300:    #72bbaa;
   --on-brand:     #FFFFFF;
 
   /* Rare brass signal */
@@ -1582,11 +1591,6 @@ select {
   color: var(--text);
   text-decoration: underline;
   text-underline-offset: 2px;
-}
-
-.footer__hours {
-  color: var(--text-mute) !important;
-  font-size: 12px !important;
 }
 
 .footer__bottom {

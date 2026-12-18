@@ -44,7 +44,7 @@ onMounted(() => {
   right: 0;
   bottom: 0;
   z-index: 1080;
-  background: #002160;
+  background: var(--desk-ink);
   color: #fff;
   font-family: var(--font-sans);
   opacity: 0;
@@ -89,8 +89,8 @@ onMounted(() => {
   padding: 0 16px;
   border: 0;
   border-radius: 4px;
-  background: #07a800;
-  color: #f9f9f9;
+  background: var(--signal);
+  color: var(--desk-ink);
   font-family: var(--font-sans);
   font-size: 16px;
   font-weight: 500;
@@ -102,7 +102,7 @@ onMounted(() => {
 }
 
 .psp__cta:hover {
-  background: #068f00;
+  background: var(--brand-hover);
   color: #fff;
 }
 

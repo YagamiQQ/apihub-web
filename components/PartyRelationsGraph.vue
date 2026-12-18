@@ -1,5 +1,21 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+
+const stage = ref<HTMLElement>()
+const narrow = ref(false)
+let observer: ResizeObserver | undefined
+onMounted(() => {
+  const el = stage.value
+  if (!el) return
+  const resize = () => {
+    narrow.value = el.clientWidth < 540
+    el.scrollLeft = Math.max(0, (el.scrollWidth - el.clientWidth) / 2)
+  }
+  resize()
+  observer = new ResizeObserver(resize)
+  observer.observe(el)
+})
+onBeforeUnmount(() => observer?.disconnect())
 
 const props = withDefaults(defineProps<{
   companyName?: string
@@ -80,9 +96,17 @@ const visibleItems = computed(() => {
 })
 
 const hiddenCount = computed(() => Math.max(0, props.items.length - MAX_NODES))
+const portrait = computed(() => narrow.value && visibleItems.value.length <= 3)
 
 function layoutFor(count: number): Array<{ x: number; y: number; angle: number }> {
   if (count <= 0) return []
+  if (portrait.value) {
+    const top = { x: CX, y: CY - 154, angle: -Math.PI / 2 }
+    if (count === 1) return [top]
+    return [top, ...Array.from({ length: count - 1 }, (_, i) => ({
+      x: CX + (count === 2 ? 0 : i ? 82 : -82), y: CY + 120, angle: Math.PI / 2,
+    }))]
+  }
   if (count === 1) {
     return [{ x: CX + 230, y: CY, angle: 0 }]
   }
@@ -128,13 +152,13 @@ const nodes = computed(() => {
       roles.push(`Доля ${item.share_percent}%`)
     }
     const kindText = kinds.join(' / ')
-    const roleText = truncate([kindText, ...roles].filter(Boolean).join(' · '), 34)
+    const roleText = truncate([kindText, ...roles].filter(Boolean).join(' · '), portrait.value ? 20 : 34)
     const name = nameOf(item)
     const entityKey = keyOf(item)
     const type = String(item.entity_type || item.entityType || item.node_type || '').toLowerCase()
     const isAddress = type === 'address' || /^address:/i.test(entityKey) || kindText.toLowerCase().includes('адрес')
     const initial = isAddress ? 'А' : (name.trim().charAt(0).toUpperCase() || '•')
-    const shortName = truncate(name, list.length <= 2 ? 26 : 20)
+    const shortName = truncate(name, portrait.value ? 15 : list.length <= 2 ? 26 : 20)
     return {
       x, y,
       path: `M ${startX.toFixed(1)} ${startY.toFixed(1)} Q ${midX.toFixed(1)} ${midY.toFixed(1)} ${endX.toFixed(1)} ${endY.toFixed(1)}`,
@@ -223,13 +247,14 @@ function onKeydown(event: KeyboardEvent, node: { clickable: boolean; item: Recor
         <span class="prg__spark" aria-hidden="true" />
         {{ title }}
       </span>
-      <span class="prg__count">{{ items.length ? `${items.length} связей` : 'нет связей' }}</span>
+      <span class="prg__count">Связей: {{ items.length }}</span>
     </figcaption>
 
-    <div class="prg__stage">
+    <div ref="stage" class="prg__stage" tabindex="0" role="region" aria-label="Схема связей компании">
       <svg
         class="prg__svg"
-        :viewBox="`0 0 ${WIDTH} ${HEIGHT}`"
+        :class="{ 'prg__svg--portrait': portrait }"
+        :viewBox="portrait ? `${CX - 165} ${CY - 201} 330 402` : `0 0 ${WIDTH} ${HEIGHT}`"
         role="group"
         :aria-label="summary"
       >
@@ -293,7 +318,7 @@ function onKeydown(event: KeyboardEvent, node: { clickable: boolean; item: Recor
         </g>
       </svg>
 
-      <p v-if="items.length" class="prg__scroll-hint">Граф можно прокручивать по горизонтали</p>
+      <p v-if="items.length && !portrait" class="prg__scroll-hint">Граф можно прокручивать по горизонтали</p>
       <p v-if="!items.length" class="prg__empty">
         Связи появятся, когда источник ЕГРЮЛ передаст учредителей, руководителей и связанные компании.
       </p>
@@ -544,5 +569,14 @@ function onKeydown(event: KeyboardEvent, node: { clickable: boolean; item: Recor
     animation: none;
   }
   .prg__node-dot, .prg__node-ring { transition: none; }
+}
+.prg__stage .prg__svg--portrait { min-width: 0; max-height: none; }
+.prg__stage .prg__center-inn { fill: white; }
+.prg__stage:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.prg__stage { background-color: var(--desk-surface); border: 1px solid var(--desk-line); border-radius: var(--desk-radius); }
+.prg__node:is(:hover, :focus-visible) .prg__node-ring { stroke: var(--brand); stroke-width: 3; }
+@media (prefers-reduced-motion: no-preference) {
+  .prg__node-ring { transition: stroke-width .18s ease, stroke .18s ease; }
+  .prg__node:nth-child(odd) { animation-delay: .14s; }
 }
 </style>

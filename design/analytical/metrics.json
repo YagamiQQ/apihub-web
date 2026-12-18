@@ -1,0 +1,494 @@
+[
+  {
+    "screen": "home",
+    "width": 375,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 556025,
+    "motions": 0,
+    "htmlGzip": 56282,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "selection",
+    "width": 375,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 647355,
+    "motions": 0,
+    "htmlGzip": 42369,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "pricing",
+    "width": 375,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 465079,
+    "motions": 0,
+    "htmlGzip": 36894,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "company",
+    "width": 375,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 779124,
+    "motions": 0,
+    "htmlGzip": 64787,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "free",
+    "width": 375,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 770573,
+    "motions": 0,
+    "htmlGzip": 56698,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "finance",
+    "width": 375,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 770573,
+    "motions": 0,
+    "htmlGzip": 58725,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "relations",
+    "width": 375,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 779124,
+    "motions": 0,
+    "htmlGzip": 57050,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "partial",
+    "width": 375,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 770573,
+    "motions": 0,
+    "htmlGzip": 56136,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "home",
+    "width": 1440,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 556025,
+    "motions": 0,
+    "htmlGzip": 56282,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "selection",
+    "width": 1440,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 647355,
+    "motions": 0,
+    "htmlGzip": 42369,
+    "errors": [],
+    "violations": [
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "targets": [
+          [
+            "button[aria-label=\"Предыдущая страница\"]"
+          ],
+          [
+            "button[aria-label=\"Следующая страница\"]"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "screen": "pricing",
+    "width": 1440,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 465079,
+    "motions": 0,
+    "htmlGzip": 36894,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "company",
+    "width": 1440,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 779124,
+    "motions": 0,
+    "htmlGzip": 64796,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "free",
+    "width": 1440,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 770573,
+    "motions": 0,
+    "htmlGzip": 56695,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "finance",
+    "width": 1440,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 770573,
+    "motions": 0,
+    "htmlGzip": 58723,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "relations",
+    "width": 1440,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 779124,
+    "motions": 0,
+    "htmlGzip": 57053,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "partial",
+    "width": 1440,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 770573,
+    "motions": 0,
+    "htmlGzip": 56129,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "home",
+    "width": 768,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 556025,
+    "motions": 0,
+    "htmlGzip": 56282,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "selection",
+    "width": 768,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 647355,
+    "motions": 0,
+    "htmlGzip": 42369,
+    "errors": [],
+    "violations": [
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "targets": [
+          [
+            "button[aria-label=\"Предыдущая страница\"]"
+          ],
+          [
+            "button[aria-label=\"Следующая страница\"]"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "screen": "pricing",
+    "width": 768,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 465079,
+    "motions": 0,
+    "htmlGzip": 36894,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "company",
+    "width": 768,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 779124,
+    "motions": 0,
+    "htmlGzip": 64800,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "free",
+    "width": 768,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 770573,
+    "motions": 0,
+    "htmlGzip": 56681,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "finance",
+    "width": 768,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 770573,
+    "motions": 0,
+    "htmlGzip": 58731,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "relations",
+    "width": 768,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 779124,
+    "motions": 0,
+    "htmlGzip": 57051,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "partial",
+    "width": 768,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 770573,
+    "motions": 0,
+    "htmlGzip": 56134,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "home",
+    "width": 1024,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 556025,
+    "motions": 0,
+    "htmlGzip": 56282,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "selection",
+    "width": 1024,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 647355,
+    "motions": 0,
+    "htmlGzip": 42369,
+    "errors": [],
+    "violations": [
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "targets": [
+          [
+            "button[aria-label=\"Предыдущая страница\"]"
+          ],
+          [
+            "button[aria-label=\"Следующая страница\"]"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "screen": "pricing",
+    "width": 1024,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 465079,
+    "motions": 0,
+    "htmlGzip": 36894,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "company",
+    "width": 1024,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 779124,
+    "motions": 0,
+    "htmlGzip": 64795,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "free",
+    "width": 1024,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 770573,
+    "motions": 0,
+    "htmlGzip": 56697,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "finance",
+    "width": 1024,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 770573,
+    "motions": 0,
+    "htmlGzip": 58723,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "relations",
+    "width": 1024,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 779124,
+    "motions": 0,
+    "htmlGzip": 57064,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "partial",
+    "width": 1024,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 770573,
+    "motions": 0,
+    "htmlGzip": 56139,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "home",
+    "width": 1280,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 556025,
+    "motions": 0,
+    "htmlGzip": 56282,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "selection",
+    "width": 1280,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 647355,
+    "motions": 0,
+    "htmlGzip": 42369,
+    "errors": [],
+    "violations": [
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "targets": [
+          [
+            "button[aria-label=\"Предыдущая страница\"]"
+          ],
+          [
+            "button[aria-label=\"Следующая страница\"]"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "screen": "pricing",
+    "width": 1280,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 465079,
+    "motions": 0,
+    "htmlGzip": 36894,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "company",
+    "width": 1280,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 779124,
+    "motions": 0,
+    "htmlGzip": 64799,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "free",
+    "width": 1280,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 770573,
+    "motions": 0,
+    "htmlGzip": 56693,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "finance",
+    "width": 1280,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 770573,
+    "motions": 0,
+    "htmlGzip": 58719,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "relations",
+    "width": 1280,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 779124,
+    "motions": 0,
+    "htmlGzip": 57067,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "screen": "partial",
+    "width": 1280,
+    "overflow": false,
+    "external": [],
+    "jsBytes": 770573,
+    "motions": 0,
+    "htmlGzip": 56137,
+    "errors": [],
+    "violations": []
+  }
+]

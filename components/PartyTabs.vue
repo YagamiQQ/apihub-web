@@ -40,7 +40,16 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 }
 
+const vertical = ref(false)
+const icons: Record<string,string> = {
+  summary:'i-lucide-layout-dashboard', finance:'i-lucide-chart-no-axes-combined', relations:'i-lucide-network',
+  arbitration:'i-lucide-gavel', 'courts-general':'i-lucide-scale', trademarks:'i-lucide-copyright',
+  leasing:'i-lucide-car', facts:'i-lucide-newspaper', founders:'i-lucide-users', reliability:'i-lucide-shield-check',
+  sanctions:'i-lucide-ban', taxes:'i-lucide-receipt', fssp:'i-lucide-landmark', history:'i-lucide-history',
+  requisites:'i-lucide-contact', activities:'i-lucide-briefcase-business', procurement:'i-lucide-shopping-bag',
+}
 const visibleCount = computed(() => {
+  if (vertical.value) return props.items.length
   const widths = measuredWidths.value
   const total = props.items.length
   if (!widths.length || total === 0) return total
@@ -71,6 +80,7 @@ const activeHiddenItem = computed(() => activeHiddenIndex.value >= 0 ? hiddenIte
 
 function measure() {
   if (!import.meta.client) return
+  vertical.value = window.matchMedia('(min-width: 1150px)').matches
   const bar = barRef.value
   if (bar) {
     const style = getComputedStyle(bar)
@@ -307,7 +317,7 @@ defineExpose({ focusTab: focusVisibleAt })
 <template>
   <div ref="rootRef" class="ptab" :class="{ 'ptab--open': open }">
     <div ref="barRef" class="ptab__bar">
-      <div ref="visibleRef" class="ptab__visible" role="tablist" aria-label="Разделы карточки компании">
+      <div ref="visibleRef" class="ptab__visible" role="tablist" :aria-orientation="vertical ? 'vertical' : 'horizontal'" aria-label="Разделы карточки компании">
         <button
           v-for="(item, index) in visibleItems"
           :key="item.id"
@@ -327,7 +337,7 @@ defineExpose({ focusTab: focusVisibleAt })
           @click="selectTab(item.id)"
           @keydown="onVisibleKeydown($event, index)"
         >
-          <UIcon :name="item.icon" class="ptab__icon" aria-hidden="true" />
+          <UIcon :name="icons[item.id] || item.icon || 'i-lucide-files'" class="ptab__icon" aria-hidden="true" />
           <span class="ptab__label">{{ item.label }}</span>
           <span
             v-if="item.countLabel"
@@ -766,7 +776,7 @@ defineExpose({ focusTab: focusVisibleAt })
   outline: 2px solid #346df1;
   outline-offset: -2px;
 }
-.ptab__icon,
+.ptab__icon { display:none }
 .ptab__count,
 .ptab__dot,
 .ptab__more-count,
@@ -825,5 +835,26 @@ defineExpose({ focusTab: focusVisibleAt })
     min-height: 36px;
     padding: 8px 12px;
   }
+}
+.ptab { border-color: var(--desk-line); border-radius: 10px 10px 0 0; }
+.ptab .ptab__tab, .ptab .ptab__more { font: 500 15px/20px var(--font-sans); color: var(--text-soft); height: 44px; transition: background .16s, color .16s; }
+.ptab .ptab__tab:hover, .ptab .ptab__more:hover { background: var(--desk-surface); color: var(--brand); }
+.ptab .ptab__tab--active, .ptab .ptab__more--active { color: var(--brand); box-shadow: inset 0 -3px var(--brand); }
+@media (prefers-reduced-motion: reduce) { .ptab .ptab__tab, .ptab .ptab__more { transition: none; } }
+.ptab { border-radius: 0; background: var(--desk-ink); border: none; }
+.ptab .ptab__tab, .ptab .ptab__more { color: white; }
+.ptab .ptab__tab:is(:hover,:focus-visible,.ptab__tab--active), .ptab .ptab__more:is(:hover,:focus-visible,.ptab__more--active) {
+  background: var(--signal); color: var(--desk-ink); box-shadow: none;
+}
+.ptab .ptab__menu-item { min-height: 44px; font: 500 15px/1.4 var(--font-sans); color: var(--desk-ink); }
+.ptab .ptab__menu-item:is(:focus-visible,:hover,.ptab__menu-item--active) { background: var(--brand-bg); color: var(--brand); }
+@media(min-width:1150px) {
+  .ptab { grid-row:1/3; grid-column:1; align-self:start; background:white; border-radius:20px; padding:10px; max-height:calc(100dvh - var(--header-h) - 12px); overflow:auto; scrollbar-width:thin }
+  .ptab .ptab__bar,.ptab .ptab__visible { display:flex; flex-direction:column; width:100%; align-items:stretch; height:auto; overflow:visible; gap:3px }
+  .ptab .ptab__visible .ptab__tab { color:var(--text-soft); justify-content:flex-start; border:0; border-radius:12px; font-size:14px; padding:10px 12px; gap:10px; white-space:normal; text-align:left; height:auto; min-height:44px }
+  .ptab .ptab__visible .ptab__tab:is(:hover,:focus-visible) { color:var(--brand); background:var(--brand-bg) }
+  .ptab .ptab__visible .ptab__tab.ptab__tab--active { color:white; background:var(--brand) }
+  .ptab__visible .ptab__tab .ptab__icon { display:inline-block; width:19px; height:19px; flex:none; color:inherit }
+  .ptab__visible .ptab__tab .ptab__label { white-space:normal; overflow-wrap:anywhere; min-width:0 }
 }
 </style>

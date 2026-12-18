@@ -530,9 +530,9 @@ useHead(() => ({
 
 const TABS: PartyTabItem[] = [
   { id: 'summary', label: 'Сводка', icon: '' },
-  { id: 'arbitration', label: 'Арбитраж', icon: '' },
   { id: 'finance', label: 'Финансы', icon: '' },
   { id: 'relations', label: 'Связи', icon: '' },
+  { id: 'arbitration', label: 'Арбитраж', icon: '' },
   { id: 'courts-general', label: 'Суды общей юрисдикции', icon: '' },
   { id: 'trademarks', label: 'Товарные знаки', icon: '' },
   { id: 'leasing', label: 'Лизинг', icon: '' },
@@ -628,6 +628,10 @@ function onTabChange(id: string) {
   const normalized = normalizeTab(id) || 'summary'
   activeTab.value = normalized
   syncTabToUrl(normalized)
+  nextTick(() => {
+    const panel = document.getElementById(`panel-${normalized}`)
+    if (panel && panel.getBoundingClientRect().top < 108) panel.scrollIntoView({block:'start'})
+  })
 }
 
 function goToTab(id: string) {
@@ -1073,12 +1077,12 @@ const aiSummaryText = computed(() => {
   const parts: string[] = []
   parts.push(`${name}${regDate ? ` зарегистрирована ${regDate}` : ''}${region ? `, регион: ${region}` : ''}${address ? `, адрес: ${address}` : ''}.`)
   if (okved) parts.push(`Основной вид деятельности — ${okved}.`)
-  if (manager) parts.push(`Руководитель: ${manager}.`)
+  if (manager) parts.push(`${manager.includes(':') ? manager : `Руководитель: ${manager}`}.`)
   const latest = latestFinance.value
-  if (latest && (latest.revenue !== undefined || latest.profit !== undefined)) {
+  if (!financeSection.value?.locked && latest && (latest.revenue != null || (!egrul?.locked && latest.profit != null))) {
     const rev = latest.revenue !== undefined && latest.revenue !== null ? formatCompactRub(Number(latest.revenue)) : '—'
-    const prof = latest.profit !== undefined && latest.profit !== null ? formatCompactRub(Number(latest.profit)) : '—'
-    parts.push(`По данным бухгалтерской отчётности за ${latest.year} год выручка составила ${rev}, прибыль — ${prof}.`)
+    const profit = !egrul?.locked && latest.profit != null ? `, прибыль — ${formatCompactRub(Number(latest.profit))}` : ''
+    parts.push(`За ${latest.year} год выручка — ${rev}${profit}.`)
   }
   if (status) parts.push(`Статус: ${status}.`)
   if (r.identity?.is_msp) parts.push('Организация включена в реестр МСП.')
@@ -1086,7 +1090,7 @@ const aiSummaryText = computed(() => {
 })
 const aiSummaryShort = computed(() => {
   const text = aiSummaryText.value
-  return text.length > 420 ? `${text.slice(0, 420).trim()}…` : text
+  return text.length > 240 ? `${text.slice(0, 240).replace(/\s+\S*$/, '')}…` : text
 })
 
 const visibleSummaryMetrics = computed(() => {
@@ -1213,21 +1217,21 @@ const riskList = computed(() => report.value?.risks || [])
         >
           <!-- Сводка -->
           <template v-if="activeTab === 'summary'">
-            <section class="rp-ai" aria-labelledby="rp-ai-title">
-              <div class="rp-ai__mark" aria-hidden="true">✦</div>
-              <div class="rp-ai__body">
-                <h2 id="rp-ai-title" class="rp-ai__title">Главное о компании за 1 минуту</h2>
-                <p class="rp-ai__text">{{ aiSummaryOpen ? aiSummaryText : aiSummaryShort }}</p>
-                <button type="button" class="rp-ai__toggle" @click="aiSummaryOpen = !aiSummaryOpen">
-                  {{ aiSummaryOpen ? 'Скрыть' : 'Показать' }}
-                </button>
-              </div>
-            </section>
             <PartySummaryTiles
               :report="report"
               :dictionaries="dictionaries"
               @open-tab="goToTab"
-            />
+            >
+            <section class="rp-ai" aria-labelledby="rp-ai-title">
+              <div class="rp-ai__body">
+                <h2 id="rp-ai-title" class="rp-ai__title">Главное о компании</h2>
+                <p class="rp-ai__text">{{ aiSummaryOpen ? aiSummaryText : aiSummaryShort }}</p>
+                <button v-if="aiSummaryShort !== aiSummaryText" type="button" class="rp-ai__toggle" :aria-expanded="aiSummaryOpen" @click="aiSummaryOpen = !aiSummaryOpen">
+                  {{ aiSummaryOpen ? 'Свернуть' : 'Читать полностью' }}
+                </button>
+              </div>
+            </section>
+            </PartySummaryTiles>
           </template>
 
           <!-- Арбитраж -->
@@ -1557,29 +1561,15 @@ const riskList = computed(() => report.value?.risks || [])
 
 <style scoped>
 .rp {
-  --font-sans: 'Rubik', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'Rubik', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --text: #35383b;
-  --text-soft: #35383b;
-  --text-mute: #666666;
-  --line: #e4e2e6;
-  --line-strong: #cccccc;
-  --bg-subtle: #f7f7f7;
-  --brand: #2c63e6;
-  --brand-hover: #2459d0;
-  --brand-bg: #eef3ff;
-  --brand-200: #b9d0ff;
-  --focus-ring: #346df1;
-  --header-h: 56px;
   padding: 16px 0 56px;
-  background: #f1f1f1;
+  background: var(--desk-surface);
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 19px;
   overflow-x: clip;
 }
 .rp--sticky-offset { padding-bottom: 84px; }
-.rp .container { max-width: 1440px; padding: 0 12px; }
+.rp .container { max-width: 1280px; padding: 0 24px; }
 .rp-crumbs { margin-bottom: 10px; }
 .rp-back {
   display: inline-flex;
@@ -1927,5 +1917,23 @@ const riskList = computed(() => report.value?.risks || [])
 @media (prefers-reduced-motion: reduce) {
   .rp-back, .rp-btn, .rp-linkbtn, .rp-linkbtn :deep(.iconify) { transition: none; }
   .rp-linkbtn:hover :deep(.iconify) { transform: none; }
+}
+.rp .rp-ai { padding: 20px 22px; background: var(--brand-bg); border: 0; border-top: 3px solid var(--brand); border-radius: 0; box-shadow: none; margin: 0; }
+.rp .rp-ai__mark { width: 22px; height: 22px; background: var(--brand); border-radius: 0; box-shadow: none; }
+.rp .rp-ai__title { font: 600 21px/1.3 var(--font-display); color: var(--desk-ink); margin-bottom: 8px; }
+.rp .rp-ai__text { font: 15px/1.55 var(--font-sans); max-width: 104ch; }
+.rp .rp-ai__toggle { color: var(--brand); }
+@media (prefers-reduced-motion: no-preference) {
+  .rp-tabpanel > * { animation: open-panel .22s ease-out; }
+  @keyframes open-panel { from { opacity: .5; transform: translateY(5px); } }
+}
+.rp { background:#f1f4fa; --desk-ink:#141e3b; --brand:#354ad4; --brand-bg:#ebeeff; --text-soft:#435170; --font-display:Rubik,var(--font-sans); --desk-line:#dee4f0; --text:#192440; --text-mute:#566580 }
+.rp .container { max-width:1512px }
+.rp-tabpanel { scroll-margin-top:114px }
+.rp .rp-ai { border:0; border-radius:18px; background:white; padding:22px }
+@media(min-width:1150px) {
+  .rp-report { display:grid; grid-template-columns:222px minmax(0,1fr); grid-template-rows:auto 1fr; gap:20px 24px }
+  .rp-report > :deep(.pr-hero),.rp-tabpanel { grid-column:2 }
+  .rp-tabpanel { scroll-margin-top:76px }
 }
 </style>

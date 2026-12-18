@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { FinanceChartPoint } from './PartyFinanceChart.vue'
 import {
   type PartyCheck,
   type PartySection,
@@ -67,13 +66,6 @@ const staleText = computed(() => {
 
 const hasDebt = computed(() => years.value.some(y => y.debt !== null))
 
-function chartPoints(metric: 'revenue' | 'profit' | 'debt'): FinanceChartPoint[] {
-  return [...years.value]
-    .sort((a, b) => a.year - b.year)
-    .filter(y => y[metric] !== null && y[metric] !== undefined)
-    .map(y => ({ year: y.year, value: Number(y[metric]) }))
-}
-
 function deltaFor(row: Record<string, any>, key: 'revenue' | 'profit' | 'debt'): { text: string; up: boolean } | null {
   const index = years.value.findIndex(y => y.year === row.year)
   const prev = years.value[index + 1]
@@ -89,20 +81,6 @@ function deltaFor(row: Record<string, any>, key: 'revenue' | 'profit' | 'debt'):
   return { text: `${pct >= 0 ? '+' : ''}${rounded}%`, up: pct >= 0 }
 }
 
-const revenuePoints = computed(() => chartPoints('revenue'))
-const profitPoints = computed(() => chartPoints('profit'))
-const debtPoints = computed(() => chartPoints('debt'))
-
-const chartCount = computed(() =>
-  [revenuePoints.value, profitPoints.value, debtPoints.value].filter(p => p.length).length,
-)
-
-function chartClass(metric: 'revenue' | 'profit' | 'debt'): Record<string, boolean> {
-  const total = chartCount.value
-  const wide = total === 1 || (metric === 'revenue' && total >= 3)
-  return { 'pfs__chart--wide': wide }
-}
-
 const sourceText = computed(() => {
   const raw = props.section.source || 'bfo'
   return raw.toLowerCase() === 'bfo' ? 'ГИР БО' : sourceLabel(raw)
@@ -116,7 +94,7 @@ const sourceDate = computed(() => {
 
 <template>
   <div class="pfs">
-    <template v-if="freeView">
+    <template v-if="freeView || section.locked">
       <div class="pfs__locked">
         <div class="pfs__locked-head">
           <span class="pfs__locked-ico" aria-hidden="true">
@@ -156,35 +134,7 @@ const sourceDate = computed(() => {
 
     <p v-if="data.reporting_note" class="b4-note">{{ data.reporting_note }}</p>
 
-    <div class="pfs__charts" aria-label="Графики динамики финансовых показателей">
-      <PartyFinanceChart
-        v-if="revenuePoints.length"
-        id="finance-chart-revenue"
-        class="pfs__chart"
-        :class="chartClass('revenue')"
-        title="Выручка по годам, ₽"
-        unit="RUB"
-        :points="revenuePoints"
-      />
-      <PartyFinanceChart
-        v-if="profitPoints.length"
-        id="finance-chart-profit"
-        class="pfs__chart"
-        :class="chartClass('profit')"
-        title="Прибыль по годам, ₽"
-        unit="RUB"
-        :points="profitPoints"
-      />
-      <PartyFinanceChart
-        v-if="debtPoints.length"
-        id="finance-chart-debt"
-        class="pfs__chart"
-        :class="chartClass('debt')"
-        title="Долги по годам, ₽"
-        unit="RUB"
-        :points="debtPoints"
-      />
-    </div>
+    <FinancialComparison :years="years" />
 
     <div class="b4-table-wrap" tabindex="0">
       <table class="b4-table">

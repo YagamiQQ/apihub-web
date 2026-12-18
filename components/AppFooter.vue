@@ -66,7 +66,7 @@ const year = new Date().getFullYear()
           указанием источника и даты; проверяйте актуальность данных в первоисточниках.
           Обработка персональных данных — в соответствии с 152-ФЗ.
         </p>
-        <p class="footer__legal">© {{ year }} ИП Бобков Б. · ИНН 0000000000 · ОГРНИП 000000000000000</p>
+        <p class="footer__legal">© {{ year }} ApiHub · ИП Бобков Б.</p>
       </div>
     </div>
   </footer>
@@ -87,7 +87,7 @@ const year = new Date().getFullYear()
   border-bottom: 1px solid var(--line);
 }
 .footer__brand :deep(.logo),
-.footer__brand :deep(.logo__text) { color: var(--text); }
+.footer__brand :deep(.logo__text) { color: white; }
 .footer__brand :deep(.logo__mark) { color: var(--brand); }
 .footer__brand p {
   margin-top: 14px;
@@ -117,9 +117,9 @@ const year = new Date().getFullYear()
 }
 .footer__contacts a:hover { text-decoration-color: currentColor; transform: translateX(2px); }
 .footer__contacts .footer__hours {
-  color: var(--text-mute);
+  color: var(--ink-secondary);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.02em;
   margin-top: 4px;
 }
@@ -161,4 +161,15 @@ const year = new Date().getFullYear()
   .footer__top { grid-template-columns: 1fr; gap: 28px; }
   .footer__col a, .footer__contacts a { min-height: 44px; }
 }
+.footer { border-top: 1px solid var(--desk-line); }
+.footer__top .footer__col-title { font: 500 13px/1.5 var(--font-mono); color: var(--desk-ink); letter-spacing: .06em; text-transform: uppercase; }
+.footer .footer__bottom { border-top: 1px solid var(--desk-line); align-items: baseline; }
+.footer__legal { font-variant-numeric: tabular-nums; }
+.footer { background: var(--desk-ink); color: var(--ink-secondary); border: 0; padding: 48px 0 24px; }
+.footer .footer__top .footer__col-title, .footer .footer__contacts a, .footer .footer__col a { color: white; }
+.footer .footer__top .footer__col-title { color: var(--signal); }
+.footer .footer__top :deep(.logo), .footer .footer__top :deep(.logo__mark) { color: var(--signal); }
+.footer .footer__top :is(p,span:not(.logo__text,.logo__mark)), .footer .footer__bottom p { color: var(--ink-secondary); }
+.footer .footer__bottom { border-color: var(--etch); }
+.footer .footer__top a:hover { color: var(--signal); }
 </style>

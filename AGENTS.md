@@ -3,37 +3,30 @@
 Web/UI Apihub на Nuxt 3: лендинг, каталог API, документация, кабинет,
 подписки и интеграция с gateway.
 
-## Железное правило: изменение кода = OpenSpec change
+## Правило сайта: не хуже конкурентов
 
-Любое изменение кода в этом репозитории начинается с change в
-`openspec/changes/<change-id>/` (`proposal.md` + `tasks.md` + дельта спеки, если
-меняется поведение). Коммит/PR ссылается на `<change-id>`, пункты `tasks.md`
-отмечаются по ходу, перед завершением — `openspec validate --specs` и
-`openspec archive <change-id>`. Исключения: чистая документация без правок кода
-и аварийный hotfix (change задним числом в тот же день). Полное правило —
-[`../apihub-platform/AGENTS.md`](../apihub-platform/AGENTS.md).
+Единственное обязательное требование к работе Astra над сайтом и фронтендом:
+**сайт должен быть не хуже конкурентов** — Rusprofile, Checko и лучших
+рыночных сервисов — по пользовательским сценариям, функциональности, UX и
+визуалу, скорости/производительности и доступности. Оценка — по фактам,
+скриншотам и замерам, а не «на глаз».
 
-## Карта истины
+Для сайта и фронтенда **OpenSpec change не обязателен**. Существующие
+`openspec/specs/` в `apihub-web` — исторический справочник, а не обязательные
+требования. Astra сама определяет процесс работы, дизайн-решения и реализацию.
 
-| Что | Где |
-|---|---|
-| Поведение web/UI | `openspec/specs/` |
-| Межсервисные контракты | `../apihub-platform/openspec/specs/platform/` |
-| Устройство as-is | `docs/` (если появится) |
-| Реализация | `app.vue`, `pages/`, `components/`, `server/` |
+## Границы
 
-Правила:
-- контракт с gateway/suggestions фиксируется в `apihub-platform`;
-- не дублировать платформенные спеки;
-- UI не должен обходить gateway и ходить напрямую в suggestions;
-- изменения API-контрактов сначала согласуются через platform change.
+- Контракт с gateway/platform не менять в одностороннем порядке.
+- UI не должен обходить gateway и ходить напрямую в suggestions.
+- Остальные сервисные правила — в
+  [`../apihub-platform/AGENTS.md`](../apihub-platform/AGENTS.md).
 
-## Маршрутизация моделей и экономия токенов
+## Роли
 
-Правило — [`../apihub-platform/docs/process/agent-routing.md`](../apihub-platform/docs/process/agent-routing.md):
-Astra 6.3 — архитектура/ADR, постановка задач, дизайн-решения и приёмка;
-DeepSeek (GO, effort low) — бэкенд, тесты и вёрстка строго по дизайн-брифу.
-WIP: не более 2–3 активных change'ов одновременно.
+Astra ведёт дизайн и реализацию сайта; DeepSeek — бэкенд, тесты и
+механическую помощь по запросу. Подробнее —
+[`../apihub-platform/docs/process/agent-routing.md`](../apihub-platform/docs/process/agent-routing.md).
 
 ## Стек
 
@@ -45,15 +38,6 @@ Nuxt 3, Vue 3, @nuxt/ui, TypeScript, Nitro server routes, Docker.
 npm run dev
 npm run build
 ```
-
-Полные e2e/визуальные проверки — только по явному запросу.
-
-## Кросс-сервисные задачи
-
-Если задача затрагивает gateway/suggestions:
-- id change берётся из `../apihub-platform`;
-- в PR указывать этот id;
-- не менять контракт в одностороннем порядке.
 
 ## Git
 

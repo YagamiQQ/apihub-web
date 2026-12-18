@@ -269,7 +269,7 @@ onBeforeUnmount(() => {
 
 const shortName = computed(() => {
   const name = props.report.identity?.name
-  return name?.short_with_opf || name?.full_with_opf || props.report.inn || 'Компания'
+  return name?.short_with_opf || name?.full_with_opf || 'Сведения о контрагенте'
 })
 
 const fullName = computed(() => {
@@ -303,8 +303,15 @@ const lockedSections = computed(() =>
 <template>
   <header id="summary" class="pr-hero" tabindex="-1" aria-labelledby="pr-company-title">
     <div class="pr-hero__head">
+      <nav class="crumbs" aria-label="Путь к карточке">
+        <NuxtLink to="/">Поиск</NuxtLink>
+        <UIcon name="i-lucide-chevron-right" aria-hidden="true" />
+        <NuxtLink to="/companies">Компании</NuxtLink>
+        <UIcon name="i-lucide-chevron-right" aria-hidden="true" />
+        <span>{{ report.identity?.region || 'Карточка' }}</span>
+      </nav>
       <div class="pr-hero__title-row">
-        <h1 id="pr-company-title" class="pr-hero__name">{{ shortName }}</h1>
+        <h1 id="pr-company-title" class="pr-hero__name"><span class="company-mark" aria-hidden="true"><UIcon name="i-lucide-building-2" /></span>{{ shortName }}</h1>
         <div class="pr-hero__actions">
           <NuxtLink
             v-if="lockedSections > 0"
@@ -336,10 +343,12 @@ const lockedSections = computed(() =>
       </div>
       <p class="pr-hero__status">
         <span v-if="fullName" class="pr-hero__full">{{ fullName }}</span>
-        <span class="pr-hero__state" :class="statusActive ? 'pr-hero__state--ok' : 'pr-hero__state--bad'">
+        <span class="pr-hero__state" :class="statusActive ? 'pr-hero__state--ok' : report.status?.active === false && statusText !== 'Статус не указан' ? 'pr-hero__state--bad' : 'pr-hero__state--unknown'">
           <UIcon :name="statusActive ? 'i-lucide-check-circle' : 'i-lucide-alert-circle'" aria-hidden="true" />
           {{ statusText }}
         </span>
+        <span v-if="companyInn" class="identifier">ИНН {{ companyInn }}</span>
+        <span v-if="companyOgrn" class="identifier">{{ report.identity?.type === 'INDIVIDUAL' ? 'ОГРНИП' : 'ОГРН' }} {{ companyOgrn }}</span>
       </p>
       <p
         v-if="trackMessage || trackLinkTo"
@@ -488,5 +497,41 @@ const lockedSections = computed(() =>
 @media (prefers-reduced-motion: reduce) {
   .pr-hero__btn { transition: none; }
   .pr-hero__spin { animation: none; }
+}
+.pr-hero { padding: 18px 0 4px; }
+.pr-hero .pr-hero__title-row { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
+.pr-hero .pr-hero__name { margin: 0; font: 600 clamp(21px, 2.2vw, 30px)/1.2 var(--font-sans); letter-spacing: -.025em; color: var(--desk-ink); overflow-wrap: anywhere; }
+.pr-hero .pr-hero__actions { flex-shrink: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.pr-hero .pr-hero__btn { border-radius: 8px; padding: 0 14px; min-height: 40px; font-size: 15px; color: var(--brand); border: 1px solid var(--desk-field); }
+.pr-hero .pr-hero__btn--pro { background: var(--brand); color: white; border-color: var(--brand); }
+.pr-hero .pr-hero__btn:hover { color: white; background: var(--desk-ink); }
+.pr-hero .pr-hero__status { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 14px; line-height: 20px; margin-top: 12px; }
+.pr-hero__full { flex-basis: 100%; }
+.pr-hero .pr-hero__state--unknown { color: var(--text-soft); }
+.identifier { font: 500 13px/1.5 var(--font-mono); color: var(--text-soft); user-select: all; }
+@media (max-width: 760px) {
+  .pr-hero .pr-hero__title-row { flex-direction: column; }
+  .pr-hero .pr-hero__btn { min-height: 44px; padding-inline: 10px; }
+}
+.pr-hero__title-row { width: 100%; }
+.crumbs { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; font-size: 14px; color: var(--text-mute); }
+.crumbs a { color: var(--brand); }
+.crumbs a:hover { text-decoration: underline; }
+.pr-hero .pr-hero__name { font: 600 clamp(24px, 2.8vw, 40px)/1.18 var(--font-display); letter-spacing: -.035em; }
+.pr-hero .pr-hero__btn { border-radius: 5px; background: white; color: var(--desk-ink); }
+.pr-hero .pr-hero__btn--pro, .pr-hero .pr-hero__btn:hover { color: white; background: var(--desk-ink); }
+.pr-hero .pr-hero__state { font: 500 14px/1.5 var(--font-sans); }
+.pr-hero .pr-hero__state--ok { background: var(--brand-bg); color: var(--brand); padding: 4px 10px; border-radius: 3px; }
+.pr-hero { padding:8px 4px; background:transparent; min-width:0 }
+.pr-hero .pr-hero__name { display:flex; gap:16px; align-items:center; font:600 clamp(24px,2.4vw,36px)/1.15 Rubik,var(--font-sans); letter-spacing:-.04em }
+.company-mark { display:grid; place-items:center; background:#354ad4; color:white; width:54px; aspect-ratio:1; flex:none; border-radius:16px; font-size:30px }
+.pr-hero .pr-hero__title-row { align-items:center }
+.pr-hero .pr-hero__btn { border-radius:12px; background:var(--desk-ink); color:white; border:0; min-height:44px }
+.pr-hero .pr-hero__btn:hover { background:var(--brand) }
+.pr-hero .pr-hero__state--ok { color:#006046; background:#ccf6e8; border-radius:20px }
+.pr-hero .pr-hero__full { order:3; flex-basis:auto; font-size:12px }
+@media(max-width:700px) {
+  .pr-hero .pr-hero__title-row { align-items:flex-start }
+  .company-mark { width:42px; font-size:24px; border-radius:12px }
 }
 </style>

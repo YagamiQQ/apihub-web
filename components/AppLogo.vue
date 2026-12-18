@@ -2,14 +2,7 @@
   <NuxtLink to="/" class="logo" aria-label="ApiHub — на главную">
     <span class="logo__mark" aria-hidden="true">
       <svg viewBox="0 0 28 28" class="logo__mark-icon" fill="none">
-        <rect x="1.5" y="1.5" width="25" height="25" stroke="currentColor" stroke-width="1.6" />
-        <line x1="8" y1="1.5" x2="8" y2="26.5" stroke="currentColor" stroke-width="1.4" />
-        <line x1="12.5" y1="9" x2="22" y2="9" stroke="currentColor" stroke-width="1.8" />
-        <line x1="12.5" y1="14" x2="22" y2="14" stroke="currentColor" stroke-width="1.8" />
-        <line x1="12.5" y1="19" x2="18.5" y2="19" stroke="currentColor" stroke-width="1.8" />
-        <circle cx="4.8" cy="9" r="1.1" fill="currentColor" />
-        <circle cx="4.8" cy="14" r="1.1" fill="currentColor" />
-        <circle cx="4.8" cy="19" r="1.1" fill="currentColor" />
+        <path fill="currentColor" fill-rule="evenodd" d="M1 7 14 0l13 7v14l-13 7-13-7zm4 2.4v9.2l3 1.7v-9.2l6-3.3 6 3.3v9.2l3-1.7V9.4L14 4.5zm7 4v9l2 1.1 2-1.1v-9l-2-1.1z"/>
       </svg>
     </span>
     <span class="logo__text">ApiHub</span>
@@ -55,4 +48,6 @@
 .logo:hover .logo__mark {
   color: var(--brand-hover);
 }
+.logo .logo__text { font: 600 24px/1 Rubik, sans-serif; letter-spacing: -.055em; color: inherit; }
+.logo .logo__mark { color: inherit; }
 </style>
