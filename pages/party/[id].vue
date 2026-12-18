@@ -291,6 +291,9 @@ const {
   {
     watch: [asyncDataKey],
     default: () => null,
+    // Клиентская навигация не блокируется ожиданием ответа: страница сразу
+    // монтирует Skeleton Screen, а SSR по-прежнему дожидается данных.
+    lazy: true,
   },
 )
 
@@ -1064,8 +1067,8 @@ const riskList = computed(() => report.value?.risks || [])
 <template>
   <div class="rp" :class="{ 'rp--sticky-offset': showStickyPaywall }">
     <div class="container">
-      <div v-if="state === 'loading'" class="rp-state">
-        <LoadingSkeleton variant="card" :rows="5" label="Загружаем отчёт по компании…" />
+      <div v-if="state === 'loading'" class="rp-state rp-state--loading">
+        <PartyCardSkeleton />
         <p class="rp-loading-text" role="status" aria-live="polite">
           {{ slowHint
             ? 'Запрос занимает больше времени, чем обычно. Продолжаем проверку…'
