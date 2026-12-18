@@ -90,9 +90,9 @@ const SEARCH_LIMIT_STEP = 10
 const SEARCH_LIMIT_MAX = 50
 
 const EXAMPLES: Array<{ label: string; hint: string; query: string }> = [
-  { label: 'ООО «Северный Ветер»', hint: 'ИНН 7017097811', query: '7017097811' },
-  { label: 'ООО «ДЕЙТА КЬЮ»', hint: 'ИНН 7721581040', query: '7721581040' },
-  { label: 'ООО «АгроТрейд»', hint: 'ИНН 7017099865', query: '7017099865' },
+  { label: 'ООО «БЫТОВИК»', hint: 'ИНН 0101000078', query: '0101000078' },
+  { label: 'ООО «МАСЛОДЕЛ»', hint: 'ИНН 0101003270', query: '0101003270' },
+  { label: 'ООО «АГРОЛЕКРАСПРОМ»', hint: 'ИНН 0101004499', query: '0101004499' },
   { label: 'Агро', hint: 'подсказки и список результатов', query: 'Агро' },
 ]
 
