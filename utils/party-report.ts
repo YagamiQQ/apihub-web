@@ -72,6 +72,8 @@ export interface PartySection {
   masked_fields?: PartyMaskedField[] | null
   /** Только для locked-секций: открытые публичные поля (label/value без маски). */
   public_fields?: PartyMaskedField[] | null
+  /** Для locked-секций: настроен ли источник; false → «нет данных», не PRO. */
+  source_available?: boolean
 }
 
 export interface PartyCheck {
@@ -711,7 +713,7 @@ export function sectionHasData(key: string, section: PartySection | null | undef
 
 export function sectionState(key: string, section: PartySection | null | undefined): SectionState {
   if (!section) return 'no-data'
-  if (section.locked) return 'pro'
+  if (section.locked) return section.source_available === false ? 'no-data' : 'pro'
   if (section.available === false) return 'unavailable'
   return sectionHasData(key, section) ? 'has-data' : 'no-data'
 }

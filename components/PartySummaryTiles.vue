@@ -73,6 +73,14 @@ function pickMasks(key: string, preferred: string[], limit = 4, section: PartySe
   return chosen.slice(0, limit)
 }
 
+function openFreeMask(title: string, preview?: string | null) {
+  openPaywall({
+    title,
+    context: 'Полная версия',
+    preview: preview || 'Доступно в полной версии. Нажмите, чтобы подключить.',
+  })
+}
+
 function openMask(field: PartyMaskedField, title: string, preview?: string | null) {
   openPaywall({
     title: field.label,
@@ -144,6 +152,8 @@ function lowercaseFirst(text: string): string {
 
 const egrulSec = computed(() => sec('egrul'))
 const egrulState = computed(() => stateOf('egrul', egrulSec.value))
+/** Бесплатный/не-PRO просмотр: egrul-секция закрыта, значит чувствительные free-поля маскируем как Rusprofile. */
+const freeView = computed(() => Boolean(egrulSec.value?.locked && egrulSec.value?.source_available !== false))
 const egrulData = computed<Record<string, any>>(() => {
   const s = egrulSec.value
   return s && !s.locked && s.available !== false && s.data && typeof s.data === 'object' ? s.data : {}
@@ -303,6 +313,11 @@ const company = computed(() => {
     if (Array.isArray(modes) && modes.length) taxMode = modes.map((m: any) => taxModeLabel(String(m))).join(', ')
   }
   if (!taxMode) taxMode = pub.tax_mode || ''
+  let taxModeMask = ''
+  if (freeView.value && taxMode) {
+    taxModeMask = '░░░░░░░░░░'
+    taxMode = ''
+  }
 
   let msp = ''
   const mspSec = sec('msp')
@@ -321,16 +336,24 @@ const company = computed(() => {
   if (!msp) msp = pub.msp || (id.is_msp ? 'В реестре МСП' : '')
 
   let headcountText = ''
+  let headcountMask = ''
   if (hcState.value === 'has-data') {
     const count = finite(hcData.value.count)
-    if (count !== null) headcountText = `${formatNumberRu(count)}${hcData.value.year ? ` в ${hcData.value.year} году` : ''}`
+    if (count !== null) {
+      if (freeView.value) headcountMask = '░░░ сотрудников в ░░░░'
+      else headcountText = `${formatNumberRu(count)}${hcData.value.year ? ` в ${hcData.value.year} году` : ''}`
+    }
   }
-  if (!headcountText) headcountText = pub.headcount || ''
+  if (!headcountText && !headcountMask && !freeView.value) headcountText = pub.headcount || ''
 
   let salaryText = ''
+  let salaryMask = ''
   if (hcState.value === 'has-data') {
     const salary = finite(hcData.value.avg_salary)
-    if (salary !== null) salaryText = `${formatRubString(salary)}${hcData.value.year ? ` в ${hcData.value.year} году` : ''}`
+    if (salary !== null) {
+      if (freeView.value) salaryMask = '░░░░░░░ руб в ░░░░ году'
+      else salaryText = `${formatRubString(salary)}${hcData.value.year ? ` в ${hcData.value.year} году` : ''}`
+    }
   }
 
   const statCodes: string[] = []
@@ -369,7 +392,8 @@ const company = computed(() => {
 
   return {
     ogrn, regDate, innKpp, capital, personName, address, okvedCode, okvedName, activitiesCount,
-    taxAuthority, taxMode, msp, manager, headcountText, salaryText, statCodes,
+    taxAuthority, taxMode, taxModeMask, msp, manager, headcountText, headcountMask,
+    salaryText, salaryMask, statCodes,
   }
 })
 
@@ -789,6 +813,17 @@ const riskList = computed(() => Array.isArray(props.report.risks) ? props.report
 
 /* ===== Реестры ФНС (aside) ===== */
 
+const RUSPROFILE_REGISTRIES = [
+  'Недобросовестные поставщики',
+  'Дисквалифицированные лица',
+  'Массовый руководитель',
+  'Массовый учредитель',
+  'Налоговая задолженность',
+  'Недостоверность руководителя',
+  'Недостоверность учредителя',
+  'Недостоверность адреса',
+]
+
 const registriesSec = computed(() => sec('registries'))
 const registriesState = computed(() => stateOf('registries', registriesSec.value))
 const registriesData = computed<Record<string, any>>(() => {
@@ -817,24 +852,39 @@ interface CoopRow {
   tab: string | null
 }
 
-function coopRow(key: string, tab: string | null, title: string, describe: (data: Record<string, any>) => string): CoopRow {
+function coopRow(key: string, tab: string | null, title: string,
+                  describe: (data: Record<string, any>) => string, checkText: string): CoopRow {
   const s = sec(key)
   const st = stateOf(key, s)
   if (st === 'has-data' && s?.data && typeof s.data === 'object') {
     return { key, title, state: st, tab, text: describe(s.data as Record<string, any>) }
   }
-  if (st === 'pro') return { key, title, state: st, tab, text: 'Доступно в тарифе PRO' }
-  if (st === 'unavailable') return { key, title, state: st, tab, text: 'Источник недоступен' }
-  return { key, title, state: 'no-data', tab, text: 'Нет данных' }
+  return { key, title, state: st === 'has-data' ? 'no-data' : st, tab, text: checkText }
+}
+
+function coopStaticRow(key: string, title: string, text: string): CoopRow {
+  return { key, title, state: 'no-data', tab: 'requisites', text }
 }
 
 const coopRows = computed<CoopRow[]>(() => [
-  coopRow('bankruptcy', 'reliability', 'Банкротство', d => d.has_bankruptcy ? 'Есть сообщения о банкротстве' : 'Сообщений о банкротстве не обнаружено'),
+  coopRow('bankruptcy', 'reliability', 'Банкротство',
+    d => d.has_bankruptcy ? 'Есть сообщения о банкротстве' : 'Сообщений о банкротстве не обнаружено',
+    'Проверьте наличие сведений о банкротстве юридического лица'),
+  coopStaticRow('bank_accounts', 'Банковские счета',
+    'Проверить наличие решений о блокировке банковских счетов налоговыми органами'),
+  coopStaticRow('interim', 'Обеспечительные меры',
+    'Применяются ли обеспечительные меры в отношении организации за налоговые правонарушения?'),
   coopRow('sanctions', 'sanctions', 'Санкционные списки', d => {
     const matches = Array.isArray(d.matches) ? d.matches.length : Number(d.count || 0)
     return matches > 0 ? 'Обнаружены совпадения' : 'Совпадений не найдено'
-  }),
-  coopRow('cbr', 'reliability', 'Чёрный список ЦБ', d => d.warning_list ? 'Организация в warning-list ЦБ' : 'Не включена в warning-list ЦБ'),
+  }, 'Проверка нахождения организации и связанных с ней лиц в санкционных списках'),
+  coopStaticRow('reg_docs', 'Документы для госрегистрации',
+    'Сведения о заявлениях о ликвидации, реорганизации, смене адреса, руководителя или уставного капитала'),
+  coopRow('cbr', 'reliability', 'Чёрный список ЦБ',
+    d => d.warning_list ? 'Организация в warning-list ЦБ' : 'Не включена в warning-list ЦБ',
+    'Проверка надежности организации на основе данных о подозрительных операциях'),
+  coopStaticRow('foreign_agent', 'Статус иностранного агента',
+    'Организация не включена в реестр иностранных агентов Минюста России'),
 ])
 
 /* ===== События (aside) ===== */
@@ -964,21 +1014,24 @@ const briefText = computed(() => {
             <div v-if="company.manager.since" class="pr-ci__sub">с {{ formatDateAny(company.manager.since) }} г.</div>
           </div>
 
-          <div v-if="company.headcountText || hcCountMask" class="pr-ci__row pr-ci__row--section">
+          <div v-if="company.headcountText || company.headcountMask || hcCountMask" class="pr-ci__row pr-ci__row--section">
             <div class="pr-ci__label">Среднесписочная численность</div>
             <div v-if="company.headcountText" class="pr-ci__value pr-ci__value--light">{{ company.headcountText }}</div>
+            <button v-else-if="company.headcountMask" type="button" class="pr-mask pr-ci__mask" @click="openFreeMask('Среднесписочная численность', egrulSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ company.headcountMask }}</button>
             <button v-else-if="hcCountMask" type="button" class="pr-mask pr-ci__mask" @click="openMask(hcCountMask, 'Среднесписочная численность')" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ hcCountMask.value }}</button>
           </div>
 
-          <div v-if="company.salaryText || hcSalaryMask" class="pr-ci__row pr-ci__row--section">
+          <div v-if="company.salaryText || company.salaryMask || hcSalaryMask" class="pr-ci__row pr-ci__row--section">
             <div class="pr-ci__label">Среднемесячная зарплата</div>
             <div v-if="company.salaryText" class="pr-ci__value pr-ci__value--light">{{ company.salaryText }}</div>
+            <button v-else-if="company.salaryMask" type="button" class="pr-mask pr-ci__mask" @click="openFreeMask('Среднемесячная зарплата', egrulSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ company.salaryMask }}</button>
             <button v-else-if="hcSalaryMask" type="button" class="pr-mask pr-ci__mask" @click="openMask(hcSalaryMask, 'Среднемесячная зарплата')" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ hcSalaryMask.value }}</button>
           </div>
 
-          <div v-if="company.taxMode" class="pr-ci__row pr-ci__row--section">
+          <div v-if="company.taxMode || company.taxModeMask" class="pr-ci__row pr-ci__row--section">
             <div class="pr-ci__label">Специальный налоговый режим</div>
-            <div class="pr-ci__value pr-ci__value--light">{{ company.taxMode }}</div>
+            <div v-if="company.taxMode" class="pr-ci__value pr-ci__value--light">{{ company.taxMode }}</div>
+            <button v-else type="button" class="pr-mask pr-ci__mask" @click="openFreeMask('Специальный налоговый режим', egrulSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ company.taxModeMask }}</button>
           </div>
 
           <div v-if="company.msp" class="pr-ci__row pr-ci__row--section">
@@ -1407,12 +1460,16 @@ const briefText = computed(() => {
                   <div class="pr-kpi__num24">{{ debtAmount !== null ? moneyText(debtAmount) : '—' }}</div>
                 </div>
               </div>
-              <dl v-if="taxByType.length" class="pr-kv-rows">
+              <dl v-if="taxByType.length && !freeView" class="pr-kv-rows">
                 <div v-for="(item, idx) in taxByType.slice(0, 3)" :key="`${item.type || idx}-${idx}`" class="pr-kv-rows__row">
                   <dt>{{ item.type || item.name || 'Платёж' }}</dt>
                   <dd>{{ moneyText(item.amount) }}</dd>
                 </div>
               </dl>
+              <p v-if="freeView" class="pr-compact">
+                Детализация по налогам и взносам доступна в PRO.
+                <button type="button" class="pr-linkbtn" @click="openFreeMask('Налоги и сборы', taxesSec?.preview)">Подробнее ›</button>
+              </p>
               <p v-if="taxesTotal !== null" class="pr-compact">Начислено всего: {{ moneyText(taxesTotal) }}</p>
               <button type="button" class="pr-linkbtn pr-see" @click="showTab('taxes')">Подробнее по каждому налогу и взносу ›</button>
             </template>
@@ -1591,19 +1648,12 @@ const briefText = computed(() => {
             </template>
             <p v-else class="pr-compact">Записей не найдено</p>
           </template>
-          <template v-else-if="registriesState === 'pro'">
-            <div v-if="registriesMasks.length" class="pr-mask-grid">
-              <div v-for="field in registriesMasks" :key="field.key" class="pr-mask-grid__item">
-                <span class="pr-mask-grid__label">{{ field.label }}</span>
-                <button type="button" class="pr-mask" @click="openMask(field, 'Реестры ФНС', registriesSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ field.value }}</button>
-              </div>
-            </div>
-            <p v-else class="pr-compact">Доступно в тарифе PRO</p>
+          <template v-else>
+            <ul class="pr-reg-list">
+              <li v-for="item in RUSPROFILE_REGISTRIES" :key="item" class="pr-reg-list__item">{{ item }}</li>
+            </ul>
+            <button type="button" class="pr-btn-sm" @click="openFreeMask('Реестры ФНС', registriesSec?.preview)">Проверить</button>
           </template>
-          <template v-else-if="registriesState === 'unavailable'">
-            <p class="pr-compact pr-compact--bad">Источник недоступен</p>
-          </template>
-          <template v-else><p class="pr-compact">{{ registriesSec ? 'Записей не найдено' : 'Нет данных' }}</p></template>
         </section>
 
         <!-- Риски сотрудничества -->
@@ -1885,6 +1935,9 @@ const briefText = computed(() => {
 .pr-risk-list { display: flex; flex-direction: column; gap: 7px; margin: 0 0 10px; padding: 0; list-style: none; }
 .pr-risk-list__item { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 8px; color: var(--pr-text); font-size: 13px; font-weight: 300; line-height: 18px; overflow-wrap: anywhere; }
 .pr-coop { display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.pr-reg-list { display: flex; flex-direction: column; gap: 8px; margin: 0 0 10px; padding: 0; list-style: none; }
+.pr-reg-list__item { position: relative; padding-left: 18px; color: #35383b; font-size: 13px; line-height: 18px; }
+.pr-reg-list__item::before { content: '↗'; position: absolute; left: 0; top: 0; color: #346df1; font-size: 12px; }
 .pr-coop__item { min-width: 0; }
 .pr-coop__title { margin-bottom: 4px; color: var(--pr-ink); font-size: 14px; font-weight: 500; line-height: 19px; }
 .pr-coop__text { margin-bottom: 6px; color: var(--pr-text); font-size: 14px; font-weight: 300; line-height: 19px; overflow-wrap: anywhere; }

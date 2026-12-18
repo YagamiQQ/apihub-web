@@ -254,7 +254,7 @@ function closeDrawer() {
         label="Пагинация связей"
       />
     </template>
-    <template v-else>
+    <template v-else-if="!items.length">
       <p v-if="props.compact" class="prl__compact-note">Связей не найдено</p>
       <PartyNoDataNote v-else text="Связей не найдено" reason="Данные о связанных лицах и организациях отсутствуют" />
     </template>

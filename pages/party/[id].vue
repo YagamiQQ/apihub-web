@@ -753,7 +753,9 @@ const generalCourtsState = computed(() => {
   if (!section) return 'no-data'
   // В locked-секции судов нет отдельного признака СОЮ — не дублируем вкладку
   // арбитража пустой/повторяющейся PRO-заглушкой.
-  if (section.locked) return courtsSplit.value.general ? 'pro' : 'no-data'
+  if (section.locked) {
+    return section.source_available === false ? 'no-data' : (courtsSplit.value.general ? 'pro' : 'no-data')
+  }
   if (section.available === false) return 'unavailable'
   return courtsSplit.value.general ? sectionState('courts', courtsSplit.value.general) : 'no-data'
 })
@@ -769,7 +771,11 @@ const extraSection = (keys: string[]): PartySection | null => {
 function extraTabState(keys: string[]): { state: PartyTabItem['state']; countLabel?: string } {
   const section = extraSection(keys)
   if (!section) return { state: 'no-data' }
-  if (section.locked) return { state: 'pro', countLabel: 'PRO' }
+  if (section.locked) {
+    return section.source_available === false
+      ? { state: 'no-data' }
+      : { state: 'pro', countLabel: 'PRO' }
+  }
   if (section.available === false) return { state: 'unavailable' }
   const data = section.data
   if (!data || typeof data !== 'object') return { state: 'no-data' }
@@ -1040,6 +1046,49 @@ const eventsOverride = computed<Record<string, PartySection> | undefined>(() => 
   }
 })
 
+const aiSummaryOpen = ref(false)
+const aiSummaryText = computed(() => {
+  const r = report.value
+  if (!r) return ''
+  const egrul = r.sections?.egrul
+  const pub: Record<string, string> = {}
+  if (egrul?.public_fields) {
+    for (const f of egrul.public_fields) pub[f.key] = String(f.value ?? '')
+  }
+  const ed = egrul && !egrul.locked && egrul.data && typeof egrul.data === 'object'
+    ? egrul.data as Record<string, any> : {}
+  const name = r.identity?.name?.short_with_opf || r.identity?.name?.full_with_opf || r.inn || 'Компания'
+  const address = String(ed.address || pub.address || r.identity?.address || '')
+  const region = r.identity?.region || ''
+  const regDate = (() => {
+    const raw = String(ed.registration_date || ed.dateReg || ed.dateOgrn || pub.registration_date || pub.ogrn_date || '')
+    return raw ? formatDateRu(raw.slice(0, 10)) : ''
+  })()
+  const okved = [r.identity?.okved, r.identity?.okved_name].filter(Boolean).join(' — ')
+  const managerRaw = String(pub.manager || '')
+  const manager = managerRaw || (ed.manager ? `${ed.manager.role || ed.manager.position || 'Руководитель'}: ${ed.manager.name || ''}` : '')
+  const status = r.status?.active === true
+    ? 'Действующая организация'
+    : (r.status?.label && r.status.label !== 'Статус не указан' ? r.status.label : '')
+  const parts: string[] = []
+  parts.push(`${name}${regDate ? ` зарегистрирована ${regDate}` : ''}${region ? `, регион: ${region}` : ''}${address ? `, адрес: ${address}` : ''}.`)
+  if (okved) parts.push(`Основной вид деятельности — ${okved}.`)
+  if (manager) parts.push(`Руководитель: ${manager}.`)
+  const latest = latestFinance.value
+  if (latest && (latest.revenue !== undefined || latest.profit !== undefined)) {
+    const rev = latest.revenue !== undefined && latest.revenue !== null ? formatCompactRub(Number(latest.revenue)) : '—'
+    const prof = latest.profit !== undefined && latest.profit !== null ? formatCompactRub(Number(latest.profit)) : '—'
+    parts.push(`По данным бухгалтерской отчётности за ${latest.year} год выручка составила ${rev}, прибыль — ${prof}.`)
+  }
+  if (status) parts.push(`Статус: ${status}.`)
+  if (r.identity?.is_msp) parts.push('Организация включена в реестр МСП.')
+  return parts.join(' ')
+})
+const aiSummaryShort = computed(() => {
+  const text = aiSummaryText.value
+  return text.length > 420 ? `${text.slice(0, 420).trim()}…` : text
+})
+
 const visibleSummaryMetrics = computed(() => {
   const active = summaryMetrics.value.filter(metric => metric.state === 'has-data' || metric.state === 'pro')
   return active.length ? active : summaryMetrics.value
@@ -1163,17 +1212,28 @@ const riskList = computed(() => report.value?.risks || [])
           tabindex="0"
         >
           <!-- Сводка -->
-          <PartySummaryTiles
-            v-if="activeTab === 'summary'"
-            :report="report"
-            :dictionaries="dictionaries"
-            @open-tab="goToTab"
-          />
+          <template v-if="activeTab === 'summary'">
+            <section class="rp-ai" aria-labelledby="rp-ai-title">
+              <div class="rp-ai__mark" aria-hidden="true">✦</div>
+              <div class="rp-ai__body">
+                <h2 id="rp-ai-title" class="rp-ai__title">Главное о компании за 1 минуту</h2>
+                <p class="rp-ai__text">{{ aiSummaryOpen ? aiSummaryText : aiSummaryShort }}</p>
+                <button type="button" class="rp-ai__toggle" @click="aiSummaryOpen = !aiSummaryOpen">
+                  {{ aiSummaryOpen ? 'Скрыть' : 'Показать' }}
+                </button>
+              </div>
+            </section>
+            <PartySummaryTiles
+              :report="report"
+              :dictionaries="dictionaries"
+              @open-tab="goToTab"
+            />
+          </template>
 
           <!-- Арбитраж -->
           <div v-else-if="activeTab === 'arbitration'" class="rp-tab-body">
             <template v-if="courtsSection">
-              <template v-if="courtsSection.locked">
+              <template v-if="courtsSection.locked && courtsSection.source_available !== false">
                 <PartyMaskedFields
                   v-if="courtsMaskedFields.length"
                   :fields="courtsMaskedFields"
@@ -1229,7 +1289,7 @@ const riskList = computed(() => report.value?.risks || [])
 
           <!-- Суды общей юрисдикции -->
           <div v-else-if="activeTab === 'courts-general'" class="rp-tab-body">
-            <template v-if="courtsSection?.locked">
+            <template v-if="courtsSection?.locked && courtsSection?.source_available !== false">
               <PartyMaskedFields
                 v-if="courtsMaskedFields.length"
                 :fields="courtsMaskedFields"
@@ -1795,6 +1855,46 @@ const riskList = computed(() => report.value?.risks || [])
 .rp-btn--secondary:hover { border-color: #346df1; color: #346df1; }
 .rp :deep(.ds-error__retry) { min-height: 40px; padding: 0 16px; border-radius: 2px; }
 
+.rp-ai {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border: 1px solid #d9d2f7;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fff 0%, #fbfaff 100%);
+  box-shadow: 0 2px 8px rgba(76, 48, 177, 0.06);
+}
+.rp-ai__mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6d4cff, #b34cff);
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+}
+.rp-ai__body { min-width: 0; flex: 1; }
+.rp-ai__title { margin: 0 0 4px; color: #0c0e31; font-size: 16px; font-weight: 600; line-height: 22px; }
+.rp-ai__text { margin: 0; color: #35383b; font-size: 14px; line-height: 20px; }
+.rp-ai__toggle {
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #346df1;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.rp-ai__toggle:hover { text-decoration: underline; }
+@media (max-width: 640px) {
+  .rp-ai { padding: 12px; }
+}
 .rp-tabpanel :deep(.pr-section) { scroll-margin-top: calc(var(--header-h) + 120px); }
 
 @media (max-width: 1279px) {
