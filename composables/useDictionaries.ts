@@ -10,9 +10,6 @@ export const PARTY_DICTIONARY_NAMES = [
   'okopf',
   'okfs',
   'bik',
-  'okpo',
-  'okato',
-  'oktmo',
   'okogu',
 ] as const
 
