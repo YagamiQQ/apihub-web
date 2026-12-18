@@ -28,6 +28,13 @@ Web/UI Apihub на Nuxt 3: лендинг, каталог API, документ�
 - UI не должен обходить gateway и ходить напрямую в suggestions;
 - изменения API-контрактов сначала согласуются через platform change.
 
+## Маршрутизация моделей и экономия токенов
+
+Правило — [`../apihub-platform/docs/process/agent-routing.md`](../apihub-platform/docs/process/agent-routing.md):
+Astra 6.3 — архитектура/ADR, постановка задач, дизайн-решения и приёмка;
+DeepSeek (GO, effort low) — бэкенд, тесты и вёрстка строго по дизайн-брифу.
+WIP: не более 2–3 активных change'ов одновременно.
+
 ## Стек
 
 Nuxt 3, Vue 3, @nuxt/ui, TypeScript, Nitro server routes, Docker.
