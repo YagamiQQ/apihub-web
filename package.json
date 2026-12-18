@@ -12,7 +12,8 @@
     "verify:party-web-mock": "node scripts/verify-party-web-mock.mjs",
     "postinstall": "nuxt prepare",
     "mock:selection": "node scripts/selection-mock.mjs",
-    "verify:party-user-flow": "node scripts/verify-party-user-flow.mjs"
+    "verify:party-user-flow": "node scripts/verify-party-user-flow.mjs",
+    "compare:rusprofile-100": "node scripts/compare-rusprofile-100.mjs"
   },
   "dependencies": {
     "@nuxt/ui": "^3.3.7",

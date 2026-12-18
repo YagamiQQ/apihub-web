@@ -1,18 +1,10 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 
-const emit = defineEmits<{ (e: 'close'): void }>()
+defineEmits<{ (e: 'close'): void }>()
 
-const { openPaywall } = usePaywallModal()
 const rootRef = ref<HTMLElement | null>(null)
 const ready = ref(false)
-
-function open() {
-  openPaywall({
-    title: 'Доступ к полной информации ограничен',
-    context: 'Полная версия',
-  })
-}
 
 function onMountedReady() {
   if (!import.meta.client) return
@@ -24,10 +16,6 @@ function onMountedReady() {
 onMounted(() => {
   ready.value = false
   onMountedReady()
-})
-
-onBeforeUnmount(() => {
-  ready.value = false
 })
 </script>
 
@@ -41,23 +29,10 @@ onBeforeUnmount(() => {
   >
     <div class="psp__inner">
       <p class="psp__text">
-        <UIcon name="i-lucide-lock-keyhole" class="psp__icon" aria-hidden="true" />
-        <span>
-          <strong>Часть данных на этой странице скрыта.</strong>
-          Для просмотра полной информации оформите профессиональный доступ
-        </span>
+        Часть данных на этой странице скрыта. Для просмотра полной информации
+        оформите профессиональный&nbsp;доступ
       </p>
-      <div class="psp__actions">
-        <button type="button" class="psp__cta" @click="open">Подключить</button>
-        <button
-          type="button"
-          class="psp__close"
-          aria-label="Закрыть уведомление о скрытых данных"
-          @click="emit('close')"
-        >
-          <UIcon name="i-lucide-x" aria-hidden="true" />
-        </button>
-      </div>
+      <NuxtLink to="/pricing" class="psp__cta">Подключить</NuxtLink>
     </div>
   </div>
 </template>
@@ -69,10 +44,8 @@ onBeforeUnmount(() => {
   right: 0;
   bottom: 0;
   z-index: 1080;
-  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
-  background: #fff;
-  border-top: 1px solid #d9e2f2;
-  box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.12);
+  background: #002160;
+  color: #fff;
   font-family: var(--font-sans);
   opacity: 0;
   transform: translateY(100%);
@@ -89,131 +62,76 @@ onBeforeUnmount(() => {
 .psp__inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px 20px;
+  justify-content: center;
+  gap: 24px;
+  box-sizing: border-box;
   max-width: 1440px;
+  min-height: 64px;
   margin: 0 auto;
+  padding: 14px 12px;
 }
 
 .psp__text {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  min-width: 0;
   margin: 0;
-  color: #35383b;
-  font-size: 13.5px;
-  line-height: 19px;
-}
-
-.psp__text strong {
-  color: #0c0e31;
-  font-weight: 600;
-}
-
-.psp__icon {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  margin-top: 1px;
-  color: var(--brand, #0354d8);
-}
-
-.psp__actions {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 8px;
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
 }
 
 .psp__cta {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  min-height: 38px;
-  padding: 0 18px;
-  border: 1px solid var(--brand, #0354d8);
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
   border-radius: 4px;
-  background: var(--brand, #0354d8);
-  color: #fff;
+  background: #07a800;
+  color: #f9f9f9;
   font-family: var(--font-sans);
-  font-size: 13.5px;
+  font-size: 16px;
   font-weight: 500;
-  line-height: 18px;
+  line-height: 16px;
+  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background 160ms ease, border-color 160ms ease;
+  transition: background 160ms ease;
 }
 
 .psp__cta:hover {
-  background: var(--brand-hover, #0243b5);
-  border-color: var(--brand-hover, #0243b5);
+  background: #068f00;
+  color: #fff;
 }
 
 .psp__cta:focus-visible {
-  outline: 2px solid var(--brand, #0354d8);
+  outline: 2px solid #fff;
   outline-offset: 2px;
 }
 
-.psp__close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  background: transparent;
-  color: #666;
-  font-size: 18px;
-  cursor: pointer;
-  transition: background 160ms ease, color 160ms ease;
-}
-
-.psp__close:hover {
-  background: #f1f1f1;
-  color: #0c0e31;
-}
-
-.psp__close:focus-visible {
-  outline: 2px solid var(--brand, #0354d8);
-  outline-offset: 2px;
-}
-
-@media (max-width: 640px) {
-  .psp {
+@media (max-width: 767px) {
+  .psp__inner {
+    flex-wrap: wrap;
+    gap: 10px 12px;
     padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
   }
 
-  .psp__inner {
-    align-items: flex-start;
-    gap: 8px;
-  }
-
-  .psp__actions {
-    flex-direction: column-reverse;
+  .psp__text {
+    flex: 1 1 100%;
+    font-size: 14px;
+    line-height: 20px;
+    text-align: center;
   }
 
   .psp__cta {
-    min-height: 42px;
-    padding: 0 14px;
-  }
-
-  .psp__close {
-    width: 34px;
-    height: 34px;
+    min-height: 36px;
+    font-size: 15px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .psp,
-  .psp__cta,
-  .psp__close {
-    transition: none;
-  }
-
-  .psp {
-    transform: none;
-  }
+  .psp { transition: none; }
 }
 </style>

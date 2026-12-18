@@ -26,6 +26,7 @@ import {
   readPartyCache,
   writePartyCache,
 } from '~/utils/party-cache'
+import { decodePartyEnvelope, encodePartyEnvelope } from '~/utils/party-envelope'
 import type { PartyTabItem } from '~/components/PartyTabs.vue'
 
 type LoadState = 'loading' | 'success' | 'error'
@@ -40,6 +41,16 @@ interface PartyCardResult {
   /** Ошибка получена во время SSR (сеть/таймаут/5xx) — клиент повторяет запрос. */
   ssrFailure?: boolean
   cached?: boolean
+}
+
+interface PartyCardEncoded {
+  ok: boolean
+  /** Opaque-конверт с нормализованным DTO (не JSON-объект в payload). */
+  env?: string
+  kind?: ErrorKind
+  httpStatus?: number
+  apiMessage?: string
+  ssrFailure?: boolean
 }
 
 const route = useRoute()
@@ -164,7 +175,7 @@ function describeError(kind: ErrorKind, apiMessage?: string) {
   }
 }
 
-async function fetchPartyCard(bypassCache: boolean): Promise<PartyCardResult> {
+async function fetchPartyCardEncoded(bypassCache: boolean): Promise<PartyCardEncoded> {
   const parsed = parseIdentifier(companyId.value)
   if (!parsed) {
     return { ok: false, kind: 'bad', httpStatus: 400 }
@@ -181,7 +192,9 @@ async function fetchPartyCard(bypassCache: boolean): Promise<PartyCardResult> {
 
   if (!bypassCache && !forceRefresh.value) {
     const cached = readPartyCache<PartyCardResult>(key)
-    if (cached) return { ...cached, cached: true }
+    if (cached && cached.ok && cached.report) {
+      return { ok: true, env: encodePartyEnvelope(cached.report) }
+    }
   }
 
   controller?.abort()
@@ -193,77 +206,110 @@ async function fetchPartyCard(bypassCache: boolean): Promise<PartyCardResult> {
     local.abort()
   }, 12000)
 
-  try {
-    let ok = false
-    let status = 0
-    let json: any = null
+  function errorResult(statusCode: number, message: string): PartyCardEncoded {
+    let kind: ErrorKind = 'unknown'
+    if (statusCode === 400) kind = 'bad'
+    else if (statusCode === 404) kind = 'not-found'
+    else if (statusCode === 402) kind = 'payment'
+    else if (statusCode >= 500) kind = 'unavailable'
+    return {
+      ok: false,
+      kind,
+      httpStatus: statusCode,
+      apiMessage: message || (statusCode && kind === 'unknown' ? `Сервис вернул ошибку ${statusCode}.` : ''),
+      ssrFailure: isServer && statusCode >= 500,
+    }
+  }
 
-    if (demoMode.value) {
-      try {
-        const demoRaw = await requestFetch.raw(`/api/demo-party/${parsed.value}`, {
-          headers: { Accept: 'application/json' },
-          ignoreResponseError: true,
+  function validateAndNormalize(data: unknown): PartyCheck | null {
+    if (!data || typeof data !== 'object') return null
+    const candidate = data as PartyCheck
+    if ((!candidate.inn && !candidate.ogrn) || !candidate.identity) return null
+    try {
+      return normalizePartyReport(candidate)
+    } catch {
+      return null
+    }
+  }
+
+  try {
+    let normalized: PartyCheck | null = null
+
+    if (isServer) {
+      // SSR: сервер сам ходит в gateway/demo; в payload попадёт только
+      // opaque-конверт, а не структурированный объект компании.
+      let ok = false
+      let status = 0
+      let json: any = null
+      if (demoMode.value) {
+        try {
+          const demoRaw = await requestFetch.raw(`/api/demo-party/${parsed.value}`, {
+            headers: { Accept: 'application/json' },
+            ignoreResponseError: true,
+            signal: local.signal,
+          })
+          if (demoRaw.ok) {
+            ok = true
+            status = demoRaw.status
+            json = (demoRaw as any)._data ?? null
+          }
+        } catch {
+          // нет демо-файла — идём в обычный API
+        }
+      }
+      if (!ok) {
+        const params = new URLSearchParams({ [parsed.kind]: parsed.value })
+        const headers: Record<string, string> = { Accept: 'application/json' }
+        if (token) headers.Authorization = `Bearer ${token}`
+        const base = String(config.gatewayBase || '').replace(/\/$/, '')
+        const response = await fetch(`${base}/api/v1/party/check?${params.toString()}`, {
+          headers,
           signal: local.signal,
         })
-        if (demoRaw.ok) {
-          ok = true
-          status = demoRaw.status
-          json = (demoRaw as any)._data ?? null
+        ok = response.ok
+        status = response.status
+        try {
+          json = await response.json()
+        } catch {
+          json = null
         }
-      } catch {
-        // при отсутствии демо-файла/сбое идём в обычный API
       }
-    }
-
-    if (!ok) {
-      const params = new URLSearchParams({ [parsed.kind]: parsed.value })
+      if (!ok || !json || json.success !== true || !json.data) {
+        const message = typeof json?.error?.message === 'string' ? json.error.message : ''
+        return errorResult(status, message)
+      }
+      normalized = validateAndNormalize(json.data)
+      if (!normalized) {
+        return { ok: false, kind: 'unknown', httpStatus: status, ssrFailure: isServer }
+      }
+    } else {
+      // Клиент: только BFF-ответ с opaque-конвертом (без JSON-объекта компании).
+      const query = demoMode.value
+        ? `id=${encodeURIComponent(parsed.value)}&demo=1`
+        : `${parsed.kind}=${encodeURIComponent(parsed.value)}`
       const headers: Record<string, string> = { Accept: 'application/json' }
       if (token) headers.Authorization = `Bearer ${token}`
-      const path = `/api/v1/party/check?${params.toString()}`
-      const url = isServer
-        ? `${String(config.gatewayBase || '').replace(/\/$/, '')}${path}`
-        : path
-      const response = await fetch(url, { headers, signal: local.signal })
-      ok = response.ok
-      status = response.status
+      const response = await fetch(`/api/party-card?${query}`, { headers, signal: local.signal })
+      let json: any = null
       try {
         json = await response.json()
       } catch {
         json = null
       }
-    }
-
-    if (!ok) {
-      const apiMessage = typeof json?.error?.message === 'string' ? json.error.message : ''
-      let kind: ErrorKind = 'unknown'
-      if (status === 400) kind = 'bad'
-      else if (status === 404) kind = 'not-found'
-      else if (status === 402) kind = 'payment'
-      else if (status >= 500) kind = 'unavailable'
-      return {
-        ok: false,
-        kind,
-        httpStatus: status,
-        apiMessage: apiMessage || (status && kind === 'unknown' ? `Сервис вернул ошибку ${status}.` : ''),
-        ssrFailure: isServer && status >= 500,
+      if (!response.ok || !json || json.ok !== true || typeof json.env !== 'string') {
+        const statusCode = Number(json?.status || response.status || 0)
+        const message = typeof json?.message === 'string' ? json.message : ''
+        return errorResult(statusCode, message)
+      }
+      const decoded = decodePartyEnvelope<PartyCheck>(json.env)
+      normalized = validateAndNormalize(decoded)
+      if (!normalized) {
+        return { ok: false, kind: 'unknown', httpStatus: response.status, ssrFailure: false }
       }
     }
 
-    if (!json || json.success !== true || !json.data
-        || (!json.data.inn && !json.data.ogrn) || !json.data.identity) {
-      return { ok: false, kind: 'unknown', httpStatus: status, ssrFailure: isServer }
-    }
-
-    let normalized: PartyCheck
-    try {
-      normalized = normalizePartyReport(json.data as PartyCheck)
-    } catch {
-      return { ok: false, kind: 'unknown', httpStatus: status, ssrFailure: isServer }
-    }
-
-    const result: PartyCardResult = { ok: true, report: normalized }
-    writePartyCache(key, result, cacheTtl.value)
-    return result
+    writePartyCache(key, { ok: true, report: normalized }, cacheTtl.value)
+    return { ok: true, env: encodePartyEnvelope(normalized) }
   } catch {
     if (timedOut) {
       return { ok: false, kind: 'timeout', ssrFailure: isServer }
@@ -282,12 +328,12 @@ const {
   data: outcomeData,
   pending,
   refresh,
-} = await useAsyncData<PartyCardResult | null>(
+} = await useAsyncData<PartyCardEncoded | null>(
   asyncDataKey,
   () => {
     const bypass = bypassNext || forceRefresh.value
     bypassNext = false
-    return fetchPartyCard(bypass)
+    return fetchPartyCardEncoded(bypass)
   },
   {
     watch: [asyncDataKey],
@@ -298,7 +344,21 @@ const {
   },
 )
 
-const outcome = computed<PartyCardResult | null>(() => outcomeData.value ?? null)
+const outcome = computed<PartyCardResult | null>(() => {
+  const encoded = outcomeData.value
+  if (!encoded) return null
+  if (!encoded.ok) {
+    return {
+      ok: false,
+      kind: encoded.kind,
+      httpStatus: encoded.httpStatus,
+      apiMessage: encoded.apiMessage,
+      ssrFailure: encoded.ssrFailure,
+    }
+  }
+  const report = decodePartyEnvelope<PartyCheck>(encoded.env)
+  return report ? { ok: true, report } : { ok: false, kind: 'unknown', httpStatus: encoded.httpStatus }
+})
 const report = computed<PartyCheck | null>(() => (outcome.value?.ok ? outcome.value.report ?? null : null))
 const state = computed<LoadState>(() => {
   if (pending.value) return 'loading'
@@ -1458,7 +1518,7 @@ const riskList = computed(() => report.value?.risks || [])
   line-height: 19px;
   overflow-x: clip;
 }
-.rp--sticky-offset { padding-bottom: 128px; }
+.rp--sticky-offset { padding-bottom: 84px; }
 .rp .container { max-width: 1440px; padding: 0 12px; }
 .rp-crumbs { margin-bottom: 10px; }
 .rp-back {
@@ -1753,7 +1813,7 @@ const riskList = computed(() => report.value?.risks || [])
   .rp .container { padding: 0 8px; }
 }
 @media (max-width: 640px) {
-  .rp--sticky-offset { padding-bottom: 156px; }
+  .rp--sticky-offset { padding-bottom: 96px; }
   .rp-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
   .rp-metric,
   .rp-metric:nth-child(3n + 1) { padding: 0 12px 0 0; border-left: 0; }

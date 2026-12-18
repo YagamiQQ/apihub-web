@@ -967,13 +967,13 @@ const briefText = computed(() => {
           <div v-if="company.headcountText || hcCountMask" class="pr-ci__row pr-ci__row--section">
             <div class="pr-ci__label">Среднесписочная численность</div>
             <div v-if="company.headcountText" class="pr-ci__value pr-ci__value--light">{{ company.headcountText }}</div>
-            <button v-else-if="hcCountMask" type="button" class="pr-mask pr-ci__mask" @click="openMask(hcCountMask, 'Среднесписочная численность')">{{ hcCountMask.value }}</button>
+            <button v-else-if="hcCountMask" type="button" class="pr-mask pr-ci__mask" @click="openMask(hcCountMask, 'Среднесписочная численность')" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ hcCountMask.value }}</button>
           </div>
 
           <div v-if="company.salaryText || hcSalaryMask" class="pr-ci__row pr-ci__row--section">
             <div class="pr-ci__label">Среднемесячная зарплата</div>
             <div v-if="company.salaryText" class="pr-ci__value pr-ci__value--light">{{ company.salaryText }}</div>
-            <button v-else-if="hcSalaryMask" type="button" class="pr-mask pr-ci__mask" @click="openMask(hcSalaryMask, 'Среднемесячная зарплата')">{{ hcSalaryMask.value }}</button>
+            <button v-else-if="hcSalaryMask" type="button" class="pr-mask pr-ci__mask" @click="openMask(hcSalaryMask, 'Среднемесячная зарплата')" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ hcSalaryMask.value }}</button>
           </div>
 
           <div v-if="company.taxMode" class="pr-ci__row pr-ci__row--section">
@@ -1020,7 +1020,7 @@ const briefText = computed(() => {
                   type="button"
                   class="pr-mask"
                   @click="openMask(item.mask, 'Контакты', egrulSec?.preview)"
-                >{{ item.value }}</button>
+                 title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ item.value }}</button>
                 <a v-else-if="item.href" :href="item.href" class="pr-link">{{ item.value }}</a>
                 <span v-else>{{ item.value }}</span>
               </li>
@@ -1082,7 +1082,7 @@ const briefText = computed(() => {
               <div v-if="financeMasks.length" class="pr-kpi pr-kpi--3">
                 <div v-for="field in financeMasks" :key="field.key" class="pr-kpi__item">
                   <div class="pr-kpi__label">{{ field.label }}</div>
-                  <button type="button" class="pr-mask pr-mask--big" @click="openMask(field, 'Финансы', financeSec?.preview)">{{ field.value }}</button>
+                  <button type="button" class="pr-mask pr-mask--big" @click="openMask(field, 'Финансы', financeSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ field.value }}</button>
                 </div>
               </div>
               <button type="button" class="pr-linkbtn pr-see" @click="showTab('finance')">Подробнее о финансах ›</button>
@@ -1128,7 +1128,7 @@ const briefText = computed(() => {
               <div v-if="foundersMasks.length" class="pr-mask-grid">
                 <div v-for="field in foundersMasks" :key="field.key" class="pr-mask-grid__item">
                   <span class="pr-mask-grid__label">{{ field.label }}</span>
-                  <button type="button" class="pr-mask" @click="openMask(field, 'Учредители и руководитель', foundersSec?.preview || egrulSec?.preview)">{{ field.value }}</button>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Учредители и руководитель', foundersSec?.preview || egrulSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ field.value }}</button>
                 </div>
               </div>
               <p v-else class="pr-compact">Доступно в тарифе PRO</p>
@@ -1171,7 +1171,7 @@ const briefText = computed(() => {
               <div v-if="fsspMasks.length" class="pr-mask-grid">
                 <div v-for="field in fsspMasks" :key="field.key" class="pr-mask-grid__item">
                   <span class="pr-mask-grid__label">{{ field.label }}</span>
-                  <button type="button" class="pr-mask" @click="openMask(field, 'Исполнительные производства', fsspSec?.preview)">{{ field.value }}</button>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Исполнительные производства', fsspSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ field.value }}</button>
                 </div>
               </div>
               <p v-else class="pr-compact">Доступно в тарифе PRO</p>
@@ -1203,7 +1203,7 @@ const briefText = computed(() => {
               <div v-if="tmMasks.length" class="pr-mask-grid">
                 <div v-for="field in tmMasks" :key="field.key" class="pr-mask-grid__item">
                   <span class="pr-mask-grid__label">{{ field.label }}</span>
-                  <button type="button" class="pr-mask" @click="openMask(field, 'Товарные знаки', tmSec?.preview)">{{ field.value }}</button>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Товарные знаки', tmSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ field.value }}</button>
                 </div>
               </div>
               <button type="button" class="pr-linkbtn pr-see" @click="showTab('trademarks')">Подробнее ›</button>
@@ -1247,7 +1247,7 @@ const briefText = computed(() => {
               <div v-if="procurementMasks.length" class="pr-mask-grid">
                 <div v-for="field in procurementMasks" :key="field.key" class="pr-mask-grid__item">
                   <span class="pr-mask-grid__label">{{ field.label }}</span>
-                  <button type="button" class="pr-mask" @click="openMask(field, 'Госзакупки', sec('contracts')?.preview || sec('rnp')?.preview)">{{ field.value }}</button>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Госзакупки', sec('contracts')?.preview || sec('rnp')?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ field.value }}</button>
                 </div>
               </div>
             </template>
@@ -1282,7 +1282,7 @@ const briefText = computed(() => {
               <div v-if="inspMasks.length" class="pr-mask-grid">
                 <div v-for="field in inspMasks" :key="field.key" class="pr-mask-grid__item">
                   <span class="pr-mask-grid__label">{{ field.label }}</span>
-                  <button type="button" class="pr-mask" @click="openMask(field, 'Проверки', inspSec?.preview)">{{ field.value }}</button>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Проверки', inspSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ field.value }}</button>
                 </div>
               </div>
             </template>
@@ -1335,7 +1335,7 @@ const briefText = computed(() => {
               <div v-if="courtsMasks.length" class="pr-mask-grid">
                 <div v-for="field in courtsMasks" :key="field.key" class="pr-mask-grid__item">
                   <span class="pr-mask-grid__label">{{ field.label }}</span>
-                  <button type="button" class="pr-mask" @click="openMask(field, 'Арбитражные дела', courtsSec?.preview)">{{ field.value }}</button>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Арбитражные дела', courtsSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ field.value }}</button>
                 </div>
               </div>
               <p v-else class="pr-compact">Доступно в тарифе PRO</p>
@@ -1368,7 +1368,7 @@ const briefText = computed(() => {
               <div v-if="relationMasks.length" class="pr-mask-grid">
                 <div v-for="field in relationMasks" :key="field.key" class="pr-mask-grid__item">
                   <span class="pr-mask-grid__label">{{ field.label }}</span>
-                  <button type="button" class="pr-mask" @click="openMask(field, 'Связи', relationSection?.section?.preview)">{{ field.value }}</button>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Связи', relationSection?.section?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ field.value }}</button>
                 </div>
               </div>
               <p v-else class="pr-compact">Доступно в тарифе PRO</p>
@@ -1425,7 +1425,7 @@ const briefText = computed(() => {
               <div v-if="taxesMasks.length" class="pr-mask-grid">
                 <div v-for="field in taxesMasks" :key="field.key" class="pr-mask-grid__item">
                   <span class="pr-mask-grid__label">{{ field.label }}</span>
-                  <button type="button" class="pr-mask" @click="openMask(field, 'Налоги', taxesSec?.preview)">{{ field.value }}</button>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Налоги', taxesSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ field.value }}</button>
                 </div>
               </div>
               <p v-if="!taxesPublic.length && !taxesMasks.length" class="pr-compact">Доступно в тарифе PRO</p>
@@ -1457,7 +1457,7 @@ const briefText = computed(() => {
               <div v-if="factsMasks.length" class="pr-mask-grid">
                 <div v-for="field in factsMasks" :key="field.key" class="pr-mask-grid__item">
                   <span class="pr-mask-grid__label">{{ field.label }}</span>
-                  <button type="button" class="pr-mask" @click="openMask(field, 'Сущфакты', factsSec?.preview)">{{ field.value }}</button>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Сущфакты', factsSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ field.value }}</button>
                 </div>
               </div>
               <button type="button" class="pr-linkbtn pr-see" @click="showTab('facts')">Подробнее ›</button>
@@ -1486,7 +1486,7 @@ const briefText = computed(() => {
               <div v-if="leasingMasks.length" class="pr-mask-grid">
                 <div v-for="field in leasingMasks" :key="field.key" class="pr-mask-grid__item">
                   <span class="pr-mask-grid__label">{{ field.label }}</span>
-                  <button type="button" class="pr-mask" @click="openMask(field, 'Лизинг', leasingSec?.preview)">{{ field.value }}</button>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Лизинг', leasingSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ field.value }}</button>
                 </div>
               </div>
               <button type="button" class="pr-linkbtn pr-see" @click="showTab('leasing')">Подробнее ›</button>
@@ -1508,7 +1508,7 @@ const briefText = computed(() => {
               <div v-if="pledgeMasks.length" class="pr-mask-grid">
                 <div v-for="field in pledgeMasks" :key="field.key" class="pr-mask-grid__item">
                   <span class="pr-mask-grid__label">{{ field.label }}</span>
-                  <button type="button" class="pr-mask" @click="openMask(field, 'Залоги', pledgeSec?.preview)">{{ field.value }}</button>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Залоги', pledgeSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ field.value }}</button>
                 </div>
               </div>
             </template>
@@ -1538,7 +1538,7 @@ const briefText = computed(() => {
               <div v-if="licensesMasks.length" class="pr-mask-grid">
                 <div v-for="field in licensesMasks" :key="field.key" class="pr-mask-grid__item">
                   <span class="pr-mask-grid__label">{{ field.label }}</span>
-                  <button type="button" class="pr-mask" @click="openMask(field, 'Лицензии', sec('licenses')?.preview || sec('cbr')?.preview)">{{ field.value }}</button>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Лицензии', sec('licenses')?.preview || sec('cbr')?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ field.value }}</button>
                 </div>
               </div>
             </template>
@@ -1595,7 +1595,7 @@ const briefText = computed(() => {
             <div v-if="registriesMasks.length" class="pr-mask-grid">
               <div v-for="field in registriesMasks" :key="field.key" class="pr-mask-grid__item">
                 <span class="pr-mask-grid__label">{{ field.label }}</span>
-                <button type="button" class="pr-mask" @click="openMask(field, 'Реестры ФНС', registriesSec?.preview)">{{ field.value }}</button>
+                <button type="button" class="pr-mask" @click="openMask(field, 'Реестры ФНС', registriesSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ field.value }}</button>
               </div>
             </div>
             <p v-else class="pr-compact">Доступно в тарифе PRO</p>
@@ -1645,7 +1645,7 @@ const briefText = computed(() => {
             <div v-if="eventsMasks.length" class="pr-mask-grid">
               <div v-for="field in eventsMasks" :key="field.key" class="pr-mask-grid__item">
                 <span class="pr-mask-grid__label">{{ field.label }}</span>
-                <button type="button" class="pr-mask" @click="openMask(field, 'История', eventsSec?.preview)">{{ field.value }}</button>
+                <button type="button" class="pr-mask" @click="openMask(field, 'История', eventsSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ field.value }}</button>
               </div>
             </div>
             <p v-else class="pr-compact">Доступно в тарифе PRO</p>
@@ -1810,12 +1810,12 @@ const briefText = computed(() => {
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--pr-blue);
+  color: #346df1;
   font-family: var(--font-sans);
   font-size: inherit;
-  font-weight: 500;
+  font-weight: 300;
   line-height: inherit;
-  letter-spacing: 0.02em;
+  letter-spacing: normal;
   text-align: left;
   cursor: pointer;
   overflow-wrap: anywhere;

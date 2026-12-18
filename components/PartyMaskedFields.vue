@@ -257,7 +257,7 @@ onBeforeUnmount(() => {
   border: 0;
   border-radius: 4px;
   background: transparent;
-  color: var(--brand, #0354d8);
+  color: #346df1;
   font-family: var(--font-sans);
   font-size: 18px;
   font-weight: 500;
@@ -271,14 +271,14 @@ onBeforeUnmount(() => {
 
 .pmf__value:hover {
   background: var(--brand-bg, #eaf1ff);
-  color: var(--brand, #0354d8);
+  color: #346df1;
 }
 
 .pmf__value:focus-visible {
   outline: 2px solid var(--brand, #0354d8);
   outline-offset: 2px;
   background: var(--brand-bg, #eaf1ff);
-  color: var(--brand, #0354d8);
+  color: #346df1;
 }
 
 .pmf__missing-badge {
