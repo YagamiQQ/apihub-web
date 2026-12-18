@@ -1099,7 +1099,18 @@ const briefText = computed(() => {
               <div class="pr-kpi pr-kpi--3">
                 <div v-for="kpi in financeKpis" :key="kpi.key" class="pr-kpi__item">
                   <div class="pr-kpi__label">{{ kpi.label }}</div>
-                  <div class="pr-kpi__big">
+                  <div v-if="freeView && kpi.key !== 'revenue'" class="pr-kpi__big pr-kpi__locked">
+                    <button
+                      type="button"
+                      class="pr-kpi__lock-btn"
+                      :aria-label="`${kpi.label}: значение доступно в полной версии`"
+                      title="Доступно в полной версии. Нажмите, чтобы подключить."
+                      @click="openFreeMask(kpi.label, financeSec?.preview)"
+                    >
+                      <UIcon name="i-lucide-lock-keyhole" aria-hidden="true" />
+                    </button>
+                  </div>
+                  <div v-else class="pr-kpi__big">
                     <span class="pr-kpi__num">{{ kpi.parts.num }}</span>
                     <span v-if="kpi.parts.unit" class="pr-kpi__unit">{{ kpi.parts.unit }}</span>
                   </div>
@@ -1110,7 +1121,20 @@ const briefText = computed(() => {
               </div>
               <div v-if="financePoints.length > 1" class="pr-fin__chart">
                 <div class="pr-subtitle">Динамика выручки</div>
+                <div v-if="freeView" class="pr-fin__locked-chart" aria-hidden="true">
+                  <span v-for="n in 5" :key="n" class="pr-fin__locked-bar" :style="{ height: `${32 + (n % 3) * 18}%` }" />
+                  <button
+                    type="button"
+                    class="pr-fin__chart-lock"
+                    aria-label="Динамика выручки доступна в полной версии"
+                    title="Доступно в полной версии. Нажмите, чтобы подключить."
+                    @click="openFreeMask('Динамика выручки', financeSec?.preview)"
+                  >
+                    <UIcon name="i-lucide-lock-keyhole" aria-hidden="true" />
+                  </button>
+                </div>
                 <PartyFinanceChart
+                  v-else
                   id="summary-finance-revenue"
                   title="Выручка, ₽"
                   unit="RUB"
@@ -1457,7 +1481,10 @@ const briefText = computed(() => {
                 </div>
                 <div class="pr-kpi__item">
                   <div class="pr-kpi__stat-label">Недоимка</div>
-                  <div class="pr-kpi__num24">{{ debtAmount !== null ? moneyText(debtAmount) : '—' }}</div>
+                  <div v-if="freeView" class="pr-kpi__num24">
+                    <button type="button" class="pr-mask" @click="openFreeMask('Налоговая задолженность', taxesSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">░░░ руб.</button>
+                  </div>
+                  <div v-else class="pr-kpi__num24">{{ debtAmount !== null ? moneyText(debtAmount) : '—' }}</div>
                 </div>
               </div>
               <dl v-if="taxByType.length && !freeView" class="pr-kv-rows">
@@ -1903,6 +1930,49 @@ const briefText = computed(() => {
 .pr-outline-link__hint { flex: none; color: var(--pr-mute); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
 .pr-fin__chart { margin: 4px 0 8px; }
 .pr-fin__chart :deep(.pfc) { margin: 0; }
+.pr-kpi__locked { display: flex; align-items: center; min-height: 26px; }
+.pr-kpi__lock-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #9a9ea6;
+  font-size: 20px;
+  cursor: pointer;
+}
+.pr-kpi__lock-btn:hover { color: #346df1; background: #f4f7ff; }
+.pr-kpi__lock-btn:focus-visible { outline: 2px solid #346df1; outline-offset: 2px; }
+.pr-fin__chart { position: relative; }
+.pr-fin__locked-chart { position: relative; display: flex; align-items: flex-end; gap: 12px; height: 164px; padding: 18px; border: 1px solid #ececec; border-radius: 4px; background: #fff; overflow: hidden; }
+.pr-fin__locked-bar { flex: 1; min-height: 18px; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, #e7edff, #cdd9ff); filter: blur(6px); }
+.pr-fin__chart-lock { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.pr-fin__chart-lock {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #cbd5f5;
+  border-radius: 50%;
+  background: #fff;
+  color: #6c7aa5;
+  font-size: 24px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+.pr-fin__chart-lock:hover { color: #346df1; border-color: #346df1; }
+.pr-fin__chart-lock:focus-visible { outline: 2px solid #346df1; outline-offset: 2px; }
 .pr-fin__chart :deep(.pfc__plot) { min-height: 0; }
 
 .pr-mask-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin: 0 0 8px; }

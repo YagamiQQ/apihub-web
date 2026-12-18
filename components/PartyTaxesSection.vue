@@ -10,6 +10,7 @@ import {
 const props = defineProps<{
   kind: string
   section: PartySection
+  locked?: boolean
 }>()
 
 const data = computed<Record<string, any>>(() => props.section.data || {})
@@ -96,11 +97,14 @@ const availableYears = computed<number[]>(() => {
       </div>
       <div class="b4-summary-card">
         <dt>Начислено налогов и взносов</dt>
-        <dd><AmountValue :value="current.total ?? null" currency="RUB" empty-label="Нет данных" /></dd>
+        <dd>
+          <template v-if="props.locked">░░░ руб.</template>
+          <AmountValue v-else :value="current.total ?? null" currency="RUB" empty-label="Нет данных" />
+        </dd>
       </div>
       <div v-if="taxModes.length" class="b4-summary-card">
         <dt>Налоговые режимы</dt>
-        <dd>{{ taxModes.map(taxModeLabel).join(', ') }}</dd>
+        <dd>{{ props.locked ? '░░░░░░░░░░' : taxModes.map(taxModeLabel).join(', ') }}</dd>
       </div>
     </dl>
 
@@ -116,7 +120,10 @@ const availableYears = computed<number[]>(() => {
         <tbody>
           <tr v-for="(item, idx) in byType" :key="`${item.type || idx}`">
             <td>{{ item.type || item.name || 'Нет данных' }}</td>
-            <td><AmountValue :value="item.amount ?? null" currency="RUB" empty-label="Нет данных" /></td>
+            <td>
+              <template v-if="props.locked">░░░ руб.</template>
+              <AmountValue v-else :value="item.amount ?? null" currency="RUB" empty-label="Нет данных" />
+            </td>
           </tr>
         </tbody>
       </table>
@@ -133,13 +140,17 @@ const availableYears = computed<number[]>(() => {
       <div class="b4-summary-card">
         <dt>Среднесписочная численность</dt>
         <dd>
-          <template v-if="headcount !== null">{{ formatNumberRu(headcount) }} чел.</template>
+          <template v-if="props.locked"><span class="ptx__mask-text">░░░ сотрудников в ░░░░</span></template>
+          <template v-else-if="headcount !== null">{{ formatNumberRu(headcount) }} чел.</template>
           <template v-else>Нет данных</template>
         </dd>
       </div>
       <div v-if="data.avg_salary !== null && data.avg_salary !== undefined" class="b4-summary-card">
         <dt>Средняя заработная плата</dt>
-        <dd><AmountValue :value="data.avg_salary ?? null" currency="RUB" empty-label="Нет данных" /></dd>
+        <dd>
+          <template v-if="props.locked"><span class="ptx__mask-text">░░░░░░░ руб в ░░░░ году</span></template>
+          <AmountValue v-else :value="data.avg_salary ?? null" currency="RUB" empty-label="Нет данных" />
+        </dd>
       </div>
     </dl>
   </div>
@@ -148,7 +159,10 @@ const availableYears = computed<number[]>(() => {
     <dl class="b4-summary-grid">
       <div class="b4-summary-card">
         <dt>Задолженность</dt>
-        <dd><AmountValue :value="data.amount ?? null" currency="RUB" empty-label="Нет данных" /></dd>
+        <dd>
+          <template v-if="props.locked"><span class="ptx__mask-text">░░░ руб.</span></template>
+          <AmountValue v-else :value="data.amount ?? null" currency="RUB" empty-label="Нет данных" />
+        </dd>
       </div>
       <div v-if="debtItems.length" class="b4-summary-card">
         <dt>Записей</dt>
@@ -168,7 +182,10 @@ const availableYears = computed<number[]>(() => {
         <tbody>
           <tr v-for="(item, idx) in debtItems" :key="idx">
             <td>{{ item.kind || item.type || 'Задолженность' }}</td>
-            <td><AmountValue :value="item.amount ?? null" currency="RUB" empty-label="Нет данных" /></td>
+            <td>
+              <template v-if="props.locked">░░░ руб.</template>
+              <AmountValue v-else :value="item.amount ?? null" currency="RUB" empty-label="Нет данных" />
+            </td>
             <td>{{ formatDateRu(item.as_of || item.date) }}</td>
           </tr>
         </tbody>
@@ -184,6 +201,7 @@ const availableYears = computed<number[]>(() => {
 </template>
 
 <style scoped>
+.ptx__mask-text { color: #346df1; font-weight: 300; }
 .ptx { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .ptx__note { margin: 0; color: var(--text-mute); font-size: 12px; line-height: 1.55; }
 .ptx__years { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }

@@ -13,6 +13,11 @@ const props = defineProps<{
   report: PartyCheck
 }>()
 
+/** Free-просмотр (egrul закрыт): финансовые метрики как у Rusprofile под замком. */
+const freeView = computed(() => Boolean(
+  props.report.sections?.egrul?.locked && props.report.sections?.egrul?.source_available !== false,
+))
+
 const data = computed<Record<string, any>>(() => props.section.data || {})
 
 function finite(value: unknown): number | null {
@@ -111,6 +116,39 @@ const sourceDate = computed(() => {
 
 <template>
   <div class="pfs">
+    <template v-if="freeView">
+      <div class="pfs__locked">
+        <div class="pfs__locked-head">
+          <span class="pfs__locked-ico" aria-hidden="true">
+            <UIcon name="i-lucide-lock-keyhole" />
+          </span>
+          <div>
+            <p class="pfs__locked-title">Доступ к полной информации ограничен</p>
+            <p class="pfs__locked-text">Для просмотра оформите профессиональный доступ</p>
+          </div>
+          <NuxtLink to="/pricing" class="pfs__locked-cta">Подключить доступ</NuxtLink>
+        </div>
+        <p class="pfs__locked-sub">Основные показатели деятельности за {{ latestYear ?? '—' }} год</p>
+        <dl class="pfs__locked-grid">
+          <div v-for="label in ['Выручка', 'Чистая прибыль', 'Чистые активы', 'Дебиторская задолженность', 'Кредиторская задолженность']" :key="label" class="pfs__locked-card">
+            <dt>{{ label }}</dt>
+            <dd>░░░ руб. <span class="pfs__locked-pct">░░%</span></dd>
+          </div>
+        </dl>
+        <div class="pfs__locked-chart" aria-hidden="true">
+          <span class="pfs__locked-bar" style="height: 34%" />
+          <span class="pfs__locked-bar" style="height: 52%" />
+          <span class="pfs__locked-bar" style="height: 41%" />
+          <span class="pfs__locked-bar" style="height: 64%" />
+          <span class="pfs__locked-bar" style="height: 47%" />
+          <span class="pfs__locked-chart-lock">
+            <UIcon name="i-lucide-lock-keyhole" />
+          </span>
+        </div>
+        <p class="pfs__note">Показатели финансового анализа рассчитываются по данным бухгалтерской отчётности и доступны в PRO.</p>
+      </div>
+    </template>
+    <template v-else>
     <p v-if="isStale" class="b4-warn" role="note">
       <StatusBadge label="Актуальность" tone="warn" />
       <span class="b4-warn__text">{{ staleText }}</span>
@@ -203,10 +241,27 @@ const sourceDate = computed(() => {
       Диаграммы построены только по фактическим значениям БФО за указанные годы, без прогнозов и сглаживания.
       Таблица содержит те же значения и является доступной альтернативой графикам.
     </p>
+    </template>
   </div>
 </template>
 
 <style scoped>
+.pfs__locked { display: flex; flex-direction: column; gap: 14px; }
+.pfs__locked-head { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid #dce4f7; border-radius: 8px; background: #f7f9ff; }
+.pfs__locked-ico { display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 50%; background: #fff; color: #6c7aa5; font-size: 20px; border: 1px solid #dce4f7; }
+.pfs__locked-title { margin: 0; color: #0c0e31; font-size: 14px; font-weight: 600; line-height: 19px; }
+.pfs__locked-text { margin: 2px 0 0; color: #666; font-size: 12.5px; line-height: 17px; }
+.pfs__locked-cta { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 14px; border-radius: 4px; background: #346df1; color: #fff; font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.pfs__locked-cta:hover { background: #2459d0; }
+.pfs__locked-sub { margin: 0; color: #35383b; font-size: 14px; line-height: 19px; }
+.pfs__locked-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.pfs__locked-card { padding: 10px 12px; border: 1px solid #ececec; border-radius: 4px; background: #fff; }
+.pfs__locked-card dt { margin: 0 0 4px; color: #666; font-size: 12px; line-height: 16px; }
+.pfs__locked-card dd { margin: 0; color: #346df1; font-size: 15px; font-weight: 300; line-height: 20px; font-variant-numeric: tabular-nums; }
+.pfs__locked-pct { margin-left: 6px; font-size: 12px; color: #346df1; }
+.pfs__locked-chart { position: relative; display: flex; align-items: flex-end; gap: 14px; height: 150px; padding: 16px 18px; border: 1px solid #ececec; border-radius: 4px; background: #fff; overflow: hidden; }
+.pfs__locked-bar { flex: 1; border-radius: 3px 3px 0 0; background: linear-gradient(180deg, #e7edff, #cdd9ff); filter: blur(6px); }
+.pfs__locked-chart-lock { position: absolute; top: 50%; left: 50%; display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 1px solid #cbd5f5; background: #fff; color: #6c7aa5; font-size: 22px; box-shadow: 0 2px 10px rgba(15,23,42,.12); transform: translate(-50%,-50%); }
 .pfs { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .pfs__charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; min-width: 0; align-items: start; }
 .pfs__chart { min-width: 0; }
@@ -219,5 +274,5 @@ const sourceDate = computed(() => {
 .pfs :deep(.b4-table) { min-width: 680px; }
 .pfs :deep(.b4-table td:last-child) { white-space: nowrap; }
 .pfs :deep(.b4-table th[scope="row"]) { white-space: nowrap; }
-@media (max-width: 760px) { .pfs__charts { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .pfs__charts { grid-template-columns: minmax(0, 1fr); } .pfs__locked-head { flex-wrap: wrap; } .pfs__locked-cta { width: 100%; } .pfs__locked-grid { grid-template-columns: minmax(0, 1fr); } }
 </style>

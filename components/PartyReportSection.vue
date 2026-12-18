@@ -57,6 +57,10 @@ const props = defineProps<{
   overrideSections?: Record<string, PartySection | null>
 }>()
 
+const freeView = computed(() => Boolean(
+  props.report.sections?.egrul?.locked && props.report.sections?.egrul?.source_available !== false,
+))
+
 function resolveSection(key: string): PartySection | null {
   if (props.overrideSections && Object.prototype.hasOwnProperty.call(props.overrideSections, key)) {
     return props.overrideSections[key] ?? null
@@ -237,6 +241,7 @@ const overallState = computed(() =>
             v-else-if="block.key === 'taxes' || block.key === 'headcount' || block.key === 'debt'"
             :kind="block.key"
             :section="block.section!"
+            :locked="freeView"
           />
           <PartyCourtsSection
             v-else-if="block.key === 'courts'"
