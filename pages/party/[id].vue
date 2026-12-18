@@ -249,7 +249,8 @@ async function fetchPartyCard(bypassCache: boolean): Promise<PartyCardResult> {
       }
     }
 
-    if (!json || json.success !== true || !json.data || !json.data.inn || !json.data.identity) {
+    if (!json || json.success !== true || !json.data
+        || (!json.data.inn && !json.data.ogrn) || !json.data.identity) {
       return { ok: false, kind: 'unknown', httpStatus: status, ssrFailure: isServer }
     }
 

@@ -11,7 +11,8 @@
     "validate:party-fixtures": "node scripts/validate-party-fixtures.mjs",
     "verify:party-web-mock": "node scripts/verify-party-web-mock.mjs",
     "postinstall": "nuxt prepare",
-    "mock:selection": "node scripts/selection-mock.mjs"
+    "mock:selection": "node scripts/selection-mock.mjs",
+    "verify:party-user-flow": "node scripts/verify-party-user-flow.mjs"
   },
   "dependencies": {
     "@nuxt/ui": "^3.3.7",

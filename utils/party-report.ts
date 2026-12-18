@@ -75,7 +75,7 @@ export interface PartySection {
 }
 
 export interface PartyCheck {
-  inn: string
+  inn?: string
   ogrn?: string
   checked_at: string
   rules_version: string

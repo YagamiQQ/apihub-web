@@ -12,7 +12,7 @@ import {
 const props = defineProps<{ item: SelectionItem }>()
 
 const status = computed(() => statusMeta(props.item.status))
-const profileUrl = computed(() => `/party/${encodeURIComponent(props.item.inn)}`)
+const profileUrl = computed(() => `/party/${encodeURIComponent(props.item.inn || props.item.ogrn || '')}`)
 const kind = computed(() => typeLabel(props.item.type, props.item.inn))
 const hasFinance = computed(() => props.item.revenue !== null || props.item.profit !== null)
 const regionText = computed(() => props.item.region_name || props.item.region)
