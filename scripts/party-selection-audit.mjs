@@ -35,6 +35,16 @@ const report = {
   axe: {},
   screenshots: [],
   functional: {},
+  criticalFailures: [],
+}
+
+function critical(cond, message) {
+  if (!cond) report.criticalFailures.push(message)
+}
+
+function assertNoApiNotFound(html, label) {
+  critical(!/API не найден/i.test(String(html || '')),
+    `A12 ${label}: HTTP 200 with "API не найден" must fail the check`)
 }
 
 function isExternal(url) {
@@ -157,12 +167,32 @@ try {
 
     const m = await metrics(page)
     const serious = await runAxe(page, `default-${viewport.name}`)
+    const html = await page.content()
+    assertNoApiNotFound(html, `/companies ${viewport.name}`)
+    critical(!m.overflow, `A10 ${viewport.name}: horizontal overflow on /companies`)
+    critical(await page.locator('a[href^="/docs"], a[href^="/products/find-party"]').count() === 0,
+      `A12 ${viewport.name}: developer documentation links remain in page navigation`)
+    critical(await page.locator('.psp--visible').count() === 0,
+      `A10 ${viewport.name}: sticky paywall overlay visible on /companies`)
     report.checks[`viewport-${viewport.name}`] = {
       ...m,
       consoleErrors: errors.length,
       axeSeriousCritical: serious.length,
     }
     report.console.push(...errors)
+
+    // A7: полный код ОКВЭД с двумя точками должен приниматься подбором на обеих ширинах.
+    const okvedRespPromise = page.waitForResponse(
+      r => r.url().includes('/api/v1/party/selection') && r.url().includes('okved=29.10.5'),
+      { timeout: 10000 },
+    ).catch(() => null)
+    await page.goto(`${base}/companies?okved=29.10.5`, { waitUntil: 'domcontentloaded' })
+    const okvedResp = await okvedRespPromise
+    await waitResults(page, 0)
+    critical(Boolean(okvedResp) && okvedResp.status() === 200,
+      `A7 ${viewport.name}: okved=29.10.5 selection expected HTTP 200, got ${okvedResp ? okvedResp.status() : 'no request'}`)
+    critical((await page.locator('.ds-error').count()) === 0,
+      `A7 ${viewport.name}: okved=29.10.5 renders error state`)
     await context.close()
   }
 
@@ -586,6 +616,31 @@ try {
   report.console.push(...mctx.errors)
   await mctx.context.close()
 
+  // A12: устаревшие адреса справки/каталога не должны отдавать HTTP 200 с «API не найден».
+  const docsPage = await newPage(browser, desktop)
+  const docsResp = await docsPage.page.goto(`${base}/docs/find-party`, { waitUntil: 'domcontentloaded' }).catch(() => null)
+  if (docsResp) {
+    assertNoApiNotFound(await docsPage.page.content(), `/docs/find-party`)
+    report.functional.docsLegacy = { status: docsResp.status(), url: docsPage.page.url() }
+  }
+  report.console.push(...docsPage.errors)
+  await docsPage.context.close()
+
+  // A1–A3: status/date labels from the selection fixture stay distinct on the card list.
+  const dataPage = await newPage(browser, desktop)
+  await dataPage.page.goto(`${base}/companies`, { waitUntil: 'domcontentloaded' })
+  await waitResults(dataPage.page, 1)
+  const firstCardText = (await dataPage.page.locator('.csc').first().innerText()).replace(/\s+/g, ' ')
+  report.functional.cardText = {
+    hasStatus: /действующ|ликвидац|банкрот|прекращ|реорган/i.test(firstCardText),
+    hasMislabelledStatus: /Статус не указан/i.test(firstCardText),
+    dateLabels: await dataPage.page.locator('.csc').first().locator('text=/Дата регистрации|ОГРН/').allInnerTexts().catch(() => []),
+  }
+  critical(report.functional.cardText.hasStatus, 'A3: first selection card has no recognizable status')
+  critical(!report.functional.cardText.hasMislabelledStatus, 'A3: selection card shows "Статус не указан"')
+  report.console.push(...dataPage.errors)
+  await dataPage.context.close()
+
   // 5. Header/footer navigation check
   const nctx = await newPage(browser, desktop)
   const npage = nctx.page
@@ -596,6 +651,7 @@ try {
     headerLink: await headerLink.count(),
     href: await headerLink.first().getAttribute('href'),
   }
+  assertNoApiNotFound(await npage.content(), 'home')
   await nctx.context.close()
   report.console.push(...nctx.errors)
 } finally {
@@ -605,6 +661,7 @@ try {
 report.summary = {
   consoleErrors: report.console.length,
   pageErrors: report.pageErrors.length,
+  criticalFailures: report.criticalFailures.length,
   axeSeriousCritical: Object.fromEntries(Object.entries(report.axe).map(([k, v]) => [k, v.seriousCritical.length])),
   overflow: Object.fromEntries(Object.entries(report.checks).filter(([k]) => k.startsWith('viewport-')).map(([k, v]) => [k, v.overflow])),
   smallTouchTargets: Object.fromEntries(Object.entries(report.checks).filter(([k]) => k.startsWith('viewport-')).map(([k, v]) => [k, v.smallTargets])),
@@ -619,3 +676,7 @@ console.log(JSON.stringify({
   disabled: report.functional.disabled,
   directUrl: report.functional.directUrl,
 }, null, 2))
+if (report.criticalFailures.length) {
+  console.error('FAILED: ' + report.criticalFailures.join('; '))
+  process.exit(1)
+}

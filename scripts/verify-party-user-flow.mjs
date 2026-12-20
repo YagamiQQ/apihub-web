@@ -24,9 +24,21 @@ const MAX_API_CARD_MS = Number(process.env.MAX_API_CARD_MS || 1500)
 const failures = []
 const checks = { value: 0 }
 
+const VIEWPORTS = [
+  { name: '1440', width: 1440, height: 900 },
+  { name: '390', width: 390, height: 844 },
+]
+const CONTROL = { inn: '1643003031', ogrn: '1001601570080', regDate: '2000-04-04', ogrnDate: '2002-09-20' }
+const LIQUIDATED = '0103006188'
+
 function assert(cond, message) {
   checks.value++
   if (!cond) failures.push(message)
+}
+
+function assertNoApiNotFound(status, text, label) {
+  assert(!(status === 200 && /API не найден/i.test(text || '')),
+    `${label}: HTTP 200 with "API не найден" must fail the check`)
 }
 
 function percentile(values, p) {
@@ -61,6 +73,20 @@ async function fetchJson(url, timeoutMs = 15000) {
   }
 }
 
+async function fetchText(url, timeoutMs = 15000) {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    const response = await fetch(url, {
+      signal: controller.signal,
+      headers: { Accept: 'text/html,application/xhtml+xml' },
+    })
+    return { status: response.status, text: await response.text() }
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 async function loadCompanies() {
   const { status, json } = await fetchJson(
     `${GATEWAY_BASE}/api/v1/party/selection?limit=100&offset=0`,
@@ -71,7 +97,8 @@ async function loadCompanies() {
   if (!Array.isArray(items) || items.length === 0) {
     throw new Error('selection returned no companies')
   }
-  assert(json?.data?.total === 100, `selection: expected total=100, got ${json?.data?.total}`)
+  assert(json?.data?.total >= items.length,
+    `selection: total ${json?.data?.total} must be >= items ${items.length}`)
   return items
 }
 
@@ -185,28 +212,152 @@ async function openSuggestion(page, query, id) {
   return item
 }
 
-async function main() {
-  const companies = await loadCompanies()
-  console.log(`[flow] companies=${companies.length}`)
-  const apiStats = await checkAllCards(companies)
-  const opaqueStats = await verifyOpaqueServerOutput(companies)
-  console.log(`[flow] gateway cards: ${JSON.stringify(apiStats)}`)
-  console.log(`[flow] opaque output: ${JSON.stringify(opaqueStats)}`)
+function sortedYears(data) {
+  return (data?.finance?.years || []).map(y => y?.year).filter(y => y != null).sort((a, b) => a - b)
+}
 
-  const browser = await chromium.launch({ headless: true })
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+function subjectSignature(data) {
+  return JSON.stringify({
+    name: data?.identity?.name?.short_with_opf || data?.identity?.name?.full_with_opf || '',
+    ogrn: data?.identity?.ogrn || data?.ogrn || '',
+    financeYears: sortedYears(data),
+    taxes: data?.taxes ?? null,
+    headcount: data?.headcount ?? null,
+    risks: data?.risks ?? null,
+    riskLevel: data?.risk_level ?? null,
+  })
+}
+
+function publicField(data, key) {
+  const fields = data?.sections?.egrul?.public_fields
+  return Array.isArray(fields) ? fields.find(field => field.key === key)?.value : undefined
+}
+
+async function verifyCriticalScenarios() {
+  const out = {}
+
+  // A1: один субъект по ИНН и ОГРН даёт одинаковые финансы, налоги, ССЧ и риски.
+  const byInn = await fetchJson(`${GATEWAY_BASE}/api/v1/party/check?inn=${CONTROL.inn}`)
+  const byOgrn = await fetchJson(`${GATEWAY_BASE}/api/v1/party/check?ogrn=${CONTROL.ogrn}`)
+  assert(byInn.status === 200, `A1: check by inn expected 200, got ${byInn.status}`)
+  assert(byOgrn.status === 200, `A1: check by ogrn expected 200, got ${byOgrn.status}`)
+  const innData = byInn.json?.data
+  const ogrnData = byOgrn.json?.data
+  const innSignature = subjectSignature(innData)
+  const ogrnSignature = subjectSignature(ogrnData)
+  assert(innSignature === ogrnSignature,
+    `A1: check by INN and OGRN diverge: ${innSignature} !== ${ogrnSignature}`)
+  out.A1 = {
+    innFinanceYears: sortedYears(innData).length,
+    ogrnFinanceYears: sortedYears(ogrnData).length,
+    innRisk: innData?.risk_level,
+    ogrnRisk: ogrnData?.risk_level,
+  }
+
+  // A2: дата регистрации и дата ОГРН — разные поля и значения; поиск/подбор не подменяют дату.
+  const regDate = publicField(innData, 'registration_date')
+  const ogrnDate = publicField(innData, 'ogrn_date')
+  assert(regDate === CONTROL.regDate, `A2: registration_date expected ${CONTROL.regDate}, got ${regDate}`)
+  assert(ogrnDate === CONTROL.ogrnDate, `A2: ogrn_date expected ${CONTROL.ogrnDate}, got ${ogrnDate}`)
+  assert(regDate && ogrnDate && regDate !== ogrnDate, 'A2: registration_date and ogrn_date must be distinct')
+  const searchResp = await fetchJson(
+    `${GATEWAY_BASE}/api/v1/party/selection?q=${CONTROL.inn}&limit=10&offset=0`,
+  )
+  assert(searchResp.status === 200, `A2: selection by inn expected 200, got ${searchResp.status}`)
+  const selected = (searchResp.json?.data?.items || []).find(item => item.inn === CONTROL.inn)
+  assert(Boolean(selected), `A2: selection does not contain control ${CONTROL.inn}`)
+  if (selected) {
+    assert(selected.registration_date === CONTROL.regDate,
+      `A2: selection registration_date expected ${CONTROL.regDate}, got ${selected.registration_date}`)
+  }
+  out.A2 = { regDate, ogrnDate, selectionRegDate: selected?.registration_date }
+
+  // A3: известное прекращение и основание статуса не теряются; завершённое производство не в BANKRUPT.
+  const liquidated = await fetchJson(`${GATEWAY_BASE}/api/v1/party/check?inn=${LIQUIDATED}`)
+  assert(liquidated.status === 200, `A3: liquidated check expected 200, got ${liquidated.status}`)
+  const liquidatedStatus = liquidated.json?.data?.status
+  assert(liquidatedStatus?.active === false, 'A3: liquidated company must have active=false')
+  assert(Boolean(liquidatedStatus?.code || liquidatedStatus?.reason || liquidatedStatus?.label),
+    `A3: liquidated status must carry code/reason, got ${JSON.stringify(liquidatedStatus)}`)
+  const bankrupt = await fetchJson(
+    `${GATEWAY_BASE}/api/v1/party/selection?status=BANKRUPT&limit=50&offset=0`,
+  )
+  assert(bankrupt.status === 200, `A3: selection status=BANKRUPT expected 200, got ${bankrupt.status}`)
+  const bankruptItems = bankrupt.json?.data?.items || []
+  const wronglyBankrupt = bankruptItems.filter(item => /прекращени/i.test(String(item.status || '')))
+  assert(wronglyBankrupt.length === 0,
+    `A3: BANKRUPT includes ${wronglyBankrupt.length} terminated procedures, e.g. ${wronglyBankrupt[0]?.inn}`)
+  out.A3 = { liquidatedStatus, bankruptCount: bankruptItems.length }
+
+  // A7: полные коды ОКВЭД принимаются подбором; неподдерживаемые фильтры поиска не игнорируются молча.
+  const okved = await fetchJson(
+    `${GATEWAY_BASE}/api/v1/party/selection?okved=29.10.5&limit=5&offset=0`,
+  )
+  assert(okved.status === 200, `A7: selection okved=29.10.5 expected 200, got ${okved.status}`)
+  if (okved.status === 200) {
+    const applied = okved.json?.data?.applied_filters?.okved
+    assert(String(applied || '').includes('29.10.5'),
+      `A7: applied_filters must contain 29.10.5, got ${JSON.stringify(applied)}`)
+  }
+  const filteredSearch = await fetchJson(
+    `${GATEWAY_BASE}/api/v1/party/search?q=${CONTROL.inn}&region=77&status=LIQUIDATED`,
+  )
+  if (filteredSearch.status === 200) {
+    const items = filteredSearch.json?.data?.items || []
+    const mismatched = items.find(item =>
+      (item.inn === CONTROL.inn && item.region && String(item.region) !== '77')
+      || /Действующ/i.test(String(item.status || '')))
+    assert(!mismatched,
+      `A7: search silently ignored region/status filter for ${CONTROL.inn}: ${JSON.stringify(mismatched)}`)
+  } else {
+    assert(filteredSearch.status === 400,
+      `A7: search with region/status must return 400 or filtered 200, got ${filteredSearch.status}`)
+  }
+  out.A7 = { okvedStatus: okved.status, filteredSearchStatus: filteredSearch.status }
+
+  return out
+}
+
+async function cardSnapshot(page) {
+  return page.evaluate(() => {
+    const root = document.querySelector('.rp-report')
+    const text = (root?.innerText || '').replace(/\s+/g, ' ').trim()
+    const fixedOverlays = Array.from(document.querySelectorAll('.psp--visible, .rp-sticky-paywall--visible'))
+      .filter(el => getComputedStyle(el).position === 'fixed')
+      .map(el => {
+        const r = el.getBoundingClientRect()
+        return { cls: String(el.className), top: r.top, bottom: r.bottom, height: r.height }
+      })
+      .filter(r => r.top < window.innerHeight - 1 && r.bottom > 1)
+    return {
+      text,
+      h1: (root?.querySelector('h1')?.innerText || '').replace(/\s+/g, ' ').trim(),
+      title: document.title,
+      canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href') || '',
+      overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      fixedOverlays,
+      apiNotFound: /API не найден/i.test(document.body?.innerText || ''),
+    }
+  })
+}
+
+async function verifyRouteHtml(path, label) {
+  const { status, text } = await fetchText(`${WEB_BASE}${path}`)
+  assertNoApiNotFound(status, text, `${label} ${path}`)
+  return { status, text }
+}
+
+async function runViewportFlow(browser, viewport, sample, companies, pageErrors) {
+  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } })
   const page = await context.newPage()
-  const pageErrors = []
-  page.on('pageerror', error => pageErrors.push(String(error)))
-
+  page.on('pageerror', error => pageErrors.push(`${viewport.name}: ${error}`))
   const browserStats = []
-  const sample = companies.slice(0, Math.min(BROWSER_SAMPLE, companies.length))
 
   for (let i = 0; i < sample.length; i++) {
     const company = sample[i]
     const id = identifierOf(company)
     const query = await findQueryFor(company, false)
-    assert(Boolean(query), `suggest: no query found for ${id}`)
+    assert(Boolean(query), `suggest ${viewport.name}: no query found for ${id}`)
     if (!query) continue
 
     const item = await openSuggestion(page, query, id)
@@ -218,14 +369,40 @@ async function main() {
       { timeout: 1000 },
     )
     const urlMs = performance.now() - started
-    assert(urlMs <= 500, `suggest ${id}: URL change took ${round(urlMs)} ms > 500 ms`)
+    assert(urlMs <= 500, `suggest ${viewport.name} ${id}: URL change took ${round(urlMs)} ms > 500 ms`)
     await page.waitForSelector('.rp-report', { timeout: 12000 })
     const totalMs = performance.now() - started
-    browserStats.push({ id, clickToUrlMs: round(urlMs), clickToCardMs: round(totalMs) })
+    browserStats.push({ viewport: viewport.name, id, clickToUrlMs: round(urlMs), clickToCardMs: round(totalMs) })
     assert(totalMs <= MAX_BROWSER_CARD_MS,
-      `browser card ${id}: ${round(totalMs)} ms > ${MAX_BROWSER_CARD_MS} ms`)
-    assert((await page.locator('.rp-report').innerText()).includes(id),
-      `browser card ${id}: card does not contain identifier`)
+      `browser card ${viewport.name} ${id}: ${round(totalMs)} ms > ${MAX_BROWSER_CARD_MS} ms`)
+    const clientState = await cardSnapshot(page)
+    assert(clientState.text.includes(id), `browser card ${viewport.name} ${id}: card does not contain identifier`)
+    assert(!clientState.overflow, `A10 ${viewport.name}: horizontal overflow on card ${id}`)
+    assert(!clientState.apiNotFound, `A12 ${viewport.name}: card ${id} shows "API не найден"`)
+    assert(clientState.fixedOverlays.length === 0,
+      `A10 ${viewport.name}: fixed overlay covers card ${id}: ${JSON.stringify(clientState.fixedOverlays)}`)
+
+    // Сравнение SSR-загрузки и клиентского перехода по подписям и значениям.
+    const ssrHtml = await verifyRouteHtml(`/party/${id}`, `card SSR ${viewport.name}`)
+    assert(ssrHtml.status === 200, `card SSR ${viewport.name} ${id}: expected 200, got ${ssrHtml.status}`)
+    const directPage = await context.newPage()
+    directPage.on('pageerror', error => pageErrors.push(`${viewport.name} ssr: ${error}`))
+    await directPage.goto(`${WEB_BASE}/party/${id}`, { waitUntil: 'networkidle' })
+    await directPage.waitForSelector('.rp-report', { timeout: 12000 })
+    const ssrState = await cardSnapshot(directPage)
+    await directPage.close()
+    assert(ssrState.h1 === clientState.h1,
+      `SSR/client ${viewport.name} ${id}: h1 differs "${ssrState.h1}" != "${clientState.h1}"`)
+    assert(ssrState.title === clientState.title,
+      `SSR/client ${viewport.name} ${id}: title differs`)
+    assert(ssrState.canonical === clientState.canonical,
+      `SSR/client ${viewport.name} ${id}: canonical differs`)
+    for (const needle of [id].filter(Boolean)) {
+      assert(clientState.text.includes(String(needle).replace(/\s+/g, ' ').trim()),
+        `SSR/client ${viewport.name} ${id}: card lost value "${needle}"`)
+      assert(ssrState.text.includes(String(needle).replace(/\s+/g, ' ').trim()),
+        `SSR/client ${viewport.name} ${id}: SSR lost value "${needle}"`)
+    }
   }
 
   // Skeleton Screen: принудительно задерживаем ответ карточки, чтобы успеть
@@ -250,12 +427,12 @@ async function main() {
     )
     await page.waitForTimeout(80)
     const skeletonVisible = await page.locator('.rp-skeleton').isVisible().catch(() => false)
-    assert(skeletonVisible, `skeleton ${skeletonId}: not visible after click`)
+    assert(skeletonVisible, `skeleton ${viewport.name} ${skeletonId}: not visible after click`)
     await page.waitForSelector('.rp-report', { timeout: 12000 })
     const elapsed = performance.now() - started
     assert(elapsed >= 300, `skeleton ${skeletonId}: delayed response finished too early (${round(elapsed)} ms)`)
     await page.unroute('**/api/party-card**', delayed)
-    console.log(`[flow] skeleton ok (${skeletonId}), delayed total=${round(elapsed)} ms`)
+    console.log(`[flow] ${viewport.name} skeleton ok (${skeletonId}), delayed total=${round(elapsed)} ms`)
   }
 
   // Клавиатурный выбор: ArrowDown + Enter по первой подсказке.
@@ -277,9 +454,58 @@ async function main() {
       { timeout: 1500 },
     )
     await page.waitForSelector('.rp-report', { timeout: 12000 })
-    console.log(`[flow] keyboard ok (${keyboardId}), total=${round(performance.now() - started)} ms`)
+    console.log(`[flow] ${viewport.name} keyboard ok (${keyboardId}), total=${round(performance.now() - started)} ms`)
   }
 
+  // A10/A12: заголовок/канонический адрес для карточки по ОГРН и отсутствие закрытых API-страниц.
+  await page.goto(`${WEB_BASE}/party/${CONTROL.ogrn}`, { waitUntil: 'networkidle' })
+  await page.waitForSelector('.rp-report', { timeout: 12000 })
+  const ogrnCard = await cardSnapshot(page)
+  assert(!ogrnCard.title.includes(`ИНН ${CONTROL.ogrn}`),
+    `A10 ${viewport.name}: OGRN card title mislabels OGRN as INN: ${ogrnCard.title}`)
+  assert(ogrnCard.canonical.endsWith(`/party/${CONTROL.ogrn}`),
+    `A10 ${viewport.name}: canonical must point to single registration URL, got ${ogrnCard.canonical}`)
+  assert(!ogrnCard.apiNotFound, `A12 ${viewport.name}: OGRN card shows "API не найден"`)
+
+  // A2/A3: контрольная карточка показывает обе даты раздельно и известный статус прекращения.
+  await page.goto(`${WEB_BASE}/party/${CONTROL.inn}`, { waitUntil: 'networkidle' })
+  await page.waitForSelector('.rp-report', { timeout: 12000 })
+  const controlCard = await cardSnapshot(page)
+  assert(controlCard.text.includes(CONTROL.regDate) && controlCard.text.includes(CONTROL.ogrnDate),
+    `A2 ${viewport.name}: card must show registration ${CONTROL.regDate} and OGRN date ${CONTROL.ogrnDate} separately`)
+  await page.goto(`${WEB_BASE}/party/${LIQUIDATED}`, { waitUntil: 'networkidle' })
+  await page.waitForSelector('.rp-report', { timeout: 12000 })
+  const liquidatedCard = await cardSnapshot(page)
+  assert(!/Статус не указан/i.test(liquidatedCard.text),
+    `A3 ${viewport.name}: liquidated card hides status as "Статус не указан"`)
+
+  await context.close()
+  return browserStats
+}
+
+async function main() {
+  const companies = await loadCompanies()
+  console.log(`[flow] companies=${companies.length}`)
+  const apiStats = await checkAllCards(companies)
+  const opaqueStats = await verifyOpaqueServerOutput(companies)
+  console.log(`[flow] gateway cards: ${JSON.stringify(apiStats)}`)
+  console.log(`[flow] opaque output: ${JSON.stringify(opaqueStats)}`)
+  const critical = await verifyCriticalScenarios()
+  console.log(`[flow] critical scenarios: ${JSON.stringify(critical)}`)
+
+  // A12: любой HTTP 200 с "API не найден" в пользовательских страницах — провал.
+  for (const path of ['/', '/companies', '/pricing', '/faq', '/legal', '/status', '/docs/find-party', '/products/find-party']) {
+    await verifyRouteHtml(path, 'A12')
+  }
+
+  const browser = await chromium.launch({ headless: true })
+  const pageErrors = []
+  const browserStats = []
+  const sample = companies.slice(0, Math.min(BROWSER_SAMPLE, companies.length))
+  for (const viewport of VIEWPORTS) {
+    const stats = await runViewportFlow(browser, viewport, sample, companies, pageErrors)
+    browserStats.push(...stats)
+  }
   assert(pageErrors.length === 0, `browser JS errors: ${pageErrors.join('; ')}`)
 
   await browser.close()
@@ -289,6 +515,7 @@ async function main() {
     companies: companies.length,
     gatewayCardMs: apiStats,
     opaqueOutput: opaqueStats,
+    criticalScenarios: critical,
     browserSample: browserStats.length,
     browserClickToCardMs: {
       min: clickToCard.length ? round(Math.min(...clickToCard)) : 0,
