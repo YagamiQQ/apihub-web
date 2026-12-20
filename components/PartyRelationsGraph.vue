@@ -75,10 +75,11 @@ function truncate(value: string, max: number): string {
  * Узлы графа: одна персона/адрес/компания = один узел, роли объединяются.
  * (Журавлёв одновременно руководитель и учредитель — один узел, две роли.)
  */
-const visibleItems = computed(() => {
+const uniqueItems = computed(() => {
   const merged = new Map<string, Record<string, any>>()
   for (const item of props.items) {
-    const key = keyOf(item) || `${kindOf(item)}|${nameOf(item)}`
+    // Совпадение имени не подтверждает, что это одно лицо.
+    const key = keyOf(item) ? `key:${keyOf(item)}` : item.inn ? `inn:${item.inn}` : `row:${merged.size}`
     if (!merged.has(key)) {
       merged.set(key, { ...item, __kinds: [kindOf(item)], __roles: [roleOf(item)].filter(Boolean), __count: 1 })
       continue
@@ -90,12 +91,11 @@ const visibleItems = computed(() => {
     if (role && !entry.__roles.includes(role)) entry.__roles.push(role)
     entry.__count += 1
   }
-  const list = Array.from(merged.values())
-  // Компактный граф не должен терять связи: до 8 уникальных сущностей.
-  return list.slice(0, MAX_NODES)
+  return Array.from(merged.values())
 })
 
-const hiddenCount = computed(() => Math.max(0, props.items.length - MAX_NODES))
+const visibleItems = computed(() => uniqueItems.value.slice(0, MAX_NODES))
+const hiddenCount = computed(() => Math.max(0, uniqueItems.value.length - MAX_NODES))
 const portrait = computed(() => narrow.value && visibleItems.value.length <= 3)
 
 function layoutFor(count: number): Array<{ x: number; y: number; angle: number }> {
@@ -172,7 +172,7 @@ const nodes = computed(() => {
       delay: index * 0.25,
       entityKey,
       item,
-      clickable: Boolean(entityKey || item.inn || item.url),
+      clickable: item.clickable ?? Boolean(entityKey || item.inn || item.url),
       ariaLabel: [
         `${initial}${shortName}${roleText}.`,
         name,
@@ -323,7 +323,7 @@ function onKeydown(event: KeyboardEvent, node: { clickable: boolean; item: Recor
         Связи появятся, когда источник ЕГРЮЛ передаст учредителей, руководителей и связанные компании.
       </p>
       <p v-else-if="hiddenCount > 0" class="prg__more">
-        На графе — первые {{ MAX_NODES }} из {{ items.length }} связей; полный список — в таблице ниже.
+        На графе — первые {{ MAX_NODES }} из {{ uniqueItems.length }} узлов. Все связи перечислены в таблице ниже.
       </p>
     </div>
 

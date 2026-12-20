@@ -50,6 +50,7 @@ export interface SelectionFilters {
   okopf: string[]
   contacts: string[]
   has_bfo: boolean
+  revenue_year?: string
   revenue_from: string
   revenue_to: string
   profit_from: string
@@ -105,7 +106,9 @@ export interface SelectionResponse {
   unavailable_filters: SelectionUnavailable[]
 }
 
-export const DEFAULT_STATUSES: string[] = ['active']
+// По умолчанию показываем и действующие, и ликвидированные/исключённые компании,
+// чтобы подбор находил все загруженные записи ЕГРЮЛ. Пустой список = без фильтра по статусу.
+export const DEFAULT_STATUSES: string[] = []
 
 export const DEFAULT_FILTERS: SelectionFilters = {
   q: '',
@@ -743,7 +746,7 @@ export function filtersToParams(filters: SelectionFilters, limit: number, offset
 
   if (filters.has_bfo) {
     params.has_bfo = 'true'
-    params.revenue_year = BFO_YEAR
+    params.revenue_year = filters.revenue_year || BFO_YEAR
   }
   if (filters.revenue_from) params.revenue_from = filters.revenue_from
   if (filters.revenue_to) params.revenue_to = filters.revenue_to
@@ -780,7 +783,7 @@ export function filtersToUrlQuery(filters: SelectionFilters): Record<string, str
   if (filters.msp_categories.length) query.categories = filters.msp_categories.join(',')
   if (filters.okopf.length) query.okopf = filters.okopf.join(';')
   if (filters.contacts.length) query.contacts = filters.contacts.join(',')
-  if (filters.has_bfo) query.revenue_year = BFO_YEAR
+  if (filters.has_bfo) query.revenue_year = filters.revenue_year || BFO_YEAR
   if (filters.revenue_from) query.revenue_from = filters.revenue_from
   if (filters.revenue_to) query.revenue_to = filters.revenue_to
   if (filters.profit_from) query.profit_from = filters.profit_from
@@ -862,7 +865,8 @@ export function filtersFromUrlQuery(query: Record<string, any>): SelectionFilter
   if (splitList(get('contacts')).some(c => c.toLowerCase() === 'site') || get('has_website') === 'true') contacts.add('site')
 
   const revenueYear = get('revenue_year')
-  const hasBfo = get('has_bfo') === 'true' || Boolean(revenueYear && revenueYear === BFO_YEAR) || Boolean(revenueYear)
+  const validYear = /^20\d{2}$/.test(revenueYear) && Number(revenueYear) <= Number(BFO_YEAR)
+  const hasBfo = get('has_bfo') === 'true' || validYear
 
   return {
     ...DEFAULT_FILTERS,
@@ -883,6 +887,7 @@ export function filtersFromUrlQuery(query: Record<string, any>): SelectionFilter
     okopf,
     contacts: Array.from(contacts),
     has_bfo: hasBfo,
+    revenue_year: validYear ? revenueYear : undefined,
     revenue_from: get('revenue_from'),
     revenue_to: get('revenue_to'),
     profit_from: get('profit_from'),
@@ -961,7 +966,7 @@ export function buildChips(filters: SelectionFilters): Array<{ key: string; labe
     chips.push({ key: `contact:${contact}`, label: 'Контакты', value: CONTACT_LABEL[contact] || contact })
   }
   if (filters.has_bfo) {
-    chips.push({ key: 'has_bfo', label: 'Бухотчётность', value: `Есть за ${BFO_YEAR} год` })
+    chips.push({ key: 'has_bfo', label: 'Бухотчётность', value: `Есть за ${filters.revenue_year || BFO_YEAR} год` })
   }
   if (filters.revenue_from) chips.push({ key: 'revenue_from', label: 'Выручка от', value: formatMoney(Number(filters.revenue_from)) })
   if (filters.revenue_to) chips.push({ key: 'revenue_to', label: 'Выручка до', value: formatMoney(Number(filters.revenue_to)) })

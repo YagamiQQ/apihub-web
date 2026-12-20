@@ -12,6 +12,7 @@ export default defineNuxtConfig({
   // работал при запрещённом localStorage/cookies (12.9). Светлая тема
   // принудительно задаётся plugins/force-light-mode.client.ts.
   colorMode: false,
+  icon: { clientBundle: { scan: true } },
 
   css: [
     '~/assets/css/main.css',
@@ -49,6 +50,7 @@ export default defineNuxtConfig({
   },
 
   nitro: {
+    compressPublicAssets: true,
     // devProxy удалён — /api/** теперь обрабатывается через server/routes/api/[...path].ts
     // Это работает и в dev, и в production Docker через runtimeConfig.gatewayBase
   },

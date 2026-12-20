@@ -14,6 +14,7 @@ import {
   maskDateInput,
   normalizeDateInput,
   okopfLabel,
+  okvedLabel,
   regionTokenLabel,
 } from '~/utils/selection'
 
@@ -84,8 +85,18 @@ function isOpen(section: string): boolean {
   return Boolean(openSections[section])
 }
 
+let beforePicker: SelectionFilters
 function toggleOpen(section: string) {
+  if (['region', 'okved', 'okopf'].includes(section)) beforePicker = props.modelValue
   openSections[section] = !openSections[section]
+}
+
+function closePicker(section: string, cancel = false) {
+  if (cancel) emit('update:modelValue', beforePicker)
+  regionSearch.value = ''
+  okopfSearch.value = ''
+  okopfQuick.value = ''
+  openSections[section] = false
 }
 
 function set<K extends keyof SelectionFilters>(key: K, value: SelectionFilters[K]) {
@@ -103,6 +114,10 @@ function removeFromArray(key: 'okopf' | 'okved' | 'regions', value: string) {
 }
 
 function clearArray(key: 'okopf' | 'okved' | 'regions') {
+  if (key === 'okved') {
+    emit('update:modelValue', { ...props.modelValue, okved: [], okved_q: '' })
+    return
+  }
   set(key as any, [] as any)
 }
 
@@ -173,7 +188,7 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
 <template>
   <form class="csf" novalidate @submit.prevent="emit('apply')">
     <div class="csf__head">
-      <h2 class="csf__title">Фильтры</h2>
+      <h2 v-if="idPrefix !== 'cs-mobile'" class="csf__title">Фильтры</h2>
       <label class="csf__switch">
         <span class="csf__switch-title">Только выбранные</span>
         <input
@@ -187,6 +202,11 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
         </span>
       </label>
     </div>
+
+    <p v-if="onlySelected && !Object.values(activeSections).some(Boolean)" role="status" class="csf__empty">
+      Фильтры не выбраны.
+      <button type="button" @click="onlySelected = false">Показать все фильтры</button>
+    </p>
 
     <!-- Статус -->
     <section v-if="visible('status')" class="csf__group">
@@ -231,23 +251,20 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
           type="button"
           class="csf__group-head"
           :aria-expanded="isOpen('okved')"
-          :aria-controls="id('body-okved')"
+          aria-haspopup="dialog"
+          :class="{ 'is-filtered': activeSections.okved }"
           @click="toggleOpen('okved')"
         >
           <UIcon name="i-lucide-chevron-down" class="csf__chevron" :class="{ 'csf__chevron--open': isOpen('okved') }" aria-hidden="true" />
           <span>Вид деятельности</span>
         </button>
       </h3>
-      <div
-        v-show="isOpen('okved')"
+      <SelectionDialog
+        v-if="isOpen('okved')"
         :id="id('body-okved')"
-        class="csf__body csf__tree-body"
-        role="group"
-        :aria-labelledby="id('legend-okved')"
+        title="Виды деятельности по ОКВЭД"
+        @cancel="closePicker('okved', true)"
       >
-        <div class="csf__tree-head">
-          <span class="csf__tree-title">Виды деятельности по ОКВЭД</span>
-        </div>
         <input
           :id="id('okved-q')"
           class="csf__input"
@@ -260,7 +277,7 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
         >
         <ul v-if="modelValue.okved.length" class="csf__selected" aria-label="Выбранные виды деятельности">
           <li v-for="code in modelValue.okved" :key="code" class="csf__selected-item">
-            <span class="csf__selected-text">{{ code }}</span>
+            <span class="csf__selected-text">{{ okvedLabel(code).replace(/^\S+\s/, '') }}</span>
             <button
               type="button"
               class="csf__selected-remove"
@@ -276,7 +293,6 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
             :nodes="filteredOkved"
             :model-value="modelValue.okved"
             :id-prefix="id('okved')"
-            with-code
             :force-expand="okvedForceExpand"
             aria-label="Разделы ОКВЭД"
             @update:model-value="set('okved', $event)"
@@ -285,11 +301,10 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
         </div>
         <div class="csf__tree-foot">
           <div class="csf__tree-selected">
-            <span>Выбрано: {{ modelValue.okved.length }}</span>
             <button
               type="button"
               class="csf__link-btn"
-              :disabled="!modelValue.okved.length"
+              :disabled="!modelValue.okved.length && !modelValue.okved_q"
               @click="clearArray('okved')"
             >
               Сбросить
@@ -305,9 +320,9 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
             >
             <span class="csf__check-label">Искать только в основных видах деятельности</span>
           </label>
-          <button type="button" class="csf__tree-done" @click="openSections.okved = false">Готово</button>
+          <button type="button" class="csf__tree-done" @click="closePicker('okved')">Готово</button>
         </div>
-      </div>
+      </SelectionDialog>
     </section>
 
     <!-- Дата регистрации -->
@@ -367,23 +382,20 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
           type="button"
           class="csf__group-head"
           :aria-expanded="isOpen('region')"
-          :aria-controls="id('body-region')"
+          aria-haspopup="dialog"
+          :class="{ 'is-filtered': activeSections.region }"
           @click="toggleOpen('region')"
         >
           <UIcon name="i-lucide-chevron-down" class="csf__chevron" :class="{ 'csf__chevron--open': isOpen('region') }" aria-hidden="true" />
           <span>Регион</span>
         </button>
       </h3>
-      <div
-        v-show="isOpen('region')"
+      <SelectionDialog
+        v-if="isOpen('region')"
         :id="id('body-region')"
-        class="csf__body csf__tree-body"
-        role="group"
-        :aria-labelledby="id('legend-region')"
+        title="Округа и регионы"
+        @cancel="closePicker('region', true)"
       >
-        <div class="csf__tree-head">
-          <span class="csf__tree-title">Регион</span>
-        </div>
         <input
           :id="id('region-q')"
           v-model="regionSearch"
@@ -419,7 +431,6 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
         </div>
         <div class="csf__tree-foot">
           <div class="csf__tree-selected">
-            <span>Выбрано: {{ modelValue.regions.length }}</span>
             <button
               type="button"
               class="csf__link-btn"
@@ -429,9 +440,9 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
               Сбросить
             </button>
           </div>
-          <button type="button" class="csf__tree-done" @click="openSections.region = false">Готово</button>
+          <button type="button" class="csf__tree-done" @click="closePicker('region')">Готово</button>
         </div>
-      </div>
+      </SelectionDialog>
     </section>
 
     <!-- Количество сотрудников -->
@@ -526,23 +537,20 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
           type="button"
           class="csf__group-head"
           :aria-expanded="isOpen('okopf')"
-          :aria-controls="id('body-okopf')"
+          aria-haspopup="dialog"
+          :class="{ 'is-filtered': activeSections.okopf }"
           @click="toggleOpen('okopf')"
         >
           <UIcon name="i-lucide-chevron-down" class="csf__chevron" :class="{ 'csf__chevron--open': isOpen('okopf') }" aria-hidden="true" />
           <span>Правовая форма</span>
         </button>
       </h3>
-      <div
-        v-show="isOpen('okopf')"
+      <SelectionDialog
+        v-if="isOpen('okopf')"
         :id="id('body-okopf')"
-        class="csf__body csf__tree-body"
-        role="group"
-        :aria-labelledby="id('legend-okopf')"
+        title="Правовая форма по ОКОПФ"
+        @cancel="closePicker('okopf', true)"
       >
-        <div class="csf__tree-head">
-          <span class="csf__tree-title">Правовая форма по ОКОПФ</span>
-        </div>
         <input
           :id="id('okopf-q')"
           v-model="okopfSearch"
@@ -561,7 +569,7 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
         </div>
         <ul v-if="modelValue.okopf.length" class="csf__selected" aria-label="Выбранные правовые формы">
           <li v-for="value in modelValue.okopf" :key="value" class="csf__selected-item">
-            <span class="csf__selected-text">{{ okopfLabel(value) }}</span>
+            <span class="csf__selected-text">{{ okopfLabel(value).replace(/^\d+\.\s/, '') }}</span>
             <button
               type="button"
               class="csf__selected-remove"
@@ -577,7 +585,6 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
             :nodes="okopfTreeView"
             :model-value="modelValue.okopf"
             :id-prefix="id('okopf')"
-            with-code
             :force-expand="okopfForceExpand"
             aria-label="Правовые формы по ОКОПФ"
             @update:model-value="set('okopf', $event)"
@@ -586,7 +593,6 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
         </div>
         <div class="csf__tree-foot">
           <div class="csf__tree-selected">
-            <span>Выбрано: {{ modelValue.okopf.length }}</span>
             <button
               type="button"
               class="csf__link-btn"
@@ -596,9 +602,9 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
               Сбросить
             </button>
           </div>
-          <button type="button" class="csf__tree-done" @click="openSections.okopf = false">Готово</button>
+          <button type="button" class="csf__tree-done" @click="closePicker('okopf')">Готово</button>
         </div>
-      </div>
+      </SelectionDialog>
     </section>
 
     <!-- Контакты -->
@@ -637,7 +643,7 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
     </section>
 
     <!-- Финансы -->
-    <div class="csf__block-title">Финансы</div>
+    <div v-if="visible('bfo') || visible('revenue') || visible('profit')" class="csf__block-title">Финансы</div>
 
     <!-- Бухотчётность -->
     <section v-if="visible('bfo')" class="csf__group">
@@ -670,12 +676,16 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
             @change="onBfoChange"
           >
           <span class="csf__check-label">
-            Есть за {{ BFO_YEAR }} год
-            <span class="csf__tip" title="Дата актуальности последней доступной отчётности">
+            Есть за {{ modelValue.revenue_year || BFO_YEAR }} год
+            <span class="csf__tip" title="Год бухгалтерской отчётности">
               <UIcon name="i-lucide-info" aria-hidden="true" />
             </span>
           </span>
         </label>
+        <select v-if="modelValue.has_bfo" aria-label="Год бухгалтерской отчётности" class="csf__input"
+          :value="modelValue.revenue_year || BFO_YEAR" @change="set('revenue_year', ($event.target as HTMLSelectElement).value)">
+          <option v-for="year in Number(BFO_YEAR) - 1999" :key="year" :value="String(Number(BFO_YEAR) + 1 - year)">{{ Number(BFO_YEAR) + 1 - year }}</option>
+        </select>
       </div>
     </section>
 
@@ -778,7 +788,7 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
     </section>
 
     <div class="csf__actions">
-      <button type="button" class="csf__btn csf__btn--ghost" @click="emit('reset')">
+      <button type="button" class="csf__btn csf__btn--ghost" @click="onlySelected = false; regionSearch = ''; okopfSearch = ''; okopfQuick = ''; emit('reset')">
         Сбросить
       </button>
       <button type="submit" class="csf__btn csf__btn--primary">
@@ -801,7 +811,7 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-bottom: 12px;
+  padding-block: 10px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -828,7 +838,7 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
   line-height: 1.2;
   color: var(--text-soft);
   text-align: right;
-  max-width: 92px;
+  max-width: none;
 }
 
 .csf__switch-input {
@@ -879,7 +889,6 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
 
 .csf__group {
   padding: 0;
-  border-bottom: 1px solid var(--line);
 }
 
 .csf__heading {
@@ -921,12 +930,12 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
   height: 16px;
   flex: none;
   color: var(--text-mute);
-  transform: rotate(-90deg);
+  transform: rotate(0deg);
   transition: transform var(--dur-fast) ease;
 }
 
 .csf__group-head .csf__chevron--open {
-  transform: rotate(0deg);
+  transform: rotate(180deg);
 }
 
 .csf__body {
@@ -938,10 +947,10 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
 
 .csf__check {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 8px;
   min-height: 44px;
-  padding: 10px 0;
+  padding: 6px 0;
   cursor: pointer;
   font-size: 13.5px;
   line-height: 1.35;
@@ -950,8 +959,8 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
 
 .csf__checkbox {
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: 18px;
+  height: 18px;
   margin: 0;
   accent-color: var(--brand);
   cursor: pointer;
@@ -1063,12 +1072,11 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
 }
 
 .csf__tree-scroll {
-  max-height: 340px;
+  flex: 1 1 auto;
+  min-height: 140px;
   overflow-y: auto;
   padding: 4px 2px 4px 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
+  background: var(--surface);
   scrollbar-width: thin;
   overscroll-behavior: contain;
 }
@@ -1080,6 +1088,9 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
 }
 
 .csf__selected {
+  flex: none;
+  max-height: 12dvh;
+  overflow: auto;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1089,20 +1100,22 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
 }
 
 .csf__selected-item {
+  border-radius: 8px;
+  max-width: 100%;
+  overflow-wrap:anywhere;
   display: inline-flex;
   align-items: center;
   gap: 2px;
   padding: 0 2px 0 8px;
   min-height: 32px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
   background: var(--brand-bg);
-  font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--text);
 }
 
 .csf__selected-remove {
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1128,8 +1141,16 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
 
 .csf__tree-foot {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+@media(max-width:640px) {
+  .csf__tree-foot .csf__check { order:-1; width:100% }
+  .csf__input { font-size:16px }
 }
 
 .csf__tree-selected {
@@ -1162,8 +1183,7 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
 }
 
 .csf__tree-done {
-  align-self: flex-end;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 16px;
   border: 1px solid var(--brand-dark);
   border-radius: var(--radius-sm);
@@ -1227,7 +1247,7 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-top: 10px;
-  padding: 12px 0 2px;
+  padding: 12px 0 max(12px, env(safe-area-inset-bottom));
   border-top: 1px solid var(--line);
   background: var(--surface);
 }
@@ -1290,6 +1310,16 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
   }
 }
 .csf .csf__title { font: 600 20px/1.3 var(--font-display); }
-.csf .csf__group-head { min-height: 44px; font-size: 15px; }
-.csf .csf__check { min-height: 32px; }
+.csf .csf__group-head { min-height: 44px; font-size: 14px; gap:10px }
+.csf .csf__check { min-height: 36px; font-size: 14px; gap: 10px }
+.csf__check:has(:checked), .csf__group:has(.csf__checkbox:checked) .csf__group-head,
+.csf__group-head.is-filtered, .csf__group-head[aria-expanded=true] { color: var(--brand) }
+.csf__group-head.is-filtered::after { content:''; margin-left:auto; background:currentColor; width:7px; height:7px; border-radius:50% }
+.csf__empty { padding: 16px 0; color: var(--text-soft); font-size: 14px }
+.csf__empty button { display:block; min-height:44px; color:var(--brand); cursor:pointer }
+@media (max-width:1024px), (pointer:coarse) {
+  .csf .csf__check { min-height:44px }
+  .csf__switch { width:100%; justify-content:space-between }
+  .csf__switch-title { font-size:14px }
+}
 </style>

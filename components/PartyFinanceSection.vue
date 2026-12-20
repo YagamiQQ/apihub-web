@@ -21,7 +21,8 @@ const data = computed<Record<string, any>>(() => props.section.data || {})
 
 function finite(value: unknown): number | null {
   if (value === null || value === undefined || value === '') return null
-  const n = typeof value === 'number' ? value : Number(value)
+  if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null
+  const n = typeof value === 'number' ? value : Number(value.replace(/\s/g, '').replace(',', '.'))
   return Number.isFinite(n) ? n : null
 }
 
@@ -65,11 +66,12 @@ const staleText = computed(() => {
 })
 
 const hasDebt = computed(() => years.value.some(y => y.debt !== null))
+const hasDerived = computed(() => years.value.some(y => y.source === 'revexp'))
 
 function deltaFor(row: Record<string, any>, key: 'revenue' | 'profit' | 'debt'): { text: string; up: boolean } | null {
   const index = years.value.findIndex(y => y.year === row.year)
   const prev = years.value[index + 1]
-  if (!prev) return null
+  if (!prev || prev.year !== row.year - 1 || prev.source !== row.source) return null
   const currentValue = row[key]
   const prevValue = prev[key]
   if (currentValue === null || currentValue === undefined || prevValue === null || prevValue === undefined) return null
@@ -136,14 +138,14 @@ const sourceDate = computed(() => {
     <div class="b4-table-wrap" tabindex="0">
       <table class="b4-table">
         <caption class="visually-hidden">
-          Бухгалтерская отчётность по годам — доступная таблица-альтернатива графикам
+          Финансовые показатели по годам в рублях
         </caption>
         <thead>
           <tr>
             <th scope="col">Год</th>
-            <th scope="col">Выручка</th>
+            <th scope="col">{{ hasDerived ? 'Выручка / доходы' : 'Выручка' }}</th>
             <th scope="col">Расходы</th>
-            <th scope="col">Прибыль</th>
+            <th scope="col">{{ hasDerived ? 'Прибыль / разница' : 'Прибыль' }}</th>
             <th v-if="hasDebt" scope="col">Долги</th>
             <th scope="col">Источник</th>
           </tr>
@@ -160,6 +162,7 @@ const sourceDate = computed(() => {
             </th>
             <td>
               <AmountValue :value="y.revenue" currency="RUB" empty-label="Нет данных" />
+              <small v-if="y.source === 'revexp'">Доходы</small>
               <span v-if="deltaFor(y, 'revenue')" class="pfs__delta" :class="deltaFor(y, 'revenue')!.up ? 'pfs__delta--up' : 'pfs__delta--down'">
                 {{ deltaFor(y, 'revenue')!.text }}
               </span>
@@ -169,6 +172,7 @@ const sourceDate = computed(() => {
             </td>
             <td>
               <AmountValue :value="y.profit" currency="RUB" empty-label="Нет данных" />
+              <small v-if="y.source === 'revexp'">Расчётная разница</small>
               <span v-if="deltaFor(y, 'profit')" class="pfs__delta" :class="deltaFor(y, 'profit')!.up ? 'pfs__delta--up' : 'pfs__delta--down'">
                 {{ deltaFor(y, 'profit')!.text }}
               </span>
@@ -185,8 +189,8 @@ const sourceDate = computed(() => {
     </div>
 
     <p class="pfs__note">
-      Диаграммы построены только по фактическим значениям БФО за указанные годы, без прогнозов и сглаживания.
-      Таблица содержит те же значения и является доступной альтернативой графикам.
+      <template v-if="hasDerived">Для набора ФНС «Доходы и расходы» разница рассчитана как доходы минус расходы. Чистая прибыль по форме отчётности может отличаться.</template>
+      Проценты показывают изменение к предыдущему году по одному источнику.
     </p>
     </template>
   </div>

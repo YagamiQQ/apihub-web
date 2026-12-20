@@ -1,0 +1,37 @@
+name: Party release browser checks
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      WEB_BASE: http://127.0.0.1:3211
+      NUXT_GATEWAY_BASE: http://127.0.0.1:1
+      OUT_DIR: evidence
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/verify-release-finance.mjs
+      - run: npm run build
+      - name: Search, filters, return, monitoring and error states
+        run: |
+          HOST=127.0.0.1 PORT=3211 node .output/server/index.mjs &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS "$WEB_BASE/" -o /dev/null
+          node scripts/verify-release-return.mjs
+          node scripts/verify-release-states.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: party-browser-evidence
+          path: evidence/

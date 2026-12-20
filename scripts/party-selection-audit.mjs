@@ -93,6 +93,8 @@ async function waitResponse(page, action) {
 }
 
 async function applyDesktopFilters(page) {
+  const done = page.locator('dialog[open] .csf__tree-done')
+  if (await done.count()) await done.click()
   const resp = await waitResponse(page, () => page.click('.cs-sidebar button[type="submit"]'))
   await waitResults(page, 0)
   return decodeURIComponent(resp.url())
@@ -281,10 +283,7 @@ try {
     strictLabel: structure.okvedStrictLabel,
     placeholder: structure.okvedPlaceholder,
   }
-  // свернуть Статус, чтобы дерево ОКВЭД было видно на скриншоте (как в эталонном modal-виде)
-  if ((await page.locator('#cs-desktop-legend-status').getAttribute('aria-expanded')) === 'true') {
-    await page.locator('#cs-desktop-legend-status').click()
-  }
+  critical(okvedAChildren > 0 && !await page.locator('dialog .stree__code').count(), '12.1: expected named OKVED branches without codes')
   await page.evaluate(() => {
     window.scrollTo(0, 0)
     const sticky = document.querySelector('.cs-sidebar__sticky')
@@ -315,6 +314,7 @@ try {
   }
 
   // OKVED: uncheck strict -> scope=any
+  await openSection(page, 'cs-desktop', 'okved')
   await page.locator('#cs-desktop-okved-scope').uncheck()
   const okvedAnyUrl = await applyDesktopFilters(page)
   report.functional.okvedScopeAny = {
@@ -324,6 +324,7 @@ try {
   }
 
   // OKVED search "62" -> okved_q
+  await openSection(page, 'cs-desktop', 'okved')
   await page.locator('#cs-desktop-okved-J').uncheck()
   await page.locator('#cs-desktop-okved-scope').check()
   await page.locator('#cs-desktop-okved-q').fill('62')
@@ -376,6 +377,7 @@ try {
   const regionBody = page.locator('#cs-desktop-body-region')
   await regionBody.locator('label', { hasText: 'Центральный федеральный округ' }).locator('input').check()
   const regionRespUrl = await applyDesktopFilters(page)
+  await openSection(page, 'cs-desktop', 'region')
   const regionState = await regionBody.locator('input[type="checkbox"]:checked').count()
   report.functional.region = {
     requestUrl: regionRespUrl,
@@ -391,6 +393,7 @@ try {
   await page.waitForTimeout(150)
   report.functional.region.searchResults = await regionBody.locator('.stree__name').allInnerTexts()
   await regionBody.locator('#cs-desktop-region-q').fill('')
+  await page.keyboard.press('Escape')
   await waitResponse(page, () => page.click('.cs-sidebar .csf__btn--ghost'))
   await waitResults(page, 1)
 
@@ -515,9 +518,10 @@ try {
   report.screenshots.push(path.relative(process.cwd(), path.join(shotDir, 'companies-filters-disabled-1440.png')))
 
   // Tabs / sort / pagination / search smoke (not broken)
+  const legalResponse = page.waitForResponse(r => r.url().includes('/api/v1/party/selection'))
   await page.goto(`${base}/companies`, { waitUntil: 'domcontentloaded' })
   await waitResults(page, 1)
-  critical(await page.locator('#cs-tab-legal').getAttribute('aria-selected') === 'true', '12.1: legal entities only')
+  critical(new URL((await legalResponse).url()).searchParams.get('type') === 'LEGAL', '12.1: legal entities only')
   report.functional.tabLegal = { url: decodeURIComponent(page.url()), cards: await page.locator('.cs-list__item').count() }
   await waitResponse(page, () => page.selectOption('#cs-sort-select', 'revenue:desc'))
   await waitResults(page, 1)
@@ -540,6 +544,7 @@ try {
   await page.goto(direct, { waitUntil: 'domcontentloaded' })
   await waitResults(page, 0)
   const directMetrics = await metrics(page)
+  await openSection(page, 'cs-desktop', 'okved')
   report.functional.directUrl = {
     url: decodeURIComponent(page.url()),
     chips: directMetrics.chips,
@@ -588,6 +593,7 @@ try {
   const mopen = mpage.locator('#cs-mobile-legend-region')
   if ((await mopen.getAttribute('aria-expanded')) !== 'true') await mopen.click()
   await mpage.locator('#cs-mobile-body-region label', { hasText: 'Центральный федеральный округ' }).locator('input').check()
+  await mpage.locator('dialog[open] .csf__tree-done').click()
   const mobileResp = await waitResponse(mpage, () => mpage.click('#cs-mobile-filters button[type="submit"]'))
   await waitResults(mpage, 0)
   await mpage.waitForTimeout(300)

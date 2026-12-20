@@ -9,17 +9,19 @@ export default defineEventHandler(async event => {
     return proxyRequest(event, url)
   }
   try {
-    const health = await $fetch<{
+    const response = await $fetch.raw<{
       overallStatus: string
       servicesTotal: number
       services: Record<string, { lastChecked?: string }>
-    }>(url, { retry: 0, timeout: 5000 })
+    }>(url, { retry: 0, timeout: 5000, ignoreResponseError: true })
+    const health = response._data
+    if (!health || ![200, 503].includes(response.status)) throw new Error('No monitoring data')
     const times = Object.values(health.services).map(s => Date.parse(s.lastChecked || '')).filter(Number.isFinite)
     if (health.servicesTotal > 0 && times.length && ['UP', 'DOWN', 'DEGRADED'].includes(health.overallStatus)) {
-      return { status: health.overallStatus, checked: new Date(Math.max(...times)).toISOString() }
+      return { status: health.overallStatus, checked: new Date(Math.max(...times)).toISOString(), updated: new Date().toISOString() }
     }
   } catch {
     // Недоступность диагностики не означает отказ всех сервисов.
   }
-  return { status: null, checked: null }
+  return { status: null, checked: null, updated: new Date().toISOString() }
 })

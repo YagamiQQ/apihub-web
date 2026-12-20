@@ -386,7 +386,7 @@ const lockedSections = computed(() =>
       <nav class="crumbs" aria-label="Путь к карточке">
         <NuxtLink to="/">Поиск</NuxtLink>
         <UIcon name="i-lucide-chevron-right" aria-hidden="true" />
-        <NuxtLink to="/companies">Компании</NuxtLink>
+        <NuxtLink no-prefetch to="/companies">Компании</NuxtLink>
         <UIcon name="i-lucide-chevron-right" aria-hidden="true" />
         <span>{{ report.identity?.region || 'Карточка' }}</span>
       </nav>

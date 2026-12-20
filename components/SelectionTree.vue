@@ -30,7 +30,7 @@ function nodeId(node: SelectionTreeNode): string {
 }
 
 function isExpanded(node: SelectionTreeNode): boolean {
-  return props.forceExpand || Boolean(expanded[node.value])
+  return expanded[node.value] ?? props.forceExpand
 }
 
 function toggleExpand(node: SelectionTreeNode) {
@@ -48,10 +48,8 @@ function toggleCheck(node: SelectionTreeNode) {
   emit('update:modelValue', next)
 }
 
-watch(() => props.forceExpand, (force) => {
-  if (!force) {
-    for (const key of Object.keys(expanded)) expanded[key] = false
-  }
+watch(() => props.forceExpand, () => {
+  for (const key of Object.keys(expanded)) delete expanded[key]
 })
 </script>
 
@@ -113,8 +111,8 @@ watch(() => props.forceExpand, (force) => {
 }
 
 .stree .stree {
-  margin-left: 18px;
-  padding-left: 8px;
+  margin-left: 14px;
+  padding-left: 4px;
   border-left: 1px solid var(--line);
 }
 
@@ -187,8 +185,8 @@ watch(() => props.forceExpand, (force) => {
 
 .stree__checkbox {
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: 17px;
+  height: 17px;
   margin: 0;
   accent-color: var(--brand);
   cursor: pointer;
@@ -196,6 +194,14 @@ watch(() => props.forceExpand, (force) => {
 
 .stree__text {
   min-width: 0;
+  font-size: 14px;
+}
+.stree__row:hover { background:var(--bg); border-radius:6px }
+.stree__row:has(> label input:checked) { background:var(--brand-bg) }
+.stree__toggle[aria-expanded="true"] { color:var(--brand) }
+@media (pointer:fine) {
+  .stree__row, .stree__toggle, .stree__label { min-height:34px }
+  .stree__label { padding-block:7px }
 }
 
 .stree__code {

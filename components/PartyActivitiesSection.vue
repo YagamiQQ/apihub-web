@@ -78,8 +78,8 @@ const additional = computed<Array<{ code: string; name: string }>>(() => {
     <template v-else-if="state === 'unavailable'">
       <PartyNoDataNote text="Источник недоступен" :reason="section?.error || 'повторите проверку позже'" />
     </template>
-    <template v-else-if="mainOkved">
-      <div class="pac__main">
+    <template v-else-if="mainOkved || additional.length">
+      <div v-if="mainOkved" class="pac__main">
         <span class="pac__badge">Основной</span>
         <span class="pac__code">{{ mainOkved.code }}</span>
         <p class="pac__name">{{ mainOkved.name || 'Наименование вида деятельности не указано' }}</p>
@@ -88,7 +88,7 @@ const additional = computed<Array<{ code: string; name: string }>>(() => {
       <div v-if="additional.length" class="pac__extra">
         <h3 class="pac__subtitle">Дополнительные виды деятельности — {{ additional.length }}</h3>
         <ul class="pac__list">
-          <li v-for="item in additional" :key="item.code + item.name" class="pac__item">
+          <li v-for="(item,index) in additional" :key="item.code + ':' + index" class="pac__item">
             <span class="pac__code pac__code--sm">{{ item.code || '—' }}</span>
             <span class="pac__item-name">{{ item.name || 'Наименование не указано' }}</span>
           </li>

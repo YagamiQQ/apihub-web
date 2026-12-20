@@ -1295,7 +1295,7 @@ export function buildEgrulView(
 
   const okpoCode = takeStat(['okpo', 'okpoCode', 'okpo_code', 'codeOkpo'])
   const okpoName = takeStat(['okpoName', 'okpo_name', 'nameOkpo'])
-  const okpo = codeNameText(okpoCode, okpoName, dictionaries, 'okpo')
+  const okpo = codeNameText(okpoCode, okpoName, undefined)
   if (okpo.text) statRows.push({ label: 'ОКПО', text: okpo.text, mono: !okpo.name })
 
   const okatoCode = takeStat(['okato', 'okatoCode', 'okato_code', 'codeOkato'])

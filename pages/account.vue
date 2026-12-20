@@ -46,8 +46,13 @@ async function loadSubs() {
     subs.value = list
     subsState.value = 'ready'
   } catch (e: any) {
-    if (seq !== subSeq) return
+    if (seq !== subSeq || token !== accessToken.value) return
     if (e?.response?.status === 401) { expire(); return }
+    if (e?.response?.status === 402) {
+      subsState.value = 'error'
+      subsError.value = 'Лимит мониторинга исчерпан. Проверьте раздел «Тариф и оплата».'
+      return
+    }
     if (e?.response?.status === 403) { subsState.value = 'pro'; return }
     subsState.value = 'error'
     subsError.value = 'Не удалось загрузить ваши компании. Повторите попытку.'
@@ -78,7 +83,7 @@ async function loadPlan() {
     if (seq !== planSeq || token !== accessToken.value) return
     plan.value = data
   } catch (e: any) {
-    if (seq !== planSeq) return
+    if (seq !== planSeq || token !== accessToken.value) return
     if (e?.response?.status === 401) { expire(); return }
     planError.value = e?.response?.status === 403 ? 'Тариф недоступен для этого аккаунта.' : 'Не удалось загрузить тариф.'
   }
@@ -177,9 +182,9 @@ watch(accessToken, (token, prev) => {
 </script>
 
 <template>
-  <div class="container py-8">
+  <div class="container cabinet py-8">
     <h1 class="text-2xl font-semibold mb-5">Личный кабинет</h1>
-    <div class="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+    <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-[264px_minmax(0,1fr)]">
       <nav class="hidden lg:flex flex-col gap-1" aria-label="Разделы кабинета">
         <NuxtLink v-for="section in sections" :key="section.key" :to="section.to"
           class="px-4 py-3 rounded-lg hover:bg-slate-100 min-h-11 flex items-center"
@@ -193,7 +198,7 @@ watch(accessToken, (token, prev) => {
           <option v-for="section in sections" :key="section.key" :value="section.to">{{ section.label }}</option>
         </select>
       </label>
-      <section class="min-w-0 bg-white rounded-xl border border-slate-200 p-5 space-y-5">
+      <section class="cabinet-panel min-w-0 bg-white rounded-xl border border-slate-200 p-4 sm:p-7 space-y-5">
         <h2 class="text-xl font-semibold">{{ current.label }}</h2>
         <p v-if="profileBusy" role="status">Загружаем профиль…</p>
         <div v-else-if="profileError" role="alert">
@@ -221,17 +226,20 @@ watch(accessToken, (token, prev) => {
                 <strong>{{ subTitle(sub) }}</strong>
                 <span class="block text-sm text-slate-600 tabular-nums">
                   <template v-if="sub.inn">ИНН {{ sub.inn }}</template>
-                  <template v-if="sub.ogrn"> · ОГРН {{ sub.ogrn }}</template>
+                  <template v-if="sub.ogrn">{{ sub.inn ? ' · ' : '' }}ОГРН {{ sub.ogrn }}</template>
                 </span>
                 <span class="block text-sm text-slate-600">Последнее событие: {{ dateTime(sub.last_event_at) }}</span>
+                <span class="block text-sm text-slate-600">Последняя проверка: {{ dateTime(sub.last_checked_at) }}</span>
               </span>
               <NuxtLink v-if="sub.inn" :to="`/party/${sub.inn}`" class="btn btn--ghost">Открыть карточку</NuxtLink>
               <NuxtLink v-else-if="sub.ogrn" :to="`/party/${sub.ogrn}`" class="btn btn--ghost">Открыть карточку</NuxtLink>
+              <NuxtLink v-if="sub.inn || sub.ogrn" :to="{ path: '/monitoring', query: { subject: sub.inn || sub.ogrn } }"
+                class="btn btn--ghost" :aria-label="`События: ${subTitle(sub)}`">События</NuxtLink>
             </li>
           </ul>
           <div class="flex flex-wrap gap-3">
             <NuxtLink to="/#ls-title" class="btn btn--primary">Найти компанию</NuxtLink>
-            <NuxtLink to="/companies" class="btn btn--ghost">Подбор</NuxtLink>
+            <NuxtLink no-prefetch to="/companies" class="btn btn--ghost">Подбор</NuxtLink>
             <NuxtLink to="/monitoring" class="btn btn--ghost">Управлять мониторингом</NuxtLink>
           </div>
           <p class="text-sm text-slate-600">
@@ -241,12 +249,13 @@ watch(accessToken, (token, prev) => {
 
         <!-- Отчёты -->
         <template v-else-if="current.key === 'reports'">
-          <p>Сохранённые файлы отчётов в этом кабинете пока не формируются.</p>
+          <p>Чтобы скачать отчёт, откройте карточку компании и выберите «Документы и выгрузка». Файлы сохраняются на вашем устройстве.</p>
           <p class="text-sm text-slate-600">
             Проверку можно повторить по ИНН/ОГРН, а закрывающие документы по оплаченным заказам доступны в разделе «Тариф и оплата».
           </p>
           <div class="flex flex-wrap gap-3">
             <NuxtLink to="/#ls-title" class="btn btn--primary">Проверить компанию</NuxtLink>
+            <NuxtLink to="/account?tab=billing" class="btn btn--ghost">Заказы и документы</NuxtLink>
             <NuxtLink to="/monitoring" class="btn btn--ghost">Мониторинг</NuxtLink>
           </div>
         </template>
@@ -259,7 +268,9 @@ watch(accessToken, (token, prev) => {
             <p v-else-if="plan" class="text-sm tabular-nums">
               Тариф проверок: <strong>{{ !plan.checkProPlan || plan.checkProPlan === 'NONE' ? 'Без PRO' : plan.checkProPlan }}</strong>
               <template v-if="plan.checkProLimit !== undefined && plan.checkProLimit !== null">
-                · лимит {{ plan.checkProLimit }} в месяц · использовано {{ plan.checkProUsed ?? 0 }} · осталось {{ plan.checkProRemaining ?? 0 }}
+                · лимит {{ plan.checkProLimit }} в месяц
+                <template v-if="plan.checkProUsed != null"> · использовано {{ plan.checkProUsed }}</template>
+                <template v-if="plan.checkProRemaining != null"> · осталось {{ plan.checkProRemaining }}</template>
               </template>
               <template v-if="plan.validUntil"> · действует до {{ dateTime(plan.validUntil) }}</template>
             </p>
@@ -309,3 +320,17 @@ watch(accessToken, (token, prev) => {
     </div>
   </div>
 </template>
+
+<style scoped>
+.cabinet h1 { font-size: clamp(26px, 3vw, 36px); line-height: 1.2; margin-bottom: 24px }
+.cabinet nav a[aria-current="page"] { color: var(--brand); box-shadow: inset 3px 0 var(--brand) }
+.cabinet-panel { overflow-wrap: anywhere }
+.cabinet-panel :deep(section) { border-top: 1px solid var(--line); padding-top: 24px; margin-top: 24px }
+.cabinet-panel :deep(h3) { font-size: 18px }
+.cabinet-panel :deep(.underline) { color: var(--brand); text-underline-offset: 3px }
+.cabinet-panel :deep(.btn) { white-space: normal; text-align: center; min-height: 44px; height: auto; padding-block: 8px; max-width: 100% }
+.cabinet-panel :deep([role="alert"]) { color: var(--bad); display:flex; gap: 12px; align-items:center; flex-wrap:wrap }
+@media (max-width: 540px) {
+  .cabinet-panel :deep(.btn), .cabinet-panel :deep(form label), .cabinet-panel :deep(input[type="date"]), .cabinet-panel :deep(select) { width:100%; min-width:0 }
+}
+</style>

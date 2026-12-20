@@ -53,12 +53,44 @@ const page = ref(pageFromQuery(route.query as Record<string, any>))
 
 const response = ref<SelectionResponse | null>(null)
 const items = ref<SelectionItem[]>([])
-const loading = ref(false)
+const picked = ref<string[]>([])
+const returnPoint = useState<{ path: string; top: number; ids: string[]; compact: boolean; compare: boolean } | null>('selection:return', () => null)
+onBeforeRouteLeave((to, from) => {
+  returnPoint.value = to.path.startsWith('/party/') ? {
+    path: from.fullPath, top: window.scrollY, ids: [...picked.value], compact: compact.value, compare: comparing.value,
+  } : null
+})
+const comparing = ref(false)
+const itemId = (row: SelectionItem) => `${row.inn}:${row.ogrn}`
+const chosen = computed(() => items.value.filter(row => picked.value.includes(itemId(row))))
+const selectionNotice = ref('')
+watch(items, rows => {
+  if (!rows.length && !response.value) return
+  const valid = new Set(rows.map(itemId))
+  const kept = picked.value.filter(id => valid.has(id))
+  if (kept.length !== picked.value.length) {
+    selectionNotice.value = 'Сняты отметки с компаний, которых нет на этой странице.'
+    picked.value = kept
+  }
+})
+const comparisonFields = [
+  ['inn', 'ИНН'], ['ogrn', 'ОГРН'], ['region_name', 'Регион'], ['okved', 'ОКВЭД'],
+  ['revenue_year', 'Год отчётности'], ['revenue', 'Выручка, ₽'], ['profit', 'Прибыль, ₽'],
+  ['employees', 'Сотрудники'],
+] as const
+const loading = ref(true)
 const error = ref('')
 const unavailable = ref<SelectionUnavailable[]>(normalizeUnavailable(null))
 const drawerOpen = ref(false)
 const filterButtonRef = ref<HTMLButtonElement | null>(null)
 const drawerRef = ref<HTMLElement | null>(null)
+const sidebar = ref<HTMLElement | null>(null)
+function fitSidebar() {
+  const panel = sidebar.value
+  if (!panel?.offsetWidth) return
+  const top = `${Math.ceil(panel.getBoundingClientRect().top)}px`
+  if (panel.style.getPropertyValue('--panel-top') !== top) panel.style.setProperty('--panel-top', top)
+}
 
 const activeCount = computed(() => activeFilterCount(filters.value))
 const chips = computed(() => buildChips(filters.value))
@@ -156,14 +188,17 @@ async function fetchResults() {
     })
     if (seq !== requestSeq) return
     if (!res.ok) {
-      let detail = ''
-      try {
-        const json = await res.json()
-        detail = json?.error?.message || json?.message || ''
-      } catch {
-        // ignore
+      const reasons: Record<number, string> = {
+        400: 'Проверьте значения фильтров или сбросьте их.',
+        401: 'Сеанс завершён. Войдите в аккаунт и повторите подбор.',
+        402: 'Лимит подбора исчерпан. Проверьте условия тарифа.',
+        403: 'У этого аккаунта нет доступа к подбору.',
+        404: 'Сервис подбора не найден. Обратитесь в поддержку.',
+        429: 'Слишком много запросов. Повторите подбор позже.',
+        503: 'Источник временно недоступен. Повторите подбор позже.',
       }
-      throw new Error(detail || `Сервис вернул ошибку ${res.status}`)
+      error.value = reasons[res.status] || 'Не удалось получить список компаний. Попробуйте ещё раз через минуту.'
+      return
     }
     const json = await res.json()
     if (seq !== requestSeq) return
@@ -173,9 +208,15 @@ async function fetchResults() {
       return
     }
     const meta = json.data ?? json
-    const actual = SORT_OPTIONS.find(option => option.key === meta.sort_applied)
-    if (meta.sort_degraded || (actual && actual.key !== filters.value.sort)) {
-      appliedSort.value = actual ? `Фактическая сортировка: ${actual.label}` : 'Выбранная сортировка недоступна.'
+    const actual = SORT_OPTIONS.find(option => option.key === meta.sort_applied && (meta.sort_degraded || option.order === filters.value.order))
+    if (meta.sort_degraded || (meta.sort_applied && meta.sort_applied !== filters.value.sort)) {
+      const fallback: Record<string, string> = {
+        okved: 'по основному ОКВЭД (по возрастанию)',
+        region: 'по коду региона (по возрастанию)',
+        subject_key: 'по идентификатору организации (по возрастанию)',
+      }
+      const label = actual?.label || fallback[meta.sort_applied]
+      appliedSort.value = label ? `Фактическая сортировка: ${label}` : 'Выбранная сортировка недоступна.'
     }
     if (Array.isArray(meta.unavailable_filters) && normalized.unavailable_filters.some(item =>
       Object.keys(params).some(key => key === item.key || key.startsWith(`${item.key}_`)))) {
@@ -222,15 +263,17 @@ function scrollToResults() {
 }
 
 function applyDraft() {
+  selectionNotice.value = ''
   filters.value = cloneFilters(draft.value)
   sortValue.value = `${filters.value.sort}:${filters.value.order}`
   page.value = 1
   syncUrl()
   void fetchResults()
-  closeDrawer(false)
+  if (drawerOpen.value) closeDrawer()
 }
 
 function resetFilters() {
+  selectionNotice.value = 'Фильтры сброшены. Поисковый запрос и сортировка сохранены.'
   const next: SelectionFilters = {
     ...cloneFilters(DEFAULT_FILTERS),
     q: filters.value.q,
@@ -246,6 +289,7 @@ function resetFilters() {
 }
 
 function resetAll() {
+  selectionNotice.value = 'Поиск и фильтры сброшены.'
   const next: SelectionFilters = cloneFilters(DEFAULT_FILTERS)
   next.type = 'legal'
   filters.value = next
@@ -343,11 +387,14 @@ function openDrawer() {
 }
 
 function closeDrawer(restoreFocus = true) {
+  if (JSON.stringify(filters.value) !== JSON.stringify(draft.value)) selectionNotice.value = 'Изменения фильтров отменены.'
+  draft.value = cloneFilters(filters.value)
   drawerOpen.value = false
   if (restoreFocus) nextTick(() => filterButtonRef.value?.focus())
 }
 
 function onDrawerKeydown(event: KeyboardEvent) {
+  if ((event.target as HTMLElement).closest('dialog')) return
   if (event.key === 'Escape') {
     event.preventDefault()
     closeDrawer()
@@ -388,10 +435,31 @@ watch(() => route.query, (query) => {
 }, { deep: true })
 
 onMounted(() => {
-  void fetchResults()
+  fitSidebar()
+  window.addEventListener('resize', fitSidebar)
+  window.addEventListener('scroll', fitSidebar, { passive: true })
+  const saved = returnPoint.value
+  returnPoint.value = null
+  if (saved?.path !== route.fullPath) {
+    void fetchResults()
+    return
+  }
+  picked.value = saved.ids
+  compact.value = saved.compact
+  comparing.value = saved.compare
+  const pending = fetchResults()
+  const seq = requestSeq
+  void pending.then(async () => {
+    await nextTick()
+    requestAnimationFrame(() => {
+      if (requestSeq === seq && !error.value) window.scrollTo({ top: saved.top, behavior: 'instant' })
+    })
+  })
 })
 
 onBeforeUnmount(() => {
+  window.removeEventListener('resize', fitSidebar)
+  window.removeEventListener('scroll', fitSidebar)
   controller?.abort()
   requestSeq++
   if (import.meta.client) document.body.style.overflow = ''
@@ -439,7 +507,7 @@ onBeforeUnmount(() => {
 
       <div class="cs-layout">
         <aside class="cs-sidebar" aria-label="Фильтры подбора">
-          <div class="cs-sidebar__sticky">
+          <div ref="sidebar" class="cs-sidebar__sticky">
             <CompanySelectionFilters
               v-model="draft"
               id-prefix="cs-desktop"
@@ -453,7 +521,7 @@ onBeforeUnmount(() => {
         <section class="cs-results" aria-labelledby="cs-results-title">
           <h2 id="cs-results-title" class="visually-hidden">Результаты подбора</h2>
 
-          <div class="cs-tabs" role="tablist" aria-label="Тип организации">
+          <div v-if="TAB_OPTIONS.length > 1" class="cs-tabs" role="tablist" aria-label="Тип организации">
             <button
               v-for="(tab, index) in TAB_OPTIONS"
               :id="`cs-tab-${tab.key}`"
@@ -516,6 +584,7 @@ onBeforeUnmount(() => {
           </div>
 
           <p v-if="appliedSort" role="status">{{ appliedSort }}</p>
+          <p v-if="selectionNotice" role="status">{{ selectionNotice }}</p>
           <div v-if="chips.length" class="cs-chips" aria-label="Активные фильтры">
             <button
               v-for="chip in chips"
@@ -537,8 +606,8 @@ onBeforeUnmount(() => {
           <div
             :id="`cs-tabpanel-${filters.type}`"
             class="cs-panel"
-            role="tabpanel"
-            :aria-labelledby="`cs-tab-${filters.type}`"
+            :role="TAB_OPTIONS.length > 1 ? 'tabpanel' : undefined"
+            :aria-labelledby="TAB_OPTIONS.length > 1 ? `cs-tab-${filters.type}` : undefined"
             :aria-busy="loading"
           >
             <div v-if="isInitialLoading" class="cs-skeleton" role="status" aria-live="polite">
@@ -556,7 +625,6 @@ onBeforeUnmount(() => {
               v-else-if="error"
               title="Не удалось загрузить подбор компаний"
               :message="error"
-              hint="Проверьте подключение к интернету. Если ошибка повторяется — сервис подбора временно недоступен."
               @retry="fetchResults()"
             />
 
@@ -575,8 +643,28 @@ onBeforeUnmount(() => {
             </EmptyState>
 
             <template v-else>
+              <div v-if="items.length" class="batch">
+                <label><input type="checkbox" :checked="chosen.length === items.length"
+                  :indeterminate="chosen.length > 0 && chosen.length < items.length"
+                  @change="picked = chosen.length === items.length ? [] : items.map(itemId); selectionNotice = ''">
+                  Все на странице</label>
+                <span aria-live="polite">Выбрано: {{ chosen.length }}</span>
+                <button type="button" :disabled="chosen.length < 2" :aria-expanded="comparing && chosen.length >= 2"
+                  @click="comparing = !comparing">{{ comparing && chosen.length >= 2 ? 'Скрыть сравнение' : 'Сравнить' }}</button>
+                <button v-if="chosen.length" type="button" @click="picked = []; comparing = false; selectionNotice = ''">Снять выбор</button>
+              </div>
+              <div v-if="comparing && chosen.length >= 2" class="comparison" tabindex="0" role="region" aria-label="Сравнение компаний">
+                <table>
+                  <thead><tr><th scope="col">Показатель</th><th v-for="row in chosen" :key="itemId(row)" scope="col">{{ row.name }}</th></tr></thead>
+                  <tbody><tr v-for="[key,label] in comparisonFields" :key="key">
+                    <th scope="row">{{ label }}</th>
+                    <td v-for="row in chosen" :key="itemId(row)">{{ row[key]?.toLocaleString('ru-RU') || 'Нет данных' }}</td>
+                  </tr></tbody>
+                </table>
+              </div>
               <ul class="cs-list">
                 <li v-for="item in items" :key="`${item.inn}-${item.ogrn}`" class="cs-list__item">
+                  <label class="pick"><input v-model="picked" type="checkbox" :value="itemId(item)" :aria-label="`Выбрать ${item.name}`" @change="selectionNotice = ''; comparing = chosen.length >= 2 && comparing"></label>
                   <CompanySelectionCard :item="item" :compact="compact" />
                 </li>
               </ul>
@@ -661,6 +749,7 @@ onBeforeUnmount(() => {
             @keydown="onDrawerKeydown"
           >
             <div class="cs-drawer__head">
+              <h2 class="cs-drawer__title">Фильтры</h2>
               <button
                 type="button"
                 class="cs-drawer__close"
@@ -856,12 +945,14 @@ onBeforeUnmount(() => {
 
 .cs-sidebar {
   min-width: 0;
+  align-self: stretch;
 }
 
 .cs-sidebar__sticky {
   position: sticky;
   top: calc(var(--header-h) + 14px);
-  max-height: calc(100vh - var(--header-h) - 28px);
+  max-height: max(240px, calc(100dvh - max(var(--panel-top, 230px), var(--header-h) + 14px) - 14px));
+  scroll-padding-bottom: 80px;
   overflow-y: auto;
   padding: 16px;
   border: 1px solid var(--line);
@@ -871,6 +962,16 @@ onBeforeUnmount(() => {
   scrollbar-width: thin;
 }
 
+.batch, .batch label, .pick { display:flex; align-items:center; gap:8px; min-height:44px }
+.batch { flex-wrap:wrap; gap:4px 16px; font-size:14px; padding:6px 0 }
+.batch button { min-height:44px; cursor:pointer; color:var(--brand); font-weight:600 }
+.batch button:disabled { color:var(--text-mute); cursor:default }
+.cs-list__item { display:grid; grid-template-columns:32px minmax(0,1fr); align-items:start }
+.pick { justify-content:center; margin-top:4px; cursor:pointer }
+.pick input, .batch input { width:24px; height:24px; accent-color:var(--brand); cursor:pointer }
+.comparison { overflow:auto; max-width:100%; margin-bottom:16px }
+.comparison th,.comparison td { min-width:155px; padding:10px; text-align:left; border:1px solid var(--line); font-size:14px; overflow-wrap:anywhere }
+.comparison th { background:var(--bg) }
 .cs-results {
   min-width: 0;
   padding: 0;
@@ -1043,11 +1144,14 @@ onBeforeUnmount(() => {
 }
 
 .cs-chip {
+  max-width:100%;
+  overflow-wrap:anywhere;
+  text-align:left;
   display: inline-flex;
   align-items: center;
   gap: 5px;
   min-height: 44px;
-  padding: 0 10px 0 12px;
+  padding: 6px 10px 6px 12px;
   border: 1px solid var(--brand-200);
   border-radius: var(--radius-pill);
   background: var(--brand-bg);
@@ -1074,6 +1178,7 @@ onBeforeUnmount(() => {
 }
 
 .cs-chip__x {
+  flex:none;
   width: 14px;
   height: 14px;
   color: var(--brand);
@@ -1102,6 +1207,7 @@ onBeforeUnmount(() => {
 }
 
 .cs-skeleton {
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1328,7 +1434,7 @@ onBeforeUnmount(() => {
 .cs-drawer__head {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   padding: 8px 12px;
   border-bottom: 1px solid var(--line);
 }
@@ -1360,6 +1466,7 @@ onBeforeUnmount(() => {
 
 .cs-drawer__body {
   flex: 1;
+  scroll-padding-bottom: 84px;
   overflow-y: auto;
   padding: 16px;
   overscroll-behavior: contain;
@@ -1388,7 +1495,7 @@ onBeforeUnmount(() => {
     left: 0;
     right: 0;
     width: auto;
-    max-height: 88vh;
+    height: 94dvh;
     border-left: 0;
     border-top: 1px solid var(--line);
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
@@ -1452,8 +1559,13 @@ onBeforeUnmount(() => {
 .view-mode button { display:grid; place-items:center; width:44px; height:44px; cursor:pointer; font-size:19px; border-radius:10px; color:var(--text-soft) }
 .view-mode button[aria-pressed=true] { background:var(--brand); color:white }
 .cs-panel .cs-list,.cs-layout .cs-sidebar__sticky,.cs-layout .cs-tabs { border:0; border-radius:16px; overflow:clip }
-.cs-layout .cs-sidebar__sticky { overflow: auto }
+.cs-layout .cs-sidebar__sticky { overflow: auto; padding: 0 18px; border: 1px solid var(--line); border-radius:12px }
+.cs-drawer .cs-drawer__body { padding-block: 0 }
+.cs-toolbar:first-of-type { margin-top: 0 }
 .cs-tabs .cs-tab--active { background:var(--brand); color:white }
 .cs-toolbar .cs-toolbar__controls { flex-wrap:wrap }
-@media(max-width:640px) { .cs-toolbar .cs-sort { order:3; width:100% } }
+@media(max-width:640px) {
+  .cs-toolbar .cs-sort { order:3; flex:1 0 100% }
+  .cs-toolbar .cs-filters-btn { flex: 1 }
+}
 </style>

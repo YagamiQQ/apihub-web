@@ -33,17 +33,17 @@ type ProTier = {
   extra?: number
 }
 
-const monthly = ref(false)
+const monthly = ref(true)
 const proTiers: ProTier[] = [
   {
     kind: 'free', sku: 'free', name: 'Бесплатно',
-    tagline: 'Для знакомства и базовой проверки',
-    price: '0 ₽', priceNote: '', quota: 'Без PRO-блоков',
+    tagline: 'Проверить регистрацию и статус компании перед первым контактом.',
+    price: '0 ₽', priceNote: '', quota: 'Открытые сведения о компании',
     features: ['Идентификация, ОГРН, ОКВЭД, регион', 'Реестр МСП и категория', 'Базовые риски с источниками'],
   },
   {
     kind: 'paid', sku: 'start', name: 'PRO Start',
-    tagline: 'Для регулярных проверок контрагентов',
+    tagline: 'Проверять контрагентов перед сделкой и следить за изменениями.',
     price: '9 900 ₽', priceNote: '/ год', priceYearNum: 9900,
     priceMonth: '990 ₽ / мес', priceMonthNum: 990, included: 100, extra: 15,
     quota: '100 PRO-проверок в месяц, далее 15 ₽',
@@ -51,21 +51,24 @@ const proTiers: ProTier[] = [
   },
   {
     kind: 'paid', sku: 'business', name: 'PRO Business',
-    tagline: 'Для команд и больших объёмов',
+    tagline: 'Для отдела продаж или закупок с большим числом проверок.',
     price: '29 900 ₽', priceNote: '/ год', priceYearNum: 29900,
     priceMonth: '2 990 ₽ / мес', priceMonthNum: 2990, included: 500, extra: 10,
     quota: '500 PRO-проверок в месяц, далее 10 ₽',
-    features: ['Всё из PRO Start', '500 PRO-проверок в месяц', 'Сверх лимита — 10 ₽ за проверку', 'Мониторинг изменений'],
+    features: ['Все возможности PRO Start', 'В пять раз больше проверок в месяц', 'Сверх лимита на 5 ₽ дешевле, чем в Start'],
   },
   {
     kind: 'payg', sku: 'payg', name: 'Разовая проверка',
     tagline: 'Одна проверка без подписки',
-    price: '15 ₽', priceNote: '/ проверка', quota: 'Без минимального платежа',
+    price: '15 ₽', priceNote: '/ проверка', extra: 15, quota: 'Без минимального платежа',
     features: ['Без подписки и обязательств'],
   },
 ]
 
 const volume = ref(100)
+const subscriptions = proTiers.filter(t => t.kind !== 'payg')
+const single = proTiers.find(t => t.kind === 'payg')!
+const savings = (tier: ProTier) => ((tier.priceMonthNum ?? 0) * 12 - (tier.priceYearNum ?? 0)).toLocaleString('ru-RU')
 const estimates = computed(() => proTiers.filter(t => t.kind !== 'free').map(t => {
   const fee = (monthly.value ? t.priceMonthNum : t.priceYearNum) ?? 0
   const extra = Math.max(0, volume.value - (t.included ?? 0)) * (t.extra ?? 0)
@@ -83,7 +86,7 @@ const proCompare: Array<{ label: string; free: string; pro: string }> = [
 ]
 
 interface SelectedPlan {
-  sku: 'start' | 'business'
+  sku: 'start' | 'business' | 'payg'
   name: string
   period: 'MONTHLY' | 'ANNUAL'
   periodLabel: string
@@ -105,6 +108,9 @@ const company = computed(() => {
 const money = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB' })
 
 function resetOrderOnChange() {
+  orderSeq++
+  restoring.value = restoreFailed.value = false
+  if (import.meta.client && history.state?.billingOrder) history.replaceState({ ...history.state, billingOrder: null }, '')
   order.value = null
   orderState.value = 'idle'
   orderError.value = ''
@@ -125,6 +131,13 @@ const profileConfigured = ref(false)
 const pendingOrder = ref(false)
 const downloadingDoc = ref('')
 let orderSeq = 0
+watch(accessToken, (_, previous) => {
+  if (!previous) return
+  pendingOrder.value = false
+  orderDialog.value?.close()
+  selectedPlan.value = null
+  resetOrderOnChange()
+})
 
 function checksFor(plan: SelectedPlan): number {
   return plan.period === 'ANNUAL' ? plan.volume * 12 : plan.volume
@@ -147,6 +160,8 @@ async function prepareOrder() {
       api<{ configured: boolean }>('/api/v1/account/billing-profile', { cache: 'no-store' }),
     ])
     if (seq !== orderSeq) return
+    if (q?.sku !== plan.sku || q.period !== plan.period || Number(q.checks) !== checksFor(plan)
+      || !(Number(q.total_price) > 0) || !Number.isFinite(Number(q.total_price)) || (q.currency && q.currency !== 'RUB')) throw new Error()
     quote.value = q
     profileConfigured.value = profile?.configured === true
     orderState.value = profileConfigured.value ? 'ready' : 'need-profile'
@@ -159,22 +174,53 @@ async function prepareOrder() {
 }
 
 function openOrderDialog() {
+  if (orderState.value === 'creating') return
   orderDialog.value?.showModal()
   if (orderState.value !== 'created') void prepareOrder()
 }
 
+const orderLabels: Record<string, string> = {
+  CREATED: 'Создан', INVOICE_ISSUED: 'Счёт выставлен', PAID: 'Оплачен',
+  CANCELLED: 'Отменён', REFUNDED: 'Возврат', EXPIRED: 'Срок действия истёк',
+}
+const restoring = ref(false)
+const restoreFailed = ref(false)
+async function restoreOrder() {
+  const id = history.state?.billingOrder
+  if (!accessToken.value || typeof id !== 'string' || !/^[\w-]{1,80}$/.test(id)) return
+  const seq = ++orderSeq
+  restoring.value = true
+  restoreFailed.value = false
+  try {
+    const saved = await api<Record<string, any>>(`/api/v1/account/orders/${id}`, { cache: 'no-store' })
+    if (seq !== orderSeq) return
+    if (saved?.orderId !== id) throw new Error()
+    order.value = saved
+    orderState.value = 'created'
+    orderDialog.value?.showModal()
+  } catch (e: any) {
+    if (seq !== orderSeq) return
+    if (e?.response?.status === 401) expire()
+    else restoreFailed.value = true
+  } finally {
+    if (seq === orderSeq) restoring.value = false
+  }
+}
+onMounted(restoreOrder)
+
 function onProCta(tier: ProTier, period: 'year' | 'month') {
-  if (tier.kind !== 'paid') return
+  if (tier.sku === 'free' || orderState.value === 'creating') return
+  const once = tier.sku === 'payg'
   const periodCode = period === 'year' ? 'ANNUAL' : 'MONTHLY'
   const label = period === 'year' ? `${tier.price} / год` : (tier.priceMonth ?? `${tier.priceMonthNum} ₽ / мес`)
   selectedPlan.value = {
-    sku: tier.sku as 'start' | 'business',
+    sku: tier.sku,
     name: tier.name,
     period: periodCode,
-    periodLabel: period === 'year' ? 'год' : 'месяц',
-    volume: volume.value,
-    label,
-    expected: `${tier.name}: ${tier.quota}. Компания: ${company.value?.name || 'не выбрана'}.`,
+    periodLabel: once ? 'разово' : period === 'year' ? 'год' : 'месяц',
+    volume: once ? 1 : volume.value,
+    label: once ? tier.price : label,
+    expected: once ? 'Одна проверка без подписки. Выставление счёта не запускает проверку.' : `${tier.name}: ${tier.quota}.`,
   }
   resetOrderOnChange()
   if (!isAuth.value) {
@@ -201,10 +247,11 @@ function newIdempotencyKey(): string {
 async function createOrder() {
   const plan = selectedPlan.value
   if (!plan || orderState.value === 'creating' || orderState.value === 'created') return
-  if (orderState.value !== 'ready' && orderState.value !== 'error') return
+  if (!quote.value || !profileConfigured.value || (orderState.value !== 'ready' && orderState.value !== 'error')) return
   if (!isAuth.value) { openLogin(route.fullPath); return }
   if (!idempotencyKey.value) idempotencyKey.value = newIdempotencyKey()
   orderState.value = 'creating'
+  const seq = ++orderSeq
   orderError.value = ''
   try {
     const created = await api<Record<string, any>>('/api/v1/account/orders', {
@@ -217,10 +264,14 @@ async function createOrder() {
       },
       cache: 'no-store',
     })
+    if (seq !== orderSeq) return
     if (!created || !created.orderId) throw new Error()
     order.value = created
     orderState.value = 'created'
+    try { history.replaceState({ ...history.state, billingOrder: created.orderId }, '') }
+    catch { /* Заказ уже создан; результат доступен в кабинете. */ }
   } catch (e: any) {
+    if (seq !== orderSeq) return
     const status = e?.response?.status
     if (status === 401) { expire(); return }
     const message = e?.data?.error?.message || e?.data?.message || ''
@@ -263,7 +314,7 @@ async function downloadDocument(doc: Record<string, any>) {
 
 const invoiceDocument = computed(() => {
   const docs = Array.isArray(order.value?.documents) ? order.value!.documents : []
-  return docs.find((doc: any) => doc.type === 'INVOICE') || docs[0] || null
+  return docs.find((doc: any) => doc.type === 'INVOICE' && doc.documentId) || null
 })
 function dateTime(value?: string) {
   if (!value) return '—'
@@ -277,37 +328,25 @@ function dateTime(value?: string) {
   <section class="pricing-page">
     <div class="container">
       <header class="pricing-head">
-        <h1 class="pricing-head__title">Тарифы на проверку</h1>
+        <h1 class="pricing-head__title">Тарифы на проверку контрагентов</h1>
         <p class="pricing-head__lead">
-          Сравните разовую проверку и подписку при выбранном числе проверок.
+          Выберите подписку или <a href="#single">проверьте компанию разово за 15 ₽</a>.
         </p>
-        <div class="estimate">
-          <div class="estimate-input">
-            <label for="volume">Проверок в месяц <strong>{{ volume }}</strong></label>
-            <input id="volume" v-model.number="volume" type="range" min="1" max="1000" step="1">
-            <div class="volumes">
-              <button v-for="n in [1,50,100,250,500,1000]" :key="n" type="button" :aria-pressed="volume===n" @click="volume=n">{{ n }}</button>
-            </div>
-          </div>
-          <div class="estimate-output" aria-live="polite">
-            <h2>Расходы за {{ monthly ? 'месяц' : 'год' }}</h2>
-            <div v-for="e in estimates" :key="e.name" :class="{best:best(e.name)}">
-              <span>{{ e.name }}</span><strong>{{ e.total.toLocaleString('ru-RU') }} ₽</strong>
-            </div>
-          </div>
-          <p>Оценка при одинаковом объёме каждый месяц. Сверх лимита Start — 15 ₽ за проверку, Business — 10 ₽. Разовая оплата — 15 ₽ за успешную проверку.</p>
-        </div>
         <div class="price-options">
           <div class="period" role="group" aria-label="Период подписки PRO">
-            <button type="button" :aria-pressed="!monthly" @click="monthly = false">За год</button>
             <button type="button" :aria-pressed="monthly" @click="monthly = true">За месяц</button>
+            <button type="button" :aria-pressed="!monthly" @click="monthly = false">За год</button>
           </div>
-          <a class="compare-link" href="#compare">Сравнить возможности <UIcon name="i-lucide-arrow-down" aria-hidden="true" /></a>
         </div>
       </header>
 
-      <p v-if="selectedPlan" role="status" class="my-4 font-semibold">
-        {{ selectedPlan.name }} · {{ selectedPlan.periodLabel }} · {{ selectedPlan.label }} · Проверок в месяц: {{ selectedPlan.volume }}.
+      <p v-if="restoring" role="status">Обновляем статус заказа…</p>
+      <p v-else-if="restoreFailed" role="alert">Не удалось открыть заказ. <NuxtLink to="/account?tab=billing" class="underline">Проверить заказы в кабинете</NuxtLink></p>
+      <p v-else-if="orderState === 'created' && order" class="my-4">
+        <button type="button" class="underline" @click="openOrderDialog">Открыть заказ {{ order.invoiceNumber || order.orderId }}</button>
+      </p>
+      <p v-else-if="selectedPlan" role="status" class="my-4 font-semibold">
+        {{ selectedPlan.name }} · {{ selectedPlan.periodLabel }} · {{ selectedPlan.label }}<template v-if="selectedPlan.sku !== 'payg'"> · Проверок в месяц: {{ selectedPlan.volume }}</template>.
         Компания: {{ company?.name || 'не выбрана' }}.
         Ожидаемый результат: доступ к выбранному тарифу после подтверждения оплаты.
         <button v-if="isAuth && orderState !== 'created'" type="button" class="underline ml-2" @click="openOrderDialog">Открыть заказ</button>
@@ -319,16 +358,15 @@ function dateTime(value?: string) {
 
         <div class="tiers tiers--pro">
           <article
-            v-for="t in proTiers"
+            v-for="t in subscriptions"
             :key="t.name"
             class="tier"
-            :class="{ 'tier--highlight': best(t.name), 'tier--free': t.kind === 'free' }"
+            :class="{ 'tier--highlight': t.kind === 'paid' && best(t.name), 'tier--free': t.kind === 'free' }"
           >
             <div class="tier__badges">
-              <span v-if="best(t.name)" class="tier__badge tier__badge--rec">Минимум по расчёту</span>
+              <a v-if="best(t.name)" href="#estimate" class="tier__badge tier__badge--rec">Выгоднее при {{ volume }} пров./мес.</a>
               <span v-else-if="t.kind === 'free'" class="tier__badge">Базовый доступ</span>
-              <span v-else-if="t.kind === 'payg'" class="tier__badge tier__badge--payg">Без подписки</span>
-              <span v-else class="tier__badge tier__badge--pro">PRO</span>
+              <span v-else class="tier__badge tier__badge--pro">{{ t.included }} проверок в месяц</span>
             </div>
 
             <div class="tier__head">
@@ -336,10 +374,10 @@ function dateTime(value?: string) {
               <p class="tier__tagline">{{ t.tagline }}</p>
               <p :key="String(monthly && t.kind === 'paid')" class="tier__price" aria-live="polite">
                 <span class="tier__price-num">{{ monthly && t.priceMonth ? t.priceMonth.split('/')[0].trim() : t.price }}</span>
-                <span class="tier__price-period">{{ monthly && t.priceMonth ? '/ мес' : t.priceNote }}</span>
+                <span class="tier__price-period">{{ monthly && t.priceMonth ? ' / мес' : ` ${t.priceNote}` }}</span>
               </p>
               <p v-if="t.kind === 'paid' && t.priceMonth" class="tier__price-alt">
-                {{ monthly ? `Или ${t.price} за год` : `Или ${t.priceMonth}` }}
+                {{ monthly ? `При оплате за год — ${t.price}` : `Экономия за год — ${savings(t)} ₽` }}
               </p>
               <p class="tier__limit">{{ t.quota }}</p>
             </div>
@@ -359,12 +397,6 @@ function dateTime(value?: string) {
                 to="/#ls-title"
                 class="tier__btn tier__btn--secondary"
               >Проверить бесплатно</NuxtLink>
-
-              <NuxtLink
-                v-else-if="t.kind === 'payg'"
-                to="/#ls-title"
-                class="tier__btn tier__btn--primary"
-              >Проверить за 15 ₽</NuxtLink>
 
               <template v-else>
                 <button
@@ -387,6 +419,30 @@ function dateTime(value?: string) {
           </article>
         </div>
 
+        <div id="single" class="single">
+          <div><h3>Разовая проверка</h3><p>Одна PRO-проверка без подписки</p></div>
+          <strong>{{ single.price }}</strong>
+          <button type="button" class="tier__btn tier__btn--secondary" @click="onProCta(single, 'month')">Проверить за 15 ₽</button>
+        </div>
+        <nav class="price-links" aria-label="Помощь с выбором тарифа">
+          <a class="compare-link" href="#compare">Сравнить возможности <UIcon name="i-lucide-arrow-down" aria-hidden="true" /></a>
+        </nav>
+        <div id="estimate" class="estimate">
+          <div class="estimate-input">
+            <label for="volume">Проверок в месяц <strong>{{ volume }}</strong></label>
+            <input id="volume" v-model.number="volume" type="range" min="1" max="1000" step="1">
+            <div class="volumes">
+              <button v-for="n in [1,50,100,250,500,1000]" :key="n" type="button" :aria-pressed="volume===n" @click="volume=n">{{ n }}</button>
+            </div>
+          </div>
+          <div class="estimate-output" aria-live="polite">
+            <h2>Расходы за {{ monthly ? 'месяц' : 'год' }}</h2>
+            <div v-for="e in estimates" :key="e.name" :class="{best:best(e.name)}">
+              <span>{{ e.name }}{{ best(e.name) ? ' · выгоднее' : '' }}</span><strong>{{ e.total.toLocaleString('ru-RU') }} ₽</strong>
+            </div>
+          </div>
+          <p>Расчёт для одинакового объёма каждый месяц. Сверх лимита Start — 15 ₽ за проверку, Business — 10 ₽. Без подписки — 15 ₽ за успешную проверку.</p>
+        </div>
         <div id="compare" class="pro-compare">
           <h3 class="pro-compare__title">Бесплатно или PRO</h3>
           <div class="pro-compare__scroll" tabindex="0" role="region" aria-label="Сравнение бесплатной проверки и PRO">
@@ -416,14 +472,14 @@ function dateTime(value?: string) {
 
   <!-- ══════ ORDER MODAL ══════ -->
   <Teleport to="body">
-    <dialog ref="orderDialog" class="pr-overlay" aria-labelledby="order-modal-title" @click.self="orderDialog?.close()" @keydown="trapDialogFocus">
+    <dialog ref="orderDialog" class="pr-overlay" aria-labelledby="order-modal-title" @cancel="orderState === 'creating' && $event.preventDefault()" @click.self="orderState !== 'creating' && orderDialog?.close()" @keydown="trapDialogFocus">
       <div class="pr-modal">
         <div class="pr-modal__head">
           <div>
             <p v-if="selectedPlan" class="pr-modal__plan">{{ selectedPlan.name }} · {{ selectedPlan.periodLabel }}</p>
-            <h2 id="order-modal-title" class="pr-modal__title">Подтверждение заказа</h2>
+            <h2 id="order-modal-title" class="pr-modal__title">{{ orderState === 'created' ? 'Ваш заказ' : 'Подтверждение заказа' }}</h2>
           </div>
-          <button type="button" class="pr-modal__close" aria-label="Закрыть" @click="orderDialog?.close()">
+          <button type="button" class="pr-modal__close" :disabled="orderState === 'creating'" aria-label="Закрыть" @click="orderDialog?.close()">
             <UIcon name="i-lucide-x" aria-hidden="true" />
           </button>
         </div>
@@ -433,10 +489,10 @@ function dateTime(value?: string) {
             <dl class="order-summary">
               <div><dt>Тариф</dt><dd>{{ selectedPlan.name }}</dd></div>
               <div><dt>Период</dt><dd>{{ selectedPlan.periodLabel }}</dd></div>
-              <div><dt>Проверок в месяц</dt><dd>{{ selectedPlan.volume }}</dd></div>
+              <div><dt>{{ selectedPlan.sku === 'payg' ? 'Проверок' : 'Проверок в месяц' }}</dt><dd>{{ selectedPlan.volume }}</dd></div>
               <div><dt>Компания</dt><dd>{{ company?.name || 'не выбрана' }}<template v-if="company?.inn"> · ИНН {{ company.inn }}</template><template v-else-if="company?.ogrn"> · ОГРН {{ company.ogrn }}</template></dd></div>
               <div><dt>Ожидаемый результат</dt><dd>{{ selectedPlan.expected }}</dd></div>
-              <div v-if="quote"><dt>Сумма к оплате</dt><dd><strong>{{ money.format(Number(quote.total_price ?? 0)) }}</strong></dd></div>
+              <div v-if="quote"><dt>Сумма к оплате</dt><dd><strong>{{ money.format(Number(quote.total_price)) }}</strong></dd></div>
             </dl>
           </template>
 
@@ -447,8 +503,9 @@ function dateTime(value?: string) {
             <NuxtLink to="/account?tab=billing" class="pr-modal__submit" @click="orderDialog?.close()">Перейти к реквизитам</NuxtLink>
           </div>
           <template v-else-if="orderState === 'created' && order">
-            <p role="status">Заказ оформлен. Счёт {{ order.invoiceNumber }} на {{ money.format(Number(order.totalAmount ?? 0)) }} сформирован.</p>
-            <p class="pr-modal__desc">Статус заказа: {{ order.status }}. Счёт действителен до {{ dateTime(order.expiresAt) }}. Оплата подтверждается на стороне платёжного провайдера.</p>
+            <p role="status">Заказ оформлен. {{ order.invoiceNumber ? `Счёт ${order.invoiceNumber}` : `№ ${order.orderId}` }}<template v-if="order.totalAmount != null"> · {{ money.format(Number(order.totalAmount)) }}</template></p>
+            <p class="pr-modal__desc">Статус заказа: {{ orderLabels[order.status] || 'Уточняется' }}. <template v-if="order.status === 'INVOICE_ISSUED' && order.expiresAt">Счёт действителен до {{ dateTime(order.expiresAt) }}.</template></p>
+            <p v-if="orderError" role="alert">{{ orderError }}</p>
             <button
               v-if="invoiceDocument"
               type="button"
@@ -460,7 +517,8 @@ function dateTime(value?: string) {
           </template>
           <template v-else-if="orderState === 'error'">
             <p role="alert" class="pr-modal__error">{{ orderError }}</p>
-            <button type="button" class="pr-modal__submit" @click="createOrder">Повторить оформление</button>
+            <button v-if="quote" type="button" class="pr-modal__submit" @click="createOrder">Повторить оформление</button>
+            <button v-else type="button" class="pr-modal__submit" @click="prepareOrder">Повторить расчёт</button>
           </template>
           <template v-else-if="orderState === 'ready'">
             <p class="pr-modal__desc">Счёт и закрывающие документы появятся в кабинете. Повторное нажатие не создаст второй заказ.</p>
@@ -592,7 +650,7 @@ function dateTime(value?: string) {
 .tier__head { display: flex; flex-direction: column; gap: 7px; }
 .tier__name { margin: 0; font-family: var(--font-sans); font-size: 19px; font-weight: 600; line-height: 1.2; color: var(--text); }
 .tier__tagline { margin: 0; font-size: 13px; line-height: 1.45; color: var(--text-mute); }
-.tier__price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; }
+.tier__price { margin: 4px 0 0; white-space:nowrap }
 .tier__price-num { font-family: var(--font-sans); font-size: clamp(1.6rem, 2.2vw, 2rem); font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; color: var(--text); }
 .tier__price-period { font-size: 13px; font-weight: 500; color: var(--text-mute); }
 .tier__price-alt { margin: 0; color: var(--text-mute); font-family: var(--font-mono); font-size: 10.5px; }
@@ -791,7 +849,7 @@ function dateTime(value?: string) {
 .tiers .tier--highlight { border-color: var(--brand); background: var(--surface); box-shadow: inset 0 5px var(--brand); }
 .tier .tier__price-num { color: var(--desk-ink); font-size: clamp(28px, 2.45vw, 36px); letter-spacing: -.04em; }
 .tier .tier__price-alt { font-size: 12px; font-family: var(--font-sans); }
-.tier .tier__badge { font-size: 12px; }
+.tier .tier__badge { font:600 13px/1.3 var(--font-sans); min-height:28px; letter-spacing:normal }
 .tier .tier__features { padding-top: 16px; border-top: 1px solid var(--desk-line); }
 .tier .tier__btn { min-height: 44px; }
 @media (min-width: 641px) { .tier .tier__head { display: grid; grid-template-rows: auto 44px auto 36px auto; align-content: start; } .tier__limit { grid-row: 5; } }
@@ -811,12 +869,9 @@ function dateTime(value?: string) {
 .tier .tier__name { font: 600 23px/1.2 var(--font-display); letter-spacing: -.025em; }
 .tier .tier__features li, .tier .tier__tagline, .tier .tier__limit { font-size: 14px; }
 .tier .tier__btn--primary { background: var(--desk-ink); color: white; }
-.pricing-block .tier--highlight { background: var(--desk-ink); color: white; }
-.tier--highlight :is(.tier__name,.tier__price-num,.tier__features li,.tier__limit) { color: white; }
-.tier--highlight :is(.tier__tagline,.tier__price-alt,.tier__price-period) { color: var(--ink-secondary); }
-.tier--highlight .tier__features, .tier--highlight .tier__limit { border-color: var(--etch); }
-.tier--highlight .tier__badge--rec, .tier--highlight .tier__btn--primary { background: var(--signal); color: var(--desk-ink); border-color: transparent; }
-.tier--highlight .tier__check, .tier--highlight .tier__btn--ghost { color: var(--signal); }
+.pricing-block .tier--highlight { outline:2px solid var(--brand); outline-offset:-2px }
+.tier--highlight .tier__badge--rec { color:#075646; background:#ccf7eb; border:0 }
+.tier--highlight .tier__btn--primary { background:var(--brand); border-color:var(--brand) }
 .tier .tier__btn:hover { color: white; background: var(--brand); }
 @media (prefers-reduced-motion: no-preference) {
   .tier__price { animation: price-update .2s ease-out; }
@@ -832,9 +887,41 @@ function dateTime(value?: string) {
 .estimate-output div { margin-top:8px; font-size:15px; font-variant-numeric:tabular-nums }
 .estimate-output .best { color:var(--signal) }
 .estimate p { grid-column:1/-1; margin:0; color:var(--ink-secondary); font-size:14px; line-height:1.5 }
-.pricing-block .tiers { background:transparent; border:0; gap:14px }
-.pricing-block .tier { border-radius:18px; transition:background .18s }
-.pricing-block .tier__btn { border-radius:12px }
+.pricing-head, .price-links { text-align:center }
+.pricing-head__lead a { color:var(--brand); text-decoration:underline; text-underline-offset:3px }
+.pricing-head .price-options { justify-content:center; margin:22px 0 32px }
+.period button[aria-pressed=true] { background:var(--brand) }
+.pricing-block .tiers { grid-template-columns:repeat(3,minmax(0,1fr)); background:transparent; border:0; gap:18px }
+.pricing-block .tier { border-radius:14px; padding:24px; border:1px solid var(--line); transition:transform .18s }
+.pricing-block .tier__btn { border-radius:8px; min-height:48px; font-size:16px }
+.tier .tier__cta { order:1; margin:0 }
+.tier .tier__features { order:2; border:0; padding-top:6px; gap:12px }
+.tier .tier__check { color:#00745d }
+.tier .tier__head { grid-template-rows:auto minmax(48px,auto) auto 24px minmax(48px,auto) }
+.tier .tier__limit { border:0; margin:0; padding:0 }
+.tier .tier__price-alt { font-size:14px }
+.single { display:flex; gap:24px; align-items:center; background:white; padding:20px 24px; border:1px solid var(--line); border-radius:14px; margin:18px 0 12px }
+.single h3 { font-size:20px }
+.single p { color:var(--text-soft); font-size:14px }
+.single strong { margin-left:auto; font-size:26px; white-space:nowrap }
+.single .tier__btn { width:auto; padding-inline:24px }
+#single, #estimate, #pro { scroll-margin-top:calc(var(--header-h) + 18px) }
+@media(max-width:980px) {
+  .pricing-block .tiers { gap:10px }
+  .pricing-block .tier { padding:16px }
+  .tier .tier__head { grid-template-rows:auto 84px auto 42px 62px }
+  .tier__badges { min-height:46px }
+  .tier .tier__name { font-size:20px }
+}
+@media(max-width:760px) {
+  .pricing-block .tiers { grid-template-columns:minmax(0,1fr); gap:16px }
+  .pricing-block .tier { padding:20px }
+  .tier .tier__head { display:flex }
+  .single { flex-wrap:wrap; padding:18px; gap:12px }
+  .single .tier__btn { width:100% }
+  .pricing-head .pricing-head__title { font-size:clamp(28px,7vw,36px) }
+  .period button { padding-inline:16px }
+}
 @media(max-width:850px) {
   .estimate { grid-template-columns:minmax(0,1fr); padding:18px }
   .volumes { flex-wrap:wrap }

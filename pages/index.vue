@@ -480,8 +480,9 @@ function scheduleSuggestions(raw: string) {
   suggestionsLoading.value = false
 
   const q = raw.trim()
+  // Пока идёт debounce, Enter не должен открыть компанию из предыдущей выдачи.
+  resetSuggestions()
   if (q.length < 1) {
-    resetSuggestions()
     suggestionsOpen.value = true
     return
   }
@@ -529,7 +530,7 @@ function onInput(event: Event) {
 
 function onInputKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') {
-    if (suggestionsOpen.value || suggestionsLoading.value) {
+    if (suggestTimer || suggestionsOpen.value || suggestionsLoading.value) {
       event.preventDefault()
       stopSuggestions(true)
     }
@@ -826,9 +827,19 @@ const describedBy = computed(() => {
 })
 
 const isSubmitting = computed(() => resultState.value === 'loading')
+const returnSearch = useState<{ path: string; query: string } | null>('home:return-search', () => null)
+onBeforeRouteLeave((to, from) => {
+  returnSearch.value = to.path.startsWith('/party/') && !to.query.demo ? { path: from.fullPath, query: query.value } : null
+})
 
 onMounted(() => {
   const q = router.currentRoute.value.query.q
+  const saved = returnSearch.value
+  returnSearch.value = null
+  if (saved?.path === router.currentRoute.value.fullPath && saved.query) {
+    query.value = saved.query
+    return
+  }
   if (typeof q === 'string' && q.trim()) {
     query.value = q.slice(0, 250)
     submit()
@@ -990,7 +1001,7 @@ onBeforeUnmount(() => {
           </button>
         </div>
 
-        <NuxtLink class="selection-entry" to="/companies">
+        <NuxtLink no-prefetch class="selection-entry" to="/companies">
           <UIcon name="i-lucide-sliders-horizontal" aria-hidden="true" /> Подобрать по параметрам
         </NuxtLink>
         </div>
@@ -1114,7 +1125,7 @@ onBeforeUnmount(() => {
                 {{ loadMoreBusy ? 'Загружаем…' : 'Показать ещё' }}
               </button>
               <p v-if="loadMoreError" class="ls-results__more-error" role="alert">{{ loadMoreError }}</p>
-              <NuxtLink :to="companiesSearchPath" class="ls-results__all-link">
+              <NuxtLink no-prefetch :to="companiesSearchPath" class="ls-results__all-link">
                 Все результаты{{ resultTotal ? ` (${resultTotal})` : '' }}
                 <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
               </NuxtLink>

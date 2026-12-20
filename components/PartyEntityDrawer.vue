@@ -79,7 +79,7 @@ const edges = computed<Array<Record<string, any>>>(() => {
 })
 
 function nodeKey(node: Record<string, any>): string {
-  return String(node.entityKey || node.id || node.key || node.nodeKey || '')
+  return String(node.entityKey || node.entity_key || node.id || node.key || node.nodeKey || '')
 }
 function nodeInn(node: Record<string, any>): string {
   return String(node.inn || node.innul || node.companyInn || node.ogrn && '' || '')
@@ -131,37 +131,36 @@ interface CompanyItem {
 }
 
 const companies = computed<CompanyItem[]>(() => {
-  const self = String(payload.value?.canonical_key || key.value)
+  const self = String(payload.value?.canonical_key || payload.value?.canonicalKey || key.value)
   const byId = new Map<string, Record<string, any>>()
   for (const node of nodes.value) {
     const id = nodeKey(node)
     if (id) byId.set(id, node)
+    if (node.id) byId.set(String(node.id), node)
   }
+  const isSelf = (id: string) => id === self || id === key.value || nodeKey(byId.get(id) || {}) === self
   const list: CompanyItem[] = []
   const seen = new Set<string>()
   for (const node of nodes.value) {
     const id = nodeKey(node)
     const type = String(node.type || node.entityType || '').toLowerCase()
     const isCompany = type === 'company' || id.startsWith('company:')
-    if (!isCompany || id === self) continue
+    if (!isCompany || isSelf(id)) continue
     const dedupeKey = id || nodeInn(node) || String(node.name || '')
     if (seen.has(dedupeKey)) continue
     seen.add(dedupeKey)
-    const isTarget = (value: string) => value === id || (nodeInn(node) && value.endsWith(`:${nodeInn(node)}`))
+    const isTarget = (value: string) => value === id || byId.get(value) === node
     const roles: Array<{ label: string; detail: string }> = []
     for (const edge of edges.value) {
       const from = edgeFrom(edge)
       const to = edgeTo(edge)
-      const touchesSelf = !self || from === self || to === self
-      const touchesCompany = isTarget(from) || isTarget(to) || (from.startsWith('company:') && to === self)
-      if (!touchesSelf && !touchesCompany) continue
-      const matchesCompany = isTarget(from) || isTarget(to)
-      if (!matchesCompany) continue
+      if (!(isSelf(from) && isTarget(to)) && !(isSelf(to) && isTarget(from))) continue
       const type = edgeTypeOf(edge)
       const label = roleLabel(type)
       const detail = detailFor(edge)
       if (!roles.some(r => r.label === label && r.detail === detail)) roles.push({ label, detail })
     }
+    if (edges.value.length && !roles.length) continue
     list.push({
       key: id,
       inn: nodeInn(node),
@@ -176,17 +175,17 @@ const companies = computed<CompanyItem[]>(() => {
     for (const edge of edges.value) {
       const from = edgeFrom(edge)
       const to = edgeTo(edge)
-      const other = from === self ? to : (to === self ? from : '')
-      if (!other.startsWith('company:') || other === self) continue
+      const other = isSelf(from) ? to : (isSelf(to) ? from : '')
+      if (!other.startsWith('company:') || isSelf(other) || byId.has(other)) continue
       if (seen.has(other)) continue
       const node = byId.get(other) || {}
-      const innMatch = other.match(/(\d{10,15})/)
+      const innMatch = other.match(/:(\d{10}|\d{12})$/)
       const inn = nodeInn(node) || (innMatch ? innMatch[1] : '')
       seen.add(other)
       list.push({
         key: other,
         inn,
-        ogrn: String(node.ogrn || ''),
+        ogrn: String(node.ogrn || other.match(/:(\d{13}|\d{15})$/)?.[1] || ''),
         name: String(node.shortName || node.name || `Компания ${inn}`),
         address: String(node.address || ''),
         roles: [{ label: roleLabel(edgeTypeOf(edge)), detail: detailFor(edge) }],
@@ -223,16 +222,14 @@ async function load() {
       json = null
     }
     if (currentSeq !== seq) return
-    if (!res.ok) {
-      const message = json?.error?.message || json?.message || `Сервис вернул ошибку ${res.status}`
-      throw new Error(message)
-    }
+    if (!res.ok || !json || json.success === false) throw new Error()
     const data = json?.data && typeof json.data === 'object' ? json.data : json
-    payload.value = data && typeof data === 'object' ? data : null
+    if (data.available !== false && !Array.isArray(data.nodes) && !Array.isArray(data.edges)) throw new Error()
+    payload.value = data
     state.value = 'success'
   } catch (error: any) {
     if (local.signal.aborted || currentSeq !== seq) return
-    errorText.value = error?.message || 'Не удалось загрузить связи'
+    errorText.value = 'Не удалось получить ответ источника. Повторите попытку.'
     state.value = 'error'
   }
 }
@@ -282,7 +279,7 @@ function onOpenChange(open: boolean) {
   if (!import.meta.client) return
   if (open) {
     const active = document.activeElement
-    triggerEl = active instanceof HTMLElement
+    triggerEl = active instanceof HTMLElement || active instanceof SVGElement
       ? active
       : (props.entityKey ? document.querySelector<HTMLElement>(`[data-entity-key="${CSS.escape(props.entityKey)}"]`) : null)
     void load()
@@ -302,9 +299,9 @@ function onOpenChange(open: boolean) {
   }
 }
 
-watch(() => props.open, onOpenChange)
-watch(() => props.entityKey, (next, prev) => {
-  if (props.open && next && next !== prev) void load()
+watch([() => props.open, () => props.entityKey], ([open, next], [wasOpen, prev]) => {
+  if (open !== wasOpen) onOpenChange(open)
+  else if (open && next && next !== prev) void load()
 })
 
 if (import.meta.client) {
@@ -360,6 +357,10 @@ onBeforeUnmount(() => {
           </header>
 
           <div class="ped-panel__body">
+            <p v-if="payload?.truncated" role="status">Достигнут лимит источника. Показана часть связей.</p>
+            <p v-if="entity.manualReview || entity.manual_review || payload?.manualReview?.length || payload?.manual_review?.length" role="status">
+              Совпадение требует проверки. Сверьте идентификаторы лица.
+            </p>
             <div v-if="state === 'loading'" class="ped-state" role="status" aria-live="polite">
               <span class="ped-spinner" aria-hidden="true" />
               <p class="ped-state__text">Загружаем связанные компании…</p>
@@ -395,15 +396,15 @@ onBeforeUnmount(() => {
               <ul class="ped-list">
                 <li v-for="company in companies" :key="company.key" class="ped-item">
                   <component
-                    :is="company.inn ? 'NuxtLink' : 'div'"
-                    :to="company.inn ? `/party/${company.inn}` : undefined"
+                    :is="company.inn || company.ogrn ? 'a' : 'div'"
+                    :href="company.inn || company.ogrn ? `/party/${encodeURIComponent(company.inn || company.ogrn)}` : undefined"
                     class="ped-item__main"
-                    :class="{ 'ped-item__main--link': company.inn }"
+                    :class="{ 'ped-item__main--link': company.inn || company.ogrn }"
                     :data-entity-company="company.inn || company.key"
                   >
                     <span class="ped-item__name">{{ company.name }}</span>
-                    <span v-if="company.inn" class="ped-item__meta">
-                      ИНН {{ company.inn }}<template v-if="company.ogrn"> · ОГРН {{ company.ogrn }}</template>
+                    <span v-if="company.inn || company.ogrn" class="ped-item__meta">
+                      <template v-if="company.inn">ИНН {{ company.inn }}</template><template v-if="company.ogrn">{{ company.inn ? ' · ' : '' }}ОГРН {{ company.ogrn }}</template>
                     </span>
                     <span v-if="company.address" class="ped-item__address">{{ company.address }}</span>
                     <span v-if="company.roles.length" class="ped-item__roles">

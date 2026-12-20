@@ -38,21 +38,28 @@ function graphItemsFor(value: Record<string, any>): Array<Record<string, any>> {
   if (!rawEdges.length) return []
   const byId = new Map<string, Record<string, any>>()
   for (const node of rawNodes) {
-    if (node && typeof node === 'object' && node.id) byId.set(String(node.id), node)
+    if (!node || typeof node !== 'object') continue
+    for (const id of [node.id, node.entityKey, node.entity_key]) if (id) byId.set(String(id), node)
   }
+  const root = rawNodes.find(node => node && (
+    (props.report?.inn && node.inn === props.report.inn) ||
+    (props.report?.ogrn && node.ogrn === props.report.ogrn)))
   const result: Array<Record<string, any>> = []
   for (const edge of rawEdges) {
     if (!edge || typeof edge !== 'object') continue
     const fromId = String(edge.from ?? edge.fromKey ?? '')
     const toId = String(edge.to ?? edge.toKey ?? '')
+    if (!fromId || !toId || fromId === toId) continue
     const from = byId.get(fromId)
     const to = byId.get(toId)
     const fromCompany = from?.type === 'company' || fromId.startsWith('company:')
     const toCompany = to?.type === 'company' || toId.startsWith('company:')
-    const related = fromCompany ? to : (toCompany ? from : (to || from))
-    const relatedId = fromCompany ? toId : (toCompany ? fromId : (toId || fromId))
+    if (from && from === to) continue
+    if (root && from !== root && to !== root) continue
+    const reverse = root ? to === root : !fromCompany && toCompany
+    const related = reverse ? from : to
+    const relatedId = reverse ? fromId : toId
     if (!related) continue
-    if (related.type === 'company' && String(edge.type || '').toUpperCase() !== 'SAME_ADDRESS') continue
     const type = String(edge.edgeType || edge.type || edge.relation || '').toUpperCase()
     const evidence = (edge.evidence && typeof edge.evidence === 'object') ? edge.evidence : {}
     const kind = kindLabel(type)
@@ -78,7 +85,10 @@ function graphItemsFor(value: Record<string, any>): Array<Record<string, any>> {
         : null,
       date: dateFrom,
       date_from: dateFrom,
-      entity_key: related.entityKey || related.id || relatedId || '',
+      date_to: edge.validTo || edge.valid_to || '',
+      direction: reverse ? 'К компании' : 'От компании',
+      ambiguous: Boolean(related.manualReview || related.manual_review || edge.manualReview || edge.manual_review),
+      entity_key: related.entityKey || related.entity_key || related.id || relatedId || '',
       entity_type: related.type || related.entityType || (relatedId.startsWith('address:') ? 'address' : relatedId.startsWith('person:') ? 'person' : ''),
       address_normalized: evidence.normalized || '',
     })
@@ -86,7 +96,11 @@ function graphItemsFor(value: Record<string, any>): Array<Record<string, any>> {
   return result
 }
 
-const items = computed<Array<Record<string, any>>>(() => graphItemsFor(data.value))
+const items = computed<Array<Record<string, any>>>(() => graphItemsFor(data.value).map(item => ({
+  ...item,
+  clickable: isCompanyLink(item) || Boolean(entityKeyOf(item)) || /^https?:\/\//i.test(item.url || ''),
+  url: /^https?:\/\//i.test(item.url || '') ? item.url : '',
+})))
 const total = computed(() => typeof data.value.total === 'number' ? data.value.total : items.value.length)
 
 function kindOf(item: Record<string, any>): string {
@@ -108,7 +122,7 @@ function isCompanyItem(item: Record<string, any>): boolean {
   return k.includes('компан') || k.includes('дочер') || k.includes('правопреем') || k.includes('правопредшеств') || k.includes('филиал')
 }
 function isCompanyLink(item: Record<string, any>): boolean {
-  return isCompanyItem(item) && Boolean(item.inn)
+  return isCompanyItem(item) && /^\d{10}(?:\d{2})?$/.test(item.inn || '')
 }
 
 const kind = ref('all')
@@ -133,7 +147,7 @@ const selectedEntity = ref<{ key: string; name: string } | null>(null)
 
 function openItem(item: Record<string, any>) {
   const entityKey = entityKeyOf(item)
-  if (isCompanyItem(item) && item.inn) {
+  if (isCompanyLink(item)) {
     void router.push(`/party/${item.inn}`)
     return
   }
@@ -164,6 +178,11 @@ function closeDrawer() {
       </div>
     </dl>
 
+    <p v-if="data.truncated" role="status">Достигнут лимит источника. Показана часть связей.</p>
+    <p v-if="data.depth">Глубина поиска: {{ data.depth }}. На схеме показаны прямые связи.</p>
+    <p v-if="data.manual_review?.length || data.manualReview?.length || items.some(i => i.ambiguous || i.manual_review || i.manualReview)" role="status">
+      Есть неоднозначные совпадения. Сверьте ИНН и другие реквизиты до принятия решения.
+    </p>
     <LazyPartyRelationsGraph
       v-if="filtered.length"
       :company-name="companyName"
@@ -229,7 +248,9 @@ function closeDrawer() {
                 <strong v-else>{{ nameOf(item) }}</strong>
               </td>
               <td>{{ item.inn || '—' }}</td>
-              <td>{{ kindOf(item) }}</td>
+              <td>{{ kindOf(item) }}<small v-if="item.direction" class="block">{{ item.direction }}</small>
+                <strong v-if="item.ambiguous || item.manual_review || item.manualReview" class="block">Требует сверки</strong>
+              </td>
               <td>{{ roleOf(item) }}</td>
               <td>
                 <template v-if="item.share_percent !== undefined && item.share_percent !== null">{{ item.share_percent }}%</template>

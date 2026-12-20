@@ -16,6 +16,9 @@ const profileUrl = computed(() => `/party/${encodeURIComponent(props.item.inn ||
 const kind = computed(() => typeLabel(props.item.type, props.item.inn))
 const hasFinance = computed(() => props.item.revenue !== null || props.item.profit !== null)
 const regionText = computed(() => props.item.region_name || props.item.region)
+const sources = computed(() => Array.from(new Set([props.item.source, ...(props.item.found_in || [])]
+  .filter(value => value && value.toLowerCase() !== 'pg')
+  .map(value => value.toLowerCase() === 'egrul' ? 'ЕГРЮЛ' : value))))
 
 function deltaText(delta: number | null): string {
   if (delta === null || delta === undefined) return ''
@@ -149,12 +152,9 @@ function deltaText(delta: number | null): string {
     </div>
 
     <div class="csc__foot">
-      <span v-if="item.source" class="csc__source">
+      <span v-if="sources.length" class="csc__source">
         <UIcon name="i-lucide-database" aria-hidden="true" />
-        Источник: {{ item.source }}
-      </span>
-      <span v-if="item.found_in && item.found_in.length" class="csc__found">
-        Найдено в: {{ item.found_in.join(', ') }}
+        {{ sources.length === 1 ? 'Источник' : 'Источники' }}: {{ sources.join(', ') }}
       </span>
       <span class="csc__open">
         Открыть карточку
@@ -478,7 +478,8 @@ function deltaText(delta: number | null): string {
 .csc.company-row { display:grid; grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr)) 22px; align-items:center; gap:14px; padding:18px 22px; background:white; color:var(--text); font-variant-numeric:tabular-nums }
 .company-row:hover { background:#f9faff }
 .company-row .iconify { color:var(--brand); font-size:20px }
-.row-identity,.row-metric { display:grid; gap:4px; justify-items:start; font-size:13px; color:var(--text-mute); overflow-wrap:anywhere }
+.row-identity,.row-metric { display:grid; grid-template-columns:minmax(0,1fr); min-width:0; gap:6px; justify-items:start; font-size:13px; color:var(--text-mute); overflow-wrap:anywhere }
+.csc__badges { min-width:0; max-width: min(100%, 340px) }
 .row-identity h2,.row-metric strong { font:500 17px/1.35 Rubik,var(--font-sans); color:var(--text); margin:0 }
 .company-row:hover h2 { color:var(--brand) }
 .row-metric small { color:#007253; font-size:13px }

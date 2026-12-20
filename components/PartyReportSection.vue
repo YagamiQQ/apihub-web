@@ -206,7 +206,7 @@ const overallState = computed(() =>
           />
         </template>
 
-        <template v-else-if="(block.key === 'relations' || block.key === 'links') && block.section">
+        <template v-else-if="['relations', 'links', 'graph'].includes(block.key) && block.section">
           <PartyRelationsSection
             :section="block.section"
             :report="props.report"
@@ -283,7 +283,7 @@ const overallState = computed(() =>
             :section="block.section!"
           />
           <PartyRelationsSection
-            v-else-if="block.key === 'relations' || block.key === 'links'"
+            v-else-if="['relations', 'links', 'graph'].includes(block.key)"
             :section="block.section!"
             :report="props.report"
           />

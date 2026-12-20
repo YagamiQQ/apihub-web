@@ -100,7 +100,7 @@ function groupStateOf(entries: Array<{ key: string; section: PartySection | null
 }
 
 function finite(value: unknown): number | null {
-  if (value === null || value === undefined || value === '') return null
+  if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null
   const n = typeof value === 'number' ? value : Number(String(value).replace(/\s/g, '').replace(',', '.'))
   return Number.isFinite(n) ? n : null
 }
@@ -306,7 +306,7 @@ const company = computed(() => {
   const rawAdditional = ed.additionalOkved ?? ed.additional_okved
   const extraCount = Array.isArray(rawAdditional)
     ? rawAdditional.length
-    : (typeof rawAdditional === 'number' ? rawAdditional : 1)
+    : (typeof rawAdditional === 'number' ? rawAdditional : 0)
   const activitiesCount = (okvedCode || okvedName ? 1 : 0) + extraCount
 
   const taxAuthority = formatInlineDates(String(ed.tax_authority || ed.taxAuthority || ed.taxOffice || pub.tax_authority || ''))
@@ -364,7 +364,7 @@ const company = computed(() => {
   const statCodes: string[] = []
   const statCodeLine = (label: string, dict: string, value: unknown): string => {
     const code = String(value)
-    const decoded = dictionaryLabel(props.dictionaries, dict, code)
+    const decoded = dict === 'okpo' ? '' : dictionaryLabel(props.dictionaries, dict, code)
     return decoded ? `${label} ${decoded} (код ${code})` : `${label} ${code}`
   }
   const rosSec = sec('rosstat')
@@ -464,6 +464,7 @@ const financeYears = computed(() => {
   return raw
     .map((y: any) => ({
       year: Number(y?.year),
+      source: y?.source,
       revenue: finite(y?.revenue ?? y?.income),
       profit: finite(y?.profit ?? y?.net_profit ?? y?.netProfit),
       expenses: finite(y?.expenses ?? y?.expense),
@@ -473,7 +474,10 @@ const financeYears = computed(() => {
 })
 const financeLatest = computed(() => financeYears.value[0] || null)
 const compareFinance = computed(() => financeState.value === 'has-data' && !freeView.value && financeYears.value.some(y => y.revenue != null || y.profit != null || y.expenses != null))
-const financePrev = computed(() => financeYears.value[1] || null)
+const financePrev = computed(() => {
+  const [latest, previous] = financeYears.value
+  return latest && previous && previous.year === latest.year - 1 && previous.source === latest.source ? previous : null
+})
 const financePoints = computed(() =>
   [...financeYears.value]
     .reverse()
@@ -493,8 +497,8 @@ const financeKpis = computed(() => {
   const l = financeLatest.value
   const p = financePrev.value
   return [
-    { key: 'revenue', label: 'Выручка', parts: moneyParts(l?.revenue ?? null), delta: deltaPct(l?.revenue ?? null, p?.revenue ?? null) },
-    { key: 'profit', label: 'Прибыль', parts: moneyParts(l?.profit ?? null), delta: deltaPct(l?.profit ?? null, p?.profit ?? null) },
+    { key: 'revenue', label: l?.source === 'revexp' ? 'Доходы' : 'Выручка', parts: moneyParts(l?.revenue ?? null), delta: deltaPct(l?.revenue ?? null, p?.revenue ?? null) },
+    { key: 'profit', label: l?.source === 'revexp' ? 'Расчётная разница' : 'Прибыль', parts: moneyParts(l?.profit ?? null), delta: deltaPct(l?.profit ?? null, p?.profit ?? null) },
     { key: 'expenses', label: 'Расходы', parts: moneyParts(l?.expenses ?? null), delta: deltaPct(l?.expenses ?? null, p?.expenses ?? null) },
   ]
 })
@@ -878,7 +882,7 @@ function coopStaticRow(key: string, title: string, text: string): CoopRow {
 }
 
 const coopRows = computed<CoopRow[]>(() => [
-  coopRow('bankruptcy', 'reliability', 'Банкротство',
+  coopRow('bankruptcy', 'bankruptcy', 'Банкротство',
     d => d.has_bankruptcy ? 'Есть сообщения о банкротстве' : 'Сообщений о банкротстве не обнаружено',
     'Проверьте наличие сведений о банкротстве юридического лица'),
   coopStaticRow('bank_accounts', 'Банковские счета',
@@ -1172,7 +1176,7 @@ const briefText = computed(() => {
               <div class="pr-outline-link">
                 <button type="button" class="pr-outline-link__btn" @click="showTab('finance')">
                   <UIcon name="i-lucide-file-text" aria-hidden="true" />
-                  <span>Бухгалтерская отчётность {{ financeYears[financeYears.length - 1]?.year }}–{{ financeLatest?.year }}</span>
+                  <span>Финансовые показатели {{ financeYears[financeYears.length - 1]?.year }}–{{ financeLatest?.year }}</span>
                 </button>
                 <span class="pr-outline-link__hint">СМОТРЕТЬ</span>
               </div>

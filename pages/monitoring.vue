@@ -125,20 +125,6 @@ function authHeaders(json = false): Record<string, string> {
   return headers
 }
 
-async function errorText(response: Response): Promise<string> {
-  try {
-    const json = await response.json()
-    const err = json?.error
-    if (err && typeof err === 'object') {
-      if (typeof err.message === 'string' && err.message.trim()) return err.message.trim()
-      if (typeof err.code === 'string') return err.code
-    }
-  } catch {
-    // ignore
-  }
-  return ''
-}
-
 async function loadSubscriptions() {
   if (!accessToken.value) {
     pageState.value = 'unauth'
@@ -159,6 +145,11 @@ async function loadSubscriptions() {
       subscriptions.value = []
       return
     }
+    if (response.status === 402) {
+      pageState.value = 'error'
+      pageError.value = 'Лимит мониторинга исчерпан. Проверьте условия тарифа в кабинете.'
+      return
+    }
     if (response.status === 403) {
       pageState.value = 'forbidden'
       subscriptions.value = []
@@ -176,6 +167,14 @@ async function loadSubscriptions() {
     if (!Array.isArray(list)) throw new Error()
     subscriptions.value = list as MonitoringSubscription[]
     pageState.value = 'ready'
+    const subject = route.query.subject
+    if (typeof subject === 'string' && /^\d{10,15}$/.test(subject)) {
+      const match = subscriptions.value.find(s => s.inn === subject || s.ogrn === subject)
+      if (match && !eventsOpen.value[subKey(match)]) {
+        search.value = subject
+        toggleEvents(match)
+      }
+    }
   } catch {
     if (seq !== loadSeq) return
     pageState.value = 'error'
@@ -194,14 +193,15 @@ async function loadEvents(sub: MonitoringSubscription) {
     const response = await fetch(`/api/v1/party/monitoring/${encodeURIComponent(identifier)}/events`, {
       headers: authHeaders(),
     })
+    if (owner !== accessToken.value) return
     if (response.status === 401) {
       expire()
       pageState.value = 'unauth'
       return
     }
-    if (response.status === 403) {
+    if (response.status === 403 || response.status === 402) {
       eventsState.value = { ...eventsState.value, [key]: 'error' }
-      eventsError.value = { ...eventsError.value, [key]: 'Доступ к событиям мониторинга доступен в PRO.' }
+      eventsError.value = { ...eventsError.value, [key]: response.status === 402 ? 'Лимит мониторинга исчерпан.' : 'События мониторинга доступны в PRO.' }
       return
     }
     if (!response.ok) {
@@ -217,6 +217,7 @@ async function loadEvents(sub: MonitoringSubscription) {
     eventsByKey.value = { ...eventsByKey.value, [key]: list as MonitoringEvent[] }
     eventsState.value = { ...eventsState.value, [key]: 'ready' }
   } catch {
+    if (owner !== accessToken.value) return
     eventsState.value = { ...eventsState.value, [key]: 'error' }
     eventsError.value = { ...eventsError.value, [key]: 'Не удалось загрузить события. Проверьте подключение и повторите.' }
   }
@@ -233,6 +234,7 @@ function toggleEvents(sub: MonitoringSubscription) {
 }
 
 async function unsubscribe(sub: MonitoringSubscription) {
+  const owner = accessToken.value
   const key = subKey(sub)
   if (!key || actionBusy.value) return
   const identifier = sub.inn || sub.ogrn || key
@@ -244,6 +246,7 @@ async function unsubscribe(sub: MonitoringSubscription) {
       method: 'DELETE',
       headers: authHeaders(),
     })
+    if (owner !== accessToken.value) return
     if (response.status === 401) {
       expire()
       pageState.value = 'unauth'
@@ -260,13 +263,15 @@ async function unsubscribe(sub: MonitoringSubscription) {
     subscriptions.value = subscriptions.value.filter(item => subKey(item) !== key)
     actionMessage.value = `Подписка на «${subTitle(sub)}» отключена.`
   } catch {
+    if (owner !== accessToken.value) return
     actionError.value = 'Не удалось отписаться. Проверьте подключение и повторите попытку.'
   } finally {
-    actionBusy.value = null
+    if (owner === accessToken.value) actionBusy.value = null
   }
 }
 
 async function runCheck(sub?: MonitoringSubscription) {
+  const owner = accessToken.value
   if (checkingKey.value) return
   const key = sub ? subKey(sub) : '__all__'
   checkingKey.value = key
@@ -283,16 +288,20 @@ async function runCheck(sub?: MonitoringSubscription) {
       headers: authHeaders(true),
       body: JSON.stringify(body),
     })
+    if (owner !== accessToken.value) return
+    if (response.status === 402 || response.status === 429) {
+      actionError.value = response.status === 402 ? 'Лимит проверок исчерпан. Проверьте тариф в кабинете.' : 'Слишком много проверок. Повторите позже.'
+      return
+    }
     if (response.status === 401) {
       expire()
       pageState.value = 'unauth'
       return
     }
     if (response.status === 403) {
-      const detail = await errorText(response)
       actionError.value = sub
         ? 'Ручная проверка доступна владельцу подписки в PRO.'
-        : `Проверка всех подписок доступна только администратору${detail ? ` (${detail})` : ''}.`
+        : 'Проверка всех подписок доступна только администратору.'
       return
     }
     if (response.status === 400) {
@@ -300,13 +309,17 @@ async function runCheck(sub?: MonitoringSubscription) {
       return
     }
     if (!response.ok) {
-      const detail = await errorText(response)
-      actionError.value = `Не удалось запустить проверку: ошибка ${response.status}${detail ? ` (${detail})` : ''}.`
+      actionError.value = `Не удалось запустить проверку: ошибка ${response.status}.`
       return
     }
     const json = await response.json().catch(() => null)
     const result = (json?.data ?? json) as MonitoringPollResult | null
+    if (owner !== accessToken.value) return
     const checked = result?.subscriptions_checked
+    if (typeof checked !== 'number' || Object.keys(result?.errors || {}).length || (sub && !checked)) {
+      actionError.value = 'Не удалось подтвердить обновление всех данных. Повторите проверку позже.'
+      return
+    }
     const created = result?.events_created
     const parts: string[] = ['Ручная проверка выполнена.']
     if (typeof checked === 'number') parts.push(`Проверено подписок: ${checked}.`)
@@ -318,13 +331,15 @@ async function runCheck(sub?: MonitoringSubscription) {
       eventsState.value = { ...eventsState.value, [key]: 'idle' }
     }
   } catch {
+    if (owner !== accessToken.value) return
     actionError.value = 'Не удалось запустить проверку. Проверьте подключение и повторите попытку.'
   } finally {
-    checkingKey.value = null
+    if (owner === accessToken.value) checkingKey.value = null
   }
 }
 
 watch(accessToken, (token) => {
+  actionBusy.value = checkingKey.value = null
   loadSeq++
   search.value = ''
   selectedEventTypes.value = []
@@ -538,7 +553,7 @@ onMounted(async () => {
                 <button type="button" class="mon-link-btn" @click="loadEvents(sub)">Повторить</button>
               </p>
               <p v-else-if="!(eventsByKey[subKey(sub)] || []).length" class="mon-events__state">
-                Событий пока нет — организация не менялась с момента подписки.
+                С момента подписки сервис не зарегистрировал событий.
               </p>
               <ul v-else class="mon-events__list">
                 <li v-if="!(eventsByKey[subKey(sub)] || []).some(ev => eventMatches(ev.type))" class="mon-events__state">
@@ -553,7 +568,7 @@ onMounted(async () => {
                   <p v-if="ev.description" class="mon-event__desc">{{ ev.description }}</p>
                   <p class="mon-event__meta">
                     <span v-if="ev.source">Источник: {{ ev.source }}</span>
-                    <span>{{ ev.notified ? 'уведомление отправлено' : 'уведомление ожидает отправки' }}</span>
+                    <span v-if="typeof ev.notified === 'boolean'">{{ ev.notified ? 'уведомление отправлено' : 'уведомление ожидает отправки' }}</span>
                     <NuxtLink
                       v-if="sub.inn || sub.ogrn"
                       :to="`/party/${sub.inn || sub.ogrn}?tab=history`"

@@ -34,11 +34,14 @@ const props = withDefaults(defineProps<{
   font-weight: 500;
   line-height: 1.45;
   letter-spacing: 0;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
 .ds-status__dot {
   width: 5px;
   height: 5px;
+  border-radius: 50%;
   flex: none;
   background: currentColor;
 }

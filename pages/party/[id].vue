@@ -746,8 +746,8 @@ const egrulSection = computed(() => getSection(report.value, 'egrul'))
 const egrulData = computed<Record<string, any>>(() => egrulSection.value?.data || {})
 const foundersCount = computed(() => {
   const founders = Array.isArray(egrulData.value.founders) ? egrulData.value.founders.length : 0
-  const manager = egrulData.value.manager ? 1 : 0
-  return founders + manager
+  const managers = egrulData.value.managers?.length || (egrulData.value.manager ? 1 : 0)
+  return [founders && `Учр.: ${founders}`, managers && `Рук.: ${managers}`].filter(Boolean).join(' · ') || undefined
 })
 const branchesCount = computed(() => Array.isArray(egrulData.value.branches) ? egrulData.value.branches.length : 0)
 const activitiesCount = computed(() => {
@@ -889,7 +889,7 @@ const tabs = computed<PartyTabItem[]>(() => {
         const st = sectionState('egrul', egrulSection.value)
         return {
           state: st,
-          countLabel: st === 'has-data' ? String(foundersCount.value) : (st === 'pro' ? 'PRO' : undefined),
+          countLabel: st === 'has-data' ? foundersCount.value : (st === 'pro' ? 'PRO' : undefined),
         }
       }
       case 'reliability': {
@@ -923,7 +923,7 @@ const tabs = computed<PartyTabItem[]>(() => {
         const st = sectionState('egrul', egrulSection.value)
         return {
           state: st,
-          countLabel: st === 'has-data' ? String(branchesCount.value) : (st === 'pro' ? 'PRO' : undefined),
+          countLabel: st === 'has-data' && branchesCount.value ? String(branchesCount.value) : (st === 'pro' ? 'PRO' : undefined),
         }
       }
       case 'history': {
@@ -941,7 +941,7 @@ const tabs = computed<PartyTabItem[]>(() => {
         const st = sectionState('egrul', egrulSection.value)
         return {
           state: st,
-          countLabel: st === 'has-data' ? String(activitiesCount.value) : (st === 'pro' ? 'PRO' : undefined),
+          countLabel: st === 'has-data' && activitiesCount.value ? String(activitiesCount.value) : (st === 'pro' ? 'PRO' : undefined),
         }
       }
       default:

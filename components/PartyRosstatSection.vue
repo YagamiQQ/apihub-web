@@ -14,7 +14,7 @@ const props = defineProps<{
 const data = computed<Record<string, any>>(() => props.section.data || {})
 
 const ROWS: Array<{ key: string; label: string; dictionary?: string }> = [
-  { key: 'okpo', label: 'ОКПО', dictionary: 'okpo' },
+  { key: 'okpo', label: 'ОКПО' },
   { key: 'okato', label: 'ОКАТО', dictionary: 'okato' },
   { key: 'oktmo', label: 'ОКТМО', dictionary: 'oktmo' },
   { key: 'okfs', label: 'ОКФС', dictionary: 'okfs' },
@@ -49,8 +49,7 @@ const rows = computed(() => ROWS
     </dl>
     <PartyNoDataNote v-else text="Нет данных" reason="Коды статистики Росстата не переданы" />
     <p v-if="rows.length" class="prs2__note">
-      Коды ОКПО, ОКАТО, ОКТМО, ОКФС, ОКОГУ и ОКОПФ декодированы по справочникам,
-      если соответствующий справочник доступен.
+      ОКПО — идентификатор организации. Для остальных кодов показываем название, если оно есть в справочнике.
     </p>
   </div>
 </template>

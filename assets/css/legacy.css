@@ -5,10 +5,8 @@
   box-sizing: border-box;
 }
 
-:where(*, *::before, *::after) {
-  margin: 0;
-  padding: 0;
-}
+/* Tailwind Preflight resets spacing in @layer base. An unlayered reset
+   here would override every margin and padding utility. */
 
 /* ============================================================
    ApiHub — «Реестровое досье» (redesign 2026-12-15)
@@ -240,9 +238,11 @@ body {
   border-radius: var(--radius-xs);
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+@layer base {
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 }
 
 h1, h2, h3, .hero__title, .pricing-head__title, .pricing-page__head h1,
@@ -269,8 +269,8 @@ code, pre {
 .container {
   width: 100%;
   max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 24px;
+  margin-inline: auto;
+  padding-inline: 24px;
 }
 
 .visually-hidden {
@@ -626,8 +626,10 @@ code, pre {
 }
 
 /* ====================== SECTION BASE ====================== */
-section {
-  padding: 64px 0;
+@layer base {
+  section:where(:not([class*="space-y-"])) {
+    padding: 64px 0;
+  }
 }
 
 .hero,
@@ -677,8 +679,7 @@ section {
 .usecase,
 .auth__card,
 .tier,
-.prod-block__body,
-.block {
+.prod-block__body {
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--surface);
@@ -1634,7 +1635,7 @@ select {
 
 @media (max-width: 700px) {
   .container {
-    padding: 0 16px;
+    padding-inline: 16px;
   }
 
   .header__cta .btn--ghost {

@@ -20,8 +20,9 @@ const inventory = async page => page.evaluate(() => {
     return r.width > 0 && r.height > 0
   }
   const els = [...document.querySelectorAll('button, a[href], input, select, textarea, [role="button"], [role="tab"]')]
-    .filter(el => !el.closest('dialog:not([open])') && visible(el))
-  const items = els.map(el => ({
+  const hidden = els.filter(el => el.closest('dialog:not([open])') || !visible(el))
+  const shown = els.filter(el => !hidden.includes(el))
+  const items = shown.map(el => ({
     tag: el.tagName.toLowerCase(),
     type: el.getAttribute('role') || el.getAttribute('type') || (el.tagName === 'A' ? 'link' : ''),
     name: (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.labels?.[0]?.innerText || el.innerText || el.getAttribute('title') || el.getAttribute('placeholder') || '').replace(/\s+/g, ' ').trim().slice(0, 90),
@@ -31,6 +32,7 @@ const inventory = async page => page.evaluate(() => {
   const unnamed = items.filter(i => !i.name && !['input', 'select', 'textarea'].includes(i.tag))
   return {
     count: items.length,
+    hidden: hidden.length,
     unnamed: unnamed.map(i => `${i.tag}:${i.type}`),
     byTag: items.reduce((acc, i) => { acc[i.tag] = (acc[i.tag] || 0) + 1; return acc }, {}),
     items,
@@ -84,7 +86,7 @@ try {
       await page.goto(`${base}${path}`, { waitUntil: 'domcontentloaded' })
       await wait(page)
       if (path.startsWith('/party/')) await page.locator('.rp-report').waitFor()
-      if (path.startsWith('/companies')) await page.locator('.cs-list__item').first().waitFor().catch(() => {})
+      if (path.startsWith('/companies')) await page.locator('.cs-list__item').first().waitFor()
       pages[path] = await inventory(page)
     }
     if (role === 'admin') {
@@ -99,12 +101,13 @@ try {
       }
     }
     report.roles[role] = {
-      pages: Object.fromEntries(Object.entries(pages).map(([path, inv]) => [path, { count: inv.count, unnamed: inv.unnamed, byTag: inv.byTag }])),
+      pages,
       pageErrors: errors,
     }
     await ctx.close()
   }
   await writeFile(`${out}/dom-inventory.json`, JSON.stringify(report, null, 2))
+  if (Object.values(report.roles).some(role => role.pageErrors.length || Object.values(role.pages).some(p => p.unnamed.length))) process.exitCode = 1
   console.log(JSON.stringify(Object.fromEntries(Object.entries(report.roles).map(([r, v]) => [r, { pages: Object.keys(v.pages).length, actions: Object.values(v.pages).reduce((s, p) => s + p.count, 0), unnamed: Object.values(v.pages).reduce((s, p) => s + p.unnamed.length, 0), pageErrors: v.pageErrors.length }])), null, 2))
 } finally {
   await browser.close()

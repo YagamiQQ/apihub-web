@@ -144,6 +144,7 @@ try {
     assert.match(hero, /Срез ЕГРЮЛ:/)
     assert.match(hero, /Проверка:/)
     assert.doesNotMatch(hero, /undefined|null|\[object Object\]/)
+    await page.waitForFunction(() => !!document.getElementById('__nuxt')?.__vue_app__)
     await page.getByRole('button', { name: 'Скопировать реквизиты' }).click()
     await page.getByText('Реквизиты скопированы').waitFor()
     const clip = await page.evaluate(() => navigator.clipboard.readText())
@@ -188,7 +189,21 @@ try {
     return { statusReason: true, sliceDate: true, axe: axeResult }
   })
 
-  await check('card-12.2-18-tabs-deeplink-reload-back', async () => {
+  await check('card-4.1-aliases', async () => {
+    const aliases = { contracts: 'procurement', rnp: 'procurement', fns_licenses: 'licenses', zalogi: 'pledges', pledge: 'pledges', export: 'documents' }
+    for (const width of [390, 1440]) {
+      const page = await browser.newPage({ viewport: { width, height: 900 } })
+      try {
+        for (const [alias, target] of Object.entries(aliases)) {
+          await page.goto(`${base}/party/1643003031?tab=${alias}`, { waitUntil: 'domcontentloaded' })
+          await page.locator(`#panel-${target}`).waitFor()
+        }
+      } finally { await page.close() }
+    }
+    return aliases
+  })
+
+  await check('card-12.2-25-tabs-deeplink-reload-back', async () => {
     const tabs = [
       'summary', 'finance', 'relations', 'arbitration', 'courts-general', 'trademarks', 'leasing',
       'facts', 'founders', 'reliability', 'sanctions', 'taxes', 'fssp', 'history', 'requisites',
@@ -266,6 +281,59 @@ try {
     return { csv: true, error503: true, error402: true, officialLink: true }
   })
 
+  await check('card-12.3-graph-keyboard-roles-retry', async () => {
+    const report = overlay(r => {
+      r.sections.relations = { available: true, locked: false, data: {
+        depth: 2, truncated: true,
+        nodes: [
+          { type: 'company', id: 'root', inn: '1643003031' },
+          { type: 'person', id: 'p', entityKey: 'person:test', name: 'Иван Иванов', manualReview: true },
+          { type: 'company', id: 'other', inn: '7707083893', name: 'Вторая компания' },
+          { type: 'address', id: 'a', entityKey: 'address:test', address: 'Тестовый адрес' },
+        ],
+        edges: [
+          { from: 'p', to: 'root', type: 'FOUNDER', evidence: { sharePercent: 0 } },
+          { from: 'root', to: 'a', type: 'ADDRESS' },
+          { from: 'p', to: 'other', type: 'MANAGER' },
+          { from: 'root', to: 'root', type: 'FOUNDER' },
+        ],
+      } }
+    })
+    const { context, page, errors } = await openMockCard(browser, report)
+    try {
+      let requests = 0
+      await page.route('**/api/v1/party/graph/entity**', route => {
+        if (++requests === 1) return route.fulfill({ status: 503, json: { message: 'INTERNAL_ERROR_SENTINEL' } })
+        const key = new URL(route.request().url()).searchParams.get('key')
+        return route.fulfill({ json: { data: { key, entity: { key }, truncated: true,
+          nodes: [{ id: 'other', entityKey: 'company:7707083893', type: 'company', inn: '7707083893', name: 'Вторая компания' }],
+          edges: [{ from: key, to: 'other', type: 'MANAGER' }, { from: 'person:unrelated', to: 'other', type: 'FOUNDER' }],
+        } } })
+      })
+      await page.locator('#tab-relations, [data-tab="relations"]').first().click()
+      const panel = page.locator('#panel-relations')
+      await panel.locator('.prl-table').waitFor({ timeout: 5000 })
+      assert.equal(await panel.locator('tbody tr').count(), 2)
+      assert.match(await panel.innerText(), /Требует сверки/)
+      assert.match(await panel.innerText(), /0%/)
+      const node = panel.locator('g[data-entity-key="person:test"]')
+      await node.press('Enter')
+      const dialog = page.locator('[role="dialog"]:visible')
+      await dialog.getByRole('button', { name: 'Повторить' }).waitFor()
+      assert.doesNotMatch(await dialog.innerText(), /INTERNAL_ERROR_SENTINEL/)
+      await dialog.getByRole('button', { name: 'Повторить' }).click()
+      await dialog.locator('a[href="/party/7707083893"]').waitFor()
+      assert.match(await dialog.innerText(), /Руководитель/)
+      assert.doesNotMatch(await dialog.innerText(), /Учредитель/)
+      await page.keyboard.press('Escape')
+      await dialog.waitFor({ state: 'hidden' })
+      await panel.locator('button[data-entity-key="address:test"]').click()
+      await dialog.getByText('Компании по адресу', { exact: true }).waitFor()
+      assert.deepEqual(errors, [])
+      return { requests, keyboard: true, list: true, directEdges: 2 }
+    } finally { await context.close() }
+  })
+
   await check('card-12.4-3.3-finance-taxes-mock', async () => {
     const report = overlay((r) => {
       r.sections.finance = {
@@ -314,6 +382,9 @@ try {
     assert.match(financeText, /−|-\s?250|250/)
     const financeHtml = await page.locator('#panel-finance').innerHTML()
     assert.match(financeHtml, /gap|missing/i, 'gap between 2021 and 2023 should be marked')
+    const gapRow = page.locator('#panel-finance tbody tr').filter({ hasText: '2023' }).first()
+    await gapRow.waitFor({ state: 'attached' })
+    assert.equal(await gapRow.locator('.pfs__delta').count(), 0, 'no annual delta across missing 2022')
     assert.match(financeText, /₽/)
     assert.match(financeText, /Выручка|Доходы/)
     assert.match(financeText, /Пропуск|пунктир|Пунктир/i)

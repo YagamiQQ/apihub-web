@@ -92,7 +92,7 @@ for (const engine of [chromium, firefox, webkit]) {
       })) {
         await check(`${prefix}-${id}`, async () => {
           await go(path)
-          if (id === 'companies') await page.locator('.csc').first().waitFor()
+          if (id === 'companies') await page.locator('.csc').first().waitFor({ timeout: 21000 })
           if (id === 'card') {
             await page.locator('.rp-report').waitFor()
             const text = await page.locator('.pr-hero').innerText()

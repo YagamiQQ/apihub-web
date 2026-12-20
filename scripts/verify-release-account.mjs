@@ -334,7 +334,7 @@ try {
     }, async ({ page }) => {
       await page.goto(`${base}/party/1643003031`, { waitUntil: 'domcontentloaded' })
       await page.locator('.rp-report').waitFor()
-      await page.waitForTimeout(150)
+      await page.waitForFunction(() => !!document.getElementById('__nuxt')?.__vue_app__)
       await page.locator('[data-track-toggle]').click()
       await page.locator('dialog[open] #login-email').waitFor()
       await page.locator('#login-email').fill('bad-email')
@@ -367,12 +367,19 @@ try {
       user: userA, opRequests: [], exportRequests: [], orders: [], documents: [], corrections: [], correctionPosts: [],
     }
     let failFirstOrder = true
+    let orderReads = 0
     return withPage(browser, { cookie: 'token-a' }, async (route, page) => {
       const url = new URL(route.request().url())
       if (url.pathname === '/api/v1/plans/quote') {
         state.quoteRequests.push(url.search)
         const checks = Number(url.searchParams.get('checks') || 0)
         await json(route, { sku: url.searchParams.get('sku'), period: url.searchParams.get('period'), checks, total_price: checks === 100 ? 990 : 15 * checks, currency: 'RUB' })
+        return true
+      }
+      if (url.pathname === '/api/v1/account/orders/order-1') {
+        assert.equal(route.request().method(), 'GET')
+        orderReads++
+        await json(route, { orderId: 'order-1', invoiceNumber: 'INV-20261220-ABC', status: 'PAID', totalAmount: 990 })
         return true
       }
       if (url.pathname === '/api/v1/account/orders' && route.request().method() === 'POST') {
@@ -429,6 +436,11 @@ try {
         page.locator('dialog[open]').getByRole('button', { name: 'Скачать счёт CSV' }).click(),
       ])
       assert.equal(download.suggestedFilename(), 'invoice-order-1.csv')
+      await page.reload()
+      await page.locator('dialog[open]').getByText(/Статус заказа: Оплачен/).waitFor()
+      assert.equal(orderReads, 1)
+      assert.equal(state.orderRequests.length, 2)
+      assert.equal(await page.getByText('Скачать счёт CSV').count(), 0)
       await page.locator('dialog[open]').getByRole('button', { name: 'Закрыть' }).first().click()
       return { quoteRequests: state.quoteRequests.length, orderRequests: state.orderRequests.length, sameKey: state.idempotencyKeys[0] === state.idempotencyKeys[1] }
     })

@@ -333,7 +333,7 @@ const STATUS_FALLBACK_LABELS: Record<string, string> = {
 }
 
 function financeNumber(value: unknown): number | null {
-  if (value === null || value === undefined || value === '') return null
+  if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null
   if (typeof value === 'number') return Number.isFinite(value) ? value : null
   const normalized = String(value).replace(/[\s\u00a0]/g, '').replace(',', '.')
   const parsed = Number(normalized)
@@ -354,13 +354,16 @@ interface FinanceMeta extends FinanceDefaults {
 
 /** Серверная проекция года: revenue/income, expenses/expense, profit/net_profit/netProfit. */
 function normalizeFinanceYear(item: any, defaults: FinanceDefaults): Record<string, any> | null {
-  if (!item || typeof item !== 'object') return null
+  if (!item || typeof item !== 'object' || item.available === false || item.source_available === false) return null
+  if ((item.currency || defaults.currency || 'RUB') !== 'RUB') return null
   const year = Number(item.year)
   if (!Number.isFinite(year)) return null
   const derived = (item.source || defaults.source) === 'revexp'
   const revenue = financeNumber(derived ? item.income : item.revenue ?? item.income)
   const expenses = financeNumber(item.expenses ?? item.expense)
-  const profit = financeNumber(derived ? item.profit : item.profit ?? item.net_profit ?? item.netProfit)
+  const profit = derived
+    ? (revenue !== null && expenses !== null ? Math.round((revenue - expenses) * 100) / 100 : null)
+    : financeNumber(item.profit ?? item.net_profit ?? item.netProfit)
   const profitTax = financeNumber(item.profit_tax ?? item.profitTax)
   const debt = financeNumber(item.debt ?? item.debts ?? item.loans)
   return {
@@ -408,7 +411,8 @@ function legacyFinanceLineRub(raw: unknown): number | null {
 
 function legacyFinanceYearsFromRawLines(years: any[], defaults: FinanceDefaults): Array<Record<string, any>> {
   return years
-    .filter(item => item && Number.isFinite(Number(item.year)))
+    .filter(item => item && Number.isFinite(Number(item.year)) && item.available !== false && item.source_available !== false
+      && (item.source || defaults.source) !== 'revexp' && (item.currency || defaults.currency || 'RUB') === 'RUB')
     .map(item => {
       const year = Number(item.year)
       const lines = item.rawLines && typeof item.rawLines === 'object' ? item.rawLines : {}
@@ -704,8 +708,11 @@ export function sectionHasData(key: string, section: PartySection | null | undef
     case 'registries':
     case 'events':
       return Array.isArray(obj.items) && obj.items.length > 0
+    case 'graph':
+    case 'links':
     case 'relations':
       return (typeof obj.total === 'number' && obj.total > 0)
+        || (Array.isArray(obj.edges) && obj.edges.length > 0)
         || (Array.isArray(obj.items) && obj.items.length > 0)
     case 'rnp':
       return typeof obj.in_rnp === 'boolean'
@@ -1037,7 +1044,7 @@ export function buildSectionSummary(key: string, section: PartySection | null | 
       return items
     }
     case 'relations': {
-      items.push({ label: 'Связей', text: String(obj.total ?? 0) })
+      if (typeof obj.total === 'number') items.push({ label: 'Связей', text: String(obj.total) })
       return items
     }
     case 'events': {
