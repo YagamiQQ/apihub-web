@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { z } from 'zod'
+import { trapDialogFocus } from '~/utils/focus-trap'
 
 const { isOpen, activeTab, close, switchTab } = useAuthModal()
 const { login, register, verifyEmail, resendCode, fetchMe, accessToken, refreshToken, returnTo } = useAuth()
@@ -234,6 +235,7 @@ watch(isOpen, async (open) => {
         @cancel.prevent="close"
         v-if="isOpen"
         class="modal-backdrop"
+        @keydown="trapDialogFocus"
         role="dialog"
         aria-modal="true"
         :aria-label="activeTab === 'login' ? 'Вход в аккаунт' : 'Регистрация'"

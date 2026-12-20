@@ -19,6 +19,7 @@ import {
   formatRubString,
   latestFinanceYear,
   normalizePartyReport,
+  pluralRu,
 } from '~/utils/party-report'
 import {
   hashPartyToken,
@@ -582,7 +583,7 @@ const TABS: PartyTabItem[] = [
   { id: 'leasing', label: 'Лизинг', icon: '' },
   { id: 'facts', label: 'Существенные факты', icon: '' },
   { id: 'founders', label: 'Владельцы и руководство', icon: '' },
-  { id: 'reliability', label: 'Надежность', icon: '' },
+  { id: 'reliability', label: 'Надёжность', icon: '' },
   { id: 'sanctions', label: 'Санкции', icon: '' },
   { id: 'taxes', label: 'Налоги', icon: '' },
   { id: 'fssp', label: 'Исполнительные производства', icon: '' },
@@ -590,6 +591,13 @@ const TABS: PartyTabItem[] = [
   { id: 'requisites', label: 'Реквизиты', icon: '' },
   { id: 'activities', label: 'Виды деятельности', icon: '' },
   { id: 'egrul', label: 'Выписка из ЕГРЮЛ', icon: '' },
+  { id: 'documents', label: 'Документы и выгрузка', icon: '' },
+  { id: 'procurement', label: 'Госзакупки', icon: '' },
+  { id: 'inspections', label: 'Проверки', icon: '' },
+  { id: 'licenses', label: 'Лицензии', icon: '' },
+  { id: 'branches', label: 'Филиалы', icon: '' },
+  { id: 'pledges', label: 'Залоги', icon: '' },
+  { id: 'bankruptcy', label: 'Банкротство', icon: '' },
   { id: 'changes', label: 'Отслеживать изменения', icon: '' },
 ]
 
@@ -601,17 +609,23 @@ const TAB_ALIASES: Record<string, string> = {
   'courts-general': 'courts-general',
   'courts_general': 'courts-general',
   'courts-obshaya': 'courts-general',
-  procurement: 'summary',
-  contracts: 'summary',
-  rnp: 'summary',
-  inspections: 'summary',
-  licenses: 'summary',
-  branches: 'summary',
-  pledges: 'summary',
+  procurement: 'procurement',
+  contracts: 'procurement',
+  rnp: 'procurement',
+  inspections: 'inspections',
+  licenses: 'licenses',
+  fns_licenses: 'licenses',
+  branches: 'branches',
+  pledges: 'pledges',
+  zalogi: 'pledges',
+  pledge: 'pledges',
+  documents: 'documents',
+  export: 'documents',
+  bankruptcy: 'bankruptcy',
   fssp: 'fssp',
+  enforcement: 'fssp',
   taxes: 'taxes',
   banking: 'reliability',
-  bankruptcy: 'reliability',
   finance: 'finance',
   relations: 'relations',
   founders: 'founders',
@@ -895,6 +909,10 @@ const tabs = computed<PartyTabItem[]>(() => {
         return extraTabState(['leasing'])
       case 'egrul':
         return tabFromSectionKeys(['egrul'])
+      case 'documents':
+        return { state: 'has-data' }
+      case 'bankruptcy':
+        return extraTabState(['bankruptcy'])
       case 'changes':
         return { state: 'has-data' }
       case 'inspections':
@@ -1026,7 +1044,7 @@ const summaryMetrics = computed(() => {
     key: 'risks',
     label: 'Факторы риска',
     value: risksState === 'has-data'
-      ? (current.risks.length ? `${current.risks.length} ${current.risks.length === 1 ? 'фактор' : (current.risks.length < 5 ? 'фактора' : 'факторов')}` : 'Не выявлено')
+      ? (current.risks.length ? `${current.risks.length} ${pluralRu(current.risks.length, 'фактор', 'фактора', 'факторов')}` : 'Не выявлено')
       : (risksState === 'pro' ? 'PRO' : risksState === 'unavailable' ? 'Источник недоступен' : 'Нет данных'),
     caption: `уровень: ${({ LOW: 'низкий', MEDIUM: 'средний', HIGH: 'высокий', INFO: 'информационный' } as Record<string, string>)[current.risk_level] || current.risk_level || '—'}`,
     state: risksState,
@@ -1596,6 +1614,55 @@ const riskList = computed(() => report.value?.risks || [])
           <div v-else-if="activeTab === 'activities'" class="rp-tab-body">
             <PartyActivitiesSection :report="report" />
           </div>
+
+          <!-- Банкротство -->
+          <div v-else-if="activeTab === 'bankruptcy'" class="rp-tab-body">
+            <PartyReportSection
+              id="bankruptcy"
+              title="Банкротство"
+              :keys="['bankruptcy']"
+              :report="report"
+              :dictionaries="dictionaries"
+            />
+          </div>
+
+          <!-- Документы и выгрузка -->
+          <div v-else-if="activeTab === 'documents'" class="rp-tab-body">
+            <PartyDocumentsSection :report="report" :company-id="companyId" />
+          </div>
+
+          <!-- Отслеживание изменений (прямая ссылка) -->
+          <div v-else-if="activeTab === 'changes'" class="rp-tab-body">
+            <section class="rp-card" aria-labelledby="rp-changes-title">
+              <div class="rp-card__head">
+                <h2 id="rp-changes-title" class="rp-card__title">
+                  <UIcon name="i-lucide-bell" aria-hidden="true" />
+                  Отслеживание изменений
+                </h2>
+                <StatusBadge label="Мониторинг" tone="brand" />
+              </div>
+              <p class="rp-changes__lead">
+                Подпишитесь на изменения этой организации: смена руководителя, адреса, учредителей,
+                статуса и другие события ЕГРЮЛ с уведомлениями на email.
+              </p>
+              <p class="rp-changes__meta">
+                Компания: <strong>{{ report.identity?.name?.short_with_opf || report.identity?.name?.full_with_opf || 'Сведения о контрагенте' }}</strong>
+                <template v-if="report.inn"> · ИНН {{ report.inn }}</template>
+                <template v-if="report.ogrn"> · ОГРН {{ report.ogrn }}</template>
+              </p>
+              <ul class="rp-changes__list">
+                <li>Доступно в тарифах PRO Start и PRO Business.</li>
+                <li>После входа выбор компании сохраняется — повторный поиск не нужен.</li>
+                <li>Список подписок и события доступны в разделе «Мониторинг» и кабинете.</li>
+              </ul>
+              <div class="rp-changes__actions">
+                <button type="button" class="rp-btn rp-btn--primary" @click="hero?.toggleTracking()">
+                  {{ accessToken ? 'Отслеживать изменения' : 'Войти и отслеживать' }}
+                </button>
+                <NuxtLink to="/monitoring" class="rp-btn rp-btn--secondary">Открыть мониторинг</NuxtLink>
+              </div>
+            </section>
+          </div>
         </div>
 
 
@@ -1606,6 +1673,10 @@ const riskList = computed(() => report.value?.risks || [])
 </template>
 
 <style scoped>
+.rp-changes__lead { margin: 0 0 8px; color: var(--text-soft); font-size: 14px; line-height: 1.55; }
+.rp-changes__meta { margin: 0 0 10px; color: var(--text); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.rp-changes__list { margin: 0 0 14px; padding-left: 20px; color: var(--text-soft); font-size: 13.5px; line-height: 1.55; }
+.rp-changes__actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .rp {
   padding: 16px 0 56px;
   background: var(--desk-surface);
@@ -1927,6 +1998,7 @@ const riskList = computed(() => report.value?.risks || [])
   font-weight: 500;
   cursor: pointer;
 }
+.rp-ai__toggle { display: inline-flex; align-items: center; min-height: 24px; }
 .rp-ai__toggle:hover { text-decoration: underline; }
 @media (max-width: 640px) {
   .rp-ai { padding: 12px; }

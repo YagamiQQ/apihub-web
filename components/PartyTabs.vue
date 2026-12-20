@@ -46,7 +46,7 @@ const icons: Record<string,string> = {
   arbitration:'i-lucide-gavel', 'courts-general':'i-lucide-scale', trademarks:'i-lucide-copyright',
   leasing:'i-lucide-car', facts:'i-lucide-newspaper', founders:'i-lucide-users', reliability:'i-lucide-shield-check',
   sanctions:'i-lucide-ban', taxes:'i-lucide-receipt', fssp:'i-lucide-landmark', history:'i-lucide-history',
-  requisites:'i-lucide-contact', activities:'i-lucide-briefcase-business', procurement:'i-lucide-shopping-bag',
+  requisites:'i-lucide-contact', activities:'i-lucide-briefcase-business', procurement:'i-lucide-shopping-bag', inspections:'i-lucide-clipboard-check', licenses:'i-lucide-badge-check', branches:'i-lucide-git-branch', pledges:'i-lucide-layers', bankruptcy:'i-lucide-scale', documents:'i-lucide-file-down', egrul:'i-lucide-file-text', changes:'i-lucide-bell',
 }
 const visibleCount = computed(() => {
   if (vertical.value) return props.items.length
@@ -368,7 +368,7 @@ defineExpose({ focusTab: focusVisibleAt })
         @click="toggleMenu"
         @keydown="onMoreKeydown"
       >
-        <span class="ptab__label">Еще</span>
+        <span class="ptab__label">Ещё</span>
         <span v-if="activeHiddenItem" class="ptab__more-current" aria-hidden="true">{{ activeHiddenItem.label }}</span>
         <span v-if="activeHiddenItem" class="ptab__more-dot" aria-hidden="true" />
         <span class="ptab__more-count" aria-hidden="true">{{ hiddenItems.length }}</span>
@@ -405,7 +405,7 @@ defineExpose({ focusTab: focusVisibleAt })
         <span v-else-if="item.state" class="ptab__dot" />
       </span>
       <span class="ptab__more ptab__more--measure" data-measure-more>
-        <span class="ptab__label">Еще</span>
+        <span class="ptab__label">Ещё</span>
         <span v-if="activeHiddenItem" class="ptab__more-current">{{ activeHiddenItem.label }}</span>
         <span v-if="activeHiddenItem" class="ptab__more-dot" />
         <span class="ptab__more-count">99</span>
@@ -419,7 +419,7 @@ defineExpose({ focusTab: focusVisibleAt })
       class="ptab__popover"
       role="presentation"
     >
-      <div class="ptab__popover-header">Еще</div>
+      <div class="ptab__popover-header">Ещё</div>
       <div ref="menuListRef" class="ptab__popover-list" role="tablist" aria-label="Скрытые разделы карточки">
         <button
           v-for="(item, index) in hiddenItems"

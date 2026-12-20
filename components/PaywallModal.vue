@@ -5,7 +5,7 @@ const { isOpen, title, preview, context, missing, close } = usePaywallModal()
 
 const BENEFITS = [
   'Доходы и расходы',
-  'Анализ надежности и рисков',
+  'Анализ надёжности и рисков',
   'Связи и аффилированные лица',
   'Мониторинг изменений',
 ]

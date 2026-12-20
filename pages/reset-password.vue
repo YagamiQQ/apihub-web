@@ -276,6 +276,9 @@ async function submit() {
   font-size: 13px;
 }
 .rp-back__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   color: var(--text-mute);
   text-decoration: none;
 }

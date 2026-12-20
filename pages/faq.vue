@@ -101,3 +101,7 @@ function itemKey(groupTitle: string, idx: number) {
     </div>
   </section>
 </template>
+
+<style scoped>
+.faq-page__head a { display: inline-flex; align-items: center; min-height: 24px; }
+</style>

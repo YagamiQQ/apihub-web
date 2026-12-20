@@ -135,6 +135,10 @@ function moneyText(value: unknown): string {
   return p.unit ? `${p.num} ${p.unit}` : p.num
 }
 
+function formatInlineDates(text: string): string {
+  return String(text || '').replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, '$3.$2.$1')
+}
+
 function formatDateAny(raw: unknown): string {
   if (!raw) return ''
   const value = String(raw)
@@ -305,7 +309,7 @@ const company = computed(() => {
     : (typeof rawAdditional === 'number' ? rawAdditional : 1)
   const activitiesCount = (okvedCode || okvedName ? 1 : 0) + extraCount
 
-  const taxAuthority = String(ed.tax_authority || ed.taxAuthority || ed.taxOffice || pub.tax_authority || '')
+  const taxAuthority = formatInlineDates(String(ed.tax_authority || ed.taxAuthority || ed.taxOffice || pub.tax_authority || ''))
 
   let taxMode = ''
   const tSec = taxesSec.value
@@ -389,6 +393,14 @@ const company = computed(() => {
     }
   }
 
+  if (manager) {
+    manager = {
+      ...manager,
+      name: formatInlineDates(manager.name),
+      position: formatInlineDates(manager.position),
+      ...(manager.since ? { since: formatInlineDates(manager.since) } : {}),
+    }
+  }
   if (isIndividual.value) manager = null
 
   return {
@@ -881,7 +893,7 @@ const coopRows = computed<CoopRow[]>(() => [
     'Сведения о заявлениях о ликвидации, реорганизации, смене адреса, руководителя или уставного капитала'),
   coopRow('cbr', 'reliability', 'Чёрный список ЦБ',
     d => d.warning_list ? 'Организация в warning-list ЦБ' : 'Не включена в warning-list ЦБ',
-    'Проверка надежности организации на основе данных о подозрительных операциях'),
+    'Проверка надёжности организации на основе данных о подозрительных операциях'),
   coopStaticRow('foreign_agent', 'Статус иностранного агента',
     'Организация не включена в реестр иностранных агентов Минюста России'),
 ])
@@ -1329,6 +1341,7 @@ const briefText = computed(() => {
                 <div class="pr-kv-rows__row"><dt>Как заказчик</dt><dd>{{ contractsData.as_customer_count ?? 0 }}<template v-if="contractsData.as_customer_amount"> · {{ moneyText(contractsData.as_customer_amount) }}</template></dd></div>
                 <div class="pr-kv-rows__row"><dt>В РНП ФАС</dt><dd>{{ rnpData.in_rnp ? 'Да' : 'Нет' }}</dd></div>
               </dl>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('procurement')">Подробнее о госзакупках ›</button>
             </template>
             <template v-else-if="procurementState === 'pro'">
               <p class="pr-lead">Доступно в тарифе PRO</p>
@@ -1338,6 +1351,7 @@ const briefText = computed(() => {
                   <button type="button" class="pr-mask" @click="openMask(field, 'Госзакупки', sec('contracts')?.preview || sec('rnp')?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ field.value }}</button>
                 </div>
               </div>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('procurement')">Подробнее о госзакупках ›</button>
             </template>
             <template v-else-if="procurementState === 'unavailable'">
               <p class="pr-compact pr-compact--bad">Источник недоступен</p>
@@ -1364,6 +1378,7 @@ const briefText = computed(() => {
                 </div>
               </div>
               <p v-if="inspData.violations" class="pr-compact">С нарушениями: {{ inspData.violations }}</p>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('inspections')">Подробнее о проверках ›</button>
             </template>
             <template v-else-if="inspState === 'pro'">
               <p class="pr-lead">Доступно в тарифе PRO</p>
@@ -1373,6 +1388,7 @@ const briefText = computed(() => {
                   <button type="button" class="pr-mask" @click="openMask(field, 'Проверки', inspSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ field.value }}</button>
                 </div>
               </div>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('inspections')">Подробнее о проверках ›</button>
             </template>
             <template v-else-if="inspState === 'unavailable'">
               <p class="pr-compact pr-compact--bad">Источник недоступен</p>
@@ -1392,6 +1408,7 @@ const briefText = computed(() => {
               </ul>
             </template>
             <p v-else class="pr-compact">Филиалы и представительства не обнаружены</p>
+            <button type="button" class="pr-linkbtn pr-see" @click="showTab('branches')">Филиалы и представительства ›</button>
           </section>
         </div>
 
@@ -1597,6 +1614,7 @@ const briefText = computed(() => {
             <h2 id="pr-pledge-title" class="pr-tile__title">Залоги</h2>
             <template v-if="pledgeState === 'has-data'">
               <p class="pr-compact">Сведения о залогах переданы</p>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('pledges')">Подробнее о залогах ›</button>
             </template>
             <template v-else-if="pledgeState === 'pro'">
               <p class="pr-lead">Доступно в тарифе PRO</p>
@@ -1606,6 +1624,7 @@ const briefText = computed(() => {
                   <button type="button" class="pr-mask" @click="openMask(field, 'Залоги', pledgeSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ field.value }}</button>
                 </div>
               </div>
+              <button type="button" class="pr-linkbtn pr-see" @click="showTab('pledges')">Подробнее о залогах ›</button>
             </template>
             <template v-else-if="pledgeState === 'unavailable'">
               <p class="pr-compact pr-compact--bad">Источник недоступен</p>
@@ -1641,6 +1660,7 @@ const briefText = computed(() => {
               <p class="pr-compact pr-compact--bad">Источник недоступен</p>
             </template>
             <template v-else><p class="pr-compact">Нет данных</p></template>
+            <button type="button" class="pr-linkbtn pr-see" @click="showTab('licenses')">Подробнее о лицензиях ›</button>
           </section>
         </div>
       </div>
@@ -1899,8 +1919,9 @@ const briefText = computed(() => {
 .pr-link:hover, .pr-linkbtn:hover { color: #2459d0; text-decoration: underline; text-underline-offset: 2px; }
 .pr-link:focus-visible, .pr-linkbtn:focus-visible { outline: 2px solid var(--pr-blue); outline-offset: 2px; border-radius: 2px; }
 .pr-see { margin-top: 12px; }
+.pr-linkbtn, .pr-mask, .pr-outline-link__btn { min-height: 24px; }
 .pr-mask {
-  display: inline;
+  display: inline-block;
   margin: 0;
   padding: 0;
   border: 0;

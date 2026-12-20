@@ -33,7 +33,7 @@ useHead({
           Сервис показывает справочные сведения из открытых источников (ЕГРЮЛ,
           открытые наборы ФНС и Росстата) с указанием источника и даты среза.
           Сайт не является официальной выпиской из ЕГРЮЛ и не заменяет
-          первоисточники. Внешний API, SDK и выдача клиентских ключей в этой
+          первоисточники. Внешний программный доступ и выдача клиентских ключей в этой
           версии не предоставляются.
         </p>
         <p>
@@ -84,3 +84,20 @@ useHead({
     </div>
   </div>
 </template>
+
+<style scoped>
+.legal { padding: 56px 0 88px; }
+.legal h1 { margin: 0 0 12px; font-size: 40px; font-weight: 800; letter-spacing: -0.02em; }
+.legal__lead { max-width: 62ch; margin: 0 0 28px; font-size: 17px; line-height: 1.6; color: var(--text-soft); }
+.legal__nav { display: flex; flex-wrap: wrap; gap: 18px; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 600; color: var(--brand); }
+.legal__nav a { display: inline-flex; align-items: center; min-height: 24px; text-decoration: underline; text-underline-offset: 3px; }
+.legal section { max-width: 760px; padding: 0; margin-bottom: 40px; }
+.legal h2 { margin: 0 0 12px; font-size: 24px; font-weight: 700; }
+.legal p { margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: var(--text-soft); }
+.legal a { display: inline-flex; align-items: center; min-height: 24px; color: var(--brand); text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 640px) {
+  .legal { padding: 32px 0 56px; }
+  .legal h1 { font-size: 30px; }
+  .legal h2 { font-size: 21px; }
+}
+</style>

@@ -8,12 +8,10 @@ export default defineNuxtConfig({
     '@nuxt/ui',
   ],
 
-  colorMode: {
-    preference: 'light',
-    fallback: 'light',
-    classSuffix: '',
-    storageKey: 'apihub-color-mode-v2',
-  },
+  // Тёмная тема не используется; отключаем модуль color-mode, чтобы сайт
+  // работал при запрещённом localStorage/cookies (12.9). Светлая тема
+  // принудительно задаётся plugins/force-light-mode.client.ts.
+  colorMode: false,
 
   css: [
     '~/assets/css/main.css',

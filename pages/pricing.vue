@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { trapDialogFocus } from '~/utils/focus-trap'
+
 useHead({
   title: 'Тарифы на проверку контрагентов — ApiHub',
   meta: [
@@ -307,7 +309,7 @@ function dateTime(value?: string) {
       <p v-if="selectedPlan" role="status" class="my-4 font-semibold">
         {{ selectedPlan.name }} · {{ selectedPlan.periodLabel }} · {{ selectedPlan.label }} · Проверок в месяц: {{ selectedPlan.volume }}.
         Компания: {{ company?.name || 'не выбрана' }}.
-        {{ selectedPlan.expected }}
+        Ожидаемый результат: доступ к выбранному тарифу после подтверждения оплаты.
         <button v-if="isAuth && orderState !== 'created'" type="button" class="underline ml-2" @click="openOrderDialog">Открыть заказ</button>
       </p>
       <section id="pro" class="pricing-block pricing-pro" aria-labelledby="pricing-pro-title">
@@ -414,7 +416,7 @@ function dateTime(value?: string) {
 
   <!-- ══════ ORDER MODAL ══════ -->
   <Teleport to="body">
-    <dialog ref="orderDialog" class="pr-overlay" aria-labelledby="order-modal-title" @click.self="orderDialog?.close()">
+    <dialog ref="orderDialog" class="pr-overlay" aria-labelledby="order-modal-title" @click.self="orderDialog?.close()" @keydown="trapDialogFocus">
       <div class="pr-modal">
         <div class="pr-modal__head">
           <div>

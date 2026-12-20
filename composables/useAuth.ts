@@ -19,18 +19,43 @@ interface LoginResponse {
   refreshToken: string
 }
 
+function cookiesUsable(): boolean {
+  if (!import.meta.client) return true
+  try {
+    const probe = '__apihub_cookie_probe'
+    document.cookie = `${probe}=1; path=/; SameSite=Lax`
+    const ok = document.cookie.includes(`${probe}=1`)
+    document.cookie = `${probe}=; max-age=0; path=/; SameSite=Lax`
+    return ok
+  } catch {
+    return false
+  }
+}
+
+function useAuthCookie(name: string, opts: Record<string, any>) {
+  if (import.meta.client && !cookiesUsable()) {
+    // Cookies запрещены: не роняем приложение, храним токен только в памяти вкладки.
+    return ref<string | null>(null)
+  }
+  try {
+    return useCookie<string | null>(name, opts)
+  } catch {
+    return ref<string | null>(null)
+  }
+}
+
 export function useAuth() {
   const user = useState<AuthUser | null>('auth:user', () => null)
   const route = useRoute()
   const config = useRuntimeConfig()
   const returnTo = useState('auth:return', () => '')
 
-  const accessToken = useCookie<string | null>('accessToken', {
+  const accessToken = useAuthCookie('accessToken', {
     maxAge: 60 * 60,            // 1 час
     sameSite: 'lax',
     secure: false,              // TODO: true за https-прокси
   })
-  const refreshToken = useCookie<string | null>('refreshToken', {
+  const refreshToken = useAuthCookie('refreshToken', {
     maxAge: 60 * 60 * 24 * 30,  // 30 дней
     sameSite: 'lax',
     secure: false,

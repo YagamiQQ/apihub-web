@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { trapDialogFocus } from '~/utils/focus-trap'
 import { formatDateRu, formatDateTimeRu, type PartyCheck } from '~/utils/party-report'
 
 const props = defineProps<{
@@ -443,7 +444,7 @@ const lockedSections = computed(() =>
         <span v-if="report.checked_at">Проверка: {{ formatDateTimeRu(report.checked_at) }}</span>
         <span v-if="companyOgrn && !companyInn">ИНН неизвестен. Проверки по ИНН недоступны.</span>
       </p>
-      <dialog ref="confirmation" aria-labelledby="tracking-title" class="tracking-dialog">
+      <dialog ref="confirmation" aria-labelledby="tracking-title" class="tracking-dialog" @keydown="trapDialogFocus">
         <form method="dialog">
           <button class="pr-hero__btn" aria-label="Закрыть" autofocus>×</button>
           <h2 id="tracking-title">{{ tracked ? 'Отключить отслеживание?' : 'Отслеживать изменения?' }}</h2>
@@ -454,7 +455,7 @@ const lockedSections = computed(() =>
           <button class="pr-hero__btn">Отмена</button>
         </form>
       </dialog>
-      <dialog ref="correctionDialog" aria-labelledby="correction-dialog-title" class="tracking-dialog correction-dialog">
+      <dialog ref="correctionDialog" aria-labelledby="correction-dialog-title" class="tracking-dialog correction-dialog" @keydown="trapDialogFocus">
         <form method="dialog">
           <button class="pr-hero__btn" aria-label="Закрыть" autofocus>×</button>
           <h2 id="correction-dialog-title">Исправить данные</h2>
@@ -648,7 +649,7 @@ const lockedSections = computed(() =>
 }
 .pr-hero__title-row { width: 100%; }
 .crumbs { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; font-size: 14px; color: var(--text-mute); }
-.crumbs a { color: var(--brand); }
+.crumbs a { display: inline-flex; align-items: center; min-height: 24px; color: var(--brand); }
 .crumbs a:hover { text-decoration: underline; }
 .pr-hero .pr-hero__name { font: 600 clamp(24px, 2.8vw, 40px)/1.18 var(--font-display); letter-spacing: -.035em; }
 .pr-hero .pr-hero__btn { border-radius: 5px; background: white; color: var(--desk-ink); }
