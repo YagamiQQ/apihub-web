@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { type PartyCheck } from '~/utils/party-report'
+import { formatDateRu, formatDateTimeRu, type PartyCheck } from '~/utils/party-report'
 
 const props = defineProps<{
   report: PartyCheck
 }>()
 
+const route = useRoute()
+const router = useRouter()
 const { accessToken } = useAuth()
 const { openLogin } = useAuthModal()
 
@@ -31,6 +33,32 @@ const companyInn = computed(() => String(props.report.inn || props.report.identi
 const companyOgrn = computed(() => String(props.report.ogrn || props.report.identity?.ogrn || '').trim())
 const trackingIdentifier = computed(() => companyInn.value || companyOgrn.value)
 const canTrack = computed(() => Boolean(trackingIdentifier.value))
+const registry = computed(() => props.report.sections?.egrul)
+const publicFields = computed(() => Object.fromEntries(
+  (registry.value?.public_fields || []).filter(f => !f.missing && f.value).map(f => [f.key, f.value]),
+))
+const registration = computed(() => registry.value?.data?.registration_date || publicFields.value.registration_date)
+const numberDate = computed(() => registry.value?.data?.ogrn_date || publicFields.value.ogrn_date)
+const sliceDate = computed(() => registry.value?.as_of || publicFields.value.slice_date)
+const copyStatus = ref('')
+async function copyDetails() {
+  const identity = props.report.identity
+  const details = [
+    fullName.value || shortName.value,
+    companyInn.value && `ИНН ${companyInn.value}`,
+    companyOgrn.value && `ОГРН ${companyOgrn.value}`,
+    identity?.kpp && `КПП ${identity.kpp}`,
+    identity?.address || publicFields.value.address,
+    registration.value && `Дата регистрации: ${formatDateRu(registration.value)}`,
+    numberDate.value && `Дата ОГРН: ${formatDateRu(numberDate.value)}`,
+  ].filter(Boolean).join('\n')
+  try {
+    await navigator.clipboard.writeText(details)
+    copyStatus.value = 'Реквизиты скопированы'
+  } catch {
+    copyStatus.value = 'Не удалось скопировать. Выделите реквизиты и скопируйте вручную.'
+  }
+}
 
 function authHeaders(json = false): Record<string, string> {
   const headers: Record<string, string> = { Accept: 'application/json' }
@@ -155,7 +183,7 @@ async function subscribe() {
     })
     if (response.status === 401) {
       handleUnauthorized()
-      openLogin()
+      openLogin(route.fullPath)
       return
     }
     if (response.status === 403) {
@@ -208,7 +236,7 @@ async function unsubscribe() {
     })
     if (response.status === 401) {
       handleUnauthorized()
-      openLogin()
+      openLogin(route.fullPath)
       return
     }
     if (response.status === 403) {
@@ -232,17 +260,49 @@ async function unsubscribe() {
   }
 }
 
-async function toggleTracking() {
+function trackingPath(): string {
+  const query = new URLSearchParams()
+  for (const [key, value] of Object.entries(route.query)) {
+    if (key === 'track' || value === undefined) continue
+    if (Array.isArray(value)) value.forEach(v => v != null && query.append(key, String(v)))
+    else if (value != null) query.set(key, String(value))
+  }
+  query.set('track', '1')
+  return `${route.path}?${query.toString()}`
+}
+
+const confirmation = ref<HTMLDialogElement>()
+const correctionDialog = ref<HTMLDialogElement>()
+const correctionSubmitted = ref('')
+function openCorrection() {
+  if (!accessToken.value) {
+    openLogin(route.fullPath)
+    return
+  }
+  correctionSubmitted.value = ''
+  correctionDialog.value?.showModal()
+}
+function onCorrectionSubmitted(correction: Record<string, any>) {
+  correctionSubmitted.value = String(correction?.id || '')
+}
+function toggleTracking() {
   if (trackBusy.value || trackLoading.value) return
   if (!accessToken.value) {
     setMessage('Войдите, чтобы отслеживать изменения компании.', 'error')
-    openLogin()
+    openLogin(trackingPath())
     return
   }
   if (!canTrack.value) {
     setMessage('Не удалось определить ИНН/ОГРН компании для подписки.', 'error')
     return
   }
+  confirmation.value?.showModal()
+}
+defineExpose({ toggleTracking })
+
+async function confirmTracking() {
+  if (trackBusy.value || trackLoading.value || !accessToken.value || !canTrack.value) return
+  confirmation.value?.close()
   trackBusy.value = true
   try {
     if (tracked.value) await unsubscribe()
@@ -252,8 +312,21 @@ async function toggleTracking() {
   }
 }
 
+function maybeOpenPendingTrack() {
+  if (route.query.track !== '1' || !accessToken.value || !canTrack.value) return
+  nextTick(() => {
+    if (!tracked.value) confirmation.value?.showModal()
+    const query = { ...route.query }
+    delete query.track
+    void router.replace({ path: route.path, query })
+  })
+}
 onMounted(() => {
   void syncTracked()
+  maybeOpenPendingTrack()
+})
+watch(() => [route.query.track, accessToken.value], () => {
+  maybeOpenPendingTrack()
 })
 watch(
   () => [companyInn.value, companyOgrn.value, accessToken.value],
@@ -284,6 +357,11 @@ const statusActive = computed(() => {
   return status.active === true || status.code === 'ACTIVE'
 })
 
+const statusReason = computed(() => {
+  const status = props.report.status as (typeof props.report.status & { reason?: string; basis?: string }) | undefined
+  return String(status?.reason || status?.basis || '').trim()
+})
+
 const statusText = computed(() => {
   const status = props.report.status
   if (!status) return 'Статус не указан'
@@ -292,7 +370,8 @@ const statusText = computed(() => {
       ? 'Действующий индивидуальный предприниматель'
       : 'Действующая организация'
   }
-  return status.label || status.code || 'Статус не указан'
+  const label = status.label && status.label !== 'Статус не указан' ? status.label : ''
+  return label || statusReason.value || 'Статус не указан'
 })
 
 const lockedSections = computed(() =>
@@ -319,9 +398,12 @@ const lockedSections = computed(() =>
             class="pr-hero__btn pr-hero__btn--pro"
           >
             <UIcon name="i-lucide-sparkles" aria-hidden="true" />
-            Открыть PRO
-            <span class="visually-hidden"> — полный доступ к отчёту</span>
+            Сравнить тарифы
           </NuxtLink>
+          <button type="button" class="pr-hero__btn" @click="openCorrection">
+            <UIcon name="i-lucide-file-pen-line" aria-hidden="true" />
+            Исправить данные
+          </button>
           <button
             type="button"
             class="pr-hero__btn"
@@ -343,13 +425,55 @@ const lockedSections = computed(() =>
       </div>
       <p class="pr-hero__status">
         <span v-if="fullName" class="pr-hero__full">{{ fullName }}</span>
+        <span v-if="companyInn" class="identifier">ИНН {{ companyInn }}</span>
+        <span v-if="companyOgrn" class="identifier">{{ report.identity?.type === 'INDIVIDUAL' ? 'ОГРНИП' : 'ОГРН' }} {{ companyOgrn }}</span>
+        <span v-if="report.identity?.kpp" class="identifier">КПП {{ report.identity.kpp }}</span>
+        <button type="button" class="pr-hero__btn" @click="copyDetails">Скопировать реквизиты</button>
+        <span role="status">{{ copyStatus }}</span>
+      </p>
+      <p class="pr-hero__status">
+        <span v-if="registration">Дата регистрации: {{ formatDateRu(registration) }}</span>
+        <span v-if="numberDate">Дата ОГРН: {{ formatDateRu(numberDate) }}</span>
         <span class="pr-hero__state" :class="statusActive ? 'pr-hero__state--ok' : report.status?.active === false && statusText !== 'Статус не указан' ? 'pr-hero__state--bad' : 'pr-hero__state--unknown'">
           <UIcon :name="statusActive ? 'i-lucide-check-circle' : 'i-lucide-alert-circle'" aria-hidden="true" />
           {{ statusText }}
+          <span v-if="statusReason && statusReason !== statusText" class="pr-hero__reason">— {{ statusReason }}</span>
         </span>
-        <span v-if="companyInn" class="identifier">ИНН {{ companyInn }}</span>
-        <span v-if="companyOgrn" class="identifier">{{ report.identity?.type === 'INDIVIDUAL' ? 'ОГРНИП' : 'ОГРН' }} {{ companyOgrn }}</span>
+        <span>Срез ЕГРЮЛ: {{ sliceDate ? formatDateRu(sliceDate) : 'дата не указана' }}</span>
+        <span v-if="report.checked_at">Проверка: {{ formatDateTimeRu(report.checked_at) }}</span>
+        <span v-if="companyOgrn && !companyInn">ИНН неизвестен. Проверки по ИНН недоступны.</span>
       </p>
+      <dialog ref="confirmation" aria-labelledby="tracking-title" class="tracking-dialog">
+        <form method="dialog">
+          <button class="pr-hero__btn" aria-label="Закрыть" autofocus>×</button>
+          <h2 id="tracking-title">{{ tracked ? 'Отключить отслеживание?' : 'Отслеживать изменения?' }}</h2>
+          <p>{{ shortName }} · {{ companyOgrn ? `ОГРН ${companyOgrn}` : `ИНН ${companyInn}` }}</p>
+          <button class="pr-hero__btn" type="button" :disabled="trackBusy || trackLoading" @click="confirmTracking">
+            {{ tracked ? 'Отключить' : 'Отслеживать' }}
+          </button>
+          <button class="pr-hero__btn">Отмена</button>
+        </form>
+      </dialog>
+      <dialog ref="correctionDialog" aria-labelledby="correction-dialog-title" class="tracking-dialog correction-dialog">
+        <form method="dialog">
+          <button class="pr-hero__btn" aria-label="Закрыть" autofocus>×</button>
+          <h2 id="correction-dialog-title">Исправить данные</h2>
+          <p class="correction-dialog__intro">
+            Опишите ошибку в сведениях компании и укажите основание. Обращение увидят только вы и оператор поддержки.
+          </p>
+          <CorrectionRequestForm
+            :default-inn="companyInn"
+            :default-ogrn="companyOgrn"
+            submit-label="Отправить обращение"
+            @submitted="onCorrectionSubmitted"
+          />
+          <p v-if="correctionSubmitted" class="correction-dialog__done" role="status">
+            Обращение № {{ correctionSubmitted }} принято.
+            <NuxtLink to="/account?tab=profile#corrections" @click="correctionDialog?.close()">Открыть мои обращения</NuxtLink>
+          </p>
+          <button type="button" class="pr-hero__btn" @click="correctionDialog?.close()">Закрыть</button>
+        </form>
+      </dialog>
       <p
         v-if="trackMessage || trackLinkTo"
         class="pr-hero__track-note"
@@ -374,6 +498,15 @@ const lockedSections = computed(() =>
 </template>
 
 <style scoped>
+.tracking-dialog { margin: auto; padding: 24px; max-width: min(460px, 94vw); border-radius: 12px; color: var(--text); background: white; }
+.correction-dialog { max-width: min(620px, 94vw); width: 100%; }
+.correction-dialog__intro { margin: 10px 0; color: var(--text-soft); font-size: 14px; }
+.correction-dialog__done { margin: 8px 0; color: var(--ok); font-size: 13px; }
+.correction-dialog__done a { text-decoration: underline; }
+.tracking-dialog::backdrop { background: rgb(0 0 0 / 45%); }
+.tracking-dialog h2 { font-size: 20px; line-height: 1.4; font-weight: 600; }
+.tracking-dialog p { margin: 16px 0; overflow-wrap: anywhere; }
+.tracking-dialog button:first-child { float: right; }
 .pr-hero {
   --rp-blue: #346df1;
   min-width: 0;

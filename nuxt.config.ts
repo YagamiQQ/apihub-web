@@ -39,7 +39,7 @@ export default defineNuxtConfig({
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1.0, viewport-fit=cover' },
-        { name: 'description', content: 'Проверка контрагентов по ИНН и ОГРН: реквизиты ЕГРЮЛ, риски, финансы и суды с указанием источника и даты. JSON API без SDK.' },
+        { name: 'description', content: 'Проверка контрагентов по ИНН и ОГРН: реквизиты и статус российских юридических лиц по данным ЕГРЮЛ.' },
         { name: 'theme-color', content: '#EDF1F5' },
         { name: 'page-type', content: 'software' },
         { name: 'site-kind', content: 'software' },

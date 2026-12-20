@@ -30,6 +30,8 @@ export interface PartyStatus {
   active: boolean
   source: string
   updated_at: string
+  reason?: string
+  basis?: string
 }
 
 export interface PartySourceRef {
@@ -131,7 +133,8 @@ export interface SummaryItem {
 export const SOURCE_LABELS: Record<string, string> = {
   egrul: 'ЕГРЮЛ / ЕГРИП',
   msp: 'Реестр МСП',
-  bfo: 'Бухгалтерская отчётность (ГИР БО)',
+  bfo: 'Бухгалтерская отчётность',
+  revexp: 'ФНС «Доходы и расходы»',
   paytax: 'Уплаченные налоги',
   sshr: 'Среднесписочная численность',
   debtam: 'Налоговая задолженность',
@@ -150,7 +153,6 @@ export const SOURCE_LABELS: Record<string, string> = {
   trademarks: 'Роспатент',
   sanctions: 'Санкционные списки',
   'paytax+snr': 'ФНС: налоги и спецрежим',
-  revexp: 'ФНС / Росстат (отчётность)',
   bdboo: 'Росстат (бухгалтерская отчётность)',
   check_flags: 'Риск-флаги ФНС',
   snr: 'Спецрежимы ФНС',
@@ -321,6 +323,9 @@ export function pickMaskedFields(
 const STATUS_FALLBACK_LABELS: Record<string, string> = {
   ACTIVE: 'Действующая',
   LIQUIDATED: 'Ликвидирована',
+  LIQUIDATING: 'В процессе ликвидации',
+  RESTRUCTURING: 'В процессе реорганизации',
+  INACTIVE: 'Недействующая',
   BANKRUPT: 'Банкрот',
   REORGANIZING: 'В реорганизации',
   SUSPENDED: 'Приостановлена',
@@ -352,9 +357,10 @@ function normalizeFinanceYear(item: any, defaults: FinanceDefaults): Record<stri
   if (!item || typeof item !== 'object') return null
   const year = Number(item.year)
   if (!Number.isFinite(year)) return null
-  const revenue = financeNumber(item.revenue ?? item.income)
+  const derived = (item.source || defaults.source) === 'revexp'
+  const revenue = financeNumber(derived ? item.income : item.revenue ?? item.income)
   const expenses = financeNumber(item.expenses ?? item.expense)
-  const profit = financeNumber(item.profit ?? item.net_profit ?? item.netProfit)
+  const profit = financeNumber(derived ? item.profit : item.profit ?? item.net_profit ?? item.netProfit)
   const profitTax = financeNumber(item.profit_tax ?? item.profitTax)
   const debt = financeNumber(item.debt ?? item.debts ?? item.loans)
   return {
@@ -366,7 +372,7 @@ function normalizeFinanceYear(item: any, defaults: FinanceDefaults): Record<stri
     ...(debt !== null ? { debt } : {}),
     currency: item.currency || defaults.currency || 'RUB',
     source: item.source || defaults.source || 'bfo',
-    as_of: item.as_of || item.asOf || `${year}-12-31`,
+    as_of: item.as_of || item.asOf || null,
     updated_at: item.updated_at || item.updatedAt || defaults.updated_at || null,
     available: item.available !== false,
   }
@@ -414,7 +420,7 @@ function legacyFinanceYearsFromRawLines(years: any[], defaults: FinanceDefaults)
         profit_tax: legacyFinanceLineRub(lines['2410']),
         currency: item.currency || defaults.currency || 'RUB',
         source: item.source || defaults.source || 'apifns',
-        as_of: item.as_of || item.asOf || `${year}-12-31`,
+        as_of: item.as_of || item.asOf || null,
         updated_at: item.updated_at || item.updatedAt || defaults.updated_at || null,
         available: item.available !== false,
       }
@@ -431,7 +437,7 @@ function buildFinanceSection(years: Array<Record<string, any>>, meta: FinanceMet
     locked: false,
     source,
     updated_at: updatedAt,
-    as_of: meta.as_of || (latestYear !== null ? `${latestYear}-12-31` : null),
+    as_of: meta.as_of || null,
     data: {
       currency: meta.currency || years[0]?.currency || 'RUB',
       years,
@@ -487,13 +493,16 @@ export function normalizePartyReport(report: PartyCheck): PartyCheck {
   const sections: Record<string, PartySection> = { ...(report.sections || {}) }
   const rawStatus = (report.status || {}) as any
   const statusCode = String(rawStatus.code || (rawStatus.active === true ? 'ACTIVE' : '') || 'UNKNOWN').toUpperCase()
-  const statusLabel = String(rawStatus.label || STATUS_FALLBACK_LABELS[statusCode] || statusCode)
+  const registryStatus = sections.egrul?.public_fields?.find(field => field.key === 'status')?.value
+  const statusLabel = String(rawStatus.label || registryStatus || STATUS_FALLBACK_LABELS[statusCode] || 'Статус не указан')
   const status: PartyStatus = {
     code: statusCode,
     label: statusLabel,
     active: rawStatus.active === true || statusCode === 'ACTIVE',
     source: String(rawStatus.source || 'egrul'),
-    updated_at: String(rawStatus.updated_at || report.checked_at || ''),
+    updated_at: String(rawStatus.updated_at || ''),
+    ...(rawStatus.reason ? { reason: String(rawStatus.reason) } : {}),
+    ...(rawStatus.basis ? { basis: String(rawStatus.basis) } : {}),
   }
 
   if (!sections.risks) {
@@ -713,7 +722,8 @@ export function sectionHasData(key: string, section: PartySection | null | undef
 
 export function sectionState(key: string, section: PartySection | null | undefined): SectionState {
   if (!section) return 'no-data'
-  if (section.locked) return section.source_available === false ? 'no-data' : 'pro'
+  if (section.source_available === false) return 'unavailable'
+  if (section.locked) return 'pro'
   if (section.available === false) return 'unavailable'
   return sectionHasData(key, section) ? 'has-data' : 'no-data'
 }
@@ -831,6 +841,8 @@ export function formatDateTimeRu(value?: string | null): string {
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
+    timeZone: 'Europe/Moscow',
+    timeZoneName: 'short',
   }).format(date)
 }
 
@@ -853,7 +865,7 @@ export function latestFinanceYear(finance: PartySection | null | undefined): Rec
 export function noDataReason(key: string, section: PartySection | null | undefined): string {
   if (key === 'finance') {
     return section?.data?.reporting_note
-      || 'Бухгалтерская отчётность в ГИР БО не найдена'
+      || 'Бухгалтерская отчётность за доступные годы не найдена'
   }
   if (key === 'registries') return 'Записей в прочих реестрах не найдено'
   if (key === 'licenses') return 'Лицензий не найдено'
@@ -930,7 +942,7 @@ export function buildSectionSummary(key: string, section: PartySection | null | 
     }
     case 'taxes': {
       if (obj.year) items.push({ label: 'Год', text: String(obj.year) })
-      items.push({ label: 'Начислено налогов', amount: obj.total ?? null, currency: 'RUB', isAmount: true })
+      items.push({ label: 'Уплачено налогов', amount: obj.total ?? null, currency: 'RUB', isAmount: true })
       if (Array.isArray(obj.by_type)) items.push({ label: 'Видов платежей', text: String(obj.by_type.length) })
       return items
     }
@@ -1137,6 +1149,7 @@ export interface EvidenceItem {
 }
 
 const EVIDENCE_KEY_LABELS: Record<string, string> = {
+  in_msp: 'Сведения в реестре МСП',
   metric: 'Показатель',
   year: 'Год',
   value: 'Значение',
@@ -1176,14 +1189,17 @@ export function riskEvidenceItems(evidence: unknown): EvidenceItem[] {
   for (const key of keys) {
     const value = record[key]
     let text: string
-    if (key === 'profit' || key === 'amount' || key === 'value' || key === 'previous') {
+    if (!Object.hasOwn(EVIDENCE_KEY_LABELS, key) || key === 'error') continue
+    if (typeof value === 'boolean') {
+      text = value ? 'Да' : 'Нет'
+    } else if (key === 'profit' || key === 'amount' || key === 'value' || key === 'previous') {
       text = formatRubString(value)
     } else if (key === 'year' || key === 'count') {
       text = formatNumberRu(typeof value === 'number' ? value : Number(value))
     } else if (Array.isArray(value)) {
       text = value.length ? value.map(v => String(v)).join(', ') : 'нет данных'
     } else if (typeof value === 'object') {
-      text = JSON.stringify(value)
+      continue
     } else {
       text = String(value)
     }

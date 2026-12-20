@@ -7,7 +7,7 @@ useHead({
     {
       name: 'description',
       content:
-        'Проверка компаний (ЮЛ) по ИНН, ОГРН или названию: реквизиты ЕГРЮЛ, риски, финансы, суды и проверки с источником и датой. Бесплатно без регистрации.',
+        'Проверка компаний (ЮЛ) по ИНН, ОГРН или названию: реквизиты и статус российских юридических лиц по данным ЕГРЮЛ.',
     },
   ],
 })
@@ -122,22 +122,6 @@ const FEATURES = [
     border: '#F0D08A',
   },
   {
-    label: 'Суды и ФССП',
-    icon: 'i-lucide-gavel',
-    to: '/party/7017097811?tab=arbitration&demo=1',
-    ink: '#C62F2F',
-    tint: '#FDECEC',
-    border: '#F2B8B8',
-  },
-  {
-    label: 'Госзакупки и РНП',
-    icon: 'i-lucide-file-signature',
-    to: '/party/7017097811?tab=procurement&demo=1',
-    ink: '#0B6770',
-    tint: '#E1F4F6',
-    border: '#A9DCE2',
-  },
-  {
     label: 'Связи и граф',
     icon: 'i-lucide-network',
     to: '/party/7017097811?tab=relations&demo=1',
@@ -149,41 +133,7 @@ const FEATURES = [
 
 const AGENCIES = [
   { id: 'fns', label: 'ФНС', short: 'Налоговая служба', href: 'https://www.nalog.gov.ru/', icon: 'i-lucide-landmark' },
-  { id: 'egrul', label: 'ЕГРЮЛ · ЕГРИП', short: 'Реестр юрлиц и ИП', href: 'https://egrul.nalog.ru/', icon: 'i-lucide-file-search' },
-  { id: 'vsrf', label: 'Верховный суд', short: 'Арбитражные дела', href: 'https://vsrf.ru/', icon: 'i-lucide-scale' },
-  { id: 'roskazna', label: 'Казначейство', short: 'Госорганы и закупки', href: 'https://roskazna.gov.ru/', icon: 'i-lucide-building-2' },
-  { id: 'fssp', label: 'ФССП', short: 'Исполнительные производства', href: 'https://fssp.gov.ru/', icon: 'i-lucide-gavel' },
-  { id: 'fas', label: 'ФАС', short: 'Недобросовестные поставщики', href: 'https://fas.gov.ru/', icon: 'i-lucide-shopping-basket' },
-  { id: 'genproc', label: 'Генпрокуратура', short: 'Проверки', href: 'https://epp.genproc.gov.ru/', icon: 'i-lucide-shield' },
-  { id: 'rosstat', label: 'Росстат', short: 'Отчётность и коды', href: 'https://rosstat.gov.ru/', icon: 'i-lucide-bar-chart-3' },
-  { id: 'fedresurs', label: 'ЕФРСБ · Федресурс', short: 'Банкротства и факты', href: 'https://fedresurs.ru/', icon: 'i-lucide-newspaper' },
-  { id: 'cbr', label: 'Банк России', short: 'Лицензии и финансы', href: 'https://www.cbr.ru/', icon: 'i-lucide-banknote' },
-  { id: 'rospatent', label: 'Роспатент', short: 'Товарные знаки', href: 'https://www.fips.ru/', icon: 'i-lucide-badge-check' },
-  { id: 'eis', label: 'ЕИС', short: 'Госзакупки 44/223/94-ФЗ', href: 'https://zakupki.gov.ru/', icon: 'i-lucide-shopping-cart' },
-]
-
-const OFFICIAL_DAILY = [
-  { what: 'Арбитражные дела', source: 'Верховный суд' },
-  { what: 'Недобросовестные поставщики', source: 'ФАС' },
-  { what: 'Проверки', source: 'Генеральная прокуратура' },
-  { what: 'Государственные и муниципальные организации', source: 'Федеральное казначейство' },
-  { what: 'Открытые и завершенные исполнительные производства', source: 'ФССП' },
-  { what: 'Госзакупки по 223, 44 и 94 ФЗ', source: 'Федеральное казначейство' },
-  { what: 'Связи между организациями', source: 'ЕГРЮЛ, ЕГРИП' },
-  { what: 'Основные сведения по ЮЛ и ИП', source: 'ЕГРЮЛ, ЕГРИП' },
-  { what: 'Банкротства', source: 'ЕФРСБ' },
-]
-
-const OFFICIAL_CHANGES = [
-  { what: 'Дисквалифицированные лица, массовые адреса', source: 'Специальные реестры ФНС' },
-  { what: 'Открытые и завершенные исполнительные производства', source: 'Специальные реестры ФНС' },
-  { what: 'Реестр малых и средних предприятий', source: 'Специальные реестры ФНС' },
-  { what: 'Численность сотрудников организаций', source: 'Специальные реестры ФНС' },
-  { what: 'Специальные налоговые режимы', source: 'Специальные реестры ФНС' },
-  { what: 'Уплаченные налоги и взносы, недоимки и задолженности', source: 'Специальные реестры ФНС' },
-  { what: 'Доходы и расходы организаций', source: 'Специальные реестры ФНС' },
-  { what: 'Бухгалтерская отчетность', source: 'ФНС, Росстат' },
-  { what: 'Лицензии', source: 'ФНС, профильные ведомства' },
+  { id: 'egrul', label: 'ЕГРЮЛ', short: 'Реестр юридических лиц', href: 'https://egrul.nalog.ru/', icon: 'i-lucide-file-search' },
 ]
 
 const showProfit = ref(false)
@@ -194,39 +144,21 @@ const MINI_RISKS = [
   { label: 'Арбитраж', value: '0 дел', tone: 'ok' },
 ]
 
-const MINI_REGISTRIES = [
-  { icon: 'i-lucide-gavel', label: 'Арбитраж', value: '0 дел' },
-  { icon: 'i-lucide-file-text', label: 'ФССП', value: '0' },
-  { icon: 'i-lucide-scale', label: 'Банкротство', value: 'нет' },
-  { icon: 'i-lucide-search-check', label: 'Проверки', value: '0' },
-  { icon: 'i-lucide-file-signature', label: 'Госзакупки', value: '0' },
-  { icon: 'i-lucide-badge-check', label: 'Лицензии', value: '0' },
-]
-
 const NEWS_ITEMS = [
   {
-    tag: 'Правила',
-    date: '15.12.2026',
-    title: 'Правила оценки рисков 2026.12',
-    text: '19 разделов досье и 15 источников — с датой и провенансом у каждого факта.',
-    image: '/img/home/news-rules.svg',
-    to: '/docs/find-party',
+    tag: 'Правила', title: 'Как оценить риски', action: 'Открыть помощь',
+    text: 'Почему отсутствие сведений не означает отсутствие риска.',
+    image: '/img/home/news-rules.svg', to: '/faq',
   },
   {
-    tag: 'Данные',
-    date: '15.12.2026',
-    title: 'Финансы 2024–2025 в ГИР БО',
-    text: 'Выручка, прибыль и долги по годам — на графиках и в таблице отчёта.',
-    image: '/img/home/news-finance.svg',
-    to: '/party/7017097811?demo=1',
+    tag: 'Демоданные', title: 'Пример отчёта', action: 'Открыть пример',
+    text: 'Посмотрите, как устроена карточка компании.',
+    image: '/img/home/news-finance.svg', to: '/party/7017097811?demo=1',
   },
   {
-    tag: 'Сервис',
-    date: '15.12.2026',
-    title: 'Мониторинг изменений',
-    text: 'ЕГРЮЛ, суды, ФССП и банкротство — короткие уведомления по компании.',
-    image: '/img/home/news-monitoring.svg',
-    to: '/monitoring',
+    tag: 'Сервис', title: 'Мониторинг изменений', action: 'Открыть мониторинг',
+    text: 'Войдите, чтобы посмотреть свои подписки.',
+    image: '/img/home/news-monitoring.svg', to: '/monitoring',
   },
 ]
 
@@ -314,16 +246,6 @@ function isValidInn10(inn: string): boolean {
   return (sum % 11) % 10 === digits[9]
 }
 
-function isValidInn12(inn: string): boolean {
-  if (!/^\d{12}$/.test(inn)) return false
-  const digits = inn.split('').map(Number)
-  const weights11 = [7, 2, 4, 10, 3, 5, 9, 4, 6, 8]
-  const weights12 = [3, 7, 2, 4, 10, 3, 5, 9, 4, 6, 8]
-  const sum11 = weights11.reduce((acc, weight, index) => acc + weight * digits[index], 0)
-  const sum12 = weights12.reduce((acc, weight, index) => acc + weight * digits[index], 0)
-  return (sum11 % 11) % 10 === digits[10] && (sum12 % 11) % 10 === digits[11]
-}
-
 function isValidOgrn(ogrn: string, length: 13 | 15): boolean {
   const pattern = length === 13 ? /^\d{13}$/ : /^\d{15}$/
   if (!pattern.test(ogrn)) return false
@@ -337,14 +259,10 @@ function isValidOgrn13(ogrn: string): boolean {
   return isValidOgrn(ogrn, 13)
 }
 
-function isValidOgrn15(ogrn: string): boolean {
-  return isValidOgrn(ogrn, 15)
-}
-
 function parseQuery(raw: string): ParsedQuery {
   const value = raw.trim()
   if (!value) {
-    return { kind: 'invalid', message: 'Введите ИНН, ОГРН, ОГРНИП или название компании.' }
+    return { kind: 'invalid', message: 'Введите ИНН, ОГРН или название компании.' }
   }
   if (/^[\d\s-]+$/.test(value)) {
     const digits = normalizeDigits(value)
@@ -352,16 +270,7 @@ function parseQuery(raw: string): ParsedQuery {
       if (!isValidInn10(digits)) {
         return {
           kind: 'invalid',
-          message: 'Некорректный ИНН: проверьте 10 или 12 цифр и контрольную сумму.',
-        }
-      }
-      return { kind: 'inn', value: digits }
-    }
-    if (digits.length === 12) {
-      if (!isValidInn12(digits)) {
-        return {
-          kind: 'invalid',
-          message: 'Некорректный ИНН ИП: проверьте 12 цифр и контрольную сумму.',
+          message: 'Некорректный ИНН: проверьте 10 цифр и контрольную сумму.',
         }
       }
       return { kind: 'inn', value: digits }
@@ -370,23 +279,14 @@ function parseQuery(raw: string): ParsedQuery {
       if (!isValidOgrn13(digits)) {
         return {
           kind: 'invalid',
-          message: 'Некорректный ОГРН/ОГРНИП: проверьте 13 или 15 цифр и контрольную сумму.',
-        }
-      }
-      return { kind: 'ogrn', value: digits }
-    }
-    if (digits.length === 15) {
-      if (!isValidOgrn15(digits)) {
-        return {
-          kind: 'invalid',
-          message: 'Некорректный ОГРНИП: проверьте 15 цифр и контрольную сумму.',
+          message: 'Некорректный ОГРН: проверьте 13 цифр и контрольную сумму.',
         }
       }
       return { kind: 'ogrn', value: digits }
     }
     return {
       kind: 'invalid',
-      message: 'ИНН содержит 10 или 12 цифр, ОГРН/ОГРНИП — 13 или 15. Проверьте номер.',
+      message: 'ИНН содержит 10 цифр, ОГРН — 13. Проверьте номер.',
     }
   }
   if (value.length < 2) {
@@ -446,6 +346,7 @@ async function requestSearch(
   const q = raw.trim()
   const params = new URLSearchParams({
     q,
+    type: 'LEGAL',
     limit: String(options.limit ?? 10),
   })
   if (options.autocomplete) params.set('autocomplete', 'true')
@@ -795,7 +696,7 @@ async function runSubmit(rawQuery: string) {
         submitError.value = {
           title: 'Проверьте запрос',
           message: error.message,
-          hint: 'Укажите минимум 2 символа названия, 10/12-значный ИНН или 13/15-значный ОГРН/ОГРНИП.',
+          hint: 'Укажите минимум 2 символа названия, 10-значный ИНН или 13-значный ОГРН.',
         }
         resultState.value = 'error'
         return
@@ -953,7 +854,8 @@ onBeforeUnmount(() => {
         <h1 id="ls-title" class="ls-title">Проверка контрагентов<span>.</span></h1>
         <div class="ls-hero__intro">
           <p class="ls-lead">
-            Найдите компанию или ИП, проверьте финансы, связи и судебные дела.
+            Найдите российское юридическое лицо по ИНН, ОГРН или названию. Сверьте реквизиты и статус на дату среза ЕГРЮЛ.
+            Доступны ЕГРЮЛ, реестр МСП и открытые наборы ФНС и Росстата — состав и дата среза указаны в карточке.
           </p>
         </div>
 
@@ -977,7 +879,7 @@ onBeforeUnmount(() => {
                 role="combobox"
                 aria-autocomplete="list"
                 aria-haspopup="listbox"
-                aria-controls="ls-suggestions"
+                :aria-controls="suggestionsOpen && !suggestionsLoading ? 'ls-suggestions' : undefined"
                 :aria-expanded="suggestionsOpen && !suggestionsLoading"
                 :aria-activedescendant="activeOptionId"
                 :aria-invalid="fieldError ? 'true' : undefined"
@@ -1069,12 +971,12 @@ onBeforeUnmount(() => {
             {{ fieldError }}
           </p>
           <p v-else id="ls-hint" class="ls-hint visually-hidden">
-            ИНН — 10 или 12 цифр, ОГРН/ОГРНИП — 13 или 15 цифр. Для поиска по названию начните
+            ИНН — 10 цифр, ОГРН — 13 цифр. Для поиска по названию начните
             вводить — покажем подсказки из реестра.
           </p>
         </form>
 
-        <div class="ls-examples" aria-label="Примеры запросов">
+        <div class="ls-examples" role="group" aria-label="Примеры запросов">
           <span class="ls-examples__label">Примеры:</span>
           <button
             v-for="example in EXAMPLES"
@@ -1222,7 +1124,7 @@ onBeforeUnmount(() => {
           <details v-else class="ls-idle">
             <summary class="sample-toggle">
               <span>Демоотчёт ООО «Северный Ветер»</span>
-              <span>Реквизиты, риски и суды <UIcon name="i-lucide-chevron-down" /></span>
+              <span>Реквизиты и риски <UIcon name="i-lucide-chevron-down" /></span>
             </summary>
 
             <div class="ls-idle__grid">
@@ -1320,24 +1222,6 @@ onBeforeUnmount(() => {
                 </div>
               </article>
 
-              <article class="ls-idle__card ls-idle__card--registries">
-                <header class="ls-idle__card-head">
-                  <span class="ls-idle__num" aria-hidden="true">04</span>
-                  <h3 class="ls-idle__card-title">
-                    <UIcon name="i-lucide-gavel" aria-hidden="true" />
-                    <span>Суды и реестры</span>
-                  </h3>
-                </header>
-                <div class="ls-mock ls-mock--registries">
-                  <ul class="ls-mock-reg">
-                    <li v-for="item in MINI_REGISTRIES" :key="item.label" class="ls-mock-reg__item">
-                      <span class="ls-mock-reg__ico" aria-hidden="true"><UIcon :name="item.icon" /></span>
-                      <span class="ls-mock-reg__label">{{ item.label }}</span>
-                      <strong class="ls-mock-reg__val">{{ item.value }}</strong>
-                    </li>
-                  </ul>
-                </div>
-              </article>
             </div>
           </details>
         </section>
@@ -1361,28 +1245,28 @@ onBeforeUnmount(() => {
               <span class="ls-preview__point-icon" aria-hidden="true"><UIcon name="i-lucide-building-2" /></span>
               <span class="ls-preview__point-body">
                 <span class="ls-preview__point-label">Реквизиты и статус</span>
-                <span class="ls-preview__point-value">ЕГРЮЛ, реестр МСП, Росстат — с датой обновления</span>
+                <span class="ls-preview__point-value">ЕГРЮЛ на дату среза</span>
               </span>
             </li>
             <li>
               <span class="ls-preview__point-icon" aria-hidden="true"><UIcon name="i-lucide-chart-column" /></span>
               <span class="ls-preview__point-body">
                 <span class="ls-preview__point-label">Финансы и налоги</span>
-                <span class="ls-preview__point-value">Все годы БФО: выручка, прибыль, долги — графиком и таблицей</span>
+                <span class="ls-preview__point-value">Доходы, расходы и расчётная разница за доступные годы</span>
               </span>
             </li>
             <li>
               <span class="ls-preview__point-icon" aria-hidden="true"><UIcon name="i-lucide-shield-check" /></span>
               <span class="ls-preview__point-body">
-                <span class="ls-preview__point-label">Риски и суды</span>
-                <span class="ls-preview__point-value">Арбитражные дела, исполнительные производства и банкротство</span>
+                <span class="ls-preview__point-label">Риски</span>
+                <span class="ls-preview__point-value">Основания оценки и ограничения проверки</span>
               </span>
             </li>
             <li>
               <span class="ls-preview__point-icon" aria-hidden="true"><UIcon name="i-lucide-network" /></span>
               <span class="ls-preview__point-body">
                 <span class="ls-preview__point-label">Связи и лицензии</span>
-                <span class="ls-preview__point-value">Учредители, руководители, дочерние компании, ЦБ и Роспатент</span>
+                <span class="ls-preview__point-value">Учредители, руководители и лицензии из ЕГРЮЛ</span>
               </span>
             </li>
           </ul>
@@ -1401,7 +1285,7 @@ onBeforeUnmount(() => {
           </NuxtLink>
           <NuxtLink to="/pricing#pro">
             <UIcon name="i-lucide-file-check-2" />
-            <span><strong>Готовлю одну сделку</strong>Полная проверка за 15 ₽ без подписки</span>
+            <span><strong>Готовлю одну сделку</strong>Условия разовой проверки</span>
             <UIcon name="i-lucide-arrow-up-right" />
           </NuxtLink>
           <NuxtLink to="/pricing">
@@ -1465,14 +1349,14 @@ onBeforeUnmount(() => {
       <div class="container">
         <div class="ls-section-head">
           <div>
-            <p class="ls-kicker">Блог и обновления</p>
+            <p class="ls-kicker">Помощь</p>
             <h2 id="ls-news-title" class="ls-h2">
               <UIcon name="i-lucide-newspaper" class="ls-h2__ico" aria-hidden="true" />
-              <span>Новости и статьи</span>
+              <span>Как пользоваться сервисом</span>
             </h2>
           </div>
-          <NuxtLink to="/docs/find-party" class="ls-text-link">
-            Документация API
+          <NuxtLink to="/faq" class="ls-text-link">
+            Помощь по проверке
             <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
           </NuxtLink>
         </div>
@@ -1485,12 +1369,11 @@ onBeforeUnmount(() => {
               <span class="ls-newscard__body">
                 <span class="ls-newscard__meta">
                   <span class="ls-newscard__tag">{{ item.tag }}</span>
-                  <span>{{ item.date }}</span>
                 </span>
                 <span class="ls-newscard__title">{{ item.title }}</span>
                 <span class="ls-newscard__text">{{ item.text }}</span>
                 <span class="ls-newscard__go">
-                  Читать
+                  {{ item.action }}
                   <UIcon name="i-lucide-arrow-right" aria-hidden="true" />
                 </span>
               </span>
@@ -1512,7 +1395,7 @@ onBeforeUnmount(() => {
             </h2>
           </div>
           <p class="ls-official__lead">
-            Только официальные реестры и открытые данные. У каждого факта — источник и дата;
+            Проверьте дату среза и доступность источника:
             «нет данных» не приравнивается к нулю.
           </p>
         </div>
@@ -1535,40 +1418,13 @@ onBeforeUnmount(() => {
           </li>
         </ul>
 
-        <div class="ls-official__lists">
-          <div class="ls-official__col">
-            <h3 class="ls-official__subtitle">
-              <UIcon name="i-lucide-refresh-cw" aria-hidden="true" />
-              <span>Обновляются ежедневно</span>
-            </h3>
-            <ul class="ls-official__rows">
-              <li v-for="item in OFFICIAL_DAILY" :key="item.what">
-                <span class="ls-official__what">{{ item.what }}</span>
-                <span class="ls-official__src">{{ item.source }}</span>
-              </li>
-            </ul>
-          </div>
-          <div class="ls-official__col">
-            <h3 class="ls-official__subtitle">
-              <UIcon name="i-lucide-clock-3" aria-hidden="true" />
-              <span>Обновляются по мере появления изменений</span>
-            </h3>
-            <ul class="ls-official__rows">
-              <li v-for="item in OFFICIAL_CHANGES" :key="item.what">
-                <span class="ls-official__what">{{ item.what }}</span>
-                <span class="ls-official__src">{{ item.source }}</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-
         <div class="ls-official__footer">
           <p class="ls-official__disclaimer">
-            Сервис не является официальной выпиской из ЕГРЮЛ/ЕГРИП и не заменяет
+            Сервис не является официальной выпиской из ЕГРЮЛ и не заменяет
             первоисточники. Проверяйте актуальность данных в реестрах.
           </p>
           <p class="ls-official__links">
-            <NuxtLink to="/docs/find-party">Документация API</NuxtLink>
+            <NuxtLink to="/faq">Помощь по проверке</NuxtLink>
             <NuxtLink to="/faq">Вопросы и ответы</NuxtLink>
             <NuxtLink to="/legal#policy">Политика обработки ПД (152-ФЗ)</NuxtLink>
             <NuxtLink to="/pricing">Тарифы и доступ</NuxtLink>
@@ -1586,7 +1442,7 @@ onBeforeUnmount(() => {
             <UIcon name="i-lucide-search" class="ls-h2__ico" aria-hidden="true" />
             <span>Проверьте контрагента по ИНН или названию</span>
           </h2>
-          <p class="ls-close__lead">Реквизиты, риски, финансы, суды и связи — один отчёт за секунды.</p>
+          <p class="ls-close__lead">Сверьте реквизиты компании с данными ЕГРЮЛ.</p>
         </div>
         <div class="ls-close__actions">
           <a href="#ls-title" class="ls-btn ls-btn--primary ls-close__btn">

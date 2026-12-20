@@ -81,10 +81,7 @@ function deltaFor(row: Record<string, any>, key: 'revenue' | 'profit' | 'debt'):
   return { text: `${pct >= 0 ? '+' : ''}${rounded}%`, up: pct >= 0 }
 }
 
-const sourceText = computed(() => {
-  const raw = props.section.source || 'bfo'
-  return raw.toLowerCase() === 'bfo' ? 'ГИР БО' : sourceLabel(raw)
-})
+const sourceText = computed(() => sourceLabel(props.section.source || 'bfo'))
 const sourceDate = computed(() => {
   if (props.section.as_of) return `на дату ${formatDateRu(props.section.as_of)}`
   if (props.section.updated_at) return `обновлено ${formatDateRu(props.section.updated_at)}`
@@ -108,7 +105,7 @@ const sourceDate = computed(() => {
         </div>
         <p class="pfs__locked-sub">Основные показатели деятельности за {{ latestYear ?? '—' }} год</p>
         <dl class="pfs__locked-grid">
-          <div v-for="label in ['Выручка', 'Чистая прибыль', 'Чистые активы', 'Дебиторская задолженность', 'Кредиторская задолженность']" :key="label" class="pfs__locked-card">
+          <div v-for="label in ['Выручка', 'Прибыль (расчётная)', 'Чистые активы', 'Дебиторская задолженность', 'Кредиторская задолженность']" :key="label" class="pfs__locked-card">
             <dt>{{ label }}</dt>
             <dd>░░░ руб. <span class="pfs__locked-pct">░░%</span></dd>
           </div>
@@ -180,7 +177,7 @@ const sourceDate = computed(() => {
               <AmountValue :value="y.debt" currency="RUB" empty-label="Нет данных" />
             </td>
             <td>
-              {{ sourceText }}<template v-if="sourceDate"> · {{ sourceDate }}</template>
+              {{ y.source ? sourceLabel(y.source) : sourceText }}<template v-if="sourceDate"> · {{ sourceDate }}</template>
             </td>
           </tr>
         </tbody>

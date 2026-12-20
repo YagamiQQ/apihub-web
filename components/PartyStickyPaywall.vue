@@ -29,21 +29,16 @@ onMounted(() => {
   >
     <div class="psp__inner">
       <p class="psp__text">
-        Часть данных на этой странице скрыта. Для просмотра полной информации
-        оформите профессиональный&nbsp;доступ
+        Доступ к части сведений ограничен тарифом.
       </p>
-      <NuxtLink to="/pricing" class="psp__cta">Подключить</NuxtLink>
+      <NuxtLink to="/pricing" class="psp__cta">Сравнить тарифы</NuxtLink>
     </div>
   </div>
 </template>
 
 <style scoped>
 .psp {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 1080;
+  position: static;
   background: var(--desk-ink);
   color: #fff;
   font-family: var(--font-sans);

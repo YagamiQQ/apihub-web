@@ -4,7 +4,7 @@ import type { SelectionFilters, SelectionItem, SelectionResponse, SelectionTab, 
 import {
   DEFAULT_FILTERS,
   SORT_OPTIONS,
-  TAB_OPTIONS,
+  TAB_OPTIONS as subjectTypes,
   activeFilterCount,
   buildChips,
   cloneFilters,
@@ -23,7 +23,7 @@ useHead({
     {
       name: 'description',
       content:
-        'Подбор компаний и ИП: поиск по названию, ИНН, ОГРН или адресу, фильтры по региону, ОКВЭД, статусу, МСП, выручке, налогам и численности. Данные ЕГРЮЛ/ЕГРИП и ГИР БО.',
+        'Подбор российских юридических лиц по названию, ИНН, ОГРН, региону, ОКВЭД и статусу.',
     },
   ],
 })
@@ -32,6 +32,8 @@ const route = useRoute()
 const router = useRouter()
 
 const PAGE_LIMIT = 20
+const TAB_OPTIONS = subjectTypes.filter(item => item.key === 'legal')
+const appliedSort = ref('')
 
 function pageFromQuery(query: Record<string, any>): number {
   const raw = Array.isArray(query.page) ? query.page[0] : query.page
@@ -40,6 +42,7 @@ function pageFromQuery(query: Record<string, any>): number {
 }
 
 const initialFilters = filtersFromUrlQuery(route.query as Record<string, any>)
+initialFilters.type = 'legal'
 
 const filters = ref<SelectionFilters>(initialFilters)
 const draft = ref<SelectionFilters>(cloneFilters(initialFilters))
@@ -73,6 +76,7 @@ const shownFrom = computed(() => (total.value > 0 && items.value.length ? (page.
 const shownTo = computed(() => Math.min(total.value, (page.value - 1) * PAGE_LIMIT + items.value.length))
 
 function formatCount(value: number): string {
+  if (response.value?.counts_capped || response.value?.counts_mode === 'at_least') return `не менее ${formatNumberRu(value)}`
   return `${countsEstimated.value ? '≈ ' : ''}${formatNumberRu(value)}`
 }
 
@@ -132,6 +136,8 @@ let controller: AbortController | null = null
 async function fetchResults() {
   const seq = ++requestSeq
   loading.value = true
+  response.value = null
+  appliedSort.value = ''
   error.value = ''
   items.value = []
   controller?.abort()
@@ -162,6 +168,20 @@ async function fetchResults() {
     const json = await res.json()
     if (seq !== requestSeq) return
     const normalized = normalizeSelectionResponse(json)
+    if (!normalized.available || !Array.isArray((json.data ?? json)?.items)) {
+      error.value = 'Источник подбора недоступен. Повторите попытку позже.'
+      return
+    }
+    const meta = json.data ?? json
+    const actual = SORT_OPTIONS.find(option => option.key === meta.sort_applied)
+    if (meta.sort_degraded || (actual && actual.key !== filters.value.sort)) {
+      appliedSort.value = actual ? `Фактическая сортировка: ${actual.label}` : 'Выбранная сортировка недоступна.'
+    }
+    if (Array.isArray(meta.unavailable_filters) && normalized.unavailable_filters.some(item =>
+      Object.keys(params).some(key => key === item.key || key.startsWith(`${item.key}_`)))) {
+      error.value = 'Одно из условий недоступно. Уберите его и повторите подбор.'
+      return
+    }
     response.value = normalized
     unavailable.value = normalized.unavailable_filters
     items.value = normalized.items
@@ -227,6 +247,7 @@ function resetFilters() {
 
 function resetAll() {
   const next: SelectionFilters = cloneFilters(DEFAULT_FILTERS)
+  next.type = 'legal'
   filters.value = next
   draft.value = cloneFilters(next)
   searchInput.value = ''
@@ -354,6 +375,7 @@ watch(drawerOpen, (open) => {
 
 watch(() => route.query, (query) => {
   const next = filtersFromUrlQuery(query as Record<string, any>)
+  next.type = 'legal'
   const nextPage = pageFromQuery(query as Record<string, any>)
   if (JSON.stringify(filtersToUrlQuery(next)) === JSON.stringify(filtersToUrlQuery(filters.value))
     && nextPage === page.value) return
@@ -493,6 +515,7 @@ onBeforeUnmount(() => {
             </div>
           </div>
 
+          <p v-if="appliedSort" role="status">{{ appliedSort }}</p>
           <div v-if="chips.length" class="cs-chips" aria-label="Активные фильтры">
             <button
               v-for="chip in chips"

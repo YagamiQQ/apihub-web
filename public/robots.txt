@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Disallow: /account
+Disallow: /admin
+Disallow: /login
+Disallow: /signup
+Disallow: /reset-password
+Disallow: /docs
+Disallow: /products/find-party
+Disallow: /products/auto
+Disallow: /products/clean
+Disallow: /products/email-company
+Disallow: /products/suggestions
+Disallow: /design-system
+Sitemap: /sitemap.xml

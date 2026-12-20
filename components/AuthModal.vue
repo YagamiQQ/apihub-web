@@ -2,7 +2,18 @@
 import { z } from 'zod'
 
 const { isOpen, activeTab, close, switchTab } = useAuthModal()
-const { login, register, verifyEmail, resendCode, fetchMe, accessToken, refreshToken } = useAuth()
+const { login, register, verifyEmail, resendCode, fetchMe, accessToken, refreshToken, returnTo } = useAuth()
+const route = useRoute()
+async function finish() {
+  const target = returnTo.value
+  returnTo.value = ''
+  close()
+  if (target) {
+    if (target !== route.fullPath) return navigateTo(target, { replace: true })
+    return
+  }
+  if (!/^\/(party\/\d+|monitoring|pricing|companies)$/.test(route.path)) return navigateTo('/account')
+}
 const toast = useToast()
 
 // ==================== LOGIN ====================
@@ -11,17 +22,22 @@ const loginStep = ref<LoginStep>('form')
 const loginState = reactive({ email: '', password: '' })
 const loginLoading = ref(false)
 const loginError = ref<string | null>(null)
+const loginFieldErrors = reactive({ email: '', password: '' })
 const showLoginPassword = ref(false)
 
 const forgotEmail = ref('')
 const forgotLoading = ref(false)
 const forgotError = ref<string | null>(null)
+const forgotFieldError = ref('')
 
 async function handleForgotSubmit() {
+  if (forgotLoading.value) return
   forgotError.value = null
   const email = forgotEmail.value.trim()
-  if (!email || !email.includes('@')) {
-    forgotError.value = 'Введите корректный email'
+  forgotFieldError.value = ''
+  forgotError.value = null
+  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    forgotFieldError.value = 'Введите корректный email'
     return
   }
   forgotLoading.value = true
@@ -29,7 +45,7 @@ async function handleForgotSubmit() {
     await $fetch('/api/v1/auth/forgot-password', { method: 'POST', body: { email } })
     loginStep.value = 'forgot-sent'
   } catch (e: any) {
-    forgotError.value = e?.data?.message || 'Не удалось отправить письмо, попробуйте позже'
+    forgotError.value = 'Не удалось отправить письмо, попробуйте позже'
   } finally {
     forgotLoading.value = false
   }
@@ -39,6 +55,7 @@ function backToLogin() {
   loginStep.value = 'form'
   loginError.value = null
   forgotError.value = null
+  forgotFieldError.value = ''
   forgotEmail.value = ''
 }
 
@@ -48,19 +65,34 @@ const loginSchema = z.object({
 })
 
 async function handleLoginSubmit() {
+  if (loginLoading.value) return
   loginError.value = null
+  loginFieldErrors.email = ''
+  loginFieldErrors.password = ''
   const result = loginSchema.safeParse(loginState)
   if (!result.success) {
-    loginError.value = result.error.errors[0]?.message ?? 'Проверьте заполнение полей'
+    for (const issue of result.error.issues) {
+      const key = issue.path[0]
+      if (key === 'email') loginFieldErrors.email = issue.message
+      if (key === 'password') loginFieldErrors.password = issue.message
+    }
+    if (!loginFieldErrors.email && !loginFieldErrors.password) loginError.value = 'Проверьте заполнение полей'
     return
   }
   loginLoading.value = true
   try {
     await login(result.data.email.trim(), result.data.password)
-    close()
-    await navigateTo('/account')
+    await finish()
   } catch (err: any) {
-    loginError.value = err?.data?.message || err?.message || 'Неверный email или пароль'
+    const status = err?.response?.status
+    if (status === 403) {
+      activeTab.value = 'signup'
+      signupState.email = loginState.email.trim()
+      signupStep.value = 'code'
+      signupError.value = 'Подтвердите email: введите код из письма или запросите его повторно.'
+    } else {
+      loginError.value = status === 401 ? 'Неверный email или пароль' : 'Не удалось войти. Повторите попытку.'
+    }
   } finally {
     loginLoading.value = false
   }
@@ -73,6 +105,7 @@ const signupStep = ref<SignupStep>('form')
 const signupState = reactive({ name: '', email: '', password: '' })
 const signupLoading = ref(false)
 const signupError = ref<string | null>(null)
+const signupFieldErrors = reactive({ name: '', email: '', password: '' })
 const showSignupPassword = ref(false)
 
 const signupSchema = z.object({
@@ -87,10 +120,20 @@ const codeSchema = z.object({
 })
 
 async function handleSignupSubmit() {
+  if (signupLoading.value) return
   signupError.value = null
+  signupFieldErrors.name = ''
+  signupFieldErrors.email = ''
+  signupFieldErrors.password = ''
   const result = signupSchema.safeParse(signupState)
   if (!result.success) {
-    signupError.value = result.error.errors[0]?.message ?? 'Проверьте заполнение полей'
+    for (const issue of result.error.issues) {
+      const key = issue.path[0]
+      if (key === 'name') signupFieldErrors.name = issue.message
+      if (key === 'email') signupFieldErrors.email = issue.message
+      if (key === 'password') signupFieldErrors.password = issue.message
+    }
+    if (!signupFieldErrors.name && !signupFieldErrors.email && !signupFieldErrors.password) signupError.value = 'Проверьте заполнение полей'
     return
   }
   signupLoading.value = true
@@ -103,33 +146,32 @@ async function handleSignupSubmit() {
     if (res?.accessToken) {
       accessToken.value = res.accessToken
       refreshToken.value = res.refreshToken
-      await fetchMe()
-      close()
-      await navigateTo('/account')
+      if (!await fetchMe()) throw new Error('Профиль недоступен')
+      await finish()
       return
     }
     signupStep.value = 'code'
   } catch (err: any) {
-    signupError.value = err?.data?.message || err?.message || 'Не удалось зарегистрироваться'
+    signupError.value = 'Не удалось зарегистрироваться. Проверьте данные и повторите попытку.'
   } finally {
     signupLoading.value = false
   }
 }
 
 async function handleVerifySubmit() {
+  if (signupLoading.value) return
   signupError.value = null
   const result = codeSchema.safeParse(codeState)
   if (!result.success) {
-    signupError.value = result.error.errors[0]?.message ?? 'Введите 6-значный код'
+    signupError.value = result.error.issues[0]?.message ?? 'Введите 6-значный код'
     return
   }
   signupLoading.value = true
   try {
     await verifyEmail(signupState.email.trim(), result.data.code.trim())
-    close()
-    await navigateTo('/account')
+    await finish()
   } catch (err: any) {
-    signupError.value = err?.data?.message || err?.message || 'Неверный или истёкший код'
+    signupError.value = 'Не удалось подтвердить адрес. Проверьте код или запросите новый.'
   } finally {
     signupLoading.value = false
   }
@@ -149,6 +191,9 @@ function onTabSwitch(tab: 'login' | 'signup') {
   switchTab(tab)
   loginError.value = null
   signupError.value = null
+  loginFieldErrors.email = loginFieldErrors.password = ''
+  signupFieldErrors.name = signupFieldErrors.email = signupFieldErrors.password = ''
+  forgotFieldError.value = ''
   signupStep.value = 'form'
   loginStep.value = 'form'
   forgotError.value = null
@@ -159,30 +204,34 @@ function onBackdropClick(e: MouseEvent) {
   if (e.target === e.currentTarget) close()
 }
 
-function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape') close()
-}
-
-// Scroll lock
-watch(isOpen, (val) => {
-  if (import.meta.client) {
-    document.body.style.overflow = val ? 'hidden' : ''
+const dialog = ref<HTMLDialogElement>()
+watch(isOpen, async (open) => {
+  if (open) {
+    document.body.style.overflow = 'hidden'
+    await nextTick()
+    if (isOpen.value) dialog.value?.showModal()
+    return
   }
-})
-
-onMounted(() => {
-  document.addEventListener('keydown', onKeydown)
-})
-onUnmounted(() => {
-  document.removeEventListener('keydown', onKeydown)
+  dialog.value?.close()
   document.body.style.overflow = ''
+  Object.assign(loginState, { email: '', password: '' })
+  Object.assign(signupState, { name: '', email: '', password: '' })
+  loginFieldErrors.email = loginFieldErrors.password = ''
+  signupFieldErrors.name = signupFieldErrors.email = signupFieldErrors.password = ''
+  forgotFieldError.value = ''
+  codeState.code = ''
+  showLoginPassword.value = showSignupPassword.value = false
+  returnTo.value = ''
+  onTabSwitch('login')
 })
 </script>
 
 <template>
   <Teleport to="body">
     <Transition name="modal-fade">
-      <div
+      <dialog
+        ref="dialog"
+        @cancel.prevent="close"
         v-if="isOpen"
         class="modal-backdrop"
         role="dialog"
@@ -204,7 +253,9 @@ onUnmounted(() => {
           <!-- Tab switcher -->
           <div class="modal-tabs" role="tablist">
             <button
+              id="auth-tab-login"
               role="tab"
+              aria-controls="auth-panel"
               :aria-selected="activeTab === 'login'"
               class="modal-tab"
               :class="{ 'modal-tab--active': activeTab === 'login' }"
@@ -214,7 +265,9 @@ onUnmounted(() => {
               Войти
             </button>
             <button
+              id="auth-tab-signup"
               role="tab"
+              aria-controls="auth-panel"
               :aria-selected="activeTab === 'signup'"
               class="modal-tab"
               :class="{ 'modal-tab--active': activeTab === 'signup' }"
@@ -226,11 +279,11 @@ onUnmounted(() => {
           </div>
 
           <!-- ===== LOGIN FORM ===== -->
-          <div v-if="activeTab === 'login'" class="modal-body">
+          <div v-if="activeTab === 'login'" id="auth-panel" role="tabpanel" aria-labelledby="auth-tab-login" class="modal-body">
 
             <!-- Step: login form -->
             <template v-if="loginStep === 'form'">
-              <form class="modal-form" @submit.prevent="handleLoginSubmit">
+              <form class="modal-form" novalidate @submit.prevent="handleLoginSubmit">
                 <div class="auth-field-group">
                   <label class="auth-label" for="login-email">Email <span class="auth-label__req">*</span></label>
                   <div class="auth-field">
@@ -242,9 +295,13 @@ onUnmounted(() => {
                       autocomplete="email"
                       placeholder="you@company.ru"
                       class="auth-input"
+                      :aria-invalid="!!loginFieldErrors.email"
+                      :aria-describedby="loginFieldErrors.email ? 'login-email-error' : undefined"
                       required
+                      @input="loginFieldErrors.email = ''"
                     />
                   </div>
+                  <p v-if="loginFieldErrors.email" id="login-email-error" class="modal-field-error" role="alert">{{ loginFieldErrors.email }}</p>
                 </div>
 
                 <div class="auth-field-group">
@@ -263,7 +320,10 @@ onUnmounted(() => {
                       autocomplete="current-password"
                       placeholder="Ваш пароль"
                       class="auth-input auth-input--padded-right"
+                      :aria-invalid="!!loginFieldErrors.password"
+                      :aria-describedby="loginFieldErrors.password ? 'login-password-error' : undefined"
                       required
+                      @input="loginFieldErrors.password = ''"
                     />
                     <button
                       type="button"
@@ -274,6 +334,7 @@ onUnmounted(() => {
                       <UIcon :name="showLoginPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'" />
                     </button>
                   </div>
+                  <p v-if="loginFieldErrors.password" id="login-password-error" class="modal-field-error" role="alert">{{ loginFieldErrors.password }}</p>
                 </div>
 
                 <div v-if="loginError" class="modal-error" role="alert">
@@ -310,7 +371,7 @@ onUnmounted(() => {
                 <p class="verify-block__title">Восстановление пароля</p>
                 <p class="verify-block__desc">Введите email — мы отправим ссылку для сброса пароля</p>
               </div>
-              <form class="modal-form" @submit.prevent="handleForgotSubmit">
+              <form class="modal-form" novalidate @submit.prevent="handleForgotSubmit">
                 <div class="auth-field-group">
                   <label class="auth-label" for="forgot-email">Email <span class="auth-label__req">*</span></label>
                   <div class="auth-field">
@@ -322,9 +383,13 @@ onUnmounted(() => {
                       autocomplete="email"
                       placeholder="you@company.ru"
                       class="auth-input"
+                      :aria-invalid="!!forgotFieldError"
+                      :aria-describedby="forgotFieldError ? 'forgot-email-error' : undefined"
                       required
+                      @input="forgotFieldError = ''"
                     />
                   </div>
+                  <p v-if="forgotFieldError" id="forgot-email-error" class="modal-field-error" role="alert">{{ forgotFieldError }}</p>
                 </div>
 
                 <div v-if="forgotError" class="modal-error" role="alert">
@@ -373,10 +438,10 @@ onUnmounted(() => {
           </div>
 
           <!-- ===== SIGNUP FORM ===== -->
-          <div v-else class="modal-body">
+          <div v-else id="auth-panel" role="tabpanel" aria-labelledby="auth-tab-signup" class="modal-body">
             <!-- Step: form -->
             <template v-if="signupStep === 'form'">
-              <form class="modal-form" @submit.prevent="handleSignupSubmit">
+              <form class="modal-form" novalidate @submit.prevent="handleSignupSubmit">
                 <div class="auth-field-group">
                   <label class="auth-label" for="signup-name">Ваше имя <span class="auth-label__req">*</span></label>
                   <div class="auth-field">
@@ -388,9 +453,13 @@ onUnmounted(() => {
                       autocomplete="name"
                       placeholder="Иван Иванов"
                       class="auth-input"
+                      :aria-invalid="!!signupFieldErrors.name"
+                      :aria-describedby="signupFieldErrors.name ? 'signup-name-error' : undefined"
                       required
+                      @input="signupFieldErrors.name = ''"
                     />
                   </div>
+                  <p v-if="signupFieldErrors.name" id="signup-name-error" class="modal-field-error" role="alert">{{ signupFieldErrors.name }}</p>
                 </div>
 
                 <div class="auth-field-group">
@@ -404,9 +473,13 @@ onUnmounted(() => {
                       autocomplete="email"
                       placeholder="you@company.ru"
                       class="auth-input"
+                      :aria-invalid="!!signupFieldErrors.email"
+                      :aria-describedby="signupFieldErrors.email ? 'signup-email-error' : undefined"
                       required
+                      @input="signupFieldErrors.email = ''"
                     />
                   </div>
+                  <p v-if="signupFieldErrors.email" id="signup-email-error" class="modal-field-error" role="alert">{{ signupFieldErrors.email }}</p>
                 </div>
 
                 <div class="auth-field-group">
@@ -421,7 +494,10 @@ onUnmounted(() => {
                       placeholder="Минимум 8 символов"
                       class="auth-input auth-input--padded-right"
                       minlength="8"
+                      :aria-invalid="!!signupFieldErrors.password"
+                      :aria-describedby="signupFieldErrors.password ? 'signup-password-error' : undefined"
                       required
+                      @input="signupFieldErrors.password = ''"
                     />
                     <button
                       type="button"
@@ -432,6 +508,7 @@ onUnmounted(() => {
                       <UIcon :name="showSignupPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'" />
                     </button>
                   </div>
+                  <p v-if="signupFieldErrors.password" id="signup-password-error" class="modal-field-error" role="alert">{{ signupFieldErrors.password }}</p>
                 </div>
 
                 <div v-if="signupError" class="modal-error" role="alert">
@@ -470,7 +547,7 @@ onUnmounted(() => {
                 </p>
               </div>
 
-              <form class="modal-form" @submit.prevent="handleVerifySubmit">
+              <form class="modal-form" novalidate @submit.prevent="handleVerifySubmit">
                 <div class="auth-field-group">
                   <label class="auth-label" for="verify-code">Код из письма <span class="auth-label__req">*</span></label>
                   <input
@@ -522,12 +599,14 @@ onUnmounted(() => {
             </p>
           </div>
         </div>
-      </div>
+      </dialog>
     </Transition>
   </Teleport>
 </template>
 
 <style scoped>
+dialog.modal-backdrop { margin: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; }
+dialog.modal-backdrop::backdrop { background: transparent; }
 /* ===== BACKDROP ===== */
 .modal-backdrop {
   position: fixed;
@@ -689,6 +768,13 @@ onUnmounted(() => {
 .modal-legal a {
   color: var(--brand);
   font-weight: 600;
+}
+
+.modal-field-error {
+  margin: 4px 0 0;
+  color: var(--bad);
+  font-size: 12.5px;
+  line-height: 1.4;
 }
 
 /* ===== FIELD GROUP ===== */

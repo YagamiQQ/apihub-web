@@ -1,5 +1,5 @@
 <script setup lang="ts">
-useHead({ title: 'Сброс пароля — API Hub' })
+useHead({ title: 'Сброс пароля — ApiHub' })
 
 const route = useRoute()
 const token = computed(() => route.query.token as string || '')
@@ -12,12 +12,10 @@ const success       = ref(false)
 const showNew       = ref(false)
 const showRepeat    = ref(false)
 
-// Перенаправляем если токен отсутствует
-if (!token.value) {
-  await navigateTo('/')
-}
+const invalidLink = ref(!token.value || typeof token.value !== 'string')
 
 async function submit() {
+  if (invalidLink.value || loading.value) return
   error.value = ''
   if (newPassword.value.length < 8) {
     error.value = 'Пароль должен содержать минимум 8 символов'
@@ -36,7 +34,8 @@ async function submit() {
     })
     success.value = true
   } catch (e: any) {
-    error.value = e?.data?.message || e?.message || 'Произошла ошибка. Возможно, ссылка устарела.'
+    invalidLink.value = [400, 404, 410].includes(e?.response?.status)
+    error.value = 'Не удалось изменить пароль. Повторите попытку.'
   } finally {
     loading.value = false
   }
@@ -47,10 +46,15 @@ async function submit() {
   <div class="rp-page">
     <div class="rp-card">
       <div class="rp-logo">
-        <NuxtLink to="/" class="rp-logo__link">API Hub</NuxtLink>
+        <NuxtLink to="/" class="rp-logo__link">ApiHub</NuxtLink>
       </div>
 
-      <template v-if="!success">
+      <template v-if="invalidLink">
+        <h1 class="rp-title">Ссылка недействительна или устарела</h1>
+        <p class="rp-subtitle">Откройте форму входа и выберите «Забыл пароль?», чтобы запросить новую ссылку.</p>
+        <NuxtLink to="/login" class="rp-back__link">Открыть форму входа</NuxtLink>
+      </template>
+      <template v-else-if="!success">
         <h1 class="rp-title">Новый пароль</h1>
         <p class="rp-subtitle">Введите новый пароль для вашего аккаунта</p>
 
@@ -101,7 +105,7 @@ async function submit() {
             </div>
           </div>
 
-          <p v-if="error" class="rp-error">{{ error }}</p>
+          <p v-if="error" class="rp-error" role="alert">{{ error }}</p>
 
           <button type="submit" class="rp-btn" :disabled="loading">
             <span v-if="loading" class="rp-btn__spinner" />
@@ -121,7 +125,7 @@ async function submit() {
           </div>
           <h1 class="rp-title">Пароль изменён!</h1>
           <p class="rp-subtitle">Теперь вы можете войти с новым паролем.</p>
-          <NuxtLink to="/" class="rp-btn" style="display:inline-flex;justify-content:center;margin-top:8px;">
+          <NuxtLink to="/login" class="rp-btn" style="display:inline-flex;justify-content:center;margin-top:8px;">
             Войти в аккаунт
           </NuxtLink>
         </div>

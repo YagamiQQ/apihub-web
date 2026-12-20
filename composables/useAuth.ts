@@ -1,13 +1,12 @@
 // composables/useAuth.ts
 // Хранит JWT access / refresh в cookies + пользователя в useState.
+import { clearPartyCache } from '~/utils/party-cache'
 
 interface AuthUser {
   id: number
   email: string
-  apiKey: string
   inn?: string
   balance?: number | string
-  freeRequestsRemaining?: number
   emailVerified?: boolean
   admin?: boolean
   createdAt?: string
@@ -16,14 +15,15 @@ interface AuthUser {
 interface LoginResponse {
   userId: number
   email: string
-  apiKey: string
-  freeRequestsRemaining: number
   accessToken: string
   refreshToken: string
 }
 
 export function useAuth() {
   const user = useState<AuthUser | null>('auth:user', () => null)
+  const route = useRoute()
+  const config = useRuntimeConfig()
+  const returnTo = useState('auth:return', () => '')
 
   const accessToken = useCookie<string | null>('accessToken', {
     maxAge: 60 * 60,            // 1 час
@@ -39,6 +39,18 @@ export function useAuth() {
   const isAuth = computed(() => !!accessToken.value && !!user.value)
   const isAdmin = computed(() => !!user.value?.admin)
 
+  function clearLegacyBillingStorage() {
+    if (!import.meta.client) return
+    try { localStorage.removeItem('apihub:billing') } catch { /* Хранилище отключено */ }
+  }
+
+  function setReturnTo(raw?: string | null) {
+    if (typeof raw !== 'string') return
+    const value = raw.trim()
+    if (!value.startsWith('/') || value.startsWith('//') || /^\/(login|signup|reset-password)(\/|\?|$)/.test(value)) return
+    returnTo.value = value.slice(0, 500)
+  }
+
   async function login(email: string, password: string) {
     const data = await $fetch<LoginResponse>('/api/v1/auth/login', {
       method: 'POST',
@@ -46,11 +58,13 @@ export function useAuth() {
     })
     accessToken.value = data.accessToken
     refreshToken.value = data.refreshToken
-    await fetchMe()
+    clearLegacyBillingStorage()
+    if (!await fetchMe()) throw new Error('Профиль недоступен')
     return data
   }
 
   interface RegisterExtras {
+    name?: string
     apisNeeded?: string[]
     purpose?: string
     volume?: string
@@ -70,7 +84,8 @@ export function useAuth() {
     })
     accessToken.value = data.accessToken
     refreshToken.value = data.refreshToken
-    await fetchMe()
+    clearLegacyBillingStorage()
+    if (!await fetchMe()) throw new Error('Профиль недоступен')
     return data
   }
 
@@ -80,27 +95,47 @@ export function useAuth() {
 
   async function fetchMe() {
     if (!accessToken.value) return null
+    const token = accessToken.value
     try {
-      const me = await $fetch<AuthUser>('/api/v1/account/me', {
-        headers: { Authorization: `Bearer ${accessToken.value}` },
+      const base = import.meta.server ? String(config.gatewayBase || '').replace(/\/$/, '') : ''
+      const me = await $fetch<AuthUser>(`${base}/api/v1/account/me`, {
+        headers: { Authorization: `Bearer ${token}` },
       })
-      user.value = me
-      return me
+      if (token !== accessToken.value) return null
+      const { id, email, balance, emailVerified, admin, createdAt } = me
+      user.value = { id, email, balance, emailVerified, admin, createdAt }
+      return user.value
     } catch (e: any) {
-      // токен протух — чистим
-      accessToken.value = null
-      refreshToken.value = null
-      user.value = null
+      if (token === accessToken.value && e?.response?.status === 401) expire()
       return null
     }
   }
 
-  function logout() {
+  function clearSession() {
     accessToken.value = null
     refreshToken.value = null
     user.value = null
-    navigateTo('/')
+    if (import.meta.client) {
+      clearNuxtData()
+      clearPartyCache()
+      clearLegacyBillingStorage()
+      try { sessionStorage.removeItem('apihub:billing') } catch { /* Хранилище отключено */ }
+    }
   }
 
-  return { user, accessToken, refreshToken, isAuth, isAdmin, login, register, verifyEmail, resendCode, fetchMe, logout }
+  function expire() {
+    if (!accessToken.value) return
+    returnTo.value = /^\/(account|monitoring|pricing|companies|party\/(?:\d{10}|\d{13}))$/.test(route.path)
+      ? route.fullPath : '/account'
+    clearSession()
+    if (import.meta.client) void navigateTo('/login', { replace: true })
+  }
+
+  function logout() {
+    returnTo.value = ''
+    clearSession()
+    return navigateTo('/', { replace: true })
+  }
+
+  return { user, accessToken, refreshToken, isAuth, isAdmin, login, register, verifyEmail, resendCode, fetchMe, logout, expire, returnTo, setReturnTo }
 }

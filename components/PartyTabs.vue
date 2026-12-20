@@ -364,7 +364,7 @@ defineExpose({ focusTab: focusVisibleAt })
         :class="{ 'ptab__more--active': !!activeHiddenItem, 'ptab__more--open': open }"
         aria-haspopup="true"
         :aria-expanded="open ? 'true' : 'false'"
-        aria-controls="ptab-more-menu"
+        :aria-controls="open ? 'ptab-more-menu' : undefined"
         @click="toggleMenu"
         @keydown="onMoreKeydown"
       >

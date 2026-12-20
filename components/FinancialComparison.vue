@@ -1,5 +1,5 @@
 <script setup lang="ts">
-type Row = { year: number; revenue?: number | null; profit?: number | null; expenses?: number | null; debt?: number | null }
+type Row = { year: number; source?: string; revenue?: number | null; profit?: number | null; expenses?: number | null; debt?: number | null }
 const props = defineProps<{ years: Row[] }>()
 const metrics = [
   { key: 'revenue', name: 'Выручка', color: '#758aff' },
@@ -40,9 +40,16 @@ function amount(v: number | null | undefined, full = false) {
   return v == null ? '—' : `${(full ? money : compact).format(v)} ₽`
 }
 function change(key: typeof metrics[number]['key']) {
+  if (current.value?.source !== previous.value?.source) return ''
   const a = current.value?.[key], b = previous.value?.[key]
   if (a == null || !b) return ''
   return ((a-b)/Math.abs(b)).toLocaleString('ru-RU',{style:'percent',maximumFractionDigits:1,signDisplay:'exceptZero'})
+}
+function metricName(metric: typeof metrics[number], row?: Row) {
+  if (row?.source !== 'revexp') return metric.name
+  if (metric.key === 'revenue') return 'Доходы'
+  if (metric.key === 'profit') return 'Расчётная разница'
+  return metric.name
 }
 function toggle(key: string) {
   if (hidden.value.includes(key)) hidden.value = hidden.value.filter(k => k !== key)
@@ -70,7 +77,7 @@ function move(event: KeyboardEvent, index: number) {
       <button v-for="m in available" :key="m.key" :style="{ '--series':m.color }"
         :aria-pressed="!hidden.includes(m.key)" :aria-disabled="active.length===1 && active[0].key===m.key"
         @click="toggle(m.key)">
-        <span><i />{{ m.name }}</span>
+        <span><i />{{ metricName(m, current) }}</span>
         <strong>{{ amount(current[m.key]) }}</strong>
         <small v-if="change(m.key)">{{ change(m.key) }} к {{ current.year-1 }}</small>
       </button>
@@ -81,7 +88,7 @@ function move(event: KeyboardEvent, index: number) {
       </div>
       <div class="years">
         <button v-for="(r,index) in periods" :key="r.year" class="period" :class="{chosen:r.year===picked, gap:r.missing}"
-          :aria-label="[r.year,...active.map(m=>`${m.name} ${amount(r[m.key],true)}`)].join(', ')"
+          :aria-label="[r.year,...active.map(m=>`${metricName(m, r)} ${amount(r[m.key],true)}`)].join(', ')"
           @keydown="move($event,index)" @focus="picked=r.year" @blur="picked=undefined" @mouseenter="picked=r.year" @click="picked=r.year">
           <svg width="100%" height="100%" aria-hidden="true">
             <template v-for="(m,j) in active" :key="m.key">
@@ -95,7 +102,7 @@ function move(event: KeyboardEvent, index: number) {
       </div>
       <div v-if="picked != null" class="details" :class="{right:periods.findIndex(r=>r.year===picked)<periods.length/2}">
         <b>{{ current.year }}</b>
-        <div v-for="m in active" :key="m.key"><span>{{ m.name }}</span> {{ amount(current[m.key],true) }}</div>
+        <div v-for="m in active" :key="m.key"><span>{{ metricName(m, current) }}</span> {{ amount(current[m.key],true) }}</div>
       </div>
     </div>
     <footer><span>{{ periods.some(r=>r.missing) ? 'Пунктир между годами — пропуск отчётности' : 'Выберите год для точных сумм' }}</span><slot /></footer>

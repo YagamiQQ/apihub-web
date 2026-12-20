@@ -190,7 +190,7 @@ async function fetchPartyCardEncoded(bypassCache: boolean): Promise<PartyCardEnc
     authFingerprint: hashPartyToken(token),
   })
 
-  if (!bypassCache && !forceRefresh.value) {
+  if (!token && !bypassCache && !forceRefresh.value) {
     const cached = readPartyCache<PartyCardResult>(key)
     if (cached && cached.ok && cached.report) {
       return { ok: true, env: encodePartyEnvelope(cached.report) }
@@ -308,7 +308,7 @@ async function fetchPartyCardEncoded(bypassCache: boolean): Promise<PartyCardEnc
       }
     }
 
-    writePartyCache(key, { ok: true, report: normalized }, cacheTtl.value)
+    if (!token) writePartyCache(key, { ok: true, report: normalized }, cacheTtl.value)
     return { ok: true, env: encodePartyEnvelope(normalized) }
   } catch {
     if (timedOut) {
@@ -360,6 +360,16 @@ const outcome = computed<PartyCardResult | null>(() => {
   return report ? { ok: true, report } : { ok: false, kind: 'unknown', httpStatus: encoded.httpStatus }
 })
 const report = computed<PartyCheck | null>(() => (outcome.value?.ok ? outcome.value.report ?? null : null))
+const lastCompany = useState<{ inn?: string; ogrn?: string; name?: string } | null>('party:last-company', () => null)
+watch(report, value => {
+  if (!value || demoMode.value) return
+  const identity = value.identity
+  lastCompany.value = {
+    inn: String(value.inn || identity?.inn || '').trim() || undefined,
+    ogrn: String(value.ogrn || identity?.ogrn || '').trim() || undefined,
+    name: String(identity?.name?.short_with_opf || identity?.name?.full_with_opf || '').trim() || undefined,
+  }
+}, { immediate: true })
 const state = computed<LoadState>(() => {
   if (pending.value) return 'loading'
   if (outcome.value?.ok) return 'success'
@@ -466,56 +476,90 @@ const isIndividual = computed(() =>
 /* ===== SEO ===== */
 
 const requestUrl = useRequestURL()
+const canonicalKey = computed(() => {
+  const current = report.value
+  return String(current?.identity?.ogrn || current?.ogrn || companyId.value || '').trim()
+})
 const canonicalUrl = computed(() => {
   const origin = import.meta.client && typeof window !== 'undefined'
     ? window.location.origin
     : requestUrl.origin
-  return `${origin}/party/${encodeURIComponent(companyId.value)}`
+  return `${origin}/party/${encodeURIComponent(canonicalKey.value)}`
 })
 
 const seoName = computed(() => {
   const current = report.value
   if (!current) return ''
   const name = current.identity?.name
-  return name?.short_with_opf || name?.full_with_opf || `Компания ${current.inn || companyId.value}`
+  return name?.short_with_opf || name?.full_with_opf || `Компания ${seoInn.value || seoOgrn.value || companyId.value}`
 })
-const seoInn = computed(() => report.value?.identity?.inn || report.value?.inn || companyId.value)
+const seoInn = computed(() => {
+  const current = report.value
+  return String(current?.identity?.inn || current?.inn || (/^\d{10}(\d{2})?$/.test(String(companyId.value || '')) ? companyId.value : '')).trim()
+})
+const seoOgrn = computed(() => {
+  const current = report.value
+  return String(current?.identity?.ogrn || current?.ogrn || (/^\d{13}(\d{2})?$/.test(String(companyId.value || '')) ? companyId.value : '')).trim()
+})
+const identifierLabel = computed(() => {
+  if (seoOgrn.value && companyId.value === seoOgrn.value) return `ОГРН ${seoOgrn.value}`
+  if (seoInn.value) return `ИНН ${seoInn.value}`
+  if (seoOgrn.value) return `ОГРН ${seoOgrn.value}`
+  return String(companyId.value || '')
+})
 
 const pageTitle = computed(() => {
+  if (isIndividual.value) return 'Проверка контрагента | ApiHub'
   const current = report.value
   if (current) {
-    return `${seoName.value} — ИНН ${seoInn.value} — проверка контрагента | ApiHub`
+    return `${seoName.value} — ${identifierLabel.value} — проверка контрагента | ApiHub`
   }
   const info = errorInfo.value
   if (info && (info.kind === 'bad' || info.kind === 'not-found')) {
-    return `Компания не найдена — ${companyId.value} | ApiHub`
+    return 'Компания не найдена | ApiHub'
   }
   if (info) return `${info.title} — карточка контрагента | ApiHub`
   return `Проверка контрагента ${companyId.value || ''} | ApiHub`.trim()
 })
 
 const pageDescription = computed(() => {
+  if (isIndividual.value) return 'Проверка контрагента на ApiHub.'
   const current = report.value
   if (current) {
-    const ogrn = current.identity?.ogrn || current.ogrn
     const region = current.identity?.region ? `, ${current.identity.region}` : ''
-    const status = current.status?.label || current.status?.code || ''
+    const status = current.status?.label && current.status.label !== 'Статус не указан'
+      ? current.status.label
+      : (current.status?.reason || current.status?.basis || '')
+    const ids = [
+      seoInn.value ? `ИНН ${seoInn.value}` : '',
+      seoOgrn.value ? `ОГРН ${seoOgrn.value}` : '',
+    ].filter(Boolean).join(', ')
     const parts = [
-      `${seoName.value}: ИНН ${seoInn.value}${ogrn ? `, ОГРН ${ogrn}` : ''}${region}.`,
+      `${seoName.value}: ${ids || companyId.value}${region}.`,
     ]
     if (status) parts.push(`Статус: ${status}.`)
-    parts.push('Реквизиты ЕГРЮЛ, риски, финансы и суды с указанием источника и даты.')
+    parts.push('Сведения о юридическом лице по данным ЕГРЮЛ.')
     return parts.join(' ')
   }
   const info = errorInfo.value
-  if (info) return `${info.title}: ${info.message}`
+  if (info) return info.title
   return `Проверка контрагента по ИНН/ОГРН ${companyId.value || ''}: карточка компании на ApiHub.`.trim()
+})
+
+const robotsContent = computed(() => {
+  if (demoMode.value || isIndividual.value || !seoOgrn.value) return 'noindex,nofollow'
+  if (authToken.value) return 'noindex,nofollow'
+  if (state.value !== 'success' || !report.value) return 'noindex,follow'
+  const status = report.value.status
+  if (!status || status.code === 'UNKNOWN' || !report.value.identity?.name?.short_with_opf) return 'noindex,follow'
+  return 'index,follow'
 })
 
 useHead(() => ({
   title: pageTitle.value,
   meta: [
     { name: 'description', content: pageDescription.value },
+    { name: 'robots', content: robotsContent.value },
     { property: 'og:title', content: pageTitle.value },
     { property: 'og:description', content: pageDescription.value },
     { property: 'og:url', content: canonicalUrl.value },
@@ -536,15 +580,15 @@ const TABS: PartyTabItem[] = [
   { id: 'courts-general', label: 'Суды общей юрисдикции', icon: '' },
   { id: 'trademarks', label: 'Товарные знаки', icon: '' },
   { id: 'leasing', label: 'Лизинг', icon: '' },
-  { id: 'facts', label: 'Cущфакты', icon: '' },
-  { id: 'founders', label: 'Учредители', icon: '' },
+  { id: 'facts', label: 'Существенные факты', icon: '' },
+  { id: 'founders', label: 'Владельцы и руководство', icon: '' },
   { id: 'reliability', label: 'Надежность', icon: '' },
   { id: 'sanctions', label: 'Санкции', icon: '' },
   { id: 'taxes', label: 'Налоги', icon: '' },
   { id: 'fssp', label: 'Исполнительные производства', icon: '' },
   { id: 'history', label: 'История', icon: '' },
   { id: 'requisites', label: 'Реквизиты', icon: '' },
-  { id: 'activities', label: 'Виды деят.', icon: '' },
+  { id: 'activities', label: 'Виды деятельности', icon: '' },
   { id: 'egrul', label: 'Выписка из ЕГРЮЛ', icon: '' },
   { id: 'changes', label: 'Отслеживать изменения', icon: '' },
 ]
@@ -614,15 +658,16 @@ function syncTabToUrl(id: string) {
   const current = normalizeTab(Array.isArray(route.query.tab) ? route.query.tab[0] : route.query.tab)
   const currentHashTab = normalizeTab(window.location.hash.replace(/^#/, ''))
   if (current === id && !currentHashTab) return
-  void router.replace({
+  void router.push({
     query: { ...route.query, tab: id },
     hash: '',
   })
 }
 
+const hero = ref<{ toggleTracking: () => void }>()
 function onTabChange(id: string) {
   if (id === 'changes') {
-    void router.push('/monitoring')
+    hero.value?.toggleTracking()
     return
   }
   const normalized = normalizeTab(id) || 'summary'
@@ -659,7 +704,7 @@ onMounted(() => {
 
 watch(() => route.query.tab, () => {
   const next = normalizeTab(Array.isArray(route.query.tab) ? route.query.tab[0] : route.query.tab)
-  if (next && next !== activeTab.value) activeTab.value = next
+  activeTab.value = next || 'summary'
 })
 
 onBeforeUnmount(() => {
@@ -936,7 +981,7 @@ const summaryMetrics = computed(() => {
     value: financeState === 'has-data' && latest?.revenue !== null && latest?.revenue !== undefined
       ? formatCompactRub(Number(latest.revenue))
       : (financeState === 'pro' ? 'PRO' : financeState === 'unavailable' ? 'Источник недоступен' : 'Нет данных'),
-    caption: latest?.year ? `за ${latest.year} год` : 'по данным ГИР БО',
+    caption: latest?.year ? `за ${latest.year} год` : 'по данным бухгалтерской отчётности',
     state: financeState,
   })
   metrics.push({
@@ -945,7 +990,7 @@ const summaryMetrics = computed(() => {
     value: financeState === 'has-data' && latest?.profit !== null && latest?.profit !== undefined
       ? formatCompactRub(Number(latest.profit))
       : (financeState === 'pro' ? 'PRO' : financeState === 'unavailable' ? 'Источник недоступен' : 'Нет данных'),
-    caption: latest?.year ? `за ${latest.year} год` : 'по данным ГИР БО',
+    caption: latest?.year ? `за ${latest.year} год` : 'по данным бухгалтерской отчётности',
     state: financeState,
   })
 
@@ -958,7 +1003,7 @@ const summaryMetrics = computed(() => {
     value: taxesState === 'has-data' && taxesTotal !== null && taxesTotal !== undefined
       ? formatCompactRub(Number(taxesTotal))
       : (taxesState === 'pro' ? 'PRO' : taxesState === 'unavailable' ? 'Источник недоступен' : 'Нет данных'),
-    caption: taxesSection?.data?.year ? `начислено за ${taxesSection.data.year}` : 'по данным ФНС',
+    caption: taxesSection?.data?.year ? `уплачено за ${taxesSection.data.year} год` : 'по данным ФНС',
     state: taxesState,
   })
 
@@ -1065,7 +1110,7 @@ const aiSummaryText = computed(() => {
   const address = String(ed.address || pub.address || r.identity?.address || '')
   const region = r.identity?.region || ''
   const regDate = (() => {
-    const raw = String(ed.registration_date || ed.dateReg || ed.dateOgrn || pub.registration_date || pub.ogrn_date || '')
+    const raw = String(ed.registration_date || ed.dateReg || ed.date_reg || pub.registration_date || '')
     return raw ? formatDateRu(raw.slice(0, 10)) : ''
   })()
   const okved = [r.identity?.okved, r.identity?.okved_name].filter(Boolean).join(' — ')
@@ -1073,7 +1118,8 @@ const aiSummaryText = computed(() => {
   const manager = managerRaw || (ed.manager ? `${ed.manager.role || ed.manager.position || 'Руководитель'}: ${ed.manager.name || ''}` : '')
   const status = r.status?.active === true
     ? 'Действующая организация'
-    : (r.status?.label && r.status.label !== 'Статус не указан' ? r.status.label : '')
+    : ((r.status?.label && r.status.label !== 'Статус не указан' ? r.status.label : '')
+      || r.status?.reason || r.status?.basis || (r.status?.active === false ? 'Прекратила деятельность' : ''))
   const parts: string[] = []
   parts.push(`${name}${regDate ? ` зарегистрирована ${regDate}` : ''}${region ? `, регион: ${region}` : ''}${address ? `, адрес: ${address}` : ''}.`)
   if (okved) parts.push(`Основной вид деятельности — ${okved}.`)
@@ -1137,7 +1183,7 @@ const sourcesState = computed(() => (report.value?.sources?.length ? 'has-data' 
 const SHORT_SOURCES: Record<string, string> = {
   egrul: 'ЕГРЮЛ',
   msp: 'МСП',
-  bfo: 'ГИР БО',
+  bfo: 'ФНС / Росстат',
   paytax: 'ФНС',
   sshr: 'Росстат',
   debtam: 'ФНС',
@@ -1179,7 +1225,7 @@ const riskList = computed(() => report.value?.risks || [])
 </script>
 
 <template>
-  <div class="rp" :class="{ 'rp--sticky-offset': showStickyPaywall }">
+  <div class="rp">
     <div class="container">
       <div v-if="state === 'loading'" class="rp-state rp-state--loading">
         <PartyCardSkeleton />
@@ -1204,7 +1250,7 @@ const riskList = computed(() => report.value?.risks || [])
       </ErrorState>
 
       <div v-else-if="state === 'success' && report" class="rp-report">
-        <PartyReportHero :report="report" />
+        <PartyReportHero ref="hero" :report="report" />
 
         <PartyTabs :items="visibleTabs" :model-value="activeTab" @update:model-value="onTabChange" />
 
@@ -1370,7 +1416,7 @@ const riskList = computed(() => report.value?.risks || [])
           <div v-else-if="activeTab === 'facts'" class="rp-tab-body">
             <PartySourceSection
               id="facts"
-              title="Сущфакты"
+              title="Существенные факты"
               icon="i-lucide-file-check"
               :section-keys="['sf', 'facts', 'essential_facts', 'sud_facts']"
               :report="report"

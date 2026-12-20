@@ -4,8 +4,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 const { isOpen, title, preview, context, missing, close } = usePaywallModal()
 
 const BENEFITS = [
-  'Долги, суды, банкротство',
-  'Финансы, закупки, проверки',
+  'Доходы и расходы',
   'Анализ надежности и рисков',
   'Связи и аффилированные лица',
   'Мониторинг изменений',
@@ -17,7 +16,7 @@ let previousOverflow = ''
 let previousPaddingRight = ''
 
 const eyebrow = computed(() => [context.value, title.value].filter(Boolean).join(' · '))
-const modalTitle = 'Для просмотра полной информации оформите профессиональный доступ'
+const modalTitle = computed(() => missing.value ? 'Источник недоступен' : 'Доступ к детализации ограничен')
 
 function getFocusable(): HTMLElement[] {
   const root = dialogRef.value
@@ -147,16 +146,12 @@ onBeforeUnmount(() => {
           <p v-if="eyebrow" class="paywall-eyebrow">{{ eyebrow }}</p>
           <h2 id="paywall-modal-title" class="paywall-title">{{ modalTitle }}</h2>
           <p id="paywall-modal-desc" class="paywall-text">
-            Доступ к полной информации ограничен. <strong>Нажмите</strong>, чтобы подключить профессиональный доступ.
+            {{ missing ? 'Проверить эти сведения нельзя.' : 'Сверьте состав доступных сведений в тарифах.' }}
           </p>
-          <p v-if="preview" class="paywall-preview" :class="{ 'paywall-preview--missing': missing }">
+          <p v-if="preview && !missing" class="paywall-preview">
             {{ preview }}
           </p>
-          <p v-if="missing" class="paywall-missing-note">
-            У нас пока нет этого поля — появится после подключения источника.
-          </p>
-
-          <ul class="paywall-benefits">
+          <ul v-if="!missing" class="paywall-benefits">
             <li v-for="item in BENEFITS" :key="item" class="paywall-benefit">
               <UIcon name="i-lucide-check" class="paywall-benefit__icon" aria-hidden="true" />
               <span>{{ item }}</span>
@@ -165,14 +160,15 @@ onBeforeUnmount(() => {
 
           <div class="paywall-actions">
             <NuxtLink
+              v-if="!missing"
               to="/pricing#pro"
               class="paywall-cta"
               @click="close"
             >
-              Подключить
+              Сравнить тарифы
             </NuxtLink>
             <button type="button" class="paywall-later" @click="close">
-              Позже
+              Закрыть
             </button>
           </div>
         </div>

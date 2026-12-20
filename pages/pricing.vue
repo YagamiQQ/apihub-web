@@ -9,13 +9,15 @@ useHead({
   ],
 })
 
-const { isAuth } = useAuth()
+const route = useRoute()
+const { isAuth, accessToken, expire } = useAuth()
 const { api } = useApi()
-const toast = useToast()
-const router = useRouter()
+const { openLogin } = useAuthModal()
+const lastCompany = useState<{ inn?: string; ogrn?: string; name?: string } | null>('party:last-company', () => null)
 
 type ProTier = {
   kind: 'free' | 'paid' | 'payg'
+  sku: 'free' | 'payg' | 'start' | 'business'
   name: string
   tagline: string
   price: string
@@ -32,74 +34,32 @@ type ProTier = {
 const monthly = ref(false)
 const proTiers: ProTier[] = [
   {
-    kind: 'free',
-    name: 'Бесплатно',
+    kind: 'free', sku: 'free', name: 'Бесплатно',
     tagline: 'Для знакомства и базовой проверки',
-    price: '0 ₽',
-    priceNote: 'навсегда',
-    quota: 'Без PRO-блоков',
-    features: [
-      'Идентификация, ОГРН, ОКВЭД, регион',
-      'Реестр МСП и категория',
-      'Финансы 2024–2025 и налоги',
-      'Численность и налоговый долг',
-      'Базовые риски с источниками',
-    ],
+    price: '0 ₽', priceNote: '', quota: 'Без PRO-блоков',
+    features: ['Идентификация, ОГРН, ОКВЭД, регион', 'Реестр МСП и категория', 'Базовые риски с источниками'],
   },
   {
-    kind: 'paid',
-    name: 'PRO Start',
+    kind: 'paid', sku: 'start', name: 'PRO Start',
     tagline: 'Для регулярных проверок контрагентов',
-    price: '9 900 ₽',
-    priceNote: '/ год',
-    priceYearNum: 9900,
-    priceMonth: '990 ₽ / мес',
-    priceMonthNum: 990,
-    included: 100,
-    extra: 15,
+    price: '9 900 ₽', priceNote: '/ год', priceYearNum: 9900,
+    priceMonth: '990 ₽ / мес', priceMonthNum: 990, included: 100, extra: 15,
     quota: '100 PRO-проверок в месяц, далее 15 ₽',
-    features: [
-      'Всё из бесплатной проверки',
-      'ЕГРЮЛ-карточка и граф связей',
-      'Суды, ФССП, банкротство',
-      'Лицензии и контакты',
-      'Мониторинг изменений',
-    ],
+    features: ['Всё из бесплатной проверки', 'ЕГРЮЛ-карточка и граф связей', 'Лицензии из ЕГРЮЛ', 'Мониторинг изменений'],
   },
   {
-    kind: 'paid',
-    name: 'PRO Business',
+    kind: 'paid', sku: 'business', name: 'PRO Business',
     tagline: 'Для команд и больших объёмов',
-    price: '29 900 ₽',
-    priceNote: '/ год',
-    priceYearNum: 29900,
-    priceMonth: '2 990 ₽ / мес',
-    priceMonthNum: 2990,
+    price: '29 900 ₽', priceNote: '/ год', priceYearNum: 29900,
+    priceMonth: '2 990 ₽ / мес', priceMonthNum: 2990, included: 500, extra: 10,
     quota: '500 PRO-проверок в месяц, далее 10 ₽',
-    included: 500,
-    extra: 10,
-    features: [
-      'Всё из PRO Start',
-      '500 PRO-проверок в месяц',
-      'Сверх лимита — 10 ₽ за проверку',
-      'Приоритет в очереди',
-      'Мониторинг и API',
-    ],
+    features: ['Всё из PRO Start', '500 PRO-проверок в месяц', 'Сверх лимита — 10 ₽ за проверку', 'Мониторинг изменений'],
   },
   {
-    kind: 'payg',
-    extra: 15,
-    name: 'Разовая проверка',
+    kind: 'payg', sku: 'payg', name: 'Разовая проверка',
     tagline: 'Одна проверка без подписки',
-    price: '15 ₽',
-    priceNote: '/ проверка',
-    quota: 'Без минимального платежа',
-    features: [
-      'Все PRO-блоки в одной проверке',
-      'Оплата только за успешные запросы',
-      'Без подписки и обязательств',
-      'Чек и закрывающие документы',
-    ],
+    price: '15 ₽', priceNote: '/ проверка', quota: 'Без минимального платежа',
+    features: ['Без подписки и обязательств'],
   },
 ]
 
@@ -107,117 +67,207 @@ const volume = ref(100)
 const estimates = computed(() => proTiers.filter(t => t.kind !== 'free').map(t => {
   const fee = (monthly.value ? t.priceMonthNum : t.priceYearNum) ?? 0
   const extra = Math.max(0, volume.value - (t.included ?? 0)) * (t.extra ?? 0)
-  return { name:t.name, total: fee + extra * (monthly.value ? 1 : 12) }
+  return { name: t.name, total: fee + extra * (monthly.value ? 1 : 12) }
 }))
 const lowest = computed(() => Math.min(...estimates.value.map(t => t.total)))
-const best = (name:string) => estimates.value.some(t => t.name === name && t.total === lowest.value)
+const best = (name: string) => estimates.value.some(t => t.name === name && t.total === lowest.value)
 const proCompare: Array<{ label: string; free: string; pro: string }> = [
-  { label: 'Идентификация, МСП, финансы, налоги, численность, долг', free: 'Да', pro: 'Да' },
+  { label: 'Идентификация и МСП', free: 'Да', pro: 'Да' },
   { label: 'Базовые риски с обоснованием и источником', free: 'Да', pro: 'Да' },
-  { label: 'ЕГРЮЛ-карточка', free: '—', pro: 'Да' },
-  { label: 'Граф связей и аффилированность', free: '—', pro: 'Да' },
-  { label: 'Суды, ФССП, банкротство', free: '—', pro: 'Да' },
-  { label: 'Лицензии и контакты', free: '—', pro: 'Да' },
-  { label: 'Мониторинг изменений и API', free: '—', pro: 'Да' },
+  { label: 'Публичные реквизиты ЕГРЮЛ', free: 'Да', pro: 'Да' },
+  { label: 'Граф связей и аффилированность', free: 'Ограниченно', pro: 'Да' },
+  { label: 'Лицензии из ЕГРЮЛ', free: 'Кратко', pro: 'Да' },
+  { label: 'Мониторинг изменений', free: '—', pro: 'Да' },
 ]
 
-// ─── Email-to-payment modal (не авторизован) ─────────────────
-const emailModal = ref(false)
-const emailInput = ref('')
-const emailSending = ref(false)
-const emailError = ref('')
+interface SelectedPlan {
+  sku: 'start' | 'business'
+  name: string
+  period: 'MONTHLY' | 'ANNUAL'
+  periodLabel: string
+  volume: number
+  label: string
+  expected: string
+}
+const selectedPlan = ref<SelectedPlan | null>(null)
 
-interface PlanSelection { name: string; label: string; amount: number; period: 'year' | 'month' }
-const selectedPlan = ref<PlanSelection | null>(null)
+const company = computed(() => {
+  const query = route.query
+  const inn = typeof query.inn === 'string' ? query.inn : (lastCompany.value?.inn || '')
+  const ogrn = typeof query.ogrn === 'string' ? query.ogrn : (lastCompany.value?.ogrn || '')
+  const name = typeof query.company === 'string' ? query.company : (lastCompany.value?.name || '')
+  if (!name && !inn && !ogrn) return null
+  return { name: name || 'Выбранная компания', inn, ogrn }
+})
 
-function openEmailModal(plan: PlanSelection) {
-  selectedPlan.value = plan
-  emailInput.value = ''
-  emailError.value = ''
-  emailModal.value = true
+const money = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB' })
+
+function resetOrderOnChange() {
+  order.value = null
+  orderState.value = 'idle'
+  orderError.value = ''
+  quote.value = null
+  idempotencyKey.value = ''
+}
+watch([monthly, volume], () => { selectedPlan.value = null; resetOrderOnChange() })
+
+/* ===== Заказ и счёт ===== */
+type OrderState = 'idle' | 'loading' | 'need-profile' | 'ready' | 'creating' | 'created' | 'error'
+const orderDialog = ref<HTMLDialogElement>()
+const quote = ref<Record<string, any> | null>(null)
+const order = ref<Record<string, any> | null>(null)
+const orderState = ref<OrderState>('idle')
+const orderError = ref('')
+const idempotencyKey = ref('')
+const profileConfigured = ref(false)
+const pendingOrder = ref(false)
+const downloadingDoc = ref('')
+let orderSeq = 0
+
+function checksFor(plan: SelectedPlan): number {
+  return plan.period === 'ANNUAL' ? plan.volume * 12 : plan.volume
 }
 
-async function submitEmailModal() {
-  emailError.value = ''
-  const email = emailInput.value.trim()
-  if (!email || !email.includes('@')) {
-    emailError.value = 'Введите корректный email'
-    return
-  }
-  emailSending.value = true
+async function prepareOrder() {
+  const plan = selectedPlan.value
+  if (!plan) return
+  const seq = ++orderSeq
+  order.value = null
+  orderError.value = ''
+  orderState.value = 'loading'
+  quote.value = null
   try {
-    await api('/api/v1/auth/quick-register', {
-      method: 'POST',
-      body: { email, planName: selectedPlan.value?.name, amount: selectedPlan.value?.amount },
-    })
-    emailModal.value = false
-    toast.add({
-      title: 'Аккаунт создан!',
-      description: `Логин и временный пароль отправлены на ${email}. Войдите и перейдите к оплате.`,
-      color: 'success',
-      icon: 'i-lucide-mail',
-      duration: 8000,
-    })
-    router.push('/account')
+    const [q, profile] = await Promise.all([
+      api<Record<string, any>>('/api/v1/plans/quote', {
+        query: { sku: plan.sku, period: plan.period, checks: checksFor(plan) },
+        cache: 'no-store',
+      }),
+      api<{ configured: boolean }>('/api/v1/account/billing-profile', { cache: 'no-store' }),
+    ])
+    if (seq !== orderSeq) return
+    quote.value = q
+    profileConfigured.value = profile?.configured === true
+    orderState.value = profileConfigured.value ? 'ready' : 'need-profile'
   } catch (e: any) {
-    emailError.value = e?.data?.message || 'Не удалось создать аккаунт, попробуйте позже'
-  } finally {
-    emailSending.value = false
+    if (seq !== orderSeq) return
+    if (e?.response?.status === 401) { expire(); return }
+    orderError.value = 'Не удалось рассчитать заказ. Повторите попытку.'
+    orderState.value = 'error'
   }
 }
 
-// ─── Invoice modal (авторизован, по счёту) ───────────────────
-const invoiceModal = ref(false)
-const invoiceAmount = ref(9900)
-const invoiceForm = reactive({ orgName: '', inn: '', kpp: '', contact: '', phone: '', address: '' })
-const invoiceSending = ref(false)
-
-function openInvoice(amount: number) {
-  invoiceAmount.value = amount
-  const saved = localStorage.getItem('apihub:billing')
-  if (saved) { try { Object.assign(invoiceForm, JSON.parse(saved)) } catch {} }
-  invoiceModal.value = true
-}
-
-async function submitInvoice() {
-  if (!invoiceForm.orgName || !invoiceForm.inn) {
-    toast.add({ title: 'Укажите организацию и ИНН', color: 'error', icon: 'i-lucide-circle-alert' })
-    return
-  }
-  invoiceSending.value = true
-  try {
-    await api('/api/v1/account/invoice', {
-      method: 'POST',
-      body: { amount: invoiceAmount.value, ...invoiceForm },
-    })
-    invoiceModal.value = false
-    toast.add({ title: 'Счёт сформирован', description: 'PDF придёт на вашу почту в течение нескольких минут', color: 'success', icon: 'i-lucide-file-text' })
-    localStorage.setItem('apihub:billing', JSON.stringify({ ...invoiceForm }))
-  } catch {
-    toast.add({ title: 'Не удалось сформировать счёт', color: 'error', icon: 'i-lucide-circle-alert' })
-  } finally {
-    invoiceSending.value = false
-  }
-}
-
-function buyPlan(name: string, period: 'year' | 'month', amount: number, label: string) {
-  if (!isAuth.value) {
-    openEmailModal({ name, label, amount, period })
-  } else {
-    toast.add({
-      title: 'Оплата картой',
-      description: 'Эквайринг в разработке. Вы можете оплатить по счёту.',
-      color: 'neutral',
-      icon: 'i-lucide-credit-card',
-    })
-  }
+function openOrderDialog() {
+  orderDialog.value?.showModal()
+  if (orderState.value !== 'created') void prepareOrder()
 }
 
 function onProCta(tier: ProTier, period: 'year' | 'month') {
-  const amount = period === 'year' ? tier.priceYearNum : tier.priceMonthNum
-  if (!amount) return
-  const label = period === 'year' ? `${tier.price} / год` : (tier.priceMonth ?? '')
-  buyPlan(tier.name, period, amount, label)
+  if (tier.kind !== 'paid') return
+  const periodCode = period === 'year' ? 'ANNUAL' : 'MONTHLY'
+  const label = period === 'year' ? `${tier.price} / год` : (tier.priceMonth ?? `${tier.priceMonthNum} ₽ / мес`)
+  selectedPlan.value = {
+    sku: tier.sku as 'start' | 'business',
+    name: tier.name,
+    period: periodCode,
+    periodLabel: period === 'year' ? 'год' : 'месяц',
+    volume: volume.value,
+    label,
+    expected: `${tier.name}: ${tier.quota}. Компания: ${company.value?.name || 'не выбрана'}.`,
+  }
+  resetOrderOnChange()
+  if (!isAuth.value) {
+    pendingOrder.value = true
+    openLogin(route.fullPath)
+    return
+  }
+  openOrderDialog()
+}
+
+watch(isAuth, value => {
+  if (value && pendingOrder.value && selectedPlan.value) {
+    pendingOrder.value = false
+    openOrderDialog()
+  }
+})
+
+function newIdempotencyKey(): string {
+  const c = globalThis.crypto
+  if (c && typeof c.randomUUID === 'function') return c.randomUUID()
+  return `order-${Date.now()}-${Math.random().toString(36).slice(2)}`
+}
+
+async function createOrder() {
+  const plan = selectedPlan.value
+  if (!plan || orderState.value === 'creating' || orderState.value === 'created') return
+  if (orderState.value !== 'ready' && orderState.value !== 'error') return
+  if (!isAuth.value) { openLogin(route.fullPath); return }
+  if (!idempotencyKey.value) idempotencyKey.value = newIdempotencyKey()
+  orderState.value = 'creating'
+  orderError.value = ''
+  try {
+    const created = await api<Record<string, any>>('/api/v1/account/orders', {
+      method: 'POST',
+      body: {
+        sku: plan.sku,
+        period: plan.period,
+        checks: checksFor(plan),
+        idempotencyKey: idempotencyKey.value,
+      },
+      cache: 'no-store',
+    })
+    if (!created || !created.orderId) throw new Error()
+    order.value = created
+    orderState.value = 'created'
+  } catch (e: any) {
+    const status = e?.response?.status
+    if (status === 401) { expire(); return }
+    const message = e?.data?.error?.message || e?.data?.message || ''
+    if (status === 400 && /реквизит/i.test(message)) {
+      profileConfigured.value = false
+      orderState.value = 'need-profile'
+      orderError.value = 'Сначала сохраните платёжные реквизиты в кабинете.'
+      return
+    }
+    orderError.value = status === 409
+      ? 'Ключ заказа уже использован с другими параметрами. Закройте окно и выберите тариф заново.'
+      : 'Не удалось оформить заказ. Повторите попытку — повтор не создаст второй заказ.'
+    orderState.value = 'error'
+  }
+}
+
+async function downloadDocument(doc: Record<string, any>) {
+  if (!doc?.documentId || downloadingDoc.value) return
+  downloadingDoc.value = String(doc.documentId)
+  orderError.value = ''
+  try {
+    const blob = await api<Blob>(`/api/v1/account/documents/${encodeURIComponent(doc.documentId)}/download`, {
+      responseType: 'blob', cache: 'no-store',
+    })
+    if (!blob || !blob.size) throw new Error()
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(blob)
+    link.download = doc.filename || 'document.csv'
+    document.body.append(link)
+    link.click()
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+  } catch (e: any) {
+    if (e?.response?.status === 401) { expire(); return }
+    orderError.value = 'Не удалось скачать документ. Повторите попытку.'
+  } finally {
+    downloadingDoc.value = ''
+  }
+}
+
+const invoiceDocument = computed(() => {
+  const docs = Array.isArray(order.value?.documents) ? order.value!.documents : []
+  return docs.find((doc: any) => doc.type === 'INVOICE') || docs[0] || null
+})
+function dateTime(value?: string) {
+  if (!value) return '—'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return date.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 </script>
 
@@ -227,11 +277,11 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
       <header class="pricing-head">
         <h1 class="pricing-head__title">Тарифы на проверку</h1>
         <p class="pricing-head__lead">
-          Начните с бесплатного отчёта. Полные сведения можно открыть для одной компании или по подписке.
+          Сравните разовую проверку и подписку при выбранном числе проверок.
         </p>
         <div class="estimate">
           <div class="estimate-input">
-            <label for="volume">Полных проверок в месяц <strong>{{ volume }}</strong></label>
+            <label for="volume">Проверок в месяц <strong>{{ volume }}</strong></label>
             <input id="volume" v-model.number="volume" type="range" min="1" max="1000" step="1">
             <div class="volumes">
               <button v-for="n in [1,50,100,250,500,1000]" :key="n" type="button" :aria-pressed="volume===n" @click="volume=n">{{ n }}</button>
@@ -254,6 +304,12 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
         </div>
       </header>
 
+      <p v-if="selectedPlan" role="status" class="my-4 font-semibold">
+        {{ selectedPlan.name }} · {{ selectedPlan.periodLabel }} · {{ selectedPlan.label }} · Проверок в месяц: {{ selectedPlan.volume }}.
+        Компания: {{ company?.name || 'не выбрана' }}.
+        {{ selectedPlan.expected }}
+        <button v-if="isAuth && orderState !== 'created'" type="button" class="underline ml-2" @click="openOrderDialog">Открыть заказ</button>
+      </p>
       <section id="pro" class="pricing-block pricing-pro" aria-labelledby="pricing-pro-title">
         <div class="visually-hidden">
           <h2 id="pricing-pro-title" class="block-label">Проверка контрагента</h2>
@@ -324,12 +380,6 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
                   :aria-label="'Оформить на месяц — тариф «' + t.name + '», ' + t.priceMonth"
                   @click="onProCta(t, 'month')"
                 >Оформить на месяц</button>
-                <button
-                  v-if="isAuth"
-                  type="button"
-                  class="tier__btn tier__btn--ghost"
-                  @click="openInvoice(monthly ? t.priceMonthNum! : t.priceYearNum!)"
-                >По счёту</button>
               </template>
             </div>
           </article>
@@ -359,128 +409,77 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
         </div>
       </section>
 
-      <section class="enterprise" aria-labelledby="enterprise-title">
-        <div class="enterprise__text">
-          <p class="pricing-kicker"><span aria-hidden="true" />Для команд</p>
-          <h2 id="enterprise-title" class="enterprise__title">Корпоративный тариф</h2>
-          <p class="enterprise__desc">
-            Большие объёмы, SLA, on-premise, выделенный менеджер. NDA подписываем по запросу.
-          </p>
-        </div>
-        <a href="mailto:support@apihub.ru" class="enterprise__link">Связаться</a>
-      </section>
-
-      <p class="pricing-foot">
-        Документы — счёт, акт, УПД электронно из личного кабинета.
-        Бумажный оригинал с почтой — 1 000 ₽ за документ.
-      </p>
     </div>
   </section>
 
-  <!-- ══════ EMAIL MODAL (не авторизован) ══════ -->
+  <!-- ══════ ORDER MODAL ══════ -->
   <Teleport to="body">
-    <div v-if="emailModal" class="pr-overlay" @click.self="emailModal = false">
-      <div class="pr-modal" role="dialog" aria-modal="true" aria-labelledby="email-modal-title">
+    <dialog ref="orderDialog" class="pr-overlay" aria-labelledby="order-modal-title" @click.self="orderDialog?.close()">
+      <div class="pr-modal">
         <div class="pr-modal__head">
           <div>
-            <p class="pr-modal__plan">{{ selectedPlan?.name }}</p>
-            <h2 id="email-modal-title" class="pr-modal__title">{{ selectedPlan?.label }}</h2>
+            <p v-if="selectedPlan" class="pr-modal__plan">{{ selectedPlan.name }} · {{ selectedPlan.periodLabel }}</p>
+            <h2 id="order-modal-title" class="pr-modal__title">Подтверждение заказа</h2>
           </div>
-          <button type="button" class="pr-modal__close" aria-label="Закрыть" @click="emailModal = false">
+          <button type="button" class="pr-modal__close" aria-label="Закрыть" @click="orderDialog?.close()">
             <UIcon name="i-lucide-x" aria-hidden="true" />
           </button>
         </div>
 
         <div class="pr-modal__body">
-          <p class="pr-modal__desc">
-            Введите email — мы создадим аккаунт и отправим временный пароль.
-            После входа вы перейдёте к оплате.
-          </p>
+          <template v-if="selectedPlan">
+            <dl class="order-summary">
+              <div><dt>Тариф</dt><dd>{{ selectedPlan.name }}</dd></div>
+              <div><dt>Период</dt><dd>{{ selectedPlan.periodLabel }}</dd></div>
+              <div><dt>Проверок в месяц</dt><dd>{{ selectedPlan.volume }}</dd></div>
+              <div><dt>Компания</dt><dd>{{ company?.name || 'не выбрана' }}<template v-if="company?.inn"> · ИНН {{ company.inn }}</template><template v-else-if="company?.ogrn"> · ОГРН {{ company.ogrn }}</template></dd></div>
+              <div><dt>Ожидаемый результат</dt><dd>{{ selectedPlan.expected }}</dd></div>
+              <div v-if="quote"><dt>Сумма к оплате</dt><dd><strong>{{ money.format(Number(quote.total_price ?? 0)) }}</strong></dd></div>
+            </dl>
+          </template>
 
-          <div class="billing-field">
-            <label class="billing-label" for="quick-register-email">Email *</label>
-            <input
-              id="quick-register-email"
-              v-model="emailInput"
-              type="email"
-              class="billing-input"
-              placeholder="you@company.ru"
-              autofocus
-              @keydown.enter="submitEmailModal"
-            />
-            <p v-if="emailError" class="pr-modal__error" role="alert">{{ emailError }}</p>
+          <p v-if="orderState === 'loading'" role="status">Рассчитываем стоимость заказа…</p>
+          <div v-else-if="orderState === 'need-profile'" role="status" class="space-y-2">
+            <p>Для оформления заказа сохраните платёжные реквизиты в личном кабинете.</p>
+            <p v-if="orderError" role="alert">{{ orderError }}</p>
+            <NuxtLink to="/account?tab=billing" class="pr-modal__submit" @click="orderDialog?.close()">Перейти к реквизитам</NuxtLink>
           </div>
-
-          <button
-            type="button"
-            class="pr-modal__submit"
-            :disabled="emailSending"
-            @click="submitEmailModal"
-          >{{ emailSending ? 'Создаём аккаунт…' : 'Зарегистрироваться и перейти к оплате' }}</button>
-
-          <p class="pr-modal__legal">
-            Регистрируясь, вы соглашаетесь с условиями использования.
-            Пароль можно будет сменить в личном кабинете.
-          </p>
-        </div>
-      </div>
-    </div>
-  </Teleport>
-
-  <!-- ══════ INVOICE MODAL (авторизован, по счёту) ══════ -->
-  <Teleport to="body">
-    <div v-if="invoiceModal" class="pr-overlay" @click.self="invoiceModal = false">
-      <div class="pr-modal" role="dialog" aria-modal="true" aria-labelledby="invoice-modal-title">
-        <div class="pr-modal__head">
-          <h2 id="invoice-modal-title" class="pr-modal__title">Счёт на оплату</h2>
-          <button type="button" class="pr-modal__close" aria-label="Закрыть" @click="invoiceModal = false">
-            <UIcon name="i-lucide-x" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div class="pr-modal__body">
-          <div class="inv-amount-display">
-            Сумма: <strong>{{ invoiceAmount.toLocaleString('ru-RU') }} ₽</strong>
-          </div>
-
-          <div class="billing-field">
-            <label class="billing-label" for="invoice-org">Организация *</label>
-            <input id="invoice-org" v-model="invoiceForm.orgName" class="billing-input" placeholder='ООО "Компания"' />
-          </div>
-          <div class="billing-row">
-            <div class="billing-field">
-              <label class="billing-label" for="invoice-inn">ИНН *</label>
-              <input id="invoice-inn" v-model="invoiceForm.inn" class="billing-input" placeholder="7712345678" maxlength="12" />
-            </div>
-            <div class="billing-field">
-              <label class="billing-label" for="invoice-kpp">КПП</label>
-              <input id="invoice-kpp" v-model="invoiceForm.kpp" class="billing-input" placeholder="771201001" maxlength="9" />
-            </div>
-          </div>
-          <div class="billing-field">
-            <label class="billing-label" for="invoice-contact">Контактное лицо</label>
-            <input id="invoice-contact" v-model="invoiceForm.contact" class="billing-input" placeholder="Иванов Иван Иванович" />
-          </div>
-          <div class="billing-row">
-            <div class="billing-field">
-              <label class="billing-label" for="invoice-phone">Телефон</label>
-              <input id="invoice-phone" v-model="invoiceForm.phone" class="billing-input" placeholder="+7 (999) 000-00-00" type="tel" />
-            </div>
-          </div>
-          <div class="billing-field">
-            <label class="billing-label" for="invoice-address">Адрес доставки документов</label>
-            <input id="invoice-address" v-model="invoiceForm.address" class="billing-input" placeholder="г. Москва, ул. Ленина, д. 1" />
-          </div>
+          <template v-else-if="orderState === 'created' && order">
+            <p role="status">Заказ оформлен. Счёт {{ order.invoiceNumber }} на {{ money.format(Number(order.totalAmount ?? 0)) }} сформирован.</p>
+            <p class="pr-modal__desc">Статус заказа: {{ order.status }}. Счёт действителен до {{ dateTime(order.expiresAt) }}. Оплата подтверждается на стороне платёжного провайдера.</p>
+            <button
+              v-if="invoiceDocument"
+              type="button"
+              class="pr-modal__submit"
+              :disabled="downloadingDoc === invoiceDocument.documentId"
+              @click="downloadDocument(invoiceDocument)"
+            >{{ downloadingDoc === invoiceDocument.documentId ? 'Скачиваем…' : 'Скачать счёт CSV' }}</button>
+            <NuxtLink to="/account?tab=billing" class="pr-modal__link" @click="orderDialog?.close()">Открыть заказы и документы в кабинете</NuxtLink>
+          </template>
+          <template v-else-if="orderState === 'error'">
+            <p role="alert" class="pr-modal__error">{{ orderError }}</p>
+            <button type="button" class="pr-modal__submit" @click="createOrder">Повторить оформление</button>
+          </template>
+          <template v-else-if="orderState === 'ready'">
+            <p class="pr-modal__desc">Счёт и закрывающие документы появятся в кабинете. Повторное нажатие не создаст второй заказ.</p>
+            <p v-if="orderError" role="alert" class="pr-modal__error">{{ orderError }}</p>
+            <button type="button" class="pr-modal__submit" :disabled="orderState !== 'ready'" @click="createOrder">Оформить заказ и выставить счёт</button>
+          </template>
+          <template v-else-if="orderState === 'creating'">
+            <p role="status" class="pr-modal__desc">Оформляем заказ…</p>
+          </template>
 
           <button
+            v-if="orderState !== 'created'"
             type="button"
-            class="pr-modal__submit"
-            :disabled="invoiceSending"
-            @click="submitInvoice"
-          >{{ invoiceSending ? 'Формируем…' : 'Сформировать счёт' }}</button>
+            class="pr-modal__cancel"
+            :disabled="orderState === 'creating'"
+            @click="orderDialog?.close()"
+          >Отмена</button>
+          <p class="pr-modal__legal">Цена рассчитывается сервером по выбранному тарифу и объёму. Оплата в тестовом режиме не списывает реальные средства.</p>
         </div>
       </div>
-    </div>
+    </dialog>
   </Teleport>
 </template>
 
@@ -691,7 +690,8 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
 .pricing-foot { max-width: 760px; margin: 26px 0 0; font-size: 13px; line-height: 1.6; color: var(--text-mute); }
 
 /* ── Модальные окна оплаты ── */
-.pr-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.pr-overlay:not([open]) { display: none; }
+.pr-overlay { margin: 0; width: 100%; height: 100%; max-height: none; max-width: none; background: transparent; position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
 .pr-overlay::before { content: ""; position: absolute; inset: 0; background: var(--text); opacity: 0.55; }
 .pr-modal {
   position: relative;
@@ -740,6 +740,12 @@ function onProCta(tier: ProTier, period: 'year' | 'month') {
 .pr-modal__submit:disabled { color: var(--text-soft); background: var(--bg-muted); border-color: var(--line); cursor: progress; }
 .pr-modal__legal { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--text-mute); }
 
+.order-summary { display: grid; gap: 8px; margin: 0; }
+.order-summary > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px; font-size: 14px; line-height: 1.45; }
+.order-summary dt { color: var(--text-mute); }
+.order-summary dd { margin: 0; color: var(--text); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.pr-modal__cancel { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 10px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: transparent; color: var(--text-soft); font: inherit; font-size: 14px; cursor: pointer; }
+.pr-modal__link { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; color: var(--brand); text-decoration: underline; font-size: 14px; }
 .billing-field { display: flex; flex-direction: column; gap: 6px; }
 .billing-label { font-size: 13px; font-weight: 500; color: var(--text-soft); }
 .billing-input {

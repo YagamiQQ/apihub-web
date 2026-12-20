@@ -115,6 +115,21 @@ const conflicts = computed(() => {
 })
 
 const expanded = ref<Record<string, boolean>>({})
+const copiedKey = ref('')
+let copiedTimer: ReturnType<typeof setTimeout> | null = null
+async function copyRow(key: string, value: string): Promise<void> {
+  if (!value) return
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value)
+      copiedKey.value = key
+      if (copiedTimer) clearTimeout(copiedTimer)
+      copiedTimer = setTimeout(() => { copiedKey.value = '' }, 1600)
+    }
+  } catch {
+    // буфер обмена недоступен — значение остаётся видимым текстом
+  }
+}
 function isExpanded(key: string): boolean {
   return !!expanded.value[key]
 }
@@ -315,6 +330,14 @@ const sections = computed<ViewSection[]>(() => {
                 <span v-else class="peg__value">
                   {{ row.text }}<span v-if="row.note" class="peg__note"> · {{ row.note }}</span>
                 </span>
+                <button
+                  v-if="row.text && !row.list && !row.amount"
+                  type="button"
+                  class="peg__copy"
+                  :aria-label="`Скопировать: ${row.label}`"
+                  :title="copiedKey === `${s.key}-${rIdx}` ? 'Скопировано' : 'Скопировать значение'"
+                  @click="copyRow(`${s.key}-${rIdx}`, String(row.text))"
+                >{{ copiedKey === `${s.key}-${rIdx}` ? 'Скопировано' : 'Копировать' }}</button>
               </dd>
             </div>
           </dl>
@@ -568,6 +591,22 @@ const sections = computed<ViewSection[]>(() => {
   margin: 0;
   border-top: 1px solid #ececec;
 }
+.peg__mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.peg__copy {
+  margin-left: 8px;
+  padding: 2px 7px;
+  border: 1px solid #dce4f7;
+  border-radius: 4px;
+  background: #fff;
+  color: #346df1;
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 18px;
+  cursor: pointer;
+}
+.peg__copy:hover { background: #f3f6ff; }
+.peg__copy:focus-visible { outline: 2px solid #346df1; outline-offset: 2px; }
+
 .peg__row {
   min-width: 0;
   padding: 9px 0;

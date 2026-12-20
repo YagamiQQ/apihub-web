@@ -59,7 +59,6 @@ const rulesVersion = computed(() => data.value.rules_version || props.report.rul
               :label="riskSeverityLabel(risk.severity)"
               :tone="riskSeverityTone(risk.severity)"
             />
-            <span class="prs__code">{{ risk.code }}</span>
           </div>
           <p class="prs__message">{{ risk.message }}</p>
           <dl v-if="risk.evidenceItems.length" class="prs__evidence">

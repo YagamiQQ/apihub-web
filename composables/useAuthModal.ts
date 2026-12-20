@@ -3,16 +3,28 @@
 
 export type AuthModalTab = 'login' | 'signup'
 
+function safeTarget(raw?: string): string {
+  const value = String(raw || '').trim()
+  if (!value.startsWith('/') || value.startsWith('//')) return ''
+  if (/^\/(login|signup|reset-password)(\/|\?|$)/.test(value)) return ''
+  return value.slice(0, 500)
+}
+
 export function useAuthModal() {
   const isOpen = useState<boolean>('authModal:open', () => false)
   const activeTab = useState<AuthModalTab>('authModal:tab', () => 'login')
+  const returnTo = useState<string>('auth:return', () => '')
 
-  function openLogin() {
+  function openLogin(target?: string) {
+    const next = safeTarget(target)
+    if (next) returnTo.value = next
     activeTab.value = 'login'
     isOpen.value = true
   }
 
-  function openSignup() {
+  function openSignup(target?: string) {
+    const next = safeTarget(target)
+    if (next) returnTo.value = next
     activeTab.value = 'signup'
     isOpen.value = true
   }

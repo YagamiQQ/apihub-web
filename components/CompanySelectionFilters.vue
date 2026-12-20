@@ -4,7 +4,6 @@ import type { SelectionFilters, SelectionTreeNode } from '~/utils/selection'
 import {
   BFO_YEAR,
   CONTACT_OPTIONS,
-  FILTERS_EMPTY_NOTE,
   MSP_CATEGORY_OPTIONS,
   OKOPF_TREE,
   OKVED_TREE,
@@ -435,36 +434,6 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
       </div>
     </section>
 
-    <!-- Уставный капитал -->
-    <section v-if="visible('capital')" class="csf__group">
-      <h3 class="csf__heading">
-        <button
-          :id="id('legend-capital')"
-          type="button"
-          class="csf__group-head"
-          :aria-expanded="isOpen('capital')"
-          :aria-controls="id('body-capital')"
-          @click="toggleOpen('capital')"
-        >
-          <UIcon name="i-lucide-chevron-down" class="csf__chevron" :class="{ 'csf__chevron--open': isOpen('capital') }" aria-hidden="true" />
-          <span>Уставный капитал</span>
-        </button>
-      </h3>
-      <div
-        v-show="isOpen('capital')"
-        :id="id('body-capital')"
-        class="csf__body"
-        role="group"
-        :aria-labelledby="id('legend-capital')"
-      >
-        <div class="csf__merged">
-          <input class="csf__input" type="text" placeholder="от" disabled aria-label="Уставный капитал от" :title="FILTERS_EMPTY_NOTE">
-          <input class="csf__input" type="text" placeholder="до, руб." disabled aria-label="Уставный капитал до" :title="FILTERS_EMPTY_NOTE">
-        </div>
-        <p class="csf__note"><UIcon name="i-lucide-info" aria-hidden="true" /> Нет данных в источнике</p>
-      </div>
-    </section>
-
     <!-- Количество сотрудников -->
     <section v-if="visible('employees')" class="csf__group">
       <h3 class="csf__heading">
@@ -702,7 +671,7 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
           >
           <span class="csf__check-label">
             Есть за {{ BFO_YEAR }} год
-            <span class="csf__tip" title="Дата актуальности источника ГИР БО">
+            <span class="csf__tip" title="Дата актуальности последней доступной отчётности">
               <UIcon name="i-lucide-info" aria-hidden="true" />
             </span>
           </span>
@@ -805,164 +774,6 @@ function toggleOkopfQuick(value: 'legal' | 'ip' | 'ooo' | 'state' | 'nko') {
             @input="onNumber('profit_to', $event)"
           >
         </div>
-      </div>
-    </section>
-
-    <!-- Стоимость -->
-    <section v-if="visible('value')" class="csf__group">
-      <h3 class="csf__heading">
-        <button
-          :id="id('legend-value')"
-          type="button"
-          class="csf__group-head"
-          :aria-expanded="isOpen('value')"
-          :aria-controls="id('body-value')"
-          @click="toggleOpen('value')"
-        >
-          <UIcon name="i-lucide-chevron-down" class="csf__chevron" :class="{ 'csf__chevron--open': isOpen('value') }" aria-hidden="true" />
-          <span>Стоимость</span>
-        </button>
-      </h3>
-      <div
-        v-show="isOpen('value')"
-        :id="id('body-value')"
-        class="csf__body"
-        role="group"
-        :aria-labelledby="id('legend-value')"
-      >
-        <div class="csf__merged">
-          <input class="csf__input" type="text" placeholder="от" disabled aria-label="Стоимость от" :title="FILTERS_EMPTY_NOTE">
-          <input class="csf__input" type="text" placeholder="до, руб." disabled aria-label="Стоимость до" :title="FILTERS_EMPTY_NOTE">
-        </div>
-        <p class="csf__note"><UIcon name="i-lucide-info" aria-hidden="true" /> Нет данных в источнике</p>
-      </div>
-    </section>
-
-    <!-- Госзакупки -->
-    <div class="csf__block-title">Госзакупки</div>
-
-    <section v-if="visible('procurement_count')" class="csf__group">
-      <h3 class="csf__heading">
-        <button
-          :id="id('legend-procurement-count')"
-          type="button"
-          class="csf__group-head"
-          :aria-expanded="isOpen('procurement_count')"
-          :aria-controls="id('body-procurement-count')"
-          @click="toggleOpen('procurement_count')"
-        >
-          <UIcon name="i-lucide-chevron-down" class="csf__chevron" :class="{ 'csf__chevron--open': isOpen('procurement_count') }" aria-hidden="true" />
-          <span>Госзакупок выиграно</span>
-        </button>
-      </h3>
-      <div
-        v-show="isOpen('procurement_count')"
-        :id="id('body-procurement-count')"
-        class="csf__body"
-        role="group"
-        :aria-labelledby="id('legend-procurement-count')"
-      >
-        <div class="csf__merged">
-          <input class="csf__input" type="text" placeholder="от" disabled aria-label="Госзакупок выиграно от" :title="FILTERS_EMPTY_NOTE">
-          <input class="csf__input" type="text" placeholder="до" disabled aria-label="Госзакупок выиграно до" :title="FILTERS_EMPTY_NOTE">
-        </div>
-        <p class="csf__note"><UIcon name="i-lucide-info" aria-hidden="true" /> Источник не загружен</p>
-      </div>
-    </section>
-
-    <section v-if="visible('procurement_sum')" class="csf__group">
-      <h3 class="csf__heading">
-        <button
-          :id="id('legend-procurement-sum')"
-          type="button"
-          class="csf__group-head"
-          :aria-expanded="isOpen('procurement_sum')"
-          :aria-controls="id('body-procurement-sum')"
-          @click="toggleOpen('procurement_sum')"
-        >
-          <UIcon name="i-lucide-chevron-down" class="csf__chevron" :class="{ 'csf__chevron--open': isOpen('procurement_sum') }" aria-hidden="true" />
-          <span>Сумма контрактов</span>
-        </button>
-      </h3>
-      <div
-        v-show="isOpen('procurement_sum')"
-        :id="id('body-procurement-sum')"
-        class="csf__body"
-        role="group"
-        :aria-labelledby="id('legend-procurement-sum')"
-      >
-        <div class="csf__merged">
-          <input class="csf__input" type="text" placeholder="от" disabled aria-label="Сумма контрактов от" :title="FILTERS_EMPTY_NOTE">
-          <input class="csf__input" type="text" placeholder="до, руб." disabled aria-label="Сумма контрактов до, руб." :title="FILTERS_EMPTY_NOTE">
-        </div>
-        <p class="csf__note"><UIcon name="i-lucide-info" aria-hidden="true" /> Источник не загружен</p>
-      </div>
-    </section>
-
-    <!-- Арбитражные процессы -->
-    <div class="csf__block-title">Арбитражные процессы</div>
-
-    <section v-if="visible('claims')" class="csf__group">
-      <h3 class="csf__heading">
-        <button
-          :id="id('legend-claims')"
-          type="button"
-          class="csf__group-head"
-          :aria-expanded="isOpen('claims')"
-          :aria-controls="id('body-claims')"
-          @click="toggleOpen('claims')"
-        >
-          <UIcon name="i-lucide-chevron-down" class="csf__chevron" :class="{ 'csf__chevron--open': isOpen('claims') }" aria-hidden="true" />
-          <span>Сумма исковых требований к организации</span>
-        </button>
-      </h3>
-      <div
-        v-show="isOpen('claims')"
-        :id="id('body-claims')"
-        class="csf__body"
-        role="group"
-        :aria-labelledby="id('legend-claims')"
-      >
-        <div class="csf__merged">
-          <input class="csf__input" type="text" placeholder="от" disabled aria-label="Сумма исковых требований к организации от" :title="FILTERS_EMPTY_NOTE">
-          <input class="csf__input" type="text" placeholder="до, руб." disabled aria-label="Сумма исковых требований к организации до, руб." :title="FILTERS_EMPTY_NOTE">
-        </div>
-        <p class="csf__note"><UIcon name="i-lucide-info" aria-hidden="true" /> Источник не загружен</p>
-      </div>
-    </section>
-
-    <section v-if="visible('defendant')" class="csf__group">
-      <h3 class="csf__heading">
-        <button
-          :id="id('legend-defendant')"
-          type="button"
-          class="csf__group-head"
-          :aria-expanded="isOpen('defendant')"
-          :aria-controls="id('body-defendant')"
-          @click="toggleOpen('defendant')"
-        >
-          <UIcon name="i-lucide-chevron-down" class="csf__chevron" :class="{ 'csf__chevron--open': isOpen('defendant') }" aria-hidden="true" />
-          <span>Не был ответчиком</span>
-        </button>
-      </h3>
-      <div
-        v-show="isOpen('defendant')"
-        :id="id('body-defendant')"
-        class="csf__body"
-        role="group"
-        :aria-labelledby="id('legend-defendant')"
-      >
-        <label class="csf__check">
-          <input
-            :id="id('defendant-1y')"
-            type="checkbox"
-            class="csf__checkbox"
-            disabled
-            :title="FILTERS_EMPTY_NOTE"
-          >
-          <span class="csf__check-label">1 год</span>
-        </label>
-        <p class="csf__note"><UIcon name="i-lucide-info" aria-hidden="true" /> Источник не загружен</p>
       </div>
     </section>
 

@@ -11,9 +11,10 @@ function searchCompany() {
 
 const navItems = [
   { label: 'Проверка', to: '/#ls-title', icon: 'i-lucide-shield-check', match: ['/', '/products/party-check', '/products/find-party', '/party'] },
-  { label: 'Подбор компаний', to: '/companies', icon: 'i-lucide-building-2', match: ['/companies'] },
+  { label: 'Подбор', to: '/companies', icon: 'i-lucide-building-2', match: ['/companies'] },
+  { label: 'Мониторинг', to: '/monitoring', icon: 'i-lucide-bell', match: ['/monitoring'] },
   { label: 'Тарифы', to: '/pricing', icon: 'i-lucide-receipt-text', match: ['/pricing'] },
-  { label: 'API', to: '/docs/find-party', icon: 'i-lucide-book-open', match: ['/docs'] },
+  { label: 'Помощь', to: '/faq', icon: 'i-lucide-book-open', match: ['/faq'] },
 ]
 
 const drawerItems = navItems.map((item, i) => ({ ...item, num: `0${i + 1}` }))
@@ -112,15 +113,15 @@ onUnmounted(() => {
           <span>Проверить</span>
         </NuxtLink>
         <template v-if="isAuth">
+          <NuxtLink v-if="isAdmin" to="/admin/corrections" class="hd__link hd__link--admin">Обращения</NuxtLink>
           <NuxtLink to="/account" class="hd__link hd__link--account">
             <span class="hd__account-label">Кабинет</span>
             <span v-if="user?.email" class="hd__account-email">{{ user.email }}</span>
           </NuxtLink>
-          <NuxtLink v-if="isAdmin" to="/admin/catalog" class="hd__admin-link">Админ</NuxtLink>
           <button type="button" class="hd__btn hd__btn--outline" @click="logout">Выйти</button>
         </template>
         <template v-else>
-          <button type="button" class="hd__btn hd__btn--login" @click="openLogin"><UIcon name="i-lucide-circle-user" aria-hidden="true" />Войти</button>
+          <button type="button" class="hd__btn hd__btn--login" @click="openLogin(route.fullPath)"><UIcon name="i-lucide-circle-user" aria-hidden="true" />Войти</button>
         </template>
       </div>
 
@@ -181,23 +182,23 @@ onUnmounted(() => {
               <span>{{ item.label }}</span>
             </NuxtLink>
             <NuxtLink
+              v-if="isAuth && isAdmin"
+              to="/admin/corrections"
+              class="hd-drawer__link"
+              @click="closeMenu(false)"
+            >
+              <span class="hd-drawer__num" aria-hidden="true">06</span>
+              <span>Обращения</span>
+            </NuxtLink>
+            <NuxtLink
               v-if="isAuth"
               to="/account"
               class="hd-drawer__link"
               :class="{ 'hd-drawer__link--active': route.path === '/account' }"
               @click="closeMenu(false)"
             >
-              <span class="hd-drawer__num" aria-hidden="true">05</span>
-              <span>Кабинет</span>
-            </NuxtLink>
-            <NuxtLink
-              v-if="isAdmin"
-              to="/admin/catalog"
-              class="hd-drawer__link"
-              @click="closeMenu(false)"
-            >
               <span class="hd-drawer__num" aria-hidden="true">06</span>
-              <span>Админ-панель</span>
+              <span>Кабинет</span>
             </NuxtLink>
           </nav>
 
@@ -206,8 +207,8 @@ onUnmounted(() => {
               <button type="button" class="hd__btn hd__btn--outline" @click="closeAnd(logout)">Выйти</button>
             </template>
             <template v-else>
-              <button type="button" class="hd__btn hd__btn--primary" @click="closeAnd(openLogin)">Войти</button>
-              <button type="button" class="hd__btn hd__btn--outline" @click="closeAnd(openSignup)">Получить ключ</button>
+              <button type="button" class="hd__btn hd__btn--primary" @click="closeAnd(() => openLogin(route.fullPath))">Войти</button>
+              <button type="button" class="hd__btn hd__btn--outline" @click="closeAnd(() => openSignup(route.fullPath))">Регистрация</button>
             </template>
           </div>
 
@@ -312,6 +313,7 @@ onUnmounted(() => {
   background: var(--brand);
 }
 
+.hd__link--admin { color: var(--brand); }
 .hd__link--account {
   flex-direction: column;
   align-items: flex-start;
@@ -661,4 +663,5 @@ onUnmounted(() => {
 .hd__inner :is(button,a):focus-visible { outline: 2px solid var(--signal); outline-offset: -2px; }
 .hd-lookup input { box-shadow: none; border: 0; background: transparent; }
 @media (min-width: 961px) { .hd-lookup { order: 1; } .hd__actions { order: 2; } }
+.hd__inner .hd__account-label, .hd__inner .hd__account-email { color: white; }
 </style>

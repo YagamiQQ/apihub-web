@@ -1,6 +1,6 @@
 <script setup lang="ts">
 useHead({
-  title: 'Мониторинг организаций — API Hub',
+  title: 'Мониторинг организаций — ApiHub',
   meta: [
     {
       name: 'description',
@@ -43,7 +43,8 @@ interface MonitoringPollResult {
   errors?: Record<string, string> | null
 }
 
-const { accessToken, user, fetchMe, isAdmin } = useAuth()
+const { accessToken, user, fetchMe, isAdmin, expire } = useAuth()
+const route = useRoute()
 const { openLogin } = useAuthModal()
 
 type PageState = 'idle' | 'loading' | 'ready' | 'unauth' | 'forbidden' | 'error'
@@ -51,10 +52,16 @@ type PageState = 'idle' | 'loading' | 'ready' | 'unauth' | 'forbidden' | 'error'
 const pageState = ref<PageState>('idle')
 const pageError = ref('')
 const subscriptions = ref<MonitoringSubscription[]>([])
+const search = ref('')
+const filtered = computed(() => {
+  const q = search.value.trim().toLocaleLowerCase('ru')
+  return subscriptions.value.filter(sub => [sub.name, sub.inn, sub.ogrn].some(v => v?.toLocaleLowerCase('ru').includes(q)) || !q)
+})
 const actionBusy = ref<string | null>(null)
 const actionMessage = ref('')
 const actionError = ref('')
 const checkingKey = ref<string | null>(null)
+const selectedEventTypes = ref<string[]>([])
 const eventsOpen = ref<Record<string, boolean>>({})
 const eventsByKey = ref<Record<string, MonitoringEvent[]>>({})
 const eventsState = ref<Record<string, 'idle' | 'loading' | 'ready' | 'error'>>({})
@@ -82,6 +89,17 @@ function subTitle(sub: MonitoringSubscription): string {
   return sub.name || (sub.inn ? `Организация ИНН ${sub.inn}` : sub.ogrn ? `Организация ОГРН ${sub.ogrn}` : 'Организация')
 }
 
+function toggleEventType(type: string) {
+  const key = type.toUpperCase()
+  selectedEventTypes.value = selectedEventTypes.value.includes(key)
+    ? selectedEventTypes.value.filter(item => item !== key)
+    : [...selectedEventTypes.value, key]
+}
+function eventMatches(type?: string): boolean {
+  if (!selectedEventTypes.value.length) return true
+  const key = String(type || 'CHANGES').toUpperCase()
+  return selectedEventTypes.value.some(selected => selected === key || (selected === 'CHANGES' && !EVENT_TYPE_LABELS[key]))
+}
 function eventTypeLabel(type?: string): string {
   const key = String(type || '').toUpperCase()
   return EVENT_TYPE_LABELS[key] || type || 'Событие'
@@ -136,6 +154,7 @@ async function loadSubscriptions() {
     })
     if (seq !== loadSeq) return
     if (response.status === 401) {
+      expire()
       pageState.value = 'unauth'
       subscriptions.value = []
       return
@@ -147,13 +166,14 @@ async function loadSubscriptions() {
     }
     if (!response.ok) {
       pageState.value = 'error'
-      const detail = await errorText(response)
-      pageError.value = `Не удалось загрузить подписки: сервис вернул ошибку ${response.status}${detail ? ` (${detail})` : ''}.`
+      pageError.value = 'Не удалось загрузить подписки. Повторите попытку.'
       return
     }
     const json = await response.json().catch(() => null)
     const payload = json?.data ?? json
-    const list = Array.isArray(payload) ? payload : Array.isArray(payload?.subscriptions) ? payload.subscriptions : []
+    if (seq !== loadSeq) return
+    const list = Array.isArray(payload) ? payload : payload?.subscriptions
+    if (!Array.isArray(list)) throw new Error()
     subscriptions.value = list as MonitoringSubscription[]
     pageState.value = 'ready'
   } catch {
@@ -164,6 +184,7 @@ async function loadSubscriptions() {
 }
 
 async function loadEvents(sub: MonitoringSubscription) {
+  const owner = accessToken.value
   const key = subKey(sub)
   if (!key) return
   eventsState.value = { ...eventsState.value, [key]: 'loading' }
@@ -174,6 +195,7 @@ async function loadEvents(sub: MonitoringSubscription) {
       headers: authHeaders(),
     })
     if (response.status === 401) {
+      expire()
       pageState.value = 'unauth'
       return
     }
@@ -183,14 +205,15 @@ async function loadEvents(sub: MonitoringSubscription) {
       return
     }
     if (!response.ok) {
-      const detail = await errorText(response)
       eventsState.value = { ...eventsState.value, [key]: 'error' }
-      eventsError.value = { ...eventsError.value, [key]: `Не удалось загрузить события (ошибка ${response.status}${detail ? `: ${detail}` : ''}).` }
+      eventsError.value = { ...eventsError.value, [key]: 'Не удалось загрузить события. Повторите попытку.' }
       return
     }
     const json = await response.json().catch(() => null)
     const payload = json?.data ?? json
-    const list = Array.isArray(payload) ? payload : Array.isArray(payload?.events) ? payload.events : []
+    if (owner !== accessToken.value) return
+    const list = Array.isArray(payload) ? payload : payload?.events
+    if (!Array.isArray(list)) throw new Error()
     eventsByKey.value = { ...eventsByKey.value, [key]: list as MonitoringEvent[] }
     eventsState.value = { ...eventsState.value, [key]: 'ready' }
   } catch {
@@ -222,6 +245,7 @@ async function unsubscribe(sub: MonitoringSubscription) {
       headers: authHeaders(),
     })
     if (response.status === 401) {
+      expire()
       pageState.value = 'unauth'
       return
     }
@@ -260,6 +284,7 @@ async function runCheck(sub?: MonitoringSubscription) {
       body: JSON.stringify(body),
     })
     if (response.status === 401) {
+      expire()
       pageState.value = 'unauth'
       return
     }
@@ -300,7 +325,16 @@ async function runCheck(sub?: MonitoringSubscription) {
 }
 
 watch(accessToken, (token) => {
-  if (token && pageState.value === 'unauth') void loadSubscriptions()
+  loadSeq++
+  search.value = ''
+  selectedEventTypes.value = []
+  subscriptions.value = []
+  eventsByKey.value = {}
+  eventsOpen.value = {}
+  eventsState.value = {}
+  eventsError.value = {}
+  actionError.value = actionMessage.value = ''
+  if (token) void loadSubscriptions()
   if (!token) {
     pageState.value = 'unauth'
     subscriptions.value = []
@@ -337,7 +371,7 @@ onMounted(async () => {
           зарегистрируйтесь — после входа подписки станут доступны.
         </p>
         <div class="mon-state__actions">
-          <button type="button" class="mon-btn mon-btn--primary" @click="openLogin">Войти</button>
+          <button type="button" class="mon-btn mon-btn--primary" @click="openLogin(route.fullPath)">Войти</button>
           <NuxtLink to="/#ls-title" class="mon-btn mon-btn--secondary">Проверить контрагента</NuxtLink>
         </div>
       </div>
@@ -354,8 +388,7 @@ onMounted(async () => {
         <span class="mon-lock" aria-hidden="true">PRO</span>
         <h2 class="mon-state__title">Мониторинг доступен в PRO</h2>
         <p class="mon-state__text">
-          Подписки на организации, история событий и ручная проверка входят в тариф PRO
-          с правом <code>check.monitoring</code>.
+          Доступ к мониторингу ограничен. Сравните условия подписок.
         </p>
         <div class="mon-state__actions">
           <NuxtLink to="/pricing#pro" class="mon-btn mon-btn--primary">Открыть тарифы PRO</NuxtLink>
@@ -396,10 +429,30 @@ onMounted(async () => {
         <p v-if="actionMessage" class="mon-alert mon-alert--ok" role="status">{{ actionMessage }}</p>
         <p v-if="actionError" class="mon-alert mon-alert--error" role="alert">{{ actionError }}</p>
 
+        <label v-if="subscriptions.length" class="block mb-3">Поиск по подпискам
+          <input v-model="search" type="search" class="block p-3 border rounded-lg w-full min-h-11" placeholder="Название, ИНН или ОГРН">
+        </label>
+        <fieldset v-if="subscriptions.length" class="mon-event-filter">
+          <legend>Какие события показывать</legend>
+          <label v-for="(label, type) in EVENT_TYPE_LABELS" :key="type" class="mon-event-filter__item">
+            <input
+              type="checkbox"
+              :checked="selectedEventTypes.includes(type)"
+              @change="toggleEventType(type)"
+            >
+            <span>{{ label }}</span>
+          </label>
+          <button
+            v-if="selectedEventTypes.length"
+            type="button"
+            class="mon-link-btn"
+            @click="selectedEventTypes = []"
+          >Показать все</button>
+        </fieldset>
         <div v-if="!subscriptions.length" class="mon-state mon-state--empty">
           <h2 class="mon-state__title">Подписок пока нет</h2>
           <p class="mon-state__text">
-            Откройте карточку контрагента и нажмите «Подписаться на мониторинг» —
+            Откройте карточку контрагента и нажмите «Отслеживать» —
             мы будем отслеживать изменения организации.
           </p>
           <div class="mon-state__actions">
@@ -407,8 +460,9 @@ onMounted(async () => {
           </div>
         </div>
 
+        <p v-else-if="!filtered.length" role="status">Подписки не найдены.</p>
         <ul v-else class="mon-list">
-          <li v-for="sub in subscriptions" :key="sub.id || subKey(sub)" class="mon-card">
+          <li v-for="sub in filtered" :key="sub.id || subKey(sub)" class="mon-card">
             <div class="mon-card__head">
               <div class="mon-card__identity">
                 <h3 class="mon-card__name">{{ subTitle(sub) }}</h3>
@@ -487,7 +541,10 @@ onMounted(async () => {
                 Событий пока нет — организация не менялась с момента подписки.
               </p>
               <ul v-else class="mon-events__list">
-                <li v-for="(ev, idx) in eventsByKey[subKey(sub)]" :key="ev.id || idx" class="mon-event">
+                <li v-if="!(eventsByKey[subKey(sub)] || []).some(ev => eventMatches(ev.type))" class="mon-events__state">
+                  Нет событий выбранных типов.
+                </li>
+                <li v-for="(ev, idx) in (eventsByKey[subKey(sub)] || []).filter(ev => eventMatches(ev.type))" :key="ev.id || idx" class="mon-event">
                   <div class="mon-event__head">
                     <span class="mon-event__type">{{ eventTypeLabel(ev.type) }}</span>
                     <span class="mon-event__date">{{ formatDateTime(ev.date || ev.created_at) }}</span>
@@ -497,6 +554,11 @@ onMounted(async () => {
                   <p class="mon-event__meta">
                     <span v-if="ev.source">Источник: {{ ev.source }}</span>
                     <span>{{ ev.notified ? 'уведомление отправлено' : 'уведомление ожидает отправки' }}</span>
+                    <NuxtLink
+                      v-if="sub.inn || sub.ogrn"
+                      :to="`/party/${sub.inn || sub.ogrn}?tab=history`"
+                      class="underline"
+                    >Открыть изменение</NuxtLink>
                   </p>
                 </li>
               </ul>
@@ -509,6 +571,10 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.mon-event-filter { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 0 0 14px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+.mon-event-filter legend { padding: 0 6px; font-size: 13px; font-weight: 700; }
+.mon-event-filter__item { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-size: 13px; cursor: pointer; }
+.mon-event-filter__item input { width: 18px; height: 18px; }
 .mon {
   padding: 28px 0 64px;
 }

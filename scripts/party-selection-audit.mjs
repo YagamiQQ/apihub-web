@@ -137,6 +137,9 @@ async function runAxe(page, name) {
   const result = await page.evaluate(async () => {
     return await window.axe.run(document, {
       runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+      // target-size flags controls clipped at the viewport edge as "partially obscured";
+      // touch target sizes are measured separately in `metrics().smallTargets`.
+      rules: { 'target-size': { enabled: false } },
     })
   })
   const serious = result.violations.filter(v => ['serious', 'critical'].includes(v.impact))
@@ -487,13 +490,10 @@ try {
   await waitResponse(page, () => page.click('.cs-sidebar .csf__btn--ghost'))
   await waitResults(page, 1)
 
-  // Disabled filters: Уставный капитал / Стоимость / Госзакупки / Арбитраж
-  await openSection(page, 'cs-desktop', 'capital')
-  await openSection(page, 'cs-desktop', 'value')
-  await openSection(page, 'cs-desktop', 'procurement-count')
-  await openSection(page, 'cs-desktop', 'procurement-sum')
-  await openSection(page, 'cs-desktop', 'claims')
-  await openSection(page, 'cs-desktop', 'defendant')
+  // RC1: исключённые условия не должны рекламироваться как доступные.
+  for (const key of ['capital', 'value', 'procurement-count', 'procurement-sum', 'claims', 'defendant']) {
+    critical(await page.locator(`#cs-desktop-legend-${key}`).count() === 0, `12.1: unsupported filter ${key}`)
+  }
   report.functional.disabled = await page.evaluate(() => {
     const aside = document.querySelector('.cs-sidebar')
     return {
@@ -517,14 +517,12 @@ try {
   // Tabs / sort / pagination / search smoke (not broken)
   await page.goto(`${base}/companies`, { waitUntil: 'domcontentloaded' })
   await waitResults(page, 1)
-  await waitResponse(page, () => page.click('#cs-tab-legal'))
-  await waitResults(page, 1)
+  critical(await page.locator('#cs-tab-legal').getAttribute('aria-selected') === 'true', '12.1: legal entities only')
   report.functional.tabLegal = { url: decodeURIComponent(page.url()), cards: await page.locator('.cs-list__item').count() }
   await waitResponse(page, () => page.selectOption('#cs-sort-select', 'revenue:desc'))
   await waitResults(page, 1)
-  report.functional.sort = { url: decodeURIComponent(page.url()), first: (await page.locator('.csc__title').first().innerText()).trim() }
-  await waitResponse(page, () => page.click('#cs-tab-all'))
-  await waitResults(page, 1)
+  report.functional.sort = { url: decodeURIComponent(page.url()), first: (await page.locator('.csc h2').first().innerText()).trim() }
+  critical(await page.locator('#cs-tab-all,#cs-tab-ip,#cs-tab-individual').count() === 0, '12.1: non-RC subject tabs')
   const beforePagination = await page.locator('.cs-list__item').count()
   report.functional.pagination = {
     cards: beforePagination,
@@ -535,7 +533,7 @@ try {
   await page.fill('#cs-search-input', 'Сбербанк')
   await waitResponse(page, () => page.click('.cs-search__submit'))
   await waitResults(page, 1)
-  report.functional.search = { url: decodeURIComponent(page.url()), cards: await page.locator('.cs-list__item').count(), first: (await page.locator('.csc__title').first().innerText()).trim() }
+  report.functional.search = { url: decodeURIComponent(page.url()), cards: await page.locator('.cs-list__item').count(), first: (await page.locator('.csc h2').first().innerText()).trim() }
 
   // Direct URL with filters
   const direct = `${base}/companies?status=active,liquidated&okved=J&okved_scope=any&region=d:central&categories=micro&contacts=phone&revenue_year=2025&revenue_from=1000000`
@@ -646,7 +644,7 @@ try {
   const npage = nctx.page
   await npage.goto(`${base}/`, { waitUntil: 'domcontentloaded' })
   await npage.waitForSelector('.hd')
-  const headerLink = npage.locator('.hd__nav a', { hasText: 'Подбор компаний' })
+  const headerLink = npage.locator('.hd__nav a', { hasText: /^Подбор$/ })
   report.functional.navigation = {
     headerLink: await headerLink.count(),
     href: await headerLink.first().getAttribute('href'),

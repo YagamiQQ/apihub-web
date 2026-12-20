@@ -13,7 +13,7 @@ const props = withDefaults(defineProps<{
   currency: 'RUB',
   unit: '',
   emptyLabel: 'Нет данных',
-  maximumFractionDigits: 0,
+  maximumFractionDigits: 2,
   label: '',
 })
 
@@ -34,6 +34,7 @@ const formatted = computed(() => {
     return new Intl.NumberFormat('ru-RU', {
       style: 'currency',
       currency: props.currency,
+      minimumFractionDigits: 0,
       maximumFractionDigits: props.maximumFractionDigits,
     }).format(numeric.value)
   } catch {

@@ -1,11 +1,6 @@
 <script setup lang="ts">
 const sourceLinks = [
-  { label: 'ЕГРЮЛ / ЕГРИП — ФНС', href: 'https://egrul.nalog.ru/' },
-  { label: 'ГИР БО — Росстат / ФНС', href: 'https://bo.nalog.ru/' },
-  { label: 'ЕИС закупки', href: 'https://zakupki.gov.ru/' },
-  { label: 'Федресурс / ЕФРСБ', href: 'https://fedresurs.ru/' },
-  { label: 'ФССП России', href: 'https://fssp.gov.ru/' },
-  { label: 'ЕРП / ЕРКНМ — Генпрокуратура', href: 'https://proverki.gov.ru/' },
+  { label: 'ЕГРЮЛ — ФНС', href: 'https://egrul.nalog.ru/' },
 ]
 
 const year = new Date().getFullYear()
@@ -18,25 +13,21 @@ const year = new Date().getFullYear()
         <div class="footer__brand">
           <AppLogo />
           <p>
-            ApiHub — проверка контрагентов по данным официальных реестров и
-            открытых источников. JSON API без SDK, с указанием источника и даты
-            у каждого факта.
+            ApiHub — проверка российских юридических лиц по данным ЕГРЮЛ. Сверяйте дату среза в карточке компании.
           </p>
           <div class="footer__contacts">
             <a href="mailto:support@apihub.ru"><UIcon name="i-lucide-mail" aria-hidden="true" />support@apihub.ru</a>
             <a href="https://t.me/apihub_support" target="_blank" rel="noopener"><UIcon name="i-lucide-send" aria-hidden="true" />Telegram @apihub_support</a>
-            <span class="footer__hours">Пн–Пт 9:00–19:00 МСК</span>
           </div>
         </div>
 
         <nav class="footer__col" aria-label="Сервис">
           <h3 class="footer__col-title">Сервис</h3>
-          <NuxtLink to="/#ls-title">Проверка контрагента</NuxtLink>
-          <NuxtLink to="/companies">Подбор компаний</NuxtLink>
-          <NuxtLink to="/pricing">Тарифы</NuxtLink>
-          <NuxtLink to="/docs/find-party">API/Документация</NuxtLink>
-          <NuxtLink to="/faq">Вопросы и ответы</NuxtLink>
+          <NuxtLink to="/#ls-title">Проверка</NuxtLink>
+          <NuxtLink to="/companies">Подбор</NuxtLink>
           <NuxtLink to="/monitoring">Мониторинг</NuxtLink>
+          <NuxtLink to="/pricing">Тарифы</NuxtLink>
+          <NuxtLink to="/faq">Помощь</NuxtLink>
         </nav>
 
         <div class="footer__col">
@@ -62,7 +53,7 @@ const year = new Date().getFullYear()
       <div class="footer__bottom">
         <p class="footer__disclaimer">
           Сайт не является официальным ресурсом государственных органов и не является
-          официальной выпиской из ЕГРЮЛ/ЕГРИП. Сведения предоставляются «как есть» с
+          официальной выпиской из ЕГРЮЛ. Сведения предоставляются «как есть» с
           указанием источника и даты; проверяйте актуальность данных в первоисточниках.
           Обработка персональных данных — в соответствии с 152-ФЗ.
         </p>

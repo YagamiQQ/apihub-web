@@ -1,21 +1,24 @@
 <script setup lang="ts">
-useHead({ title: 'Вход — API Hub' })
+useHead({ title: 'Вход — ApiHub' })
 
+const route = useRoute()
 const { openLogin } = useAuthModal()
-const { isAuth } = useAuth()
+const { isAuth, setReturnTo } = useAuth()
 
-// Если уже авторизован — на аккаунт
 if (isAuth.value) {
   await navigateTo('/account')
+} else {
+  const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : ''
+  if (redirect) setReturnTo(redirect)
+  onMounted(() => openLogin())
 }
-
-// Открываем модальное окно и редиректим на главную
-onMounted(() => {
-  openLogin()
-  navigateTo('/')
-})
 </script>
 
 <template>
-  <div></div>
+  <section class="container py-16 max-w-md space-y-4">
+    <h1 class="text-2xl font-semibold">Вход в аккаунт</h1>
+    <p>Форма входа открывается в диалоге. Если окно закрылось, откройте его снова.</p>
+    <button type="button" class="btn btn--primary" @click="openLogin()">Войти</button>
+    <p><NuxtLink to="/" class="underline">Вернуться на главную</NuxtLink></p>
+  </section>
 </template>

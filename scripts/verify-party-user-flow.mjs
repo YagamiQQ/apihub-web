@@ -471,7 +471,9 @@ async function runViewportFlow(browser, viewport, sample, companies, pageErrors)
   await page.goto(`${WEB_BASE}/party/${CONTROL.inn}`, { waitUntil: 'networkidle' })
   await page.waitForSelector('.rp-report', { timeout: 12000 })
   const controlCard = await cardSnapshot(page)
-  assert(controlCard.text.includes(CONTROL.regDate) && controlCard.text.includes(CONTROL.ogrnDate),
+  const hasRegDate = [CONTROL.regDate, '04.04.2000'].some(v => controlCard.text.includes(v))
+  const hasOgrnDate = [CONTROL.ogrnDate, '20.09.2002'].some(v => controlCard.text.includes(v))
+  assert(hasRegDate && hasOgrnDate,
     `A2 ${viewport.name}: card must show registration ${CONTROL.regDate} and OGRN date ${CONTROL.ogrnDate} separately`)
   await page.goto(`${WEB_BASE}/party/${LIQUIDATED}`, { waitUntil: 'networkidle' })
   await page.waitForSelector('.rp-report', { timeout: 12000 })

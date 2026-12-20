@@ -96,7 +96,7 @@ const availableYears = computed<number[]>(() => {
         <dd>{{ current.year }}</dd>
       </div>
       <div class="b4-summary-card">
-        <dt>Начислено налогов и взносов</dt>
+        <dt>Уплачено налогов и взносов{{ current.year ? ` за ${current.year} год` : '' }}</dt>
         <dd>
           <template v-if="props.locked">░░░ руб.</template>
           <AmountValue v-else :value="current.total ?? null" currency="RUB" empty-label="Нет данных" />
@@ -110,7 +110,7 @@ const availableYears = computed<number[]>(() => {
 
     <div v-if="byType.length" class="b4-table-wrap" tabindex="0">
       <table class="b4-table">
-        <caption class="visually-hidden">Начисленные налоги по видам платежей</caption>
+        <caption class="visually-hidden">Уплаченные налоги по видам платежей</caption>
         <thead>
           <tr>
             <th scope="col">Вид платежа</th>

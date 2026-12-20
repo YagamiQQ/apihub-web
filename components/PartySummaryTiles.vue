@@ -261,7 +261,8 @@ const company = computed(() => {
   }
 
   const ogrn = String(ed.ogrn || id.ogrn || props.report.ogrn || pub.ogrn || '')
-  const regDate = formatDateAny(ed.registration_date || ed.dateReg || ed.dateOgrn || ed.date_reg || pub.registration_date || '')
+  const regDate = formatDateAny(ed.registration_date || ed.dateReg || ed.date_reg || pub.registration_date || '')
+  const ogrnDate = formatDateAny(ed.ogrn_date || ed.dateOgrn || ed.date_ogrn || pub.ogrn_date || '')
   const inn = String(ed.inn || id.inn || props.report.inn || '')
   const kpp = String(ed.kpp || id.kpp || '')
   const innKpp = isIndividual.value
@@ -391,7 +392,7 @@ const company = computed(() => {
   if (isIndividual.value) manager = null
 
   return {
-    ogrn, regDate, innKpp, capital, personName, address, okvedCode, okvedName, activitiesCount,
+    ogrn, regDate, ogrnDate, innKpp, capital, personName, address, okvedCode, okvedName, activitiesCount,
     taxAuthority, taxMode, taxModeMask, msp, manager, headcountText, headcountMask,
     salaryText, salaryMask, statCodes,
   }
@@ -720,6 +721,7 @@ const taxOwn = computed(() => {
   return total
 })
 const taxesTotal = computed<number | null>(() => finite(taxCurrent.value?.total))
+const taxesYear = computed<number | null>(() => finite(taxCurrent.value?.year))
 const debtAmount = computed<number | null>(() => {
   const s = debtSec.value
   if (!s || s.locked || s.available === false || !s.data) return null
@@ -957,7 +959,11 @@ const briefText = computed(() => {
   if (name) parts.push(name)
   if (c.regDate) parts.push(`зарегистрировано ${c.regDate}`)
   if (props.report.identity?.region) parts.push(props.report.identity.region)
-  if (props.report.status?.label) parts.push(`статус: ${props.report.status.label}`)
+  const st = props.report.status
+  const statusLabel = st?.label && st.label !== 'Статус не указан'
+    ? st.label
+    : (st?.reason || st?.basis || (st?.active === false ? 'Прекратила деятельность' : ''))
+  if (statusLabel) parts.push(`статус: ${statusLabel}`)
   let text = parts.join(', ')
   if (text) text += '.'
   const extra: string[] = []
@@ -992,10 +998,10 @@ const briefText = computed(() => {
               <div class="pr-ci__label">ФИО</div>
               <div class="pr-ci__value pr-ci__value--name">{{ company.personName }}</div>
             </div>
-            <div v-if="company.ogrn || company.regDate" class="pr-ci__row">
+            <div v-if="company.ogrn || company.regDate || company.ogrnDate" class="pr-ci__row">
               <div class="pr-ci__label">{{ isIndividual ? 'ОГРНИП' : 'ОГРН' }}</div>
               <div v-if="company.ogrn" class="pr-ci__value">{{ company.ogrn }}</div>
-              <div v-if="company.regDate" class="pr-ci__sub">от {{ company.regDate }}</div>
+              <div v-if="company.ogrnDate" class="pr-ci__sub">от {{ company.ogrnDate }}</div>
             </div>
             <div v-if="company.innKpp" class="pr-ci__row">
               <div class="pr-ci__label">{{ isIndividual ? 'ИНН' : 'ИНН/КПП' }}</div>
@@ -1093,8 +1099,9 @@ const briefText = computed(() => {
             </ul>
           </div>
 
-          <p v-if="props.report.checked_at" class="pr-ci__actual">
-            Актуально на {{ formatDateRu(String(props.report.checked_at).slice(0, 10)) }}
+          <p v-if="props.report.checked_at || egrulSec?.as_of" class="pr-ci__actual">
+            <span v-if="egrulSec?.as_of">Срез данных ЕГРЮЛ: {{ formatDateRu(String(egrulSec.as_of).slice(0, 10)) }} · </span>
+            Проверка выполнена: {{ formatDateTimeRu(props.report.checked_at) }}
           </p>
         </div>
       </div>
@@ -1501,7 +1508,7 @@ const briefText = computed(() => {
                 Детализация по налогам и взносам доступна в PRO.
                 <button type="button" class="pr-linkbtn" @click="openFreeMask('Налоги и сборы', taxesSec?.preview)">Подробнее ›</button>
               </p>
-              <p v-if="taxesTotal !== null" class="pr-compact">Начислено всего: {{ moneyText(taxesTotal) }}</p>
+              <p v-if="taxesTotal !== null" class="pr-compact">Уплачено всего{{ taxesYear ? ` за ${taxesYear} год` : '' }}: {{ moneyText(taxesTotal) }}</p>
               <button type="button" class="pr-linkbtn pr-see" @click="showTab('taxes')">Подробнее по каждому налогу и взносу ›</button>
             </template>
             <template v-else-if="taxesState === 'pro'">
