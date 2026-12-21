@@ -5,8 +5,10 @@ import {
   courtRoleLabel,
   formatDateRu,
   formatNumberRu,
+  formatRubString,
   paginate,
 } from '~/utils/party-report'
+import type { SectionExportColumn } from '~/utils/section-export'
 
 const props = defineProps<{ section: PartySection }>()
 
@@ -32,6 +34,16 @@ const paged = computed(() => paginate(filtered.value, page.value, PAGE_SIZE))
 function setRole(next: string) {
   role.value = next as 'all' | 'defendant' | 'plaintiff' | 'other'
 }
+
+const exportColumns: SectionExportColumn[] = [
+  { label: 'Номер дела', get: item => item.case_no || 'Нет номера' },
+  { label: 'Роль', get: item => courtRoleLabel(item.role) },
+  { label: 'Сумма', get: item => formatRubString(item.amount) },
+  { label: 'Дата', get: item => formatDateRu(item.date) },
+  { label: 'Статус', get: item => item.status || 'Нет данных' },
+  { label: 'Результат', get: item => item.result || 'Нет данных' },
+]
+const exportRows = computed(() => filtered.value)
 
 function plural(n: number, one: string, few: string, many: string): string {
   const mod10 = n % 10
@@ -81,9 +93,17 @@ function plural(n: number, one: string, few: string, many: string): string {
         </button>
       </div>
 
-      <p class="pcs__found" role="status" aria-live="polite">
-        Найдено: {{ formatNumberRu(filtered.length) }} {{ plural(filtered.length, 'дело', 'дела', 'дел') }}
-      </p>
+      <div class="pcs__toolbar">
+        <p class="pcs__found" role="status" aria-live="polite">
+          Найдено: {{ formatNumberRu(filtered.length) }} {{ plural(filtered.length, 'дело', 'дела', 'дел') }}
+        </p>
+        <SectionExportButton
+          section-id="courts"
+          title="Арбитражные дела"
+          :columns="exportColumns"
+          :rows="exportRows"
+        />
+      </div>
 
       <div v-if="paged.length" class="b4-table-wrap" tabindex="0">
         <table class="b4-table">
@@ -133,5 +153,6 @@ function plural(n: number, one: string, few: string, many: string): string {
 
 <style scoped>
 .pcs { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.pcs__toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .pcs__found { margin: 0; color: var(--text-mute); font-family: var(--font-mono); font-size: 10.5px; font-variant-numeric: tabular-nums; }
 </style>

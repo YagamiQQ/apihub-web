@@ -94,7 +94,7 @@ async function ensureOpen(details) {
   async function startExport(details) {
     const before = new Set(((await api(`party/exports?t=${Date.now()}`)).json?.data || []).map(j => j.id))
     const created = page.waitForResponse(r => r.url().includes('/api/v1/party/exports') && r.request().method() === 'POST' && !r.url().includes('/lists/'))
-    await details.getByRole('button', { name: /Выгрузить выбранные · 0 ₽/ }).click()
+    await details.getByRole('button', { name: /^Выгрузить (выборку|список)$/ }).click()
     const response = await created
     assert.ok([200, 201, 202].includes(response.status()), `create export: ${response.status()}`)
     const after = (await api(`party/exports?t=${Date.now()}`)).json?.data || []
@@ -130,7 +130,7 @@ try {
     const compare = page.locator('#cs-comparison')
     await compare.locator('table').first().waitFor()
     await compare.getByText(`По данным текущей страницы · ${itemsTotal - 1} из ${itemsTotal - 1}`).waitFor()
-    await page.getByText(/Сохранить в список или выгрузить/).click()
+    await page.getByRole('heading', { name: 'Выгрузка выборки' }).waitFor()
     await page.getByLabel('Название списка', { exact: true }).fill(listName)
     await page.getByRole('button', { name: 'Сохранить список' }).click()
     await page.getByText(/Сохранено:/).waitFor()
@@ -145,7 +145,7 @@ try {
   })
 
   await check('export CSV: snapshot filters/version/fields/sort/limit, owner-only download and expiry headers', async () => {
-    const details = page.locator('details').filter({ has: page.getByText(/Сохранить в список или выгрузить/) })
+    const details = page.locator('.wa--selection')
     const job = await startExport(details)
     await page.getByText(/Снимок выгрузки:/).waitFor()
     const snapshotText = await page.getByText(/Снимок выгрузки:/).innerText()
@@ -191,8 +191,8 @@ try {
     await page.getByRole('button', { name: 'Выбрать все по фильтрам' }).click()
     await page.getByText(`Выбраны все компании: ${itemsTotal}.`).waitFor()
     await page.locator('.cs-pick input').last().uncheck()
-    await page.getByText(/Сохранить в список или выгрузить/).click()
-    const details = page.locator('details').filter({ has: page.getByText(/Сохранить в список или выгрузить/) })
+    await page.getByRole('heading', { name: 'Выгрузка выборки' }).waitFor()
+    const details = page.locator('.wa--selection')
     if (format) await details.locator('select[aria-label="Формат выгрузки"]').selectOption(format)
     return details
   }
@@ -383,7 +383,7 @@ try {
     await p.locator('.cs-list__item').first().waitFor()
     await p.locator('.cs-pick input').nth(0).check()
     await p.locator('.cs-pick input').nth(1).check()
-    await p.getByText(/Сохранить в список или выгрузить/).click()
+    await p.getByRole('heading', { name: 'Выгрузка выборки' }).waitFor()
     await p.getByLabel('Название списка', { exact: true }).fill(`err-${suffix}`)
     const cases = [
       { status: 402, code: '-3313', text: 'Проверьте тариф и доступный остаток.' },
@@ -402,7 +402,7 @@ try {
     await p.route('**/api/v1/party/exports', route => route.fulfill({
       status: 503, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'SERVICE', message: 'stub' } }),
     }))
-    await p.getByRole('button', { name: /Выгрузить выбранные · 0 ₽/ }).click()
+    await p.getByRole('button', { name: 'Выгрузить выборку', exact: true }).click()
     await p.getByRole('alert').filter({ hasText: 'Сервис недоступен. Повторите попытку.' }).waitFor()
     await p.unroute('**/api/v1/party/exports')
     await p.route('**/api/v1/party/lists', route => route.fulfill({

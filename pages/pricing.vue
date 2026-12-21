@@ -47,7 +47,7 @@ const proTiers: ProTier[] = [
     price: '9 900 ₽', priceNote: '/ год', priceYearNum: 9900,
     priceMonth: '990 ₽ / мес', priceMonthNum: 990, included: 100, extra: 15,
     quota: '100 PRO-проверок в месяц, далее 15 ₽',
-    features: ['Всё из бесплатной проверки', 'ЕГРЮЛ-карточка и граф связей', 'Лицензии из ЕГРЮЛ', 'Мониторинг изменений'],
+    features: ['Всё из бесплатной проверки', 'ЕГРЮЛ-карточка и граф связей', 'Лицензии из ЕГРЮЛ', 'Мониторинг изменений', 'Выгрузка подборок и разделов карточки в Excel/CSV'],
   },
   {
     kind: 'paid', sku: 'business', name: 'PRO Business',
@@ -83,6 +83,7 @@ const proCompare: Array<{ label: string; free: string; pro: string }> = [
   { label: 'Граф связей и аффилированность', free: 'Ограниченно', pro: 'Да' },
   { label: 'Лицензии из ЕГРЮЛ', free: 'Кратко', pro: 'Да' },
   { label: 'Мониторинг изменений', free: '—', pro: 'Да' },
+  { label: 'Выгрузка подборок и разделов карточки', free: '—', pro: 'Да, Excel/CSV' },
 ]
 
 interface SelectedPlan {

@@ -6,6 +6,7 @@ import {
   formatNumberRu,
   paginate,
 } from '~/utils/party-report'
+import type { SectionExportColumn } from '~/utils/section-export'
 
 const props = defineProps<{ section: PartySection }>()
 
@@ -43,6 +44,15 @@ const filtered = computed(() => items.value.filter((item) => {
   return true
 }))
 const paged = computed(() => paginate(filtered.value, page.value, PAGE_SIZE))
+
+const exportColumns: SectionExportColumn[] = [
+  { label: 'Реестр', get: item => registryOf(item) },
+  { label: 'Запись', get: item => titleOf(item) },
+  { label: 'Номер', get: item => numberText(item) },
+  { label: 'Дата', get: item => formatDateRu(item.date || item.valid_from || item.included_date) },
+  { label: 'Статус', get: item => item.status || 'Нет данных' },
+]
+const exportRows = computed(() => filtered.value)
 </script>
 
 <template>
@@ -64,7 +74,15 @@ const paged = computed(() => paginate(filtered.value, page.value, PAGE_SIZE))
           </select>
         </label>
       </div>
-      <p class="prg__found" role="status" aria-live="polite">Записей: {{ formatNumberRu(filtered.length) }}</p>
+      <div class="prg__toolbar">
+        <p class="prg__found" role="status" aria-live="polite">Записей: {{ formatNumberRu(filtered.length) }}</p>
+        <SectionExportButton
+          section-id="registries"
+          title="Реестры"
+          :columns="exportColumns"
+          :rows="exportRows"
+        />
+      </div>
 
       <div v-if="paged.length" class="b4-table-wrap" tabindex="0">
         <table class="b4-table">
@@ -112,5 +130,6 @@ const paged = computed(() => paginate(filtered.value, page.value, PAGE_SIZE))
 
 <style scoped>
 .prg { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.prg__toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .prg__found { margin: 0; color: var(--text-mute); font-family: var(--font-mono); font-size: 10.5px; font-variant-numeric: tabular-nums; }
 </style>

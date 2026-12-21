@@ -7,6 +7,7 @@ import {
   paginate,
   sourceLabel,
 } from '~/utils/party-report'
+import type { SectionExportColumn } from '~/utils/section-export'
 
 const props = defineProps<{ section: PartySection }>()
 
@@ -47,6 +48,14 @@ const filtered = computed(() => {
   return [...list].sort((a, b) => dateOf(b).localeCompare(dateOf(a)))
 })
 const paged = computed(() => paginate(filtered.value, page.value, PAGE_SIZE))
+
+const exportColumns: SectionExportColumn[] = [
+  { label: 'Дата', get: item => formatDateRu(dateOf(item)) },
+  { label: 'Тип', get: item => typeOf(item) },
+  { label: 'Событие', get: item => textOf(item) },
+  { label: 'Источник', get: item => (item.source ? sourceLabel(item.source) : '—') },
+]
+const exportRows = computed(() => filtered.value)
 </script>
 
 <template>
@@ -68,7 +77,15 @@ const paged = computed(() => paginate(filtered.value, page.value, PAGE_SIZE))
           </select>
         </label>
       </div>
-      <p class="pev__found" role="status" aria-live="polite">Событий: {{ formatNumberRu(filtered.length) }}</p>
+      <div class="pev__toolbar">
+        <p class="pev__found" role="status" aria-live="polite">Событий: {{ formatNumberRu(filtered.length) }}</p>
+        <SectionExportButton
+          section-id="events"
+          title="История событий"
+          :columns="exportColumns"
+          :rows="exportRows"
+        />
+      </div>
 
       <div v-if="paged.length" class="b4-table-wrap" tabindex="0">
         <table class="b4-table">
@@ -114,5 +131,6 @@ const paged = computed(() => paginate(filtered.value, page.value, PAGE_SIZE))
 
 <style scoped>
 .pev { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.pev__toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .pev__found { margin: 0; color: var(--text-mute); font-family: var(--font-mono); font-size: 10.5px; font-variant-numeric: tabular-nums; }
 </style>

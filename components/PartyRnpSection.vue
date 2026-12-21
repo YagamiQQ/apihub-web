@@ -6,6 +6,7 @@ import {
   formatNumberRu,
   paginate,
 } from '~/utils/party-report'
+import type { SectionExportColumn } from '~/utils/section-export'
 
 const props = defineProps<{ section: PartySection }>()
 
@@ -17,6 +18,14 @@ const inRnp = computed(() => data.value.in_rnp === true)
 const page = ref(1)
 const PAGE_SIZE = 5
 const paged = computed(() => paginate(records.value, page.value, PAGE_SIZE))
+
+const exportColumns: SectionExportColumn[] = [
+  { label: 'Реестровый номер', get: item => item.reg_number || item.number || 'Нет номера' },
+  { label: 'Дата', get: item => formatDateRu(item.date || item.included_date) },
+  { label: 'Заказчик', get: item => item.customer || item.agency || 'Нет данных' },
+  { label: 'Основание', get: item => item.reason || item.subject || item.description || 'Нет данных' },
+]
+const exportRows = computed(() => records.value)
 </script>
 
 <template>
@@ -38,6 +47,12 @@ const paged = computed(() => paginate(records.value, page.value, PAGE_SIZE))
     </dl>
 
     <template v-if="records.length">
+      <SectionExportButton
+        section-id="rnp"
+        title="РНП"
+        :columns="exportColumns"
+        :rows="exportRows"
+      />
       <div class="b4-table-wrap" tabindex="0">
         <table class="b4-table">
           <caption class="visually-hidden">Реестровые записи РНП ФАС</caption>

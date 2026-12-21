@@ -6,6 +6,7 @@ import {
   formatNumberRu,
   paginate,
 } from '~/utils/party-report'
+import type { SectionExportColumn } from '~/utils/section-export'
 
 const props = defineProps<{ section: PartySection }>()
 
@@ -32,6 +33,14 @@ const page = ref(1)
 const PAGE_SIZE = 5
 const paged = computed(() => paginate(filtered.value, page.value, PAGE_SIZE))
 watch(kind, () => { page.value = 1 })
+
+const exportColumns: SectionExportColumn[] = [
+  { label: 'Дата', get: item => formatDateRu(item.date) },
+  { label: 'Тип', get: item => item.type || item.kind || item.event || 'Сообщение' },
+  { label: 'Суд', get: item => item.court || '—' },
+  { label: 'Описание', get: item => item.description || item.message || item.subject || '—' },
+]
+const exportRows = computed(() => filtered.value)
 </script>
 
 <template>
@@ -58,6 +67,12 @@ watch(kind, () => { page.value = 1 })
         </label>
       </div>
 
+      <SectionExportButton
+        section-id="bankruptcy"
+        title="Банкротство"
+        :columns="exportColumns"
+        :rows="exportRows"
+      />
       <div class="b4-table-wrap" tabindex="0">
         <table class="b4-table">
           <caption class="visually-hidden">Сообщения о банкротстве из Федресурса</caption>

@@ -68,12 +68,13 @@ try {
       assert.ok(text.includes(price), `price ${price} must be visible`)
     }
     const rows = await page.locator('.pro-compare__table tbody tr').allInnerTexts()
-    assert.equal(rows.length, 6)
+    assert.equal(rows.length, 7)
     assert.ok(rows.some(r => /Мониторинг изменений/.test(r)))
     assert.doesNotMatch(rows.join(' '), /\bAPI\b|SDK|ключ/i)
     const compareText = rows.join(' | ')
     assert.match(compareText, /Граф связей/)
     assert.match(compareText, /Лицензии из ЕГРЮЛ/)
+    assert.match(compareText, /Выгрузка подборок и разделов карточки/)
     // Guest CTA shows plan/period/volume/company/expected and keeps choice after closing login.
     await page.goto(`${base}/pricing?inn=1643003031&company=${encodeURIComponent('АО «Тест»')}`, { waitUntil: 'domcontentloaded' })
     await waitHydrated(page)
@@ -91,7 +92,7 @@ try {
     await page.locator('dialog[open]').waitFor({ state: 'hidden' })
     assert.match(await page.locator('main, .pricing-page').first().innerText(), /Проверок в месяц: 100/)
     await ctx.close()
-    return { prices: 6, compareRows: 6, guestCtaKeepsSelection: true }
+    return { prices: 6, compareRows: 7, guestCtaKeepsSelection: true }
   })
 } finally {
   await browser.close()

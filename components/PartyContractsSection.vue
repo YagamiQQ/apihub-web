@@ -5,8 +5,10 @@ import {
   contractRoleLabel,
   formatDateRu,
   formatNumberRu,
+  formatRubString,
   paginate,
 } from '~/utils/party-report'
+import type { SectionExportColumn } from '~/utils/section-export'
 
 const props = defineProps<{ section: PartySection }>()
 
@@ -30,6 +32,15 @@ function counterparty(item: Record<string, any>): string {
   const value = item.customer || item.supplier || item.counterparty || item.organization
   return value ? String(value) : 'Нет данных'
 }
+
+const exportColumns: SectionExportColumn[] = [
+  { label: 'Реестровый номер', get: item => item.reg_number || item.number || 'Нет номера' },
+  { label: 'Роль', get: item => contractRoleLabel(item.role) },
+  { label: 'Контрагент', get: item => counterparty(item) },
+  { label: 'Сумма', get: item => formatRubString(item.amount) },
+  { label: 'Дата', get: item => formatDateRu(item.date) },
+]
+const exportRows = computed(() => filtered.value)
 </script>
 
 <template>
@@ -65,7 +76,15 @@ function counterparty(item: Record<string, any>): string {
         <button type="button" class="b4-chip" :aria-pressed="role === 'supplier'" @click="role = 'supplier'">Поставщик</button>
         <button type="button" class="b4-chip" :aria-pressed="role === 'customer'" @click="role = 'customer'">Заказчик</button>
       </div>
-      <p class="pct__found" role="status" aria-live="polite">Найдено контрактов: {{ formatNumberRu(filtered.length) }}</p>
+      <div class="pct__toolbar">
+        <p class="pct__found" role="status" aria-live="polite">Найдено контрактов: {{ formatNumberRu(filtered.length) }}</p>
+        <SectionExportButton
+          section-id="contracts"
+          title="Госзакупки"
+          :columns="exportColumns"
+          :rows="exportRows"
+        />
+      </div>
 
       <div v-if="paged.length" class="b4-table-wrap" tabindex="0">
         <table class="b4-table">
@@ -114,5 +133,6 @@ function counterparty(item: Record<string, any>): string {
 <style scoped>
 .pct { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .pct__sub { display: block; color: var(--text-mute); font-size: var(--text-xs); font-weight: 400; }
+.pct__toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .pct__found { margin: 0; color: var(--text-mute); font-family: var(--font-mono); font-size: 10.5px; font-variant-numeric: tabular-nums; }
 </style>

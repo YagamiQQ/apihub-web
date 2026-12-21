@@ -11,6 +11,7 @@ import {
   stateBadgeLabel,
   stateTone,
 } from '~/utils/party-report'
+import type { SectionExportColumn } from '~/utils/section-export'
 
 const props = defineProps<{
   id: string
@@ -146,6 +147,10 @@ function displayValue(value: unknown): string {
   return String(value)
 }
 
+const exportColumns = computed<SectionExportColumn[]>(() =>
+  columns.value.map(key => ({ label: columnLabel(key), get: (item: Record<string, any>) => cellText(item, key) })),
+)
+
 const reasonText = computed(() => {
   if (section.value?.error) return section.value.error
   return props.noDataReasonText || noDataReason(sectionKey.value, section.value)
@@ -204,6 +209,13 @@ const reasonText = computed(() => {
         </div>
       </dl>
 
+      <SectionExportButton
+        v-if="items.length"
+        :section-id="props.id"
+        :title="props.title"
+        :columns="exportColumns"
+        :rows="items"
+      />
       <div v-if="items.length" class="b4-table-wrap" tabindex="0">
         <table class="b4-table">
           <caption class="visually-hidden">{{ props.title }} — данные источника</caption>

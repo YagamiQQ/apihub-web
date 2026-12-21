@@ -4,8 +4,10 @@ import {
   type PartySection,
   formatDateRu,
   formatNumberRu,
+  formatRubString,
   paginate,
 } from '~/utils/party-report'
+import type { SectionExportColumn } from '~/utils/section-export'
 
 const props = defineProps<{ section: PartySection }>()
 
@@ -16,6 +18,14 @@ const items = computed<Array<Record<string, any>>>(() =>
 const page = ref(1)
 const PAGE_SIZE = 5
 const paged = computed(() => paginate(items.value, page.value, PAGE_SIZE))
+
+const exportColumns: SectionExportColumn[] = [
+  { label: 'Номер производства', get: item => item.number || 'Нет номера' },
+  { label: 'Сумма', get: item => formatRubString(item.amount) },
+  { label: 'Дата', get: item => formatDateRu(item.date) },
+  { label: 'Предмет', get: item => item.subject || 'Нет данных' },
+]
+const exportRows = computed(() => items.value)
 </script>
 
 <template>
@@ -32,6 +42,12 @@ const paged = computed(() => paginate(items.value, page.value, PAGE_SIZE))
     </dl>
 
     <template v-if="items.length">
+      <SectionExportButton
+        section-id="fssp"
+        title="Исполнительные производства"
+        :columns="exportColumns"
+        :rows="exportRows"
+      />
       <div class="b4-table-wrap" tabindex="0">
         <table class="b4-table">
           <caption class="visually-hidden">Исполнительные производства ФССП</caption>

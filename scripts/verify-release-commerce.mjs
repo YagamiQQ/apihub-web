@@ -41,6 +41,7 @@ const gateway = createServer(async (req, res) => {
   }
   if (req.headers.authorization !== `Bearer ${token}`) return send({}, 401)
   if (path === 'account/me') return send({ id: 1, email: 'fixture@example.invalid', emailVerified: true })
+  if (path === 'account/suggest-subscription') return send({ plan: 'FREE', checkProPlan: 'PRO_START', checkProLimit: 100, checkProUsed: 1, checkProRemaining: 99 })
   if (path === 'party/lists') return send({ data: [] })
   if (path === 'party/exports' && method === 'POST') {
     snapshot = JSON.parse(raw)
@@ -143,9 +144,10 @@ try {
   await picks.first().uncheck()
   await button('Страница 2').click()
   await page.getByRole('checkbox', { name: /Фикстура 20$/ }).uncheck()
-  await page.locator('summary').filter({ hasText: /Сохранить в список или выгрузить · 121/ }).click()
+  await page.getByRole('heading', { name: 'Выгрузка выборки' }).waitFor()
+  await page.getByText(/Доступно для выгрузки:\s*121/).waitFor()
   await page.getByRole('checkbox', { name: 'Выручка', exact: true }).check()
-  await button('Выгрузить выбранные · 0 ₽').click()
+  await button('Выгрузить выборку').click()
   const expected = rows.filter((_, i) => i !== 0 && i !== 20).map(row => row.ogrn)
   const file = await download('Скачать файл')
   assert.deepEqual(batches, [0, 100, 0, 100])

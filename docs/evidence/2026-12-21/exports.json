@@ -1,0 +1,80 @@
+{
+  "base": "http://127.0.0.1:3100",
+  "generated_at": "2026-12-21T17:44:11.631Z",
+  "total": 7,
+  "passed": 7,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "card-live-no-mass-export-and-no-errors",
+      "passed": true,
+      "value": {
+        "url": "http://127.0.0.1:3100/party/1643003031?tab=documents",
+        "requests": [],
+        "workspaces": 0
+      }
+    },
+    {
+      "name": "card-demo-opens-no-mass-export",
+      "passed": true,
+      "value": {
+        "demo": true,
+        "workspaces": 0,
+        "tab": "documents"
+      }
+    },
+    {
+      "name": "card-section-export-pro-csv",
+      "passed": true,
+      "value": {
+        "filename": "apihub-courts-7721581040-2026-12-21.csv",
+        "rows": 2,
+        "sections": [
+          "arbitration",
+          "fssp",
+          "inspections",
+          "licenses"
+        ]
+      }
+    },
+    {
+      "name": "card-section-export-free-lock-pricing-pro",
+      "passed": true,
+      "value": {
+        "lockText": "Excel/CSV · PRO",
+        "href": "/pricing#pro"
+      }
+    },
+    {
+      "name": "card-section-export-cap-200-with-hint",
+      "passed": true,
+      "value": {
+        "rows": 200,
+        "total": 205,
+        "hint": "Выгружены первые 200 из 205 строк"
+      }
+    },
+    {
+      "name": "selection-export-free-lock",
+      "passed": true,
+      "value": {
+        "lock": "Открыть PRO",
+        "href": "/pricing#pro",
+        "count": 2
+      }
+    },
+    {
+      "name": "selection-export-pro-flow-and-formats",
+      "passed": true,
+      "value": {
+        "options": [
+          "CSV (Excel)",
+          "XLSX (Excel)",
+          "PDF"
+        ],
+        "filename": "selection-exp-1.csv",
+        "rows": 1
+      }
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import {
   formatNumberRu,
   paginate,
 } from '~/utils/party-report'
+import type { SectionExportColumn } from '~/utils/section-export'
 
 const props = defineProps<{
   kind: string
@@ -42,6 +43,16 @@ const page = ref(1)
 const PAGE_SIZE = 5
 watch(status, () => { page.value = 1 })
 const paged = computed(() => paginate(filtered.value, page.value, PAGE_SIZE))
+
+const exportColumns: SectionExportColumn[] = [
+  { label: 'Номер', get: item => item.number || 'Нет номера' },
+  { label: 'Ведомство', get: item => item.authority || item.agency || 'Нет данных' },
+  { label: 'Деятельность', get: item => item.activity || item.type || 'Нет данных' },
+  { label: 'Действует с', get: item => formatDateRu(item.valid_from) },
+  { label: 'Действует до', get: item => formatDateRu(item.valid_to) },
+  { label: 'Статус', get: item => item.status || 'Нет данных' },
+]
+const exportRows = computed(() => filtered.value)
 </script>
 
 <template>
@@ -83,7 +94,15 @@ const paged = computed(() => paginate(filtered.value, page.value, PAGE_SIZE))
           </select>
         </label>
       </div>
-      <p class="pcl__found" role="status" aria-live="polite">Лицензий: {{ formatNumberRu(filtered.length) }}</p>
+      <div class="pcl__toolbar">
+        <p class="pcl__found" role="status" aria-live="polite">Лицензий: {{ formatNumberRu(filtered.length) }}</p>
+        <SectionExportButton
+          section-id="licenses"
+          title="Лицензии"
+          :columns="exportColumns"
+          :rows="exportRows"
+        />
+      </div>
 
       <div v-if="paged.length" class="b4-table-wrap" tabindex="0">
         <table class="b4-table">
@@ -135,5 +154,6 @@ const paged = computed(() => paginate(filtered.value, page.value, PAGE_SIZE))
 .pcl { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .pcl__sub { display: block; color: var(--text-mute); font-family: var(--font-mono); font-size: 10.5px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .pcl__note, .pcl__found { margin: 0; color: var(--text-mute); font-size: 12px; line-height: 1.55; }
+.pcl__toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .pcl__found { font-family: var(--font-mono); font-size: 10.5px; font-variant-numeric: tabular-nums; }
 </style>

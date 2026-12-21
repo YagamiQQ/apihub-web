@@ -6,6 +6,7 @@ import {
   formatNumberRu,
   paginate,
 } from '~/utils/party-report'
+import type { SectionExportColumn } from '~/utils/section-export'
 
 const props = defineProps<{ section: PartySection }>()
 
@@ -48,6 +49,14 @@ function kindLabel(k: string): string {
   if (lower.includes('профилакт')) return 'Профилактическая'
   return k
 }
+
+const exportColumns: SectionExportColumn[] = [
+  { label: 'Орган', get: item => item.agency || 'Нет данных' },
+  { label: 'Вид', get: item => kindLabel(String(item.kind || 'Нет данных')) },
+  { label: 'Дата', get: item => formatDateRu(item.date) },
+  { label: 'Результат', get: item => item.result || 'Нет данных' },
+]
+const exportRows = computed(() => filtered.value)
 </script>
 
 <template>
@@ -89,9 +98,17 @@ function kindLabel(k: string): string {
         </label>
       </div>
 
-      <p class="pis__found" role="status" aria-live="polite">
-        Найдено проверок: {{ formatNumberRu(filtered.length) }}
-      </p>
+      <div class="pis__toolbar">
+        <p class="pis__found" role="status" aria-live="polite">
+          Найдено проверок: {{ formatNumberRu(filtered.length) }}
+        </p>
+        <SectionExportButton
+          section-id="inspections"
+          title="Проверки"
+          :columns="exportColumns"
+          :rows="exportRows"
+        />
+      </div>
 
       <div v-if="paged.length" class="b4-table-wrap" tabindex="0">
         <table class="b4-table">
@@ -137,5 +154,6 @@ function kindLabel(k: string): string {
 
 <style scoped>
 .pis { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.pis__toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .pis__found { margin: 0; color: var(--text-mute); font-family: var(--font-mono); font-size: 10.5px; font-variant-numeric: tabular-nums; }
 </style>
