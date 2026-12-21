@@ -52,27 +52,50 @@ try {
     await p.route('**/api/v1/account/me', r => r.fulfill({ json: { id, email: `test${id}@example.invalid`, emailVerified: true } }))
     const company = `АО Пример ${id}`
     let deletes = 0
+    const sub = { id:`s${id}`, inn:item.inn, name:company, active:true, status:'ACTIVE', paused:false,
+      supported_event_types:['ADDRESS_CHANGED','MANAGER_CHANGED'], event_types:[], limit:2,
+      last_successful_at:'2026-12-20T10:00:00Z', source_available:false, source_error:'INTERNAL_ERROR_SENTINEL' }
+    const patches = []
     await p.route('**/api/v1/party/monitoring**', r => {
       const request = r.request()
       assert.equal(request.headers().authorization, `Bearer fixture-${id}`)
+      if (request.method() === 'PATCH') {
+        const body = request.postDataJSON()
+        patches.push(body)
+        if (typeof body.paused === 'boolean') Object.assign(sub,{ paused:body.paused, status:body.paused ? 'PAUSED':'ACTIVE' })
+        if (body.eventTypes) sub.event_types = body.eventTypes
+        return r.fulfill({ json:{ success:true, data:sub } })
+      }
       if (request.method() === 'DELETE') {
         deletes++
         return r.fulfill({ json: { success: true } })
       }
       if (request.url().endsWith('/check')) return r.fulfill({ status: 402, json: {} })
-      if (request.url().endsWith('/events')) return r.fulfill({ json: { data: [{ title: `Событие ${id}`, type: 'ADDRESS' }] } })
-      return r.fulfill({ json: { data: [{ id: `s${id}`, inn: item.inn, name: company, active: true }] } })
+      if (request.url().endsWith('/events')) return r.fulfill({ json: { data: [{ title: `Событие ${id}`, type: 'ADDRESS_CHANGED', version:'1234567890123' }] } })
+      return r.fulfill({ json: { data: [sub] } })
     })
     await p.goto(`${base}/monitoring`)
     await p.getByText(company, { exact: true }).first().waitFor()
+    assert.doesNotMatch(await p.locator('body').innerText(),/INTERNAL_ERROR_SENTINEL/)
+    await p.getByRole('button',{name:'Поставить на паузу'}).tap()
+    await p.getByRole('button',{name:'Возобновить'}).tap()
+    await p.getByRole('button',{name:'Типы событий',exact:true}).tap()
+    await p.locator('.mon-card input[type=checkbox]').first().uncheck()
+    await p.getByRole('button',{name:'Сохранить типы'}).tap()
+    await p.getByText('Типы событий сохранены.').waitFor()
+    assert.equal(patches.length,3)
+    assert.deepEqual(patches.slice(0,2),[{paused:true},{paused:false}])
+    assert.equal(patches[2].eventTypes.length,1)
     await p.getByRole('button', { name: 'События', exact: true }).tap()
     await p.getByText(`Событие ${id}`, { exact: true }).waitFor()
+    await p.getByText('Версия записи: 1234567890123').waitFor()
+    await p.screenshot({path:`${out}/monitor-${id}.png`,fullPage:true})
     await p.getByRole('button', { name: 'Проверить сейчас' }).tap()
     await p.getByText(/Лимит проверок исчерпан/).waitFor()
     await p.getByRole('button', { name: 'Отписаться' }).tap()
     await p.locator('.mon-card').waitFor({ state: 'detached' })
     assert.equal(deletes, 1)
-    results.push({ actions: ['UI-456', 'UI-457', 'UI-459'], account: id, events: true, limit: 402, deletes })
+    results.push({ actions: ['UI-456', 'UI-457', 'UI-459'], account: id, events: true, limit: 402, deletes, patches })
     await p.close()
   }
 } finally {

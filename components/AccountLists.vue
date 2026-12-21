@@ -4,6 +4,7 @@ type List = {
   filters: Record<string,string>; sort: string; items?: { name?: string; inn?: string; ogrn?: string }[]
 }
 const { request, run, busy, error } = useWorkspace()
+const emit = defineEmits<{ settled: [] }>()
 const lists = ref<List[]>([])
 const loaded = ref(false)
 const search = ref('')
@@ -21,7 +22,10 @@ async function load() {
   loaded.value = true
   delta.value = undefined
 }
-onMounted(() => run(load))
+onMounted(async () => {
+  await run(load)
+  emit('settled')
+})
 function edit(l: List, op: 'rename'|'remove'|'delete'|'run', key?: string) {
   if (op === 'delete' && !confirm(`Удалить список «${l.name}»?`)) return
   if (op === 'remove' && !confirm(`Убрать ${key} из списка?`)) return
@@ -104,7 +108,7 @@ function save() {
         <p>Найдено: {{ delta.current_total }}. На полученной странице добавлено: {{ delta.added.length }}, отсутствует из списка: {{ delta.removed.length }}. Сохранённый состав не менялся.</p>
         <NuxtLink v-for="id in delta.current_keys" :key="id" no-prefetch class="inline-block p-3 underline" :to="`/party/${id}`">{{ id }}</NuxtLink>
       </div>
-      <WorkspaceActions v-if="l.selected_keys.length" :ids="l.selected_keys" :list-name="l.name" :filters="{ ...l.filters, sort: l.sort }" />
+      <WorkspaceActions v-if="l.selected_keys.length" :key="l.version" :ids="l.selected_keys" :list-id="l.id" :list-name="l.name" />
     </details>
     <details class="border-y">
       <summary class="cursor-pointer font-semibold py-3">Импорт ИНН и ОГРН</summary>
@@ -116,8 +120,8 @@ function save() {
         <button class="btn btn--ghost" :disabled="!file || file.size > 2097152" @click="upload">Проверить файл</button>
         <template v-if="imported">
           <p role="status">{{ imported.status === 'FAILED' ? 'Не удалось обработать файл' : 'Обработка завершена' }}. Строк: {{ imported.total_lines }} · Принято: {{ imported.accepted_count }} · Повторов: {{ imported.duplicate_count }} · Ошибок: {{ imported.error_count }} · Пропущено: {{ imported.skipped_count }}</p>
-          <ol class="divide-y max-h-72 overflow-auto">
-            <li v-for="row in imported.results?.slice(importPage*50,importPage*50+50)" :key="row.line" class="py-2">{{ row.line }}. {{ row.normalized || row.raw }} · {{ statuses[row.status] }} {{ row.message }} <span v-if="row.duplicate_of_line">строки {{ row.duplicate_of_line }}</span></li>
+          <ol class="divide-y divide-slate-200 max-h-96 overflow-auto" tabindex="0" aria-label="Результаты по строкам">
+            <li v-for="row in imported.results?.slice(importPage*50,importPage*50+50)" :key="row.line" class="py-2">{{ row.line }}. {{ row.normalized || row.raw }} · {{ statuses[row.status] }}<span v-if="row.status === 'ERROR'" class="text-red-800">: {{ row.message }}</span><span v-else-if="row.duplicate_of_line"> строки {{ row.duplicate_of_line }}</span><span v-else-if="row.status === 'ACCEPTED' && row.identifier_type === 'OGRN'"> по ОГРН</span></li>
           </ol>
           <button v-if="importPage" class="btn btn--ghost" @click="importPage--">Предыдущие строки</button>
           <button v-if="(importPage+1)*50 < imported.total_lines" class="btn btn--ghost" @click="importPage++">Следующие строки</button>

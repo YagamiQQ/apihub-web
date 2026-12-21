@@ -76,8 +76,8 @@ async function responseError(response: Response): Promise<string> {
     const json: any = await response.json()
     const err = json?.error
     if (err && typeof err === 'object') {
-      if (typeof err.message === 'string' && err.message.trim()) return err.message.trim()
-      if (typeof err.code === 'string') return err.code
+      if (String(err.code) === '-3314') return 'Достигнут лимит подписок'
+      if (String(err.code) === '-3317') return 'Подписка уже отключена'
     }
   } catch {
     // тело ошибки не обязательно JSON

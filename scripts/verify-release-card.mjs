@@ -55,6 +55,9 @@ function overlay(mutate) {
     r.rules_version = 'test-2026.12'
     r.sections.egrul = {
       ...r.sections.egrul,
+      coverage: 'ok',
+      presence: 'present',
+      access: 'public',
       available: true,
       locked: false,
       as_of: '2026-12-16',

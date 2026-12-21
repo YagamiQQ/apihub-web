@@ -45,7 +45,7 @@ export function useWorkspace() {
       if (!keys.has(operation)) keys.set(operation, crypto.randomUUID())
       headers['X-Idempotency-Key'] = keys.get(operation)!
     }
-    const result = await api(`/api/v1/${path}`, { method, body, headers, cache: 'no-store', retry: 0, signal: controller.signal })
+    const result = await api(`/api/v1/${path}`, { method, body, headers, cache: 'no-store', retry: 0, timeout: 20000, signal: controller.signal })
     if (result?.success === false) throw { data: result }
     if (operation) keys.delete(operation)
     return (result?.data ?? result) as T

@@ -32,6 +32,7 @@ interface MonitoringSubscription {
 }
 
 interface MonitoringEvent {
+  version?: string
   id?: string
   subscription_id?: string
   inn?: string
@@ -155,7 +156,7 @@ function sourceErrorText(error?: string | null): string {
   const raw = String(error || '').trim()
   if (!raw) return 'данные не подтверждены источником'
   const label = SOURCE_ERROR_LABELS[raw.toUpperCase()]
-  return label ? `${label} (${raw})` : raw
+  return label || 'данные не подтверждены источником'
 }
 function subscriptionStatusText(value?: string | null): string {
   const raw = String(value || '').toUpperCase()
@@ -270,11 +271,13 @@ async function parseError(response: Response): Promise<{ raw: string; code?: str
     const json: any = await response.json()
     const err = json?.error && typeof json.error === 'object' ? json.error : json
     const code = err?.code ?? json?.code
-    const message = typeof err?.message === 'string'
-      ? err.message
-      : typeof json?.message === 'string' ? json.message : ''
+    const messages: Record<string,string> = {
+      '-3316': 'Проверьте выбранные типы событий.',
+      '-3317': 'Подписка не найдена или уже отключена.',
+      '-3314': 'Достигнут лимит подписок.',
+    }
     return {
-      raw: [code != null ? String(code) : '', message].filter(Boolean).join(' — '),
+      raw: messages[String(code)] || '',
       code: code != null ? String(code) : undefined,
     }
   } catch {
@@ -1043,6 +1046,10 @@ onMounted(async () => {
                   </div>
                   <p v-if="ev.title" class="mon-event__title">{{ ev.title }}</p>
                   <p v-if="ev.description" class="mon-event__desc">{{ ev.description }}</p>
+                  <p v-if="ev.version" class="mon-event__desc">Версия записи: {{ ev.version }}</p>
+                  <p v-if="ev.details?.correction_grn" class="mon-event__desc">ГРН исправления: {{ ev.details.correction_grn }}</p>
+                  <p v-if="ev.details?.invalid_grn" class="mon-event__desc">ГРН аннулирования: {{ ev.details.invalid_grn }}</p>
+                  <p class="mon-event__desc">Значения до и после изменения отдельно не переданы.</p>
                   <p class="mon-event__meta">
                     <span v-if="ev.source">Источник: {{ ev.source }}</span>
                     <span v-if="notificationLabel(ev)">{{ notificationLabel(ev) }}</span>

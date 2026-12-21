@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const props = defineProps<{ ids: string[]; filters?: Record<string,string>; listName?: string }>()
+const props = defineProps<{ ids: string[]; filters?: Record<string,string>; listName?: string; listId?: string }>()
 const { accessToken, setReturnTo } = useAuth()
 const route = useRoute()
 const { request, run, error, busy, download } = useWorkspace()
@@ -10,7 +10,16 @@ const format = ref('csv')
 const options = { inn: 'ИНН', ogrn: 'ОГРН', name: 'Название', status: 'Статус', okved: 'ОКВЭД', registration_date: 'Регистрация', finance_year: 'Год отчётности', revenue: 'Выручка', tax: 'Уплаченные налоги', headcount: 'Численность' }
 const fields = ref(['inn','ogrn','name','status'])
 const saved = ref('')
+watch(existing, () => { saved.value = '' })
 const job = ref<{ id: string; status: string; format: string; selected_count: number; expires_at?: string }>()
+let attempts = 0
+watch(job, (current, previous, cleanup) => {
+  if (!current || !['QUEUED','PROCESSING'].includes(current.status)) return
+  if (previous?.id !== current.id) attempts = 0
+  if (++attempts > 10) return
+  const timer = setTimeout(() => update(), Math.min(5000, attempts * 750))
+  cleanup(() => clearTimeout(timer))
+})
 const states: Record<string,string> = { QUEUED: 'В очереди', PROCESSING: 'Формируется', COMPLETED: 'Готово', FAILED: 'Ошибка', CANCELLED: 'Отменено', EXPIRED: 'Срок хранения истёк' }
 const snapshot = computed(() => ({
   selected_keys: props.ids, name: name.value || 'Подборка', fields: fields.value,
@@ -33,7 +42,9 @@ function save() {
 }
 function create() {
   run(async () => {
-    const body = { ...snapshot.value, format: format.value }
+    const body = props.listId
+      ? { list_id: props.listId, fields: fields.value, format: format.value }
+      : { ...snapshot.value, format: format.value }
     job.value = await request('party/exports','POST',body,JSON.stringify(body))
   })
 }
@@ -65,7 +76,7 @@ function update(op = '') {
       <div class="flex gap-2 flex-wrap">
         <button v-if="!listName" class="btn btn--primary" :disabled="!!saved || (!existing && (!name || !fields.length))" @click="save">{{ existing ? 'Добавить в список' : 'Сохранить список' }}</button>
         <select v-model="format" aria-label="Формат выгрузки" class="border rounded-lg px-2 min-h-11"><option value="csv">CSV</option><option value="xlsx">XLSX</option><option value="pdf">PDF</option></select>
-        <button class="btn btn--ghost" :disabled="!fields.length || ids.length > 500" @click="create">Выгрузить выбранные · 0 ₽</button>
+        <button class="btn btn--ghost" :disabled="!fields.length || ids.length > 500 || !!job && ['QUEUED','PROCESSING'].includes(job.status)" @click="create">Выгрузить выбранные · 0 ₽</button>
       </div>
       <p class="text-sm text-slate-600">До 500 компаний и 5 000 строк с учётом сведений об источниках. Файл появится в разделе «Отчёты».</p>
       <p v-if="saved" role="status">Сохранено: <NuxtLink class="underline" to="/account">{{ saved }}</NuxtLink></p>

@@ -11,7 +11,7 @@ type Report = {
   downloadAvailable: boolean; cancelAvailable: boolean; retryAvailable: boolean; newCheckRequired: boolean
 }
 const result = ref<{ items: Report[]; partial: boolean; totalPages: number; totals: { reports: number; netAmount: number; refundedAmount: number } }>()
-const query = reactive({ q: '', type: '', status: '', sort: 'checkDate,desc' })
+const query = reactive({ q: '', type: '', status: '', from: '', to: '', sort: 'checkDate,desc' })
 const page = ref(0)
 const rub = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB' })
 const path = (r: Report) => `account/reports/${encodeURIComponent(r.id)}`
@@ -47,6 +47,8 @@ onMounted(() => run(() => load()))
       <select v-model="query.type" aria-label="Вид отчёта" class="rounded-lg border p-2 min-h-11 max-w-full"><option value="">Все виды</option><option v-for="(label,key) in types" :key="key" :value="key">{{ label }}</option></select>
       <select v-model="query.status" aria-label="Статус отчёта" class="rounded-lg border p-2 min-h-11 max-w-full"><option value="">Все статусы</option><option v-for="(label,key) in statuses" :key="key" :value="key">{{ label }}</option></select>
       <select v-model="query.sort" aria-label="Порядок отчётов" class="rounded-lg border p-2 min-h-11"><option value="checkDate,desc">Сначала новые</option><option value="company,asc">По компании</option><option value="expiresAt,asc">По сроку хранения</option></select>
+      <label class="inline-flex items-center gap-2">С <input v-model="query.from" type="date" :max="query.to || undefined" class="border rounded-lg min-h-11 p-2"></label>
+      <label class="inline-flex items-center gap-2">По <input v-model="query.to" type="date" :min="query.from || undefined" class="border rounded-lg min-h-11 p-2"></label>
       <button class="btn btn--primary" :disabled="busy">Показать отчёты</button>
     </form>
     <p v-if="busy" role="status">Загружаем…</p>

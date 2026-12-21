@@ -41,7 +41,7 @@ async function account() {
       console.log(r.status(), new URL(r.url()).pathname, body?.error?.code || body?.code)
     }
   })
-  return { page, token: accessToken }
+  return { page, token: accessToken, email }
 }
 async function check(name, fn) {
   try {
@@ -56,7 +56,7 @@ async function check(name, fn) {
   await writeFile(`${out}/checks.json`, JSON.stringify(results, null, 2))
 }
 try {
-  const { page: p } = await account()
+  const { page: p, token, email: originalEmail } = await account()
   const b = await account()
   const button = name => p.getByRole('button',{name, exact:true})
   const visible = text => p.getByText(text).first().waitFor()
@@ -92,8 +92,9 @@ try {
     await button('Выбрать все по фильтрам').tap()
     await p.locator('.cs-pick input').last().uncheck()
     await button('Сравнить').tap()
-    await p.locator('#cs-comparison tbody').waitFor()
-    assert.equal(await p.locator('#cs-comparison thead th').count(),4)
+    const expanded = p.getByRole('region',{name:'Таблица сравнения компаний'})
+    await expanded.locator('tbody').waitFor()
+    assert.equal(await expanded.locator('thead th').count(),4)
     await p.locator('#cs-comparison').screenshot({ path:`${out}/compare.png` })
     await p.getByText(/Сохранить в список или выгрузить/).tap()
     await p.getByLabel('Название списка',{exact:true}).fill('Выбор')
@@ -102,11 +103,28 @@ try {
     await button('Выгрузить выбранные · 0 ₽').tap()
     await visible(/Выбрано: 3/ )
     await p.locator('details[open]').getByText(/Выбрано: 3/).waitFor()
-    if (await button('Обновить статус').isVisible()) await button('Обновить статус').tap()
-    const [download] = await Promise.all([p.waitForEvent('download'),button('Скачать файл').tap()])
+    await button('Скачать файл').waitFor({ timeout: 20000 })
+    const [download, file] = await Promise.all([p.waitForEvent('download'),p.waitForResponse(/\/party\/exports\/[^/]+\/download$/),button('Скачать файл').tap()])
     const csv = await readFile(await download.path(),'utf8')
     for (const id of keys.slice(0,3)) assert.ok(csv.includes(id))
     assert.ok(!csv.includes(keys[3]))
+    const denied = await fetch(file.url(),{ headers:{Authorization:`Bearer ${b.token}`} })
+    assert.ok([403,404].includes(denied.status),`other owner: ${denied.status}`)
+  })
+  await check('same owner, new login and desktop context', async () => {
+    const auth = await fetch(`${web}/api/v1/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ email:originalEmail,password })})
+    const login = await auth.json()
+    assert.ok(login.accessToken)
+    const desktop = await browser.newPage({viewport:{width:1440,height:900}})
+    try {
+      await desktop.context().addCookies([{url:web,name:'accessToken',value:login.accessToken}])
+      await desktop.goto(`${web}/account`)
+      await desktop.getByText(/Поставщики · 3/).waitFor({timeout:8000})
+      await desktop.getByText(/Выбор · 3/).click()
+      for (const id of keys.slice(0,3)) await desktop.getByRole('button',{name:`Убрать ${id}`}).waitFor()
+      assert.equal(await desktop.getByRole('button',{name:`Убрать ${keys[3]}`}).count(),0)
+      await desktop.locator('.cabinet-panel').screenshot({path:`${out}/desktop.png`})
+    } finally { await desktop.close() }
   })
   await check('reports, download, cancel and retry',async () => {
     await p.goto(`${web}/account?tab=reports`)
@@ -122,6 +140,29 @@ try {
     await b.page.getByText(/Пока нет списков/).waitFor()
     await b.page.goto(`${web}/account?tab=reports`)
     await b.page.getByText(/Отчётов по этим условиям нет/).waitFor()
+  })
+  await check('PAYG invoice, double activation, reload, document and cancel', async () => {
+    const profile = { orgName:'ООО «Тест»',inn:'7707083893',kpp:'773601001',contact:'Тест Проверочный',phone:'+7 999 123-45-67',email:originalEmail,address:'Москва, ул. Тестовая, 1' }
+    const res = await fetch(`${web}/api/v1/account/billing-profile`,{method:'PUT',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify(profile)})
+    assert.ok(res.ok, `profile: ${res.status}`)
+    let posts = 0
+    p.on('request',req => { if (req.url().endsWith('/account/orders') && req.method() === 'POST') posts++ })
+    await p.goto(`${web}/pricing?inn=7707083893`)
+    await p.waitForFunction(() => document.getElementById('__nuxt')?.__vue_app__?.$nuxt?.isHydrating === false)
+    await p.locator('#single button').tap()
+    const create = button('Оформить заказ и выставить счёт')
+    await create.waitFor()
+    assert.match(await p.locator('dialog[open]').innerText(),/15/)
+    await create.evaluate(el => {el.click();el.click()})
+    await visible(/Заказ оформлен/)
+    await p.reload()
+    await visible(/Заказ оформлен/)
+    assert.equal(posts,1)
+    const [download] = await Promise.all([p.waitForEvent('download'),button('Скачать счёт CSV').tap()])
+    assert.ok((await readFile(await download.path())).length > 0)
+    await p.goto(`${web}/account?tab=billing`)
+    await p.getByRole('button',{name:/Отменить заказ/}).tap()
+    await visible(/Заказ .* отменён/)
   })
   await check('notifications and personal export',async () => {
     await p.goto(`${web}/account?tab=profile`)
@@ -141,6 +182,15 @@ try {
     await p.getByLabel('Код из письма').fill(await code(email))
     await button('Подтвердить смену почты').tap()
     await p.waitForURL(`${web}/`)
+    assert.equal((await fetch(`${web}/api/v1/account/me`,{headers:{Authorization:`Bearer ${token}`}})).status,401)
+    const response = await fetch(`${web}/api/v1/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ email,password })})
+    const login = await response.json()
+    assert.ok(login.accessToken)
+    await p.context().addCookies([{url:web,name:'accessToken',value:login.accessToken}])
+    await p.goto(`${web}/account?tab=profile`)
+    await button('Завершить все сеансы').tap()
+    await p.waitForURL(`${web}/`)
+    assert.equal((await fetch(`${web}/api/v1/account/me`,{headers:{Authorization:`Bearer ${login.accessToken}`}})).status,401)
   })
   await check('close disposable second account',async () => {
     await b.page.goto(`${web}/account?tab=profile`)

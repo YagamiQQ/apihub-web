@@ -29,6 +29,9 @@ useHead({
 })
 
 const route = useRoute()
+const { accessToken } = useAuth()
+const sessionVersion = ref(0)
+watch(accessToken, () => { sessionVersion.value++ })
 const router = useRouter()
 
 const PAGE_LIMIT = 20
@@ -56,7 +59,7 @@ const items = ref<SelectionItem[]>([])
 const picked = ref<string[]>([])
 const returnPoint = useState<{ path: string; top: number; ids: string[]; compact: boolean; compare: boolean } | null>('selection:return', () => null)
 onBeforeRouteLeave((to, from) => {
-  returnPoint.value = to.path.startsWith('/party/') ? {
+  returnPoint.value = (to.path.startsWith('/party/') || to.path === '/login') ? {
     path: from.fullPath, top: window.scrollY, ids: [...picked.value], compact: compact.value, compare: comparing.value,
   } : null
 })
@@ -84,12 +87,11 @@ async function selectFiltered() {
       const result = await $fetch<any>('/api/v1/party/selection', { query: filtersToParams(filters.value,100,offset), signal: controller?.signal, retry: 0 })
       if (seq !== requestSeq) return
       const batch = normalizeSelectionResponse(result)
-      if (!batch.available || batch.total !== total.value || !batch.items.length) throw new Error()
+      if (!batch.available || batch.counts_capped || batch.counts_mode === 'at_least' || batch.total !== total.value || !batch.items.length) throw new Error()
       for (const row of batch.items) ids.add(itemId(row))
       if (ids.has('') || ids.size !== offset + batch.items.length || ids.size > 500) throw new Error()
-      if (ids.size === total.value && batch.items.length < 100) break
-      if (batch.items.length < 100 || ids.size > total.value) throw new Error()
       if (ids.size === total.value) break
+      if (batch.items.length < 100 || ids.size > total.value) throw new Error()
     }
     if (items.value.some(row => !ids.has(itemId(row)))) throw new Error()
     picked.value = [...ids]
@@ -101,7 +103,7 @@ async function selectFiltered() {
 }
 const compareHint = computed(() => {
   const n = picked.value.length
-  if (n > 10) return `Выбрано: ${n}. Для сравнения оставьте до 10 компаний.`
+  if (n > 10) return `Выбрано: ${n}. Для расширенного сравнения оставьте до 10 компаний.`
   if (n === 0) return 'Отметьте «В сравнение» у двух или более компаний — покажем их показатели рядом.'
   if (n === 1) return 'Выбрано: 1. Отметьте ещё хотя бы одну компанию, чтобы сравнить.'
   if (comparing.value) return `Выбрано: ${n}. Сравнение открыто ниже.`
@@ -110,7 +112,7 @@ const compareHint = computed(() => {
 function togglePick(id: string) {
   selectionNotice.value = ''
   picked.value = picked.value.includes(id) ? picked.value.filter(value => value !== id) : [...picked.value, id]
-  comparing.value = comparing.value && picked.value.length >= 2 && picked.value.length <= 10
+  comparing.value = comparing.value && picked.value.length >= 2
 }
 function toggleAll() {
   selectionNotice.value = ''
@@ -701,14 +703,14 @@ onBeforeUnmount(() => {
                     <span>Выбрать все на странице</span>
                   </label>
                   <p class="cs-select__hint" aria-live="polite">{{ compareHint }}</p>
-                  <button v-if="total <= 500" class="cs-select__btn cs-select__btn--ghost" :disabled="selecting" @click="selectFiltered">{{ selecting ? 'Проверяем состав…' : 'Выбрать все по фильтрам' }}</button>
+                  <button v-if="total <= 500 && !response?.counts_capped && response?.counts_mode !== 'at_least'" class="cs-select__btn cs-select__btn--ghost" :disabled="selecting" @click="selectFiltered">{{ selecting ? 'Проверяем состав…' : 'Выбрать все по фильтрам' }}</button>
                   <p v-else class="cs-select__hint">Для выбора всех уточните условия до 500 компаний.</p>
                 </div>
                 <div class="cs-select__actions">
                   <button
                     type="button"
                     class="cs-select__btn cs-select__btn--primary"
-                    :disabled="selecting || picked.length < 2 || picked.length > 10"
+                    :disabled="selecting || picked.length < 2 || (picked.length > 10 && chosen.length < 2)"
                     :aria-expanded="comparing && picked.length >= 2"
                     aria-controls="cs-comparison"
                     @click="comparing = !comparing"
@@ -727,9 +729,9 @@ onBeforeUnmount(() => {
                   </button>
                 </div>
               </div>
-              <LazyWorkspaceActions v-if="picked.length" :key="picked.join(',')" :ids="picked" :filters="snapshotFilters" />
+              <LazyWorkspaceActions v-if="picked.length" :key="`${sessionVersion}:${picked.join(',')}`" :ids="picked" :filters="snapshotFilters" />
               <section
-                v-if="comparing && picked.length >= 2 && picked.length <= 10"
+                v-if="comparing && picked.length >= 2"
                 id="cs-comparison"
                 class="cs-compare"
                 aria-labelledby="cs-compare-title"
@@ -744,7 +746,24 @@ onBeforeUnmount(() => {
                     <span>Скрыть</span>
                   </button>
                 </header>
-                <LazyWorkspaceCompare :key="picked.join(',')" :ids="picked" />
+                <template v-if="chosen.length >= 2">
+                  <h4 class="font-semibold px-4">По данным текущей страницы · {{ chosen.length }} из {{ picked.length }}</h4>
+                  <div class="cs-compare__scroll" tabindex="0" role="region" aria-label="Сравнение на странице">
+                    <table class="cs-compare__table">
+                      <thead><tr><th scope="col">Показатель</th><th v-for="row in chosen" :key="itemId(row)" scope="col">{{ row.name || itemId(row) }}</th></tr></thead>
+                      <tbody>
+                        <tr v-for="(label,key) in { inn:'ИНН',ogrn:'ОГРН',region_name:'Регион',okved:'ОКВЭД',revenue_year:'Год отчётности',revenue:'Выручка, ₽',profit:'Прибыль, ₽',employees:'Сотрудники' }" :key="key">
+                          <th scope="row">{{ label }}</th>
+                          <td v-for="row in chosen" :key="itemId(row)">{{ row[key] == null || row[key] === '' ? 'Нет данных' : row[key].toLocaleString('ru-RU') }}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </template>
+                <div v-if="picked.length <= 10" class="mt-4">
+                  <h4 class="font-semibold px-4">Расширенное сравнение · все выбранные компании</h4>
+                  <LazyWorkspaceCompare :key="`${sessionVersion}:${picked.join(',')}`" :ids="picked" />
+                </div>
               </section>
               <ul class="cs-list">
                 <li

@@ -55,7 +55,7 @@ try {
     await page.locator('.cs-select').getByText('Снять выбор').click()
     for (const i of [1, 2, 3]) await rows.nth(i).locator('input').check()
     await page.locator('.cs-select__btn--primary').click()
-    const values = label => page.locator('.cs-compare tr').filter({ hasText: label }).locator('td').allInnerTexts()
+    const values = label => page.locator('.cs-compare__table tr').filter({ hasText: label }).locator('td').allInnerTexts()
     assert.deepEqual(await values('Год отчётности'), ['2023', '2023', '2023'])
     assert.deepEqual(await values('Выручка'), ['0', 'Нет данных', '0'])
     assert.deepEqual((await values('Прибыль')).map(v => v.replace(/\s/g,'')), ['-1500','-1500','-1500'])

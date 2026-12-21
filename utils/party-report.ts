@@ -325,7 +325,7 @@ export function pickMaskedFields(
  * msp/risks), а также секции — мок/контракт кладёт те же данные в sections.
  * Нормализация не перезаписывает уже пришедшие sections (совместимость с моком).
  */
-const STATUS_FALLBACK_LABELS: Record<string, string> = {
+export const STATUS_FALLBACK_LABELS: Record<string, string> = {
   ACTIVE: 'Действующая',
   LIQUIDATED: 'Ликвидирована',
   LIQUIDATING: 'В процессе ликвидации',
