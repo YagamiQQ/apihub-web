@@ -1,0 +1,104 @@
+[
+  {
+    "name": "parity-codes-people-presence",
+    "passed": true,
+    "value": {
+      "codes": 3,
+      "managers": 2
+    }
+  },
+  {
+    "name": "card-3.2-live-dates-copy-noinn",
+    "passed": true,
+    "value": {
+      "datesSeparate": true,
+      "copied": true,
+      "noInn": true,
+      "robotsDemo": "noindex,nofollow",
+      "invalid404": true
+    }
+  },
+  {
+    "name": "card-3.2-mock-new-contract-status-reason",
+    "passed": true,
+    "value": {
+      "statusReason": true,
+      "sliceDate": true,
+      "axe": {
+        "violations": 0,
+        "incomplete": [
+          "color-contrast"
+        ]
+      }
+    }
+  },
+  {
+    "name": "card-4.1-aliases",
+    "passed": true,
+    "value": {
+      "contracts": "procurement",
+      "rnp": "procurement",
+      "fns_licenses": "licenses",
+      "zalogi": "pledges",
+      "pledge": "pledges",
+      "export": "documents"
+    }
+  },
+  {
+    "name": "card-12.2-25-tabs-deeplink-reload-back",
+    "passed": true,
+    "value": {
+      "viewports": {
+        "390": 25,
+        "1440": 25
+      }
+    }
+  },
+  {
+    "name": "card-3.4-documents-export-success-error",
+    "passed": true,
+    "value": {
+      "csv": true,
+      "error503": true,
+      "error402": true,
+      "officialLink": true
+    }
+  },
+  {
+    "name": "card-12.3-graph-keyboard-roles-retry",
+    "passed": true,
+    "value": {
+      "requests": 3,
+      "keyboard": true,
+      "list": true,
+      "directEdges": 2
+    }
+  },
+  {
+    "name": "card-12.4-3.3-finance-taxes-mock",
+    "passed": true,
+    "value": {
+      "finance": {
+        "gapMarked": true,
+        "negative": true,
+        "currency": true,
+        "fullLabel": true
+      },
+      "taxes": {
+        "yearSwitch": true,
+        "amounts": [
+          100000,
+          250000
+        ]
+      },
+      "threeCompanyComparison": "not-available (backend 4.6/4.7)"
+    }
+  },
+  {
+    "name": "card-16.2-screenshots-390-1440",
+    "passed": true,
+    "value": {
+      "shots": 4
+    }
+  }
+]

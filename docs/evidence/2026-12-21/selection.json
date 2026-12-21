@@ -1,0 +1,582 @@
+{
+  "base": "http://127.0.0.1:14816",
+  "generatedAt": "2026-12-21T10:29:18.970Z",
+  "checks": {
+    "viewport-1440": {
+      "path": "/companies",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": false,
+      "h1": [
+        "Подбор компаний"
+      ],
+      "cards": 20,
+      "summary": "Найдено: 21 из 27",
+      "chips": [],
+      "filterHeadings": [
+        "Статус",
+        "Вид деятельности",
+        "Дата регистрации",
+        "Регион",
+        "Количество сотрудников",
+        "Реестр МСП",
+        "Правовая форма",
+        "Контакты",
+        "Финансы",
+        "Бухотчётность",
+        "Выручка",
+        "Прибыль"
+      ],
+      "disabledInputs": 0,
+      "disabledCheckboxes": 0,
+      "smallTargets": [
+        {
+          "tag": "INPUT",
+          "cls": "csf__checkbox",
+          "text": "",
+          "w": 18,
+          "h": 18
+        },
+        {
+          "tag": "INPUT",
+          "cls": "csf__checkbox",
+          "text": "",
+          "w": 18,
+          "h": 18
+        },
+        {
+          "tag": "INPUT",
+          "cls": "csf__checkbox",
+          "text": "",
+          "w": 18,
+          "h": 18
+        },
+        {
+          "tag": "INPUT",
+          "cls": "csf__checkbox",
+          "text": "",
+          "w": 18,
+          "h": 18
+        },
+        {
+          "tag": "INPUT",
+          "cls": "csf__checkbox",
+          "text": "",
+          "w": 18,
+          "h": 18
+        }
+      ],
+      "consoleErrors": 0,
+      "axeSeriousCritical": 0
+    },
+    "viewport-1024": {
+      "path": "/companies",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflow": false,
+      "h1": [
+        "Подбор компаний"
+      ],
+      "cards": 20,
+      "summary": "Найдено: 21 из 27",
+      "chips": [],
+      "filterHeadings": [
+        "Статус",
+        "Вид деятельности",
+        "Дата регистрации",
+        "Регион",
+        "Количество сотрудников",
+        "Реестр МСП",
+        "Правовая форма",
+        "Контакты",
+        "Финансы",
+        "Бухотчётность",
+        "Выручка",
+        "Прибыль"
+      ],
+      "disabledInputs": 0,
+      "disabledCheckboxes": 0,
+      "smallTargets": [],
+      "consoleErrors": 0,
+      "axeSeriousCritical": 0
+    },
+    "viewport-390": {
+      "path": "/companies",
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": false,
+      "h1": [
+        "Подбор компаний"
+      ],
+      "cards": 20,
+      "summary": "Найдено: 21 из 27",
+      "chips": [],
+      "filterHeadings": [
+        "Статус",
+        "Вид деятельности",
+        "Дата регистрации",
+        "Регион",
+        "Количество сотрудников",
+        "Реестр МСП",
+        "Правовая форма",
+        "Контакты",
+        "Финансы",
+        "Бухотчётность",
+        "Выручка",
+        "Прибыль"
+      ],
+      "disabledInputs": 0,
+      "disabledCheckboxes": 0,
+      "smallTargets": [],
+      "consoleErrors": 0,
+      "axeSeriousCritical": 0
+    }
+  },
+  "console": [],
+  "pageErrors": [],
+  "axe": {
+    "default-1440": {
+      "violations": [],
+      "seriousCritical": []
+    },
+    "default-1024": {
+      "violations": [],
+      "seriousCritical": []
+    },
+    "default-390": {
+      "violations": [],
+      "seriousCritical": []
+    },
+    "desktop-disabled-open": {
+      "violations": [],
+      "seriousCritical": []
+    },
+    "drawer-1024": {
+      "violations": [],
+      "seriousCritical": []
+    },
+    "drawer-390": {
+      "violations": [],
+      "seriousCritical": []
+    }
+  },
+  "screenshots": [
+    "design/out/rc-selection/screenshots/companies-1440.png",
+    "design/out/rc-selection/screenshots/companies-1024.png",
+    "design/out/rc-selection/screenshots/companies-390.png",
+    "design/out/rc-selection/screenshots/companies-filters-okved-1440.png",
+    "design/out/rc-selection/screenshots/companies-panel-okved-1440.png",
+    "design/out/rc-selection/screenshots/companies-filters-applied-1440.png",
+    "design/out/rc-selection/screenshots/companies-filters-disabled-1440.png",
+    "design/out/rc-selection/screenshots/companies-filters-drawer-1024.png",
+    "design/out/rc-selection/screenshots/companies-filters-drawer-390.png",
+    "design/out/rc-selection/screenshots/companies-mobile-applied-390.png"
+  ],
+  "functional": {
+    "initial": {
+      "cards": 20,
+      "summary": "Найдено: 21 из 27",
+      "chips": [],
+      "filterHeadings": [
+        "Статус",
+        "Вид деятельности",
+        "Дата регистрации",
+        "Регион",
+        "Количество сотрудников",
+        "Реестр МСП",
+        "Правовая форма",
+        "Контакты",
+        "Финансы",
+        "Бухотчётность",
+        "Выручка",
+        "Прибыль"
+      ],
+      "disabledInputs": 0,
+      "disabledCheckboxes": 0,
+      "activeStatusChecked": false,
+      "okvedStrictCheckedDefault": true
+    },
+    "structure": {
+      "title": "Фильтры",
+      "switchTitle": "Только выбранные",
+      "legendButtons": [
+        {
+          "text": "Статус",
+          "expanded": "true"
+        },
+        {
+          "text": "Вид деятельности",
+          "expanded": "false"
+        },
+        {
+          "text": "Дата регистрации",
+          "expanded": "false"
+        },
+        {
+          "text": "Регион",
+          "expanded": "false"
+        },
+        {
+          "text": "Количество сотрудников",
+          "expanded": "false"
+        },
+        {
+          "text": "Реестр МСП",
+          "expanded": "false"
+        },
+        {
+          "text": "Правовая форма",
+          "expanded": "false"
+        },
+        {
+          "text": "Контакты",
+          "expanded": "false"
+        },
+        {
+          "text": "Бухотчётность",
+          "expanded": "false"
+        },
+        {
+          "text": "Выручка",
+          "expanded": "false"
+        },
+        {
+          "text": "Прибыль",
+          "expanded": "false"
+        }
+      ],
+      "blockTitles": [
+        "Финансы"
+      ],
+      "statuses": [
+        "Действующая",
+        "В процессе реорганизации",
+        "В процессе ликвидации",
+        "В процессе банкротства",
+        "Ликвидированная"
+      ],
+      "msp": [
+        "Микро",
+        "Малое",
+        "Среднее",
+        "Не входит"
+      ],
+      "contacts": [
+        "Телефон",
+        "Электронная почта",
+        "Сайт"
+      ],
+      "disabledNotes": [],
+      "disabledInputs": 0,
+      "disabledCheckboxes": 0,
+      "bfoLabel": "Есть за 2025 год",
+      "actions": [
+        "Сбросить",
+        "Показать"
+      ],
+      "checkLabels": [
+        "Действующая",
+        "В процессе реорганизации",
+        "В процессе ликвидации",
+        "В процессе банкротства",
+        "Ликвидированная",
+        "Микро",
+        "Малое",
+        "Среднее",
+        "Не входит",
+        "Телефон",
+        "Электронная почта",
+        "Сайт",
+        "Есть за 2025 год"
+      ],
+      "codeCounts": {
+        "okved": 0
+      }
+    },
+    "onlySelected": {
+      "before": 11,
+      "after": 0,
+      "hidesUnselected": true,
+      "statusStillVisible": true
+    },
+    "okvedTree": {
+      "roots": 21,
+      "first": {
+        "code": "",
+        "name": "Сельское, лесное хозяйство, охота, рыболовство и рыбоводство"
+      },
+      "last": {
+        "code": "",
+        "name": "Деятельность экстерриториальных организаций и органов"
+      },
+      "codes": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "aExpandedChildren": 3,
+      "strictCheckedDefault": true
+    },
+    "okvedApply": {
+      "requestUrl": "http://127.0.0.1:14816/api/v1/party/selection?limit=20&offset=0&sort=name&type=LEGAL&okved=J&okved_sections=J&okved_scope=main&okved_strict=true",
+      "hasOkvedJ": true,
+      "hasStrictMain": true,
+      "url": "http://127.0.0.1:14816/companies?type=legal&okved=J",
+      "chips": [
+        "Вид деятельности:J Деятельность в области информации и связи"
+      ],
+      "cards": 5,
+      "summary": "Найдено: 5 из 7",
+      "firstNames": []
+    },
+    "okvedScopeAny": {
+      "requestUrl": "http://127.0.0.1:14816/api/v1/party/selection?limit=20&offset=0&sort=name&type=LEGAL&okved=J&okved_sections=J&okved_scope=any&okved_strict=false",
+      "hasAny": true,
+      "cards": 5
+    },
+    "okvedSearch": {
+      "requestUrl": "http://127.0.0.1:14816/api/v1/party/selection?limit=20&offset=0&sort=name&type=LEGAL&okved_q=62&okved_scope=main&okved_strict=true",
+      "hasOkvedQ": true,
+      "cards": 3,
+      "firstNames": []
+    },
+    "reset": {
+      "url": "http://127.0.0.1:14816/companies?type=legal",
+      "requestUrl": "http://127.0.0.1:14816/api/v1/party/selection?limit=20&offset=0&sort=name&type=LEGAL",
+      "chips": [],
+      "cards": 20,
+      "statusActiveChecked": false,
+      "onlyDefaultStatus": false
+    },
+    "status": {
+      "requestUrl": "http://127.0.0.1:14816/api/v1/party/selection?limit=20&offset=0&sort=name&type=LEGAL&status=LIQUIDATED",
+      "hasMulti": false,
+      "cards": 1,
+      "names": [],
+      "chips": [
+        "Статус:Ликвидированная"
+      ]
+    },
+    "statusSingle": {
+      "requestUrl": "http://127.0.0.1:14816/api/v1/party/selection?limit=20&offset=0&sort=name&type=LEGAL&status=LIQUIDATED",
+      "hasLiquidated": true,
+      "cards": 1
+    },
+    "region": {
+      "requestUrl": "http://127.0.0.1:14816/api/v1/party/selection?limit=20&offset=0&sort=name&type=LEGAL&region=31,32,33,36,37,40,44,46,48,50,57,62,67,68,69,71,76,77&region_districts=central",
+      "hasDistrict": true,
+      "hasRegion77": true,
+      "cards": 7,
+      "checked": 1,
+      "chips": [
+        "Регион:Центральный федеральный округ"
+      ],
+      "url": "http://127.0.0.1:14816/companies?type=legal&region=d:central",
+      "searchResults": [
+        "Центральный федеральный округ",
+        "Москва",
+        "Московская область"
+      ]
+    },
+    "msp": {
+      "requestUrl": "http://127.0.0.1:14816/api/v1/party/selection?limit=20&offset=0&sort=name&type=LEGAL&categories=MICRO&category=MICRO&is_msp=true",
+      "hasCategories": true,
+      "hasIsMsp": true,
+      "cards": 6,
+      "chips": [
+        "Реестр МСП:Микро"
+      ]
+    },
+    "mspNone": {
+      "requestUrl": "http://127.0.0.1:14816/api/v1/party/selection?limit=20&offset=0&sort=name&type=LEGAL&categories=NONE&is_msp=false",
+      "hasCategories": true,
+      "hasIsMspFalse": true,
+      "cards": 5
+    },
+    "okopf": {
+      "requestUrl": "http://127.0.0.1:14816/api/v1/party/selection?limit=20&offset=0&sort=name&type=LEGAL&okopf=12165,12300&opf=ООО",
+      "hasOkopf": true,
+      "hasOpf": true,
+      "cards": 19,
+      "allOoo": false,
+      "chips": [
+        "Правовая форма:12165,12300. ООО — Общества с ограниченной ответственностью"
+      ]
+    },
+    "contacts": {
+      "requestUrl": "http://127.0.0.1:14816/api/v1/party/selection?limit=20&offset=0&sort=name&type=LEGAL&has_phone=true",
+      "hasPhone": true,
+      "cards": 5
+    },
+    "finance": {
+      "requestUrl": "http://127.0.0.1:14816/api/v1/party/selection?limit=20&offset=0&sort=name&type=LEGAL&employees_from=20&has_bfo=true&revenue_year=2025&revenue_from=100000000&profit_from=1000000",
+      "hasBfo": true,
+      "hasRevenue": true,
+      "hasProfit": true,
+      "hasEmployees": true,
+      "cards": 13,
+      "chips": [
+        "Сотрудников от:20",
+        "Бухотчётность:Есть за 2025 год",
+        "Выручка от:100 млн ₽",
+        "Прибыль от:1 млн ₽"
+      ]
+    },
+    "date": {
+      "requestUrl": "http://127.0.0.1:14816/api/v1/party/selection?limit=20&offset=0&sort=name&type=LEGAL&date_from=2015-01-01",
+      "hasDateFrom": true,
+      "value": "01.01.2015"
+    },
+    "disabled": {
+      "disabledInputs": 0,
+      "disabledCheckboxes": 0,
+      "notes": [],
+      "visibleDisabled": 0,
+      "axeSeriousCritical": 0
+    },
+    "tabLegal": {
+      "url": "http://127.0.0.1:14816/companies",
+      "cards": 20
+    },
+    "sort": {
+      "url": "http://127.0.0.1:14816/companies?type=legal&sort=revenue&order=desc",
+      "first": "ПАО «Сбербанк России»"
+    },
+    "pagination": {
+      "cards": 20,
+      "paginationBlocks": 1,
+      "paginationText": "Показано 1–20 из 21 Назад 1 2 Вперёд Страница 1 из 2",
+      "oldLoadMoreButtons": 0
+    },
+    "search": {
+      "url": "http://127.0.0.1:14816/companies?q=Сбербанк&type=legal&sort=revenue&order=desc",
+      "cards": 1,
+      "first": "ПАО «Сбербанк России»"
+    },
+    "directUrl": {
+      "url": "http://127.0.0.1:14816/companies?status=active,liquidated&okved=J&okved_scope=any&region=d:central&categories=micro&contacts=phone&revenue_year=2025&revenue_from=1000000",
+      "chips": [
+        "Статус:Действующая",
+        "Статус:Ликвидированная",
+        "Вид деятельности:J Деятельность в области информации и связи, включая дополнительные",
+        "Регион:Центральный федеральный округ",
+        "Реестр МСП:Микро",
+        "Контакты:Телефон",
+        "Бухотчётность:Есть за 2025 год",
+        "Выручка от:1 млн ₽"
+      ],
+      "statusActive": true,
+      "statusLiquidated": true,
+      "okvedQ": "",
+      "scopeChecked": false,
+      "chipsCount": 8
+    },
+    "tabletDrawer": {
+      "axeSeriousCritical": 0,
+      "overflow": false
+    },
+    "mobileDrawer": {
+      "requestUrl": "http://127.0.0.1:14816/api/v1/party/selection?limit=20&offset=0&sort=name&type=LEGAL&region=31,32,33,36,37,40,44,46,48,50,57,62,67,68,69,71,76,77&region_districts=central",
+      "url": "http://127.0.0.1:14816/companies?type=legal&region=d:central",
+      "drawerClosed": true,
+      "chips": 1,
+      "cards": 7,
+      "axeSeriousCritical": 0
+    },
+    "mobileDrawerEscape": {
+      "closed": true,
+      "focusOnFiltersBtn": true
+    },
+    "docsLegacy": {
+      "status": 200,
+      "url": "http://127.0.0.1:14816/faq"
+    },
+    "cardText": {
+      "hasStatus": true,
+      "hasMislabelledStatus": false,
+      "dateLabels": []
+    },
+    "navigation": {
+      "headerLink": 1,
+      "href": "/companies"
+    }
+  },
+  "criticalFailures": [],
+  "summary": {
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "criticalFailures": 0,
+    "axeSeriousCritical": {
+      "default-1440": 0,
+      "default-1024": 0,
+      "default-390": 0,
+      "desktop-disabled-open": 0,
+      "drawer-1024": 0,
+      "drawer-390": 0
+    },
+    "overflow": {
+      "viewport-1440": false,
+      "viewport-1024": false,
+      "viewport-390": false
+    },
+    "smallTouchTargets": {
+      "viewport-1440": [
+        {
+          "tag": "INPUT",
+          "cls": "csf__checkbox",
+          "text": "",
+          "w": 18,
+          "h": 18
+        },
+        {
+          "tag": "INPUT",
+          "cls": "csf__checkbox",
+          "text": "",
+          "w": 18,
+          "h": 18
+        },
+        {
+          "tag": "INPUT",
+          "cls": "csf__checkbox",
+          "text": "",
+          "w": 18,
+          "h": 18
+        },
+        {
+          "tag": "INPUT",
+          "cls": "csf__checkbox",
+          "text": "",
+          "w": 18,
+          "h": 18
+        },
+        {
+          "tag": "INPUT",
+          "cls": "csf__checkbox",
+          "text": "",
+          "w": 18,
+          "h": 18
+        }
+      ],
+      "viewport-1024": [],
+      "viewport-390": []
+    }
+  }
+}

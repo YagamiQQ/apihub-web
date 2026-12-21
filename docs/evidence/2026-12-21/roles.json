@@ -1,0 +1,5608 @@
+{
+  "generatedAt": "2026-12-21T10:29:27.994Z",
+  "base": "http://127.0.0.1:14813",
+  "roles": {
+    "guest": {
+      "pages": {
+        "/": {
+          "count": 51,
+          "hidden": 7,
+          "unnamed": [],
+          "byTag": {
+            "a": 38,
+            "button": 11,
+            "input": 1,
+            "summary": 1
+          },
+          "items": [
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к содержимому",
+              "href": "#main",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Открыть меню",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "combobox",
+              "name": "ИНН, ОГРН или название компании",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "submit",
+              "name": "Проверить",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "ООО «БЫТОВИК»",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "ООО «МАСЛОДЕЛ»",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "ООО «АГРОЛЕКРАСПРОМ»",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Агро",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подобрать по параметрам",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Выручка 185 млн ₽ +14,2 % к 2024",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Прибыль 35 млн ₽ +45,8 % к 2024",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "2023, Выручка 140 000 000 ₽, Прибыль 15 000 000 ₽",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "2024, Выручка 162 000 000 ₽, Прибыль 24 000 000 ₽",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "2025, Выручка 185 000 000 ₽, Прибыль 35 000 000 ₽",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Открыть отчёт",
+              "href": "/party/7017097811?demo=1",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Оценка рисков",
+              "href": "/party/7017097811?tab=reliability&demo=1",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты ЕГРЮЛ",
+              "href": "/party/7017097811?tab=requisites&demo=1",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Финансы и налоги",
+              "href": "/party/7017097811?tab=finance&demo=1",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Связи и граф",
+              "href": "/party/7017097811?tab=relations&demo=1",
+              "disabled": false
+            },
+            {
+              "tag": "summary",
+              "type": "",
+              "name": "Демоотчёт ООО «Северный Ветер» Реквизиты и риски",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к поиску",
+              "href": "#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Хочу сверить реквизиты Базовые сведения бесплатно",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Готовлю одну сделку Условия разовой проверки",
+              "href": "/pricing#pro",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Регулярно выбираю поставщиков Рассчитать стоимость проверок",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Посмотреть пример отчёта",
+              "href": "#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь по проверке",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Правила Как оценить риски Почему отсутствие сведений не означает отсутствие риска. Открыть",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Демоданные Пример отчёта Посмотрите, как устроена карточка компании. Открыть пример",
+              "href": "/party/7017097811?demo=1",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Сервис Мониторинг изменений Войдите, чтобы посмотреть свои подписки. Открыть мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ФНС Налоговая служба",
+              "href": "https://www.nalog.gov.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ Реестр юридических лиц",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь по проверке",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Вопросы и ответы",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы и доступ",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к поиску",
+              "href": "#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы и доступ",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Telegram @apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверка",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ — ФНС",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "/legal#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "/legal#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Статус сервиса",
+              "href": "/status",
+              "disabled": false
+            }
+          ]
+        },
+        "/companies": {
+          "count": 72,
+          "hidden": 42,
+          "unnamed": [],
+          "byTag": {
+            "a": 35,
+            "button": 14,
+            "input": 22,
+            "select": 1
+          },
+          "items": [
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к содержимому",
+              "href": "#main",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Открыть меню",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "search",
+              "name": "Поиск компаний по названию, ИНН, ОГРН или адресу",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "submit",
+              "name": "Найти",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Список",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Карточки",
+              "disabled": false
+            },
+            {
+              "tag": "select",
+              "type": "",
+              "name": "Сортировка",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Фильтры",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "Выбрать все на странице",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Сравнить",
+              "disabled": true
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "В сравнение: ФГУП \"АВТОКОЛОННА 1491\"",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ФГУП \"АВТОКОЛОННА 1491\" ИНН 0105004267 · респ. Адыгея Прекращение деятельности юридическог",
+              "href": "/party/0105004267",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "В сравнение: \"АГЕРЗИНСКОЕ СЕЛЬСКОЕ ПОСЕЛЕНИЕ\" АЗНАКАЕВСКОГО МУНИЦИПАЛЬНОНГО РАЙОНА РЕСПУБЛ",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "\"АГЕРЗИНСКОЕ СЕЛЬСКОЕ ПОСЕЛЕНИЕ\" АЗНАКАЕВСКОГО МУНИЦИПАЛЬНОНГО РАЙОНА РЕСПУБЛИКИК ТАТАРСТА",
+              "href": "/party/1602002575",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "В сравнение: ООО \"АГРОФИРМА \"ЧЕССЕР\"",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ООО \"АГРОФИРМА \"ЧЕССЕР\" ИНН 0104007699 · респ. Адыгея Прекращение деятельности юридическог",
+              "href": "/party/0104007699",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "В сравнение: ОО ГОРОДА МАЙКОПА \"АССОЦИАЦИЯ ДЕЛОВЫХ ЖЕНЩИН В АДЫГЕЕ\"",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ОО ГОРОДА МАЙКОПА \"АССОЦИАЦИЯ ДЕЛОВЫХ ЖЕНЩИН В АДЫГЕЕ\" ИНН 0105033733 · респ. Адыгея Прекр",
+              "href": "/party/0105033733",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "В сравнение: ООО \"ГЕОРГ\"",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ООО \"ГЕОРГ\" ИНН 0105037600 · респ. Адыгея Исключение из ЕГРЮЛ недействующего юридического ",
+              "href": "/party/0105037600",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "В сравнение: \"ДЭРМЭН\" ООО",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "\"ДЭРМЭН\" ООО ИНН 0105034906 · респ. Адыгея Ликвидация юридического лица Выручка — Прибыль ",
+              "href": "/party/0105034906",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "В сравнение: НП ИНФОРМАЦИОННО-КОНСУЛЬТАЦИОННАЯ СЛУЖБА \"ФАРЗ\"",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "НП ИНФОРМАЦИОННО-КОНСУЛЬТАЦИОННАЯ СЛУЖБА \"ФАРЗ\" ИНН 0108003656 · респ. Адыгея Исключение и",
+              "href": "/party/0108003656",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "В сравнение: \"РЕДАКЦИЯ ГАЗЕТЫ \"ЗАРЯ\"",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "\"РЕДАКЦИЯ ГАЗЕТЫ \"ЗАРЯ\" ИНН 0108000630 · респ. Адыгея Прекращение деятельности юридическог",
+              "href": "/party/0108000630",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "В сравнение: \"СИЧ Г.МАЙКОПА\"",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "\"СИЧ Г.МАЙКОПА\" ИНН 0105016583 · респ. Адыгея Ликвидация юридического лица по решению суда",
+              "href": "/party/0105016583",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "В сравнение: \"СОЮЗ МОЛОДЕЖИ\" КОШЕХАБЛЬСКОГО РАЙОНА",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "\"СОЮЗ МОЛОДЕЖИ\" КОШЕХАБЛЬСКОГО РАЙОНА ИНН 0103007368 · респ. Адыгея Прекращение деятельнос",
+              "href": "/party/0103007368",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "В сравнение: \"ФЕДЕРАЦИЯ ВОЗДУХОПЛАВАНИЯ АДЫГЕИ\"",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "\"ФЕДЕРАЦИЯ ВОЗДУХОПЛАВАНИЯ АДЫГЕИ\" ИНН 0104009689 · респ. Адыгея Прекращение деятельности ",
+              "href": "/party/0104009689",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "В сравнение: ОО \"ФЕДЕРАЦИЯ ШАХМАТ РЕСПУБЛИКИ АДЫГЕЯ\"",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ОО \"ФЕДЕРАЦИЯ ШАХМАТ РЕСПУБЛИКИ АДЫГЕЯ\" ИНН 0105032465 · респ. Адыгея Статус не указан Выр",
+              "href": "/party/0105032465",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "В сравнение: \"ЧУБАР-АБДУЛЛОВСКОЕ СЕЛЬСКОЕ ПОСЕЛЕНИЕ\" АЗНАКАЕВСКОГО МУНИЦИПАЛЬНОГО РАЙОНА Р",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "\"ЧУБАР-АБДУЛЛОВСКОЕ СЕЛЬСКОЕ ПОСЕЛЕНИЕ\" АЗНАКАЕВСКОГО МУНИЦИПАЛЬНОГО РАЙОНА РЕСПУБЛИКИ ТАТ",
+              "href": "/party/1602002504",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "В сравнение: \"ШОВГЕНОВСКИЙ РЕАБИЛИТАЦИОННЫЙ ЦЕНТР\"",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "\"ШОВГЕНОВСКИЙ РЕАБИЛИТАЦИОННЫЙ ЦЕНТР\" ИНН 0108003208 · респ. Адыгея Ликвидация юридическог",
+              "href": "/party/0108003208",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "В сравнение: \"ШЭФИИТ\" УЧРЕЖДЕНИЕ",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "\"ШЭФИИТ\" УЧРЕЖДЕНИЕ ИНН 0105032673 · респ. Адыгея Прекращение деятельности юридического ли",
+              "href": "/party/0105032673",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "В сравнение: ООО \"МАЙКОПСКИЙ ДИСКОНТ\"",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ООО \"МАЙКОПСКИЙ ДИСКОНТ\" ИНН 0105037424 · респ. Адыгея Исключение из ЕГРЮЛ недействующего ",
+              "href": "/party/0105037424",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "В сравнение: АБЗ ООО",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "АБЗ ООО ИНН 0105004884 · респ. Адыгея Прекращение деятельности юридического лица в связи с",
+              "href": "/party/0105004884",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "В сравнение: ООО \"АВИАГСМСЕРВИС\"",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ООО \"АВИАГСМСЕРВИС\" ИНН 0105030436 · респ. Адыгея Исключение из ЕГРЮЛ недействующего юриди",
+              "href": "/party/0105030436",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "В сравнение: АВТОБАЗА АРПС",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "АВТОБАЗА АРПС ИНН 0105006553 · респ. Адыгея РЕГИСТРАЦИЯ ПРИЗНАНА ОШИБОЧНОЙ ПО РЕШЕНИЮ РЕГО",
+              "href": "/party/0105006553",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "checkbox",
+              "name": "В сравнение: ООО \"АВТОГРАД\"",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ООО \"АВТОГРАД\" ИНН 0105031609 · респ. Адыгея Ликвидация юридического лица Выручка — Прибыл",
+              "href": "/party/0105031609",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "В начало",
+              "disabled": true
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Назад, предыдущая страница",
+              "disabled": true
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Страница 1",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Страница 2",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Страница 3",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Страница 4",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Страница 5",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Вперёд, следующая страница",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Telegram @apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверка",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ — ФНС",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "/legal#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "/legal#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Статус сервиса",
+              "href": "/status",
+              "disabled": false
+            }
+          ]
+        },
+        "/party/1643003031": {
+          "count": 50,
+          "hidden": 18,
+          "unnamed": [],
+          "byTag": {
+            "a": 19,
+            "input": 1,
+            "button": 28,
+            "summary": 2
+          },
+          "items": [
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к содержимому",
+              "href": "#main",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "search",
+              "name": "Поиск другой компании",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "submit",
+              "name": "Найти компанию",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Открыть меню",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Поиск",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Компании",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Сравнить тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Исправить данные",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Отслеживать",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Скопировать реквизиты",
+              "disabled": false
+            },
+            {
+              "tag": "summary",
+              "type": "",
+              "name": "Сохранить в список или выгрузить · 1",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "tab",
+              "name": "Сводка — есть данные",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "tab",
+              "name": "Финансы — есть данные",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "tab",
+              "name": "Связи — есть данные",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Ещё — скрытых разделов: 22",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Профиль",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Суды и риски",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Владельцы и связи",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Деятельность",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Активы и обязательства",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Читать полностью",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Все реквизиты",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "░░░ сотрудников в ░░░░",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Все виды деятельности (1)",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "+7 (░░░) ░░░-░░-░░",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "░░░░@░░░░.ru",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "░░░░░░░░",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Расчётная разница: значение доступно в полной версии",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Расходы: значение доступно в полной версии",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Динамика выручки доступна в полной версии",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Смотреть детальный анализ финансовых показателей ›",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Финансовые показатели 2012–2025",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Проверить",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Вся история ›",
+              "disabled": false
+            },
+            {
+              "tag": "summary",
+              "type": "",
+              "name": "Краткая справка",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Сравнить тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Telegram @apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверка",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ — ФНС",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "/legal#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "/legal#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Статус сервиса",
+              "href": "/status",
+              "disabled": false
+            }
+          ]
+        },
+        "/pricing": {
+          "count": 32,
+          "hidden": 9,
+          "unnamed": [],
+          "byTag": {
+            "a": 19,
+            "button": 12,
+            "input": 1
+          },
+          "items": [
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к содержимому",
+              "href": "#main",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Открыть меню",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "проверьте компанию разово за 15 ₽",
+              "href": "#single",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "За месяц",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "За год",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверить бесплатно",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Выгоднее при 100 пров./мес.",
+              "href": "#estimate",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Оформить на месяц — тариф «PRO Start», 990 ₽ / мес",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Оформить на месяц — тариф «PRO Business», 2 990 ₽ / мес",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Проверить за 15 ₽",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Сравнить возможности",
+              "href": "#compare",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "range",
+              "name": "Проверок в месяц 100",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "1",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "50",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "100",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "250",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "500",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "1000",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Telegram @apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверка",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ — ФНС",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "/legal#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "/legal#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Статус сервиса",
+              "href": "/status",
+              "disabled": false
+            }
+          ]
+        },
+        "/faq": {
+          "count": 32,
+          "hidden": 7,
+          "unnamed": [],
+          "byTag": {
+            "a": 16,
+            "button": 16
+          },
+          "items": [
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к содержимому",
+              "href": "#main",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Открыть меню",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Как найти компанию?",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Какие данные доступны на сайте?",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Как подобрать компании?",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "На какую дату показан статус?",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Как читать оценку рисков?",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Чем доходы отличаются от прибыли?",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Что значит «нет данных» или «источник недоступен»?",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Как сравнить тарифы?",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Когда происходит оплата?",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Можно ли скачать документ повторно?",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Карточка заменяет выписку?",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Что делать, если данные компании неверны?",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Как оспорить списание или вернуть средства?",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Как удалить аккаунт или свои данные?",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Хранятся ли платёжные реквизиты в браузере?",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Telegram @apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверка",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ — ФНС",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "/legal#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "/legal#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Статус сервиса",
+              "href": "/status",
+              "disabled": false
+            }
+          ]
+        },
+        "/legal": {
+          "count": 23,
+          "hidden": 7,
+          "unnamed": [],
+          "byTag": {
+            "a": 22,
+            "button": 1
+          },
+          "items": [
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к содержимому",
+              "href": "#main",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Открыть меню",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки персональных данных",
+              "href": "#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "@apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Telegram @apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверка",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ — ФНС",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "/legal#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "/legal#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Статус сервиса",
+              "href": "/status",
+              "disabled": false
+            }
+          ]
+        },
+        "/status": {
+          "count": 18,
+          "hidden": 7,
+          "unnamed": [],
+          "byTag": {
+            "a": 16,
+            "button": 2
+          },
+          "items": [
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к содержимому",
+              "href": "#main",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Открыть меню",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Обновить",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Telegram @apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверка",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ — ФНС",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "/legal#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "/legal#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Статус сервиса",
+              "href": "/status",
+              "disabled": false
+            }
+          ]
+        },
+        "/monitoring": {
+          "count": 18,
+          "hidden": 7,
+          "unnamed": [],
+          "byTag": {
+            "a": 16,
+            "button": 2
+          },
+          "items": [
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к содержимому",
+              "href": "#main",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Открыть меню",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Войти",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверить контрагента",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Telegram @apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверка",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ — ФНС",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "/legal#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "/legal#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Статус сервиса",
+              "href": "/status",
+              "disabled": false
+            }
+          ]
+        }
+      },
+      "pageErrors": []
+    },
+    "user": {
+      "pages": {
+        "/account?tab=companies": {
+          "count": 24,
+          "hidden": 15,
+          "unnamed": [],
+          "byTag": {
+            "a": 20,
+            "button": 2,
+            "select": 1,
+            "summary": 1
+          },
+          "items": [
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к содержимому",
+              "href": "#main",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Открыть меню",
+              "disabled": false
+            },
+            {
+              "tag": "select",
+              "type": "",
+              "name": "Раздел кабинета",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Обновить списки",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Выберите компании в подборе",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "summary",
+              "type": "",
+              "name": "Импорт ИНН и ОГРН",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Найдите компанию",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Найти компанию",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Управлять мониторингом",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Telegram @apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверка",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ — ФНС",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "/legal#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "/legal#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Статус сервиса",
+              "href": "/status",
+              "disabled": false
+            }
+          ]
+        },
+        "/account?tab=reports": {
+          "count": 27,
+          "hidden": 13,
+          "unnamed": [],
+          "byTag": {
+            "a": 18,
+            "button": 2,
+            "select": 4,
+            "input": 3
+          },
+          "items": [
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к содержимому",
+              "href": "#main",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Открыть меню",
+              "disabled": false
+            },
+            {
+              "tag": "select",
+              "type": "",
+              "name": "Раздел кабинета",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "search",
+              "name": "Поиск по отчётам",
+              "disabled": false
+            },
+            {
+              "tag": "select",
+              "type": "",
+              "name": "Вид отчёта",
+              "disabled": false
+            },
+            {
+              "tag": "select",
+              "type": "",
+              "name": "Статус отчёта",
+              "disabled": false
+            },
+            {
+              "tag": "select",
+              "type": "",
+              "name": "Порядок отчётов",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "date",
+              "name": "С",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "date",
+              "name": "По",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Показать отчёты",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверить компанию",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Заказы и документы",
+              "href": "/account?tab=billing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Telegram @apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверка",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ — ФНС",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "/legal#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "/legal#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Статус сервиса",
+              "href": "/status",
+              "disabled": false
+            }
+          ]
+        },
+        "/account?tab=billing": {
+          "count": 32,
+          "hidden": 13,
+          "unnamed": [],
+          "byTag": {
+            "a": 17,
+            "button": 4,
+            "select": 2,
+            "input": 9
+          },
+          "items": [
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к содержимому",
+              "href": "#main",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Открыть меню",
+              "disabled": false
+            },
+            {
+              "tag": "select",
+              "type": "",
+              "name": "Раздел кабинета",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Сравнить тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к тарифам",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "Наименование организации *",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "ИНН *",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "КПП *",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "Контактное лицо *",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "tel",
+              "name": "Телефон *",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "email",
+              "name": "Электронная почта (необязательно)",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "Адрес *",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Сохранить реквизиты",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "date",
+              "name": "С",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "date",
+              "name": "По",
+              "disabled": false
+            },
+            {
+              "tag": "select",
+              "type": "",
+              "name": "Статус Все Успешно Ошибка Возврат",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Применить",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Скачать CSV за период",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Telegram @apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверка",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ — ФНС",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "/legal#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "/legal#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Статус сервиса",
+              "href": "/status",
+              "disabled": false
+            }
+          ]
+        },
+        "/account?tab=profile": {
+          "count": 33,
+          "hidden": 15,
+          "unnamed": [],
+          "byTag": {
+            "a": 15,
+            "button": 11,
+            "select": 1,
+            "input": 5,
+            "summary": 1
+          },
+          "items": [
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к содержимому",
+              "href": "#main",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Открыть меню",
+              "disabled": false
+            },
+            {
+              "tag": "select",
+              "type": "",
+              "name": "Раздел кабинета",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "password",
+              "name": "Текущий пароль",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Показать: Текущий пароль",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "password",
+              "name": "Новый пароль",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Показать: Новый пароль",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "password",
+              "name": "Повтор пароля",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Показать: Повтор пароля",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "submit",
+              "name": "Изменить пароль",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Отключить уведомления по почте",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "email",
+              "name": "Новая почта",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "password",
+              "name": "Пароль для смены почты",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Получить код",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Завершить все сеансы",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Скачать свои данные",
+              "disabled": false
+            },
+            {
+              "tag": "summary",
+              "type": "",
+              "name": "Закрытие аккаунта",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Новое обращение",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Выйти из аккаунта",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Telegram @apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверка",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ — ФНС",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "/legal#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "/legal#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Статус сервиса",
+              "href": "/status",
+              "disabled": false
+            }
+          ]
+        },
+        "/monitoring": {
+          "count": 18,
+          "hidden": 8,
+          "unnamed": [],
+          "byTag": {
+            "a": 16,
+            "button": 2
+          },
+          "items": [
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к содержимому",
+              "href": "#main",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Открыть меню",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Обновить",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверить контрагента",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Telegram @apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверка",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ — ФНС",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "/legal#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "/legal#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Статус сервиса",
+              "href": "/status",
+              "disabled": false
+            }
+          ]
+        }
+      },
+      "pageErrors": []
+    },
+    "payer": {
+      "pages": {
+        "/account?tab=companies": {
+          "count": 25,
+          "hidden": 15,
+          "unnamed": [],
+          "byTag": {
+            "a": 21,
+            "button": 2,
+            "select": 1,
+            "summary": 1
+          },
+          "items": [
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к содержимому",
+              "href": "#main",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Открыть меню",
+              "disabled": false
+            },
+            {
+              "tag": "select",
+              "type": "",
+              "name": "Раздел кабинета",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Обновить списки",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Выберите компании в подборе",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "summary",
+              "type": "",
+              "name": "Импорт ИНН и ОГРН",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Открыть карточку",
+              "href": "/party/1643003031",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "События: АО Тест",
+              "href": "/monitoring?subject=1643003031",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Найти компанию",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Управлять мониторингом",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Telegram @apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверка",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ — ФНС",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "/legal#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "/legal#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Статус сервиса",
+              "href": "/status",
+              "disabled": false
+            }
+          ]
+        },
+        "/account?tab=billing": {
+          "count": 32,
+          "hidden": 13,
+          "unnamed": [],
+          "byTag": {
+            "a": 16,
+            "button": 5,
+            "select": 2,
+            "input": 9
+          },
+          "items": [
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к содержимому",
+              "href": "#main",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Открыть меню",
+              "disabled": false
+            },
+            {
+              "tag": "select",
+              "type": "",
+              "name": "Раздел кабинета",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Сравнить тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "Наименование организации *",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "ИНН *",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "КПП *",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "Контактное лицо *",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "tel",
+              "name": "Телефон *",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "email",
+              "name": "Электронная почта (необязательно)",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "Адрес *",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Сохранить реквизиты",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "date",
+              "name": "С",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "date",
+              "name": "По",
+              "disabled": false
+            },
+            {
+              "tag": "select",
+              "type": "",
+              "name": "Статус Все Успешно Ошибка Возврат",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Применить",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Скачать CSV за период",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Скачать Чек PAY-1",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Telegram @apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверка",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ — ФНС",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "/legal#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "/legal#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Статус сервиса",
+              "href": "/status",
+              "disabled": false
+            }
+          ]
+        },
+        "/monitoring": {
+          "count": 24,
+          "hidden": 8,
+          "unnamed": [],
+          "byTag": {
+            "a": 16,
+            "button": 7,
+            "input": 1
+          },
+          "items": [
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к содержимому",
+              "href": "#main",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Открыть меню",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Обновить",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "search",
+              "name": "Поиск по подпискам",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "События",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Проверить сейчас",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Поставить на паузу",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Типы событий",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Открыть карточку",
+              "href": "/party/1643003031",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Отписаться",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Telegram @apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверка",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ — ФНС",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "/legal#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "/legal#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Статус сервиса",
+              "href": "/status",
+              "disabled": false
+            }
+          ]
+        }
+      },
+      "pageErrors": []
+    },
+    "expired": {
+      "pages": {
+        "/account?tab=companies": {
+          "count": 24,
+          "hidden": 15,
+          "unnamed": [],
+          "byTag": {
+            "a": 20,
+            "button": 2,
+            "select": 1,
+            "summary": 1
+          },
+          "items": [
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к содержимому",
+              "href": "#main",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Открыть меню",
+              "disabled": false
+            },
+            {
+              "tag": "select",
+              "type": "",
+              "name": "Раздел кабинета",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Обновить списки",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Выберите компании в подборе",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "summary",
+              "type": "",
+              "name": "Импорт ИНН и ОГРН",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Сравнить тарифы",
+              "href": "/pricing#pro",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Найти компанию",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Управлять мониторингом",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Telegram @apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверка",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ — ФНС",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "/legal#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "/legal#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Статус сервиса",
+              "href": "/status",
+              "disabled": false
+            }
+          ]
+        },
+        "/account?tab=billing": {
+          "count": 32,
+          "hidden": 13,
+          "unnamed": [],
+          "byTag": {
+            "a": 17,
+            "button": 4,
+            "select": 2,
+            "input": 9
+          },
+          "items": [
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к содержимому",
+              "href": "#main",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Открыть меню",
+              "disabled": false
+            },
+            {
+              "tag": "select",
+              "type": "",
+              "name": "Раздел кабинета",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Сравнить тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к тарифам",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "Наименование организации *",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "ИНН *",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "КПП *",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "Контактное лицо *",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "tel",
+              "name": "Телефон *",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "email",
+              "name": "Электронная почта (необязательно)",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "text",
+              "name": "Адрес *",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Сохранить реквизиты",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "date",
+              "name": "С",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "date",
+              "name": "По",
+              "disabled": false
+            },
+            {
+              "tag": "select",
+              "type": "",
+              "name": "Статус Все Успешно Ошибка Возврат",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Применить",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Повторить",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Telegram @apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверка",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ — ФНС",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "/legal#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "/legal#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Статус сервиса",
+              "href": "/status",
+              "disabled": false
+            }
+          ]
+        },
+        "/monitoring": {
+          "count": 18,
+          "hidden": 8,
+          "unnamed": [],
+          "byTag": {
+            "a": 17,
+            "button": 1
+          },
+          "items": [
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к содержимому",
+              "href": "#main",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Открыть меню",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Открыть тарифы PRO",
+              "href": "/pricing#pro",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "К проверке контрагента",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Telegram @apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверка",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ — ФНС",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "/legal#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "/legal#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Статус сервиса",
+              "href": "/status",
+              "disabled": false
+            }
+          ]
+        }
+      },
+      "pageErrors": []
+    },
+    "admin": {
+      "pages": {
+        "/status": {
+          "count": 17,
+          "hidden": 9,
+          "unnamed": [],
+          "byTag": {
+            "a": 15,
+            "button": 1,
+            "input": 1
+          },
+          "items": [
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к содержимому",
+              "href": "#main",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Открыть меню",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "search",
+              "name": "Поиск по названию сервиса",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Telegram @apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверка",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ — ФНС",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "/legal#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "/legal#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Статус сервиса",
+              "href": "/status",
+              "disabled": false
+            }
+          ]
+        },
+        "/account?tab=profile": {
+          "count": 49,
+          "hidden": 16,
+          "unnamed": [],
+          "byTag": {
+            "a": 16,
+            "button": 19,
+            "select": 3,
+            "input": 8,
+            "summary": 2,
+            "textarea": 1
+          },
+          "items": [
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к содержимому",
+              "href": "#main",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Открыть меню",
+              "disabled": false
+            },
+            {
+              "tag": "select",
+              "type": "",
+              "name": "Раздел кабинета",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "password",
+              "name": "Текущий пароль",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Показать: Текущий пароль",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "password",
+              "name": "Новый пароль",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Показать: Новый пароль",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "password",
+              "name": "Повтор пароля",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Показать: Повтор пароля",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "submit",
+              "name": "Изменить пароль",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Отключить уведомления по почте",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "email",
+              "name": "Новая почта",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "password",
+              "name": "Пароль для смены почты",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Получить код",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Завершить все сеансы",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Скачать свои данные",
+              "disabled": false
+            },
+            {
+              "tag": "summary",
+              "type": "",
+              "name": "Закрытие аккаунта",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Администрирование обращений",
+              "href": "/admin/corrections",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Очереди",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Поставки",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Ошибки доставки",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Сверка заказов",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Журнал действий",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "",
+              "name": "Номер заказа",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Открыть заказ",
+              "disabled": false
+            },
+            {
+              "tag": "summary",
+              "type": "",
+              "name": "Действия с указанием основания",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "",
+              "name": "Код основания (латиница, цифры, точка, дефис или подчёркивание)",
+              "disabled": false
+            },
+            {
+              "tag": "textarea",
+              "type": "",
+              "name": "Комментарий без персональных данных",
+              "disabled": false
+            },
+            {
+              "tag": "select",
+              "type": "",
+              "name": "Задача поставки",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Повторить задачу",
+              "disabled": true
+            },
+            {
+              "tag": "input",
+              "type": "",
+              "name": "Номер пользователя",
+              "disabled": false
+            },
+            {
+              "tag": "select",
+              "type": "",
+              "name": "Роль",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Изменить роль",
+              "disabled": true
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Новое обращение",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Выйти из аккаунта",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Telegram @apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверка",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ — ФНС",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "/legal#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "/legal#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Статус сервиса",
+              "href": "/status",
+              "disabled": false
+            }
+          ]
+        },
+        "/admin/corrections": {
+          "count": 22,
+          "hidden": 9,
+          "unnamed": [],
+          "byTag": {
+            "a": 16,
+            "button": 4,
+            "input": 1,
+            "select": 1
+          },
+          "items": [
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к содержимому",
+              "href": "#main",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Открыть меню",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "В кабинет",
+              "href": "/account",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Новое обращение",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "search",
+              "name": "Поиск",
+              "disabled": false
+            },
+            {
+              "tag": "select",
+              "type": "",
+              "name": "Статус Все Получено Принято Применено Отклонено Ограничено Удалено",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Обновить",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "№ corr-1 · Получено Адрес · 7707083893 · 19.12.2026, 10:00",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Telegram @apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверка",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ — ФНС",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "/legal#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "/legal#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Статус сервиса",
+              "href": "/status",
+              "disabled": false
+            }
+          ]
+        }
+      },
+      "pageErrors": []
+    },
+    "support": {
+      "pages": {
+        "/account?tab=profile": {
+          "count": 41,
+          "hidden": 15,
+          "unnamed": [],
+          "byTag": {
+            "a": 16,
+            "button": 15,
+            "select": 1,
+            "input": 6,
+            "summary": 2,
+            "textarea": 1
+          },
+          "items": [
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к содержимому",
+              "href": "#main",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Открыть меню",
+              "disabled": false
+            },
+            {
+              "tag": "select",
+              "type": "",
+              "name": "Раздел кабинета",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "password",
+              "name": "Текущий пароль",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Показать: Текущий пароль",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "password",
+              "name": "Новый пароль",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Показать: Новый пароль",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "password",
+              "name": "Повтор пароля",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Показать: Повтор пароля",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "submit",
+              "name": "Изменить пароль",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Отключить уведомления по почте",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "email",
+              "name": "Новая почта",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "password",
+              "name": "Пароль для смены почты",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Получить код",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Завершить все сеансы",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Скачать свои данные",
+              "disabled": false
+            },
+            {
+              "tag": "summary",
+              "type": "",
+              "name": "Закрытие аккаунта",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Администрирование обращений",
+              "href": "/admin/corrections",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Очереди",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Поставки",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Ошибки доставки",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Журнал действий",
+              "disabled": false
+            },
+            {
+              "tag": "summary",
+              "type": "",
+              "name": "Действия с указанием основания",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "",
+              "name": "Код основания (латиница, цифры, точка, дефис или подчёркивание)",
+              "disabled": false
+            },
+            {
+              "tag": "textarea",
+              "type": "",
+              "name": "Комментарий без персональных данных",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Новое обращение",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Выйти из аккаунта",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Telegram @apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверка",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ — ФНС",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "/legal#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "/legal#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Статус сервиса",
+              "href": "/status",
+              "disabled": false
+            }
+          ]
+        }
+      },
+      "pageErrors": []
+    },
+    "supply": {
+      "pages": {
+        "/account?tab=profile": {
+          "count": 41,
+          "hidden": 15,
+          "unnamed": [],
+          "byTag": {
+            "a": 15,
+            "button": 15,
+            "select": 2,
+            "input": 6,
+            "summary": 2,
+            "textarea": 1
+          },
+          "items": [
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к содержимому",
+              "href": "#main",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Открыть меню",
+              "disabled": false
+            },
+            {
+              "tag": "select",
+              "type": "",
+              "name": "Раздел кабинета",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "password",
+              "name": "Текущий пароль",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Показать: Текущий пароль",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "password",
+              "name": "Новый пароль",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Показать: Новый пароль",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "password",
+              "name": "Повтор пароля",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Показать: Повтор пароля",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "submit",
+              "name": "Изменить пароль",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Отключить уведомления по почте",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "email",
+              "name": "Новая почта",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "password",
+              "name": "Пароль для смены почты",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Получить код",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Завершить все сеансы",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Скачать свои данные",
+              "disabled": false
+            },
+            {
+              "tag": "summary",
+              "type": "",
+              "name": "Закрытие аккаунта",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Очереди",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Поставки",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Журнал действий",
+              "disabled": false
+            },
+            {
+              "tag": "summary",
+              "type": "",
+              "name": "Действия с указанием основания",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "",
+              "name": "Код основания (латиница, цифры, точка, дефис или подчёркивание)",
+              "disabled": false
+            },
+            {
+              "tag": "textarea",
+              "type": "",
+              "name": "Комментарий без персональных данных",
+              "disabled": false
+            },
+            {
+              "tag": "select",
+              "type": "",
+              "name": "Задача поставки",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Повторить задачу",
+              "disabled": true
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Новое обращение",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Выйти из аккаунта",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Telegram @apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверка",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ — ФНС",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "/legal#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "/legal#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Статус сервиса",
+              "href": "/status",
+              "disabled": false
+            }
+          ]
+        }
+      },
+      "pageErrors": []
+    },
+    "finance": {
+      "pages": {
+        "/account?tab=profile": {
+          "count": 41,
+          "hidden": 15,
+          "unnamed": [],
+          "byTag": {
+            "a": 15,
+            "button": 15,
+            "select": 1,
+            "input": 7,
+            "summary": 2,
+            "textarea": 1
+          },
+          "items": [
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Перейти к содержимому",
+              "href": "#main",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Открыть меню",
+              "disabled": false
+            },
+            {
+              "tag": "select",
+              "type": "",
+              "name": "Раздел кабинета",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "password",
+              "name": "Текущий пароль",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Показать: Текущий пароль",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "password",
+              "name": "Новый пароль",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Показать: Новый пароль",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "password",
+              "name": "Повтор пароля",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Показать: Повтор пароля",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "submit",
+              "name": "Изменить пароль",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Отключить уведомления по почте",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "email",
+              "name": "Новая почта",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "password",
+              "name": "Пароль для смены почты",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Получить код",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Завершить все сеансы",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Скачать свои данные",
+              "disabled": false
+            },
+            {
+              "tag": "summary",
+              "type": "",
+              "name": "Закрытие аккаунта",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Очереди",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Сверка заказов",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Журнал действий",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "",
+              "name": "Номер заказа",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "",
+              "name": "Открыть заказ",
+              "disabled": false
+            },
+            {
+              "tag": "summary",
+              "type": "",
+              "name": "Действия с указанием основания",
+              "disabled": false
+            },
+            {
+              "tag": "input",
+              "type": "",
+              "name": "Код основания (латиница, цифры, точка, дефис или подчёркивание)",
+              "disabled": false
+            },
+            {
+              "tag": "textarea",
+              "type": "",
+              "name": "Комментарий без персональных данных",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Новое обращение",
+              "disabled": false
+            },
+            {
+              "tag": "button",
+              "type": "button",
+              "name": "Выйти из аккаунта",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ApiHub — на главную",
+              "href": "/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "support@apihub.ru",
+              "href": "mailto:support@apihub.ru",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Telegram @apihub_support",
+              "href": "https://t.me/apihub_support",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Проверка",
+              "href": "/#ls-title",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Подбор",
+              "href": "/companies",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Мониторинг",
+              "href": "/monitoring",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Тарифы",
+              "href": "/pricing",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Помощь",
+              "href": "/faq",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "ЕГРЮЛ — ФНС",
+              "href": "https://egrul.nalog.ru/",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Публичная оферта",
+              "href": "/legal#oferta",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Политика обработки ПД (152-ФЗ)",
+              "href": "/legal#policy",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Реквизиты",
+              "href": "/legal#requisites",
+              "disabled": false
+            },
+            {
+              "tag": "a",
+              "type": "link",
+              "name": "Статус сервиса",
+              "href": "/status",
+              "disabled": false
+            }
+          ]
+        }
+      },
+      "pageErrors": []
+    }
+  }
+}

@@ -1,0 +1,55 @@
+[
+  {
+    "name": "12.9-companies-stale-response-and-network-retry",
+    "passed": true,
+    "value": {
+      "staleIgnored": true,
+      "networkRetry": true
+    }
+  },
+  {
+    "name": "12.9-home-search-error-retry-and-stale-suggestions",
+    "passed": true,
+    "value": {
+      "staleSuggestionIgnored": true,
+      "searchRetry": true
+    }
+  },
+  {
+    "name": "12.9-card-copy-error-and-download-error",
+    "passed": true,
+    "value": {
+      "copyError": true,
+      "downloadError": true
+    }
+  },
+  {
+    "name": "12.9-storage-blocked-app-loads",
+    "passed": true,
+    "value": {
+      "loadedWithStorageBlocked": true,
+      "pageErrors": 0
+    }
+  },
+  {
+    "name": "12.9-cookies-blocked-auth-modal-safe",
+    "passed": true,
+    "value": {
+      "modalOpenedWithCookiesBlocked": true
+    }
+  },
+  {
+    "name": "12.9-duplicate-submit-single-request",
+    "passed": true,
+    "value": {
+      "loginCalls": 1
+    }
+  },
+  {
+    "name": "12.9-card-slow-navigation-abort-no-errors",
+    "passed": true,
+    "value": {
+      "abortedCardNoErrors": true
+    }
+  }
+]

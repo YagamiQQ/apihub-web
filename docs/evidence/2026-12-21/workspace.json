@@ -1,0 +1,50 @@
+[
+  {
+    "name": "import and list",
+    "passed": true
+  },
+  {
+    "name": "rename, reload, remove",
+    "passed": true
+  },
+  {
+    "name": "selection fixture → live comparison, save and export",
+    "passed": true
+  },
+  {
+    "name": "same owner, new login and desktop context",
+    "passed": true
+  },
+  {
+    "name": "reports, download, cancel and retry",
+    "passed": true
+  },
+  {
+    "name": "second owner",
+    "passed": true
+  },
+  {
+    "name": "live selection, page, filters, exclusion, comparison and CSV",
+    "passed": true
+  },
+  {
+    "name": "add from a live card and delete with confirmation",
+    "passed": true
+  },
+  {
+    "name": "PAYG invoice, double activation, reload, document and cancel",
+    "passed": true
+  },
+  {
+    "name": "notifications and personal export",
+    "passed": true
+  },
+  {
+    "name": "change email and invalidate sessions",
+    "passed": true
+  },
+  {
+    "name": "close disposable second account",
+    "passed": true
+  }
+]

@@ -1,0 +1,19 @@
+[
+  {
+    "name": "12.6-paywall-modal-and-sticky-static",
+    "passed": true,
+    "value": {
+      "modalTextChecked": true,
+      "stickyStatic": true
+    }
+  },
+  {
+    "name": "12.6-pricing-no-technical-services-all-prices-compare",
+    "passed": true,
+    "value": {
+      "prices": 6,
+      "compareRows": 6,
+      "guestCtaKeepsSelection": true
+    }
+  }
+]

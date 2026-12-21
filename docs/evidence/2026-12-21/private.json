@@ -1,0 +1,50 @@
+[
+  {
+    "name": "reports-expired",
+    "width": 320,
+    "serious": [],
+    "incomplete": [
+      "color-contrast"
+    ]
+  },
+  {
+    "name": "operator-retry",
+    "width": 320,
+    "serious": [],
+    "incomplete": [
+      "color-contrast"
+    ]
+  },
+  {
+    "name": "reports-expired",
+    "width": 390,
+    "serious": [],
+    "incomplete": [
+      "color-contrast"
+    ]
+  },
+  {
+    "name": "operator-retry",
+    "width": 390,
+    "serious": [],
+    "incomplete": [
+      "color-contrast"
+    ]
+  },
+  {
+    "name": "reports-expired",
+    "width": 1440,
+    "serious": [],
+    "incomplete": [
+      "color-contrast"
+    ]
+  },
+  {
+    "name": "operator-retry",
+    "width": 1440,
+    "serious": [],
+    "incomplete": [
+      "color-contrast"
+    ]
+  }
+]

@@ -1,0 +1,73 @@
+[
+  {
+    "name": "account-13.5-profile-validation-isolation",
+    "passed": true,
+    "value": {
+      "putCalls": 1,
+      "legacyRemoved": true
+    }
+  },
+  {
+    "name": "account-13.7-operations-mobile-csv",
+    "passed": true,
+    "value": {
+      "rects": 4,
+      "firstPageRequests": 3,
+      "exportRequests": 1
+    }
+  },
+  {
+    "name": "account-13.8-403-keeps-session-and-axe",
+    "passed": true,
+    "value": {
+      "violations": 0,
+      "incomplete": []
+    }
+  },
+  {
+    "name": "account-5.4-sections-mobile",
+    "passed": true,
+    "value": {
+      "checks": 4
+    }
+  },
+  {
+    "name": "auth-5.2-track-returns-to-company-and-opens-confirm",
+    "passed": true,
+    "value": {
+      "loginCalls": 1,
+      "returnedToCompany": true
+    }
+  },
+  {
+    "name": "pricing-12.6-order-confirm-idempotency-cancel",
+    "passed": true,
+    "value": {
+      "quoteRequests": 2,
+      "orderRequests": 2,
+      "sameKey": true
+    }
+  },
+  {
+    "name": "corrections-8.3-user-form-validation-and-list",
+    "passed": true,
+    "value": {
+      "posts": 1,
+      "listVisible": true
+    }
+  },
+  {
+    "name": "corrections-8.3-admin-actions",
+    "passed": true,
+    "value": {
+      "actions": [
+        "accept",
+        "respond",
+        "apply",
+        "restrict",
+        "delete",
+        "reject"
+      ]
+    }
+  }
+]

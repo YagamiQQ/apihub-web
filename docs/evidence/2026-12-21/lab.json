@@ -1,0 +1,198 @@
+{
+  "profile": {
+    "width": 390,
+    "height": 844,
+    "latencyMs": 100,
+    "downMbps": 4,
+    "upMbps": 1,
+    "cpu": 4
+  },
+  "samples": [
+    {
+      "path": "/",
+      "cls": 0.00042487793591644156,
+      "lcpMs": 1796,
+      "blockingMsAfterFcp": 219,
+      "element": "P",
+      "requests": 31,
+      "jsBytes": 157892,
+      "largest": [
+        [
+          "/_nuxt/BvjjHBII.js",
+          132834
+        ],
+        [
+          "/fonts/ibm-plex-sans-400-latin.woff2",
+          40540
+        ],
+        [
+          "/fonts/ibm-plex-sans-500-latin.woff2",
+          40540
+        ],
+        [
+          "/fonts/ibm-plex-sans-600-latin.woff2",
+          40540
+        ],
+        [
+          "/fonts/rubik-500-latin.woff2",
+          35648
+        ]
+      ]
+    },
+    {
+      "path": "/companies",
+      "cls": 0,
+      "lcpMs": 924,
+      "blockingMsAfterFcp": 271,
+      "element": "P",
+      "requests": 45,
+      "jsBytes": 313653,
+      "largest": [
+        [
+          "/_nuxt/BvjjHBII.js",
+          132834
+        ],
+        [
+          "/_nuxt/D8-d7inF.js",
+          76760
+        ],
+        [
+          "/_nuxt/D-0YlQj_.js",
+          66951
+        ],
+        [
+          "/fonts/ibm-plex-sans-400-latin.woff2",
+          40540
+        ],
+        [
+          "/fonts/ibm-plex-sans-600-latin.woff2",
+          40540
+        ]
+      ]
+    },
+    {
+      "path": "/party/1643003031",
+      "cls": 0.000029795432175769542,
+      "lcpMs": 1256,
+      "blockingMsAfterFcp": 253,
+      "element": "H1",
+      "requests": 44,
+      "jsBytes": 248648,
+      "largest": [
+        [
+          "/_nuxt/BvjjHBII.js",
+          132834
+        ],
+        [
+          "/_nuxt/D-0YlQj_.js",
+          66951
+        ],
+        [
+          "/fonts/ibm-plex-sans-400-latin.woff2",
+          40540
+        ],
+        [
+          "/fonts/ibm-plex-sans-500-latin.woff2",
+          40540
+        ],
+        [
+          "/fonts/ibm-plex-sans-600-latin.woff2",
+          40540
+        ]
+      ]
+    },
+    {
+      "path": "/pricing",
+      "cls": 0.00553404865587775,
+      "lcpMs": 944,
+      "blockingMsAfterFcp": 129,
+      "element": "H1",
+      "requests": 35,
+      "jsBytes": 165389,
+      "largest": [
+        [
+          "/_nuxt/BvjjHBII.js",
+          132834
+        ],
+        [
+          "/fonts/ibm-plex-sans-400-latin.woff2",
+          40540
+        ],
+        [
+          "/fonts/ibm-plex-sans-600-latin.woff2",
+          40540
+        ],
+        [
+          "/fonts/ibm-plex-sans-500-latin.woff2",
+          40540
+        ],
+        [
+          "/fonts/rubik-600-latin.woff2",
+          35648
+        ]
+      ]
+    },
+    {
+      "path": "/monitoring",
+      "cls": 0.0013216471031892757,
+      "lcpMs": 844,
+      "blockingMsAfterFcp": 70,
+      "element": "P",
+      "requests": 29,
+      "jsBytes": 165662,
+      "largest": [
+        [
+          "/_nuxt/BvjjHBII.js",
+          132834
+        ],
+        [
+          "/fonts/ibm-plex-sans-400-latin.woff2",
+          40540
+        ],
+        [
+          "/fonts/ibm-plex-sans-600-latin.woff2",
+          40540
+        ],
+        [
+          "/fonts/rubik-600-latin.woff2",
+          35648
+        ],
+        [
+          "/fonts/rubik-700-latin.woff2",
+          35648
+        ]
+      ]
+    },
+    {
+      "path": "/account",
+      "cls": 0.06768893053170241,
+      "lcpMs": 1896,
+      "blockingMsAfterFcp": 116,
+      "element": "P",
+      "requests": 44,
+      "jsBytes": 272854,
+      "largest": [
+        [
+          "/_nuxt/BvjjHBII.js",
+          132834
+        ],
+        [
+          "/_nuxt/D8-d7inF.js",
+          76760
+        ],
+        [
+          "/fonts/ibm-plex-sans-400-latin.woff2",
+          40540
+        ],
+        [
+          "/fonts/ibm-plex-sans-600-latin.woff2",
+          40540
+        ],
+        [
+          "/fonts/rubik-600-latin.woff2",
+          35648
+        ]
+      ]
+    }
+  ]
+}
