@@ -18,6 +18,26 @@ type ExportJob = {
 }
 const job = ref<ExportJob>()
 const downloaded = ref<{ filename: string; expiresAt: string }>()
+// Срок может прийти только с первым скачиванием. Таймер относится к одному файлу.
+watchEffect(cleanup => {
+  const current = job.value
+  if (current?.status !== 'COMPLETED' || !current.expires_at) return
+  const expires = Date.parse(current.expires_at)
+  if (!Number.isFinite(expires)) return
+  let timer: ReturnType<typeof setTimeout>
+  function check() {
+    if (!current || job.value !== current) return
+    const remaining = expires - Date.now()
+    if (remaining > 0) {
+      timer = setTimeout(check, Math.min(remaining, 2147483647))
+      return
+    }
+    downloaded.value = undefined
+    job.value = { ...current, status: 'EXPIRED' }
+  }
+  check()
+  cleanup(() => clearTimeout(timer))
+})
 let attempts = 0
 watch(job, (current, previous, cleanup) => {
   if (!current || !['QUEUED','PROCESSING'].includes(current.status)) return
@@ -76,8 +96,9 @@ function update(op = '') {
     const path = `party/exports/${id}`
     if (op === 'download') {
       const info = await download(`${path}/download`, job.value?.filename || `selection-${id}.${job.value?.format}`)
+      if (job.value?.id !== id || job.value.status !== 'COMPLETED') return
       downloaded.value = info
-      if (info.expiresAt) job.value!.expires_at = info.expiresAt
+      if (info.expiresAt) job.value.expires_at = info.expiresAt
       return
     }
     job.value = await request(op ? `${path}/${op}` : path, op ? 'POST' : 'GET', undefined, op ? `${op}:${id}` : undefined)

@@ -7,7 +7,7 @@ import { createServer } from 'node:http'
 import { chromium } from 'playwright'
 
 const host = '127.0.0.1'
-const out = 'docs/evidence/2026-12-21/commerce'
+const out = process.env.OUT_DIR || 'design/out/commerce'
 const rows = Array.from({ length: 123 }, (_, i) => ({
   ogrn: String(1000000000000 + i), name: `Фикстура ${i}`, type: 'LEGAL',
 }))
@@ -23,7 +23,7 @@ const gateway = createServer(async (req, res) => {
   }
   const csv = text => {
     res.writeHead(200, { 'Content-Type': 'text/csv', 'Content-Disposition': 'attachment; filename="fixture.csv"',
-      'X-Export-Expires-At': '2026-12-22T10:00:00Z' })
+      'X-Export-Expires-At': new Date(Date.now() + 60000).toISOString() })
     res.end(text)
   }
   let raw = ''
@@ -50,6 +50,7 @@ const gateway = createServer(async (req, res) => {
   if (path === 'party/exports/test') return send({ data: { ...job, status: 'COMPLETED' } })
   if (path === 'party/exports/test/download') return csv(snapshot.selected_keys.join('\n'))
   if (path === 'party/exports/test/cancel') return send({ data: { ...job, status: 'CANCELLED' } })
+  if (path === 'party/exports/test/retry') return send({ data: { ...job, status: 'COMPLETED' } })
   if (path === 'account/billing-profile') return send({ configured: true })
   if (path === 'plans/quote') return send({ ...Object.fromEntries(q), checks: Number(q.get('checks')),
     currency: 'RUB', total_price: q.get('sku') === 'payg' ? 15 : 990 })
@@ -129,7 +130,8 @@ try {
     checks[sku] = { checksCount, amount, posts: 1, reloadReads: 1, invoice: true }
     console.log('PASS', sku)
   }
-  await page.goto(`${base}/companies?q=Фикстура`)
+  await page.clock.install()
+  await page.goto(`${base}/companies?q=Фикстура&sort=date_desc`)
   const picks = page.locator('.cs-pick input')
   await picks.first().check()
   await button('Выбрать все по фильтрам').click()
@@ -150,14 +152,24 @@ try {
   assert.deepEqual(snapshot.selected_keys, expected)
   assert.deepEqual(file.split('\n'), expected)
   assert.equal(snapshot.filters.q, 'Фикстура')
+  assert.equal(snapshot.sort, 'date_desc')
+  await page.getByText(/правила fixture-v1.*сортировка: date_desc/).waitFor()
   assert.deepEqual(snapshot.fields, ['inn', 'ogrn', 'name', 'status', 'revenue'])
   await page.getByText(/Файл скачан: fixture.csv.*доступен до/).waitFor()
   await button('Отменить выгрузку').click()
   await button('Повторить выгрузку').waitFor()
   assert.equal(await button('Скачать файл').count(), 0)
   assert.equal(await page.getByText(/Файл скачан:.*доступен до/).count(), 0, 'Revoked file still shown as available')
+  await button('Повторить выгрузку').click()
+  assert.equal(await download('Скачать файл'), file)
+  await page.getByText(/Файл скачан: fixture.csv.*доступен до/).waitFor()
+  await page.clock.fastForward(65000)
+  await page.getByText(/Срок хранения истёк/).waitFor()
+  assert.equal(await button('Скачать файл').count(), 0)
+  await button('Повторить выгрузку').waitFor()
   checks.export = { batches, selected: expected.length, excluded: [0, 20], fields: snapshot.fields,
-    limit: snapshot.limit, duplicateRejected: true, cancelled: true }
+    limit: snapshot.limit, duplicateRejected: true, cancelled: true, revokedExpiryHidden: true,
+    version: job.criteria_version, sort: snapshot.sort, sameCsvOnRetry: true, expiredAfterClockAdvance: true }
   assert.deepEqual(errors, [])
   await mkdir(out, { recursive: true })
   await writeFile(`${out}/checks.json`, JSON.stringify({ fixture: true, checks }, null, 2) + '\n')
