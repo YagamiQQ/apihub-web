@@ -4,12 +4,11 @@ const { isAdmin } = useAuth()
 useHead({ title: 'Статус сервиса — ApiHub' })
 const labels = { UP: 'Источники доступны', DEGRADED: 'Часть источников недоступна', DOWN: 'Источники недоступны' }
 const { data, pending, refresh } = await useAsyncData('public-status', () =>
-  $fetch<{ status: keyof typeof labels | null; checked: string | null; updated: string }>('/api/monitoring/health', { cache: 'no-store' }))
+  $fetch<{ status: keyof typeof labels | null; checked: string | null; updated: string; monitoringUnavailable?: boolean }>('/api/monitoring/health', { cache: 'no-store' }))
 </script>
 
 <template>
-  <AdminServiceStatus v-if="isAdmin" />
-  <section v-else class="container status-page py-12 space-y-5">
+  <section class="container status-page py-12 space-y-5">
     <h1 class="text-3xl font-semibold">Статус сервиса</h1>
     <div class="availability">
       <div role="status" :aria-busy="pending">
@@ -18,6 +17,7 @@ const { data, pending, refresh } = await useAsyncData('public-status', () =>
           {{ pending ? 'Обновляем данные…' : data?.status ? labels[data.status] : 'Нет данных о доступности' }}
         </h2>
         <p v-if="data?.checked">Последняя проверка источников: {{ formatDateTimeRu(data.checked) }}</p>
+        <p v-else-if="!pending && data?.monitoringUnavailable">Мониторинг временно недоступен. Состояние источников неизвестно.</p>
         <p v-else-if="!pending">Не удалось получить результаты проверки. Попробуйте обновить страницу позже.</p>
         <p v-if="data?.updated">Запрос статуса: {{ formatDateTimeRu(data.updated) }}</p>
       </div>
@@ -26,6 +26,7 @@ const { data, pending, refresh } = await useAsyncData('public-status', () =>
       </button>
     </div>
     <p>Если возникла ошибка, напишите в поддержку: <a href="mailto:support@apihub.ru">support@apihub.ru</a></p>
+    <NuxtLink v-if="isAdmin" no-prefetch to="/admin/status">Диагностика для администратора</NuxtLink>
   </section>
 </template>
 

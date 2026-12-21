@@ -12,10 +12,14 @@ export default defineEventHandler(async event => {
     const response = await $fetch.raw<{
       overallStatus: string
       servicesTotal: number
+      error?: string
       services: Record<string, { lastChecked?: string }>
     }>(url, { retry: 0, timeout: 5000, ignoreResponseError: true })
     const health = response._data
     if (!health || ![200, 503].includes(response.status)) throw new Error('No monitoring data')
+    if (health.error === 'worker_unreachable') {
+      return { status: null, checked: null, monitoringUnavailable: true, updated: new Date().toISOString() }
+    }
     const times = Object.values(health.services).map(s => Date.parse(s.lastChecked || '')).filter(Number.isFinite)
     if (health.servicesTotal > 0 && times.length && ['UP', 'DOWN', 'DEGRADED'].includes(health.overallStatus)) {
       return { status: health.overallStatus, checked: new Date(Math.max(...times)).toISOString(), updated: new Date().toISOString() }

@@ -34,8 +34,10 @@ let timer: ReturnType<typeof setInterval> | null = null
 
 async function load() {
   try {
-    data.value = await api<HealthResponse>('/api/monitoring/health', { cache: 'no-store' })
-  } catch { /* ignore */ }
+    data.value = await api<HealthResponse>('/api/monitoring/health', { cache: 'no-store', retry: 0 })
+  } catch (error: any) {
+    data.value = error?.response?.status === 503 ? error.data : null
+  }
   finally { loading.value = false }
 }
 
@@ -46,6 +48,7 @@ onMounted(() => {
 onUnmounted(() => { if (timer) clearInterval(timer) })
 
 const overallLabel = computed(() => {
+  if (!data.value?.servicesTotal) return 'Нет данных диагностики'
   const s = data.value?.overallStatus
   if (s === 'UP') return 'Все системы работают'
   if (s === 'DEGRADED') return 'Часть сервисов недоступна'
@@ -62,7 +65,7 @@ const search = ref('')
 const page = ref(1)
 const PAGE_SIZE = 50
 
-const servicesList = computed<Service[]>(() => data.value ? Object.values(data.value.services) : [])
+const servicesList = computed<Service[]>(() => Object.values(data.value?.services ?? {}))
 
 const filteredServices = computed(() => {
   const q = search.value.trim().toLowerCase()
@@ -103,14 +106,14 @@ const pagedServices = computed(() => {
             Обновляется каждые 30 секунд
           </div>
           <h1>{{ loading && !data ? 'Загрузка…' : overallLabel }}</h1>
-          <p v-if="data">
+          <p v-if="data?.servicesTotal">
             Работает {{ data.servicesUp }} из {{ data.servicesTotal }} источников
           </p>
         </div>
       </div>
 
       <!-- Search + pagination header -->
-      <div class="status-toolbar" v-if="data">
+      <div class="status-toolbar" v-if="data?.servicesTotal">
         <UInput
           v-model="search"
           type="search"
@@ -205,10 +208,10 @@ const pagedServices = computed(() => {
         </UButton>
       </div>
 
-      <p v-if="data && filteredServices.length === 0" class="status-note">
+      <p v-if="data?.servicesTotal && filteredServices.length === 0" class="status-note">
         Ничего не нашлось по запросу «{{ search }}».
       </p>
-      <p class="status-note" v-else-if="data">
+      <p class="status-note" v-else-if="data?.servicesTotal">
         Проверки выполняются с интервалом 60 секунд. Время простоя считается кумулятивно
         с момента первого запуска мониторинга.
       </p>
