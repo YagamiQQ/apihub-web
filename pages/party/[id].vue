@@ -119,7 +119,6 @@ const asyncDataKey = computed(() => partyCacheKey({
 
 const { dictionaries, loadDictionaries } = useDictionaries()
 const slowHint = ref(false)
-const stickyDismissed = ref(false)
 
 let controller: AbortController | null = null
 let bypassNext = false
@@ -460,7 +459,6 @@ if (import.meta.server) {
 }
 
 watch(asyncDataKey, () => {
-  stickyDismissed.value = false
   ssrRetried = false
 })
 
@@ -500,7 +498,7 @@ const hasLockedMaskedSections = computed(() => {
   )
 })
 const showStickyPaywall = computed(() =>
-  state.value === 'success' && hasLockedMaskedSections.value && !stickyDismissed.value,
+  state.value === 'success' && hasLockedMaskedSections.value,
 )
 
 const isIndividual = computed(() =>
@@ -1714,7 +1712,7 @@ const riskList = computed(() => report.value?.risks || [])
 
       </div>
     </div>
-    <PartyStickyPaywall v-if="showStickyPaywall" @close="stickyDismissed = true" />
+    <PartyStickyPaywall v-if="showStickyPaywall" />
   </div>
 </template>
 
