@@ -81,6 +81,7 @@ function update(op = '') {
       return
     }
     job.value = await request(op ? `${path}/${op}` : path, op ? 'POST' : 'GET', undefined, op ? `${op}:${id}` : undefined)
+    if (op === 'cancel' || op === 'retry') downloaded.value = undefined
   })
 }
 </script>
