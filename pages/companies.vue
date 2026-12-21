@@ -78,6 +78,33 @@ const comparisonFields = [
   ['revenue_year', 'Год отчётности'], ['revenue', 'Выручка, ₽'], ['profit', 'Прибыль, ₽'],
   ['employees', 'Сотрудники'],
 ] as const
+function comparisonValue(row: SelectionItem, key: typeof comparisonFields[number][0]): string {
+  const raw = (row as any)[key]
+  if (raw === null || raw === undefined || raw === '') return 'Нет данных'
+  return typeof raw === 'number' ? raw.toLocaleString('ru-RU') : String(raw)
+}
+const compareHint = computed(() => {
+  const n = chosen.value.length
+  if (n === 0) return 'Отметьте «В сравнение» у двух или более компаний — покажем их показатели рядом.'
+  if (n === 1) return 'Выбрано: 1. Отметьте ещё хотя бы одну компанию, чтобы сравнить.'
+  if (comparing.value) return `Выбрано: ${n}. Сравнение открыто ниже.`
+  return `Выбрано: ${n}. Нажмите «Сравнить», чтобы увидеть показатели рядом.`
+})
+function togglePick(id: string) {
+  selectionNotice.value = ''
+  picked.value = picked.value.includes(id) ? picked.value.filter(value => value !== id) : [...picked.value, id]
+  comparing.value = comparing.value && picked.value.length >= 2
+}
+function toggleAll() {
+  selectionNotice.value = ''
+  picked.value = chosen.value.length === items.value.length ? [] : items.value.map(itemId)
+  comparing.value = comparing.value && picked.value.length >= 2
+}
+function clearPicked() {
+  picked.value = []
+  comparing.value = false
+  selectionNotice.value = ''
+}
 const loading = ref(true)
 const error = ref('')
 const unavailable = ref<SelectionUnavailable[]>(normalizeUnavailable(null))
@@ -643,28 +670,90 @@ onBeforeUnmount(() => {
             </EmptyState>
 
             <template v-else>
-              <div v-if="items.length" class="batch">
-                <label><input type="checkbox" :checked="chosen.length === items.length"
-                  :indeterminate="chosen.length > 0 && chosen.length < items.length"
-                  @change="picked = chosen.length === items.length ? [] : items.map(itemId); selectionNotice = ''">
-                  Все на странице</label>
-                <span aria-live="polite">Выбрано: {{ chosen.length }}</span>
-                <button type="button" :disabled="chosen.length < 2" :aria-expanded="comparing && chosen.length >= 2"
-                  @click="comparing = !comparing">{{ comparing && chosen.length >= 2 ? 'Скрыть сравнение' : 'Сравнить' }}</button>
-                <button v-if="chosen.length" type="button" @click="picked = []; comparing = false; selectionNotice = ''">Снять выбор</button>
+              <div v-if="items.length" class="cs-select" role="group" aria-label="Выбор компаний для сравнения">
+                <div class="cs-select__info">
+                  <label class="cs-select__all">
+                    <input
+                      type="checkbox"
+                      :checked="chosen.length === items.length && items.length > 0"
+                      :indeterminate="chosen.length > 0 && chosen.length < items.length"
+                      @change="toggleAll"
+                    >
+                    <span>Выбрать все на странице</span>
+                  </label>
+                  <p class="cs-select__hint" aria-live="polite">{{ compareHint }}</p>
+                </div>
+                <div class="cs-select__actions">
+                  <button
+                    type="button"
+                    class="cs-select__btn cs-select__btn--primary"
+                    :disabled="chosen.length < 2"
+                    :aria-expanded="comparing && chosen.length >= 2"
+                    aria-controls="cs-comparison"
+                    @click="comparing = !comparing"
+                  >
+                    <UIcon name="i-lucide-columns-3" aria-hidden="true" />
+                    <span>{{ comparing && chosen.length >= 2 ? 'Скрыть сравнение' : 'Сравнить' }}</span>
+                  </button>
+                  <button
+                    v-if="chosen.length"
+                    type="button"
+                    class="cs-select__btn cs-select__btn--ghost"
+                    @click="clearPicked"
+                  >
+                    Снять выбор
+                  </button>
+                </div>
               </div>
-              <div v-if="comparing && chosen.length >= 2" class="comparison" tabindex="0" role="region" aria-label="Сравнение компаний">
-                <table>
-                  <thead><tr><th scope="col">Показатель</th><th v-for="row in chosen" :key="itemId(row)" scope="col">{{ row.name }}</th></tr></thead>
-                  <tbody><tr v-for="[key,label] in comparisonFields" :key="key">
-                    <th scope="row">{{ label }}</th>
-                    <td v-for="row in chosen" :key="itemId(row)">{{ row[key]?.toLocaleString('ru-RU') || 'Нет данных' }}</td>
-                  </tr></tbody>
-                </table>
-              </div>
+              <section
+                v-if="comparing && chosen.length >= 2"
+                id="cs-comparison"
+                class="cs-compare"
+                aria-labelledby="cs-compare-title"
+              >
+                <header class="cs-compare__head">
+                  <div>
+                    <h3 id="cs-compare-title" class="cs-compare__title">Сравнение компаний</h3>
+                    <p class="cs-compare__lead">Показатели выбранных компаний рядом. Прокрутите таблицу по горизонтали, если колонок много.</p>
+                  </div>
+                  <button type="button" class="cs-compare__close" @click="comparing = false">
+                    <UIcon name="i-lucide-x" aria-hidden="true" />
+                    <span>Скрыть</span>
+                  </button>
+                </header>
+                <div class="cs-compare__scroll" tabindex="0" role="region" aria-label="Таблица сравнения компаний">
+                  <table class="cs-compare__table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Показатель</th>
+                        <th v-for="row in chosen" :key="itemId(row)" scope="col">{{ row.name || 'Без названия' }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="[key, label] in comparisonFields" :key="key">
+                        <th scope="row">{{ label }}</th>
+                        <td v-for="row in chosen" :key="itemId(row)">{{ comparisonValue(row, key) }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
               <ul class="cs-list">
-                <li v-for="item in items" :key="`${item.inn}-${item.ogrn}`" class="cs-list__item">
-                  <label class="pick"><input v-model="picked" type="checkbox" :value="itemId(item)" :aria-label="`Выбрать ${item.name}`" @change="selectionNotice = ''; comparing = chosen.length >= 2 && comparing"></label>
+                <li
+                  v-for="item in items"
+                  :key="`${item.inn}-${item.ogrn}`"
+                  class="cs-list__item"
+                  :class="{ 'cs-list__item--picked': picked.includes(itemId(item)) }"
+                >
+                  <label class="cs-pick">
+                    <input
+                      type="checkbox"
+                      :checked="picked.includes(itemId(item))"
+                      :aria-label="`В сравнение: ${item.name || item.inn || item.ogrn}`"
+                      @change="togglePick(itemId(item))"
+                    >
+                    <span class="cs-pick__label">В сравнение</span>
+                  </label>
                   <CompanySelectionCard :item="item" :compact="compact" />
                 </li>
               </ul>
@@ -962,16 +1051,237 @@ onBeforeUnmount(() => {
   scrollbar-width: thin;
 }
 
-.batch, .batch label, .pick { display:flex; align-items:center; gap:8px; min-height:44px }
-.batch { flex-wrap:wrap; gap:4px 16px; font-size:14px; padding:6px 0 }
-.batch button { min-height:44px; cursor:pointer; color:var(--brand); font-weight:600 }
-.batch button:disabled { color:var(--text-mute); cursor:default }
-.cs-list__item { display:grid; grid-template-columns:32px minmax(0,1fr); align-items:start }
-.pick { justify-content:center; margin-top:4px; cursor:pointer }
-.pick input, .batch input { width:24px; height:24px; accent-color:var(--brand); cursor:pointer }
-.comparison { overflow:auto; max-width:100%; margin-bottom:16px }
-.comparison th,.comparison td { min-width:155px; padding:10px; text-align:left; border:1px solid var(--line); font-size:14px; overflow-wrap:anywhere }
-.comparison th { background:var(--bg) }
+.cs-select {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.cs-select__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cs-select__all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.cs-select__all input,
+.cs-pick input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+.cs-select__hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-soft);
+}
+.cs-select__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.cs-select__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.cs-select__btn--primary {
+  border-color: var(--brand-dark);
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.cs-select__btn--primary:hover:not(:disabled) {
+  background: var(--brand-hover);
+}
+.cs-select__btn--primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.cs-select__btn--ghost {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--text);
+}
+.cs-select__btn--ghost:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.cs-select__btn:focus-visible,
+.cs-compare__close:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.cs-select__btn .iconify,
+.cs-select__btn :deep(svg) {
+  width: 16px;
+  height: 16px;
+}
+.cs-compare {
+  margin-bottom: 16px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.cs-compare__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.cs-compare__title {
+  margin: 0;
+  font: 600 18px/1.3 var(--font-display);
+  color: var(--desk-ink);
+}
+.cs-compare__lead {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--text-mute);
+}
+.cs-compare__close {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cs-compare__close:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.cs-compare__close .iconify,
+.cs-compare__close :deep(svg) {
+  width: 16px;
+  height: 16px;
+}
+.cs-compare__scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.cs-compare__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.cs-compare__table th,
+.cs-compare__table td {
+  min-width: 150px;
+  padding: 10px 14px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.cs-compare__table thead th {
+  background: var(--bg-subtle);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--desk-ink);
+}
+.cs-compare__table tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 130px;
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-mute);
+}
+.cs-compare__table tbody tr:last-child th,
+.cs-compare__table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.cs-list__item {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  align-items: start;
+  background: var(--surface);
+}
+.cs-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 14px 10px 14px 16px;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.25;
+  color: var(--text-soft);
+  user-select: none;
+}
+.cs-pick:hover .cs-pick__label,
+.cs-pick:has(input:checked) .cs-pick__label {
+  color: var(--brand);
+  font-weight: 600;
+}
+.cs-list__item--picked :deep(.csc) {
+  border-left-color: var(--brand);
+  background: #f7f9ff;
+}
+@media (max-width: 640px) {
+  .cs-select {
+    padding: 10px 12px;
+  }
+  .cs-select__actions {
+    width: 100%;
+  }
+  .cs-select__btn {
+    flex: 1;
+  }
+  .cs-list__item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-pick {
+    padding: 4px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+}
 .cs-results {
   min-width: 0;
   padding: 0;
