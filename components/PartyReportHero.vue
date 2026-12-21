@@ -18,6 +18,8 @@ interface MonitoringSubscription {
   ogrn?: string | null
   name?: string | null
   active?: boolean
+  paused?: boolean
+  status?: 'ACTIVE' | 'PAUSED' | 'INACTIVE' | string
 }
 
 const tracked = ref(false)
@@ -29,6 +31,7 @@ const trackLinkTo = ref('')
 const trackLinkLabel = ref('')
 let syncSeq = 0
 let syncController: AbortController | null = null
+let syncPromise: Promise<void> = Promise.resolve()
 
 const companyInn = computed(() => String(props.report.inn || props.report.identity?.inn || '').trim())
 const companyOgrn = computed(() => String(props.report.ogrn || props.report.identity?.ogrn || '').trim())
@@ -88,6 +91,14 @@ function matchesReport(sub: MonitoringSubscription): boolean {
   return (Boolean(inn) && sub.inn === inn) || (Boolean(ogrn) && sub.ogrn === ogrn)
 }
 
+function isTrackedSubscription(sub: MonitoringSubscription): boolean {
+  if (sub.active === false) return false
+  const status = String(sub.status || '').toUpperCase()
+  if (status === 'INACTIVE') return false
+  // ACTIVE и PAUSED считаются отслеживаемыми: подписка активна, но не рассылает письма.
+  return status === 'ACTIVE' || status === 'PAUSED' || status === '' || Boolean(sub.active)
+}
+
 function setMessage(
   text: string,
   tone: 'neutral' | 'success' | 'error' | 'pro' = 'neutral',
@@ -113,7 +124,7 @@ function handleUnauthorized() {
   setMessage('Войдите, чтобы отслеживать изменения компании.', 'error')
 }
 
-async function syncTracked() {
+function syncTracked(): Promise<void> {
   const seq = ++syncSeq
   syncController?.abort()
   syncController = null
@@ -121,54 +132,71 @@ async function syncTracked() {
     tracked.value = false
     trackLoading.value = false
     if (!accessToken.value) setMessage('')
-    return
+    syncPromise = Promise.resolve()
+    return syncPromise
   }
   const local = new AbortController()
   syncController = local
   trackLoading.value = true
-  try {
-    const response = await fetch('/api/v1/party/monitoring', {
-      headers: authHeaders(),
-      signal: local.signal,
-    })
-    if (seq !== syncSeq) return
-    if (response.status === 401) {
-      handleUnauthorized()
-      return
-    }
-    if (response.status === 403) {
-      handleForbidden()
-      return
-    }
-    if (!response.ok) {
-      const detail = await responseError(response)
+  syncPromise = (async () => {
+    try {
+      const response = await fetch('/api/v1/party/monitoring', {
+        headers: authHeaders(),
+        signal: local.signal,
+      })
       if (seq !== syncSeq) return
-      setMessage(
-        `Не удалось проверить отслеживание${detail ? `: ${detail}` : ` (ошибка ${response.status})`}.`,
-        'error',
+      if (response.status === 401) {
+        handleUnauthorized()
+        return
+      }
+      if (response.status === 403) {
+        handleForbidden()
+        return
+      }
+      if (!response.ok) {
+        const detail = await responseError(response)
+        if (seq !== syncSeq) return
+        const statusNote = response.status === 402
+          ? 'Лимит мониторинга исчерпан.'
+          : response.status === 503
+            ? 'Сервис мониторинга временно недоступен.'
+            : response.status === 429
+              ? 'Слишком много запросов.'
+              : ''
+        setMessage(
+          `Не удалось проверить отслеживание${statusNote ? `: ${statusNote}` : ''}${detail ? ` (${detail})` : !statusNote ? ` (ошибка ${response.status})` : ''}.`,
+          'error',
+        )
+        return
+      }
+      const json: any = await response.json().catch(() => null)
+      if (seq !== syncSeq) return
+      const payload = json?.data ?? json
+      const list = Array.isArray(payload)
+        ? payload
+        : (Array.isArray(payload?.subscriptions) ? payload.subscriptions : [])
+      tracked.value = (list as MonitoringSubscription[]).some(sub =>
+        sub && isTrackedSubscription(sub) && matchesReport(sub),
       )
-      return
+      if (tracked.value) {
+        setMessage('Компания отслеживается.', 'success')
+      } else {
+        setMessage('')
+      }
+    } catch {
+      if (seq !== syncSeq || local.signal.aborted) return
+      setMessage('Не удалось проверить отслеживание. Проверьте подключение к интернету.', 'error')
+    } finally {
+      if (seq === syncSeq) trackLoading.value = false
     }
-    const json: any = await response.json().catch(() => null)
-    if (seq !== syncSeq) return
-    const payload = json?.data ?? json
-    const list = Array.isArray(payload)
-      ? payload
-      : (Array.isArray(payload?.subscriptions) ? payload.subscriptions : [])
-    tracked.value = (list as MonitoringSubscription[]).some(sub =>
-      sub && sub.active !== false && matchesReport(sub),
-    )
-    if (tracked.value) {
-      setMessage('Компания отслеживается.', 'success')
-    } else {
-      setMessage('')
-    }
-  } catch {
-    if (seq !== syncSeq || local.signal.aborted) return
-    setMessage('Не удалось проверить отслеживание. Проверьте подключение к интернету.', 'error')
-  } finally {
-    if (seq === syncSeq) trackLoading.value = false
-  }
+  })()
+  return syncPromise
+}
+
+function subscriptionErrorCodeFromJson(json: any): string {
+  const err = json?.error && typeof json.error === 'object' ? json.error : json
+  const code = err?.code ?? json?.code
+  return code != null ? String(code) : ''
 }
 
 async function subscribe() {
@@ -196,12 +224,28 @@ async function subscribe() {
       setMessage(detail || 'Не удалось подписаться: проверьте ИНН/ОГРН компании.', 'error')
       return
     }
+    if (response.status === 402) {
+      handleForbidden()
+      return
+    }
     if (response.status === 409) {
+      let code = ''
+      try {
+        code = subscriptionErrorCodeFromJson(await response.clone().json())
+      } catch {
+        code = ''
+      }
       setMessage(
-        'Достигнут лимит подписок на текущем тарифе.',
+        code === '-3314' || !code
+          ? 'Достигнут лимит подписок на текущем тарифе.'
+          : `Достигнут лимит подписок на текущем тарифе (${code}).`,
         'error',
         { to: '/monitoring', label: 'Открыть мониторинг' },
       )
+      return
+    }
+    if (response.status === 429) {
+      setMessage('Слишком много запросов. Повторите попытку чуть позже.', 'error')
       return
     }
     if (!response.ok) {
@@ -246,10 +290,19 @@ async function unsubscribe() {
     }
     if (!response.ok) {
       const detail = await responseError(response)
-      setMessage(
-        response.status === 503
+      const note = response.status === 402
+        ? 'Лимит мониторинга исчерпан.'
+        : response.status === 503
           ? 'Сервис мониторинга временно недоступен. Повторите попытку позже.'
-          : `Не удалось отключить отслеживание: сервис вернул ошибку ${response.status}${detail ? ` (${detail})` : ''}.`,
+          : response.status === 429
+            ? 'Слишком много запросов. Повторите попытку чуть позже.'
+            : ''
+      if (note) {
+        setMessage(note, 'error')
+        return
+      }
+      setMessage(
+        `Не удалось отключить отслеживание: сервис вернул ошибку ${response.status}${detail ? ` (${detail})` : ''}.`,
         'error',
       )
       return
@@ -313,21 +366,34 @@ async function confirmTracking() {
   }
 }
 
-function maybeOpenPendingTrack() {
+let openingPendingTrack = false
+async function maybeOpenPendingTrack() {
   if (route.query.track !== '1' || !accessToken.value || !canTrack.value) return
-  nextTick(() => {
-    if (!tracked.value) confirmation.value?.showModal()
+  if (openingPendingTrack) return
+  openingPendingTrack = true
+  try {
+    if (trackLoading.value) await syncPromise.catch(() => {})
+    else {
+      await syncTracked().catch(() => {})
+      while (trackLoading.value) await syncPromise.catch(() => {})
+    }
+    if (route.query.track !== '1' || !accessToken.value) return
+    if (!tracked.value && !trackBusy.value && !trackLoading.value) {
+      if (confirmation.value && !confirmation.value.open) confirmation.value.showModal()
+    }
     const query = { ...route.query }
     delete query.track
     void router.replace({ path: route.path, query })
-  })
+  } finally {
+    openingPendingTrack = false
+  }
 }
 onMounted(() => {
   void syncTracked()
-  maybeOpenPendingTrack()
+  void maybeOpenPendingTrack()
 })
 watch(() => [route.query.track, accessToken.value], () => {
-  maybeOpenPendingTrack()
+  void maybeOpenPendingTrack()
 })
 watch(
   () => [companyInn.value, companyOgrn.value, accessToken.value],

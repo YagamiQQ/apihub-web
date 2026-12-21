@@ -26,7 +26,20 @@ async function loadProfile() {
 }
 
 /* ===== Мои компании (отслеживаемые подписки) ===== */
-interface Sub { id?: string; inn?: string | null; ogrn?: string | null; name?: string | null; active?: boolean; last_event_at?: string | null; last_checked_at?: string | null }
+interface Sub {
+  id?: string
+  inn?: string | null
+  ogrn?: string | null
+  name?: string | null
+  active?: boolean
+  paused?: boolean
+  status?: string
+  last_event_at?: string | null
+  last_checked_at?: string | null
+  last_successful_at?: string | null
+  source_available?: boolean | null
+  source_error?: string | null
+}
 const subs = ref<Sub[]>([])
 const subsState = ref<'idle' | 'loading' | 'ready' | 'pro' | 'error'>('idle')
 const subsError = ref('')
@@ -150,6 +163,12 @@ const money = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB
 function subTitle(sub: Sub) {
   return sub.name || (sub.inn ? `Организация ИНН ${sub.inn}` : sub.ogrn ? `Организация ОГРН ${sub.ogrn}` : 'Организация')
 }
+function subStatusText(sub: Sub) {
+  const status = String(sub.status || '').toUpperCase()
+  if (status === 'PAUSED' || sub.paused) return 'на паузе'
+  if (status === 'INACTIVE' || sub.active === false) return 'неактивна'
+  return 'активна'
+}
 function dateTime(value?: string | null) {
   if (!value) return '—'
   const date = new Date(value)
@@ -228,8 +247,17 @@ watch(accessToken, (token, prev) => {
                   <template v-if="sub.inn">ИНН {{ sub.inn }}</template>
                   <template v-if="sub.ogrn">{{ sub.inn ? ' · ' : '' }}ОГРН {{ sub.ogrn }}</template>
                 </span>
+                <span class="block text-sm text-slate-600">
+                  Статус: {{ subStatusText(sub) }}
+                  <template v-if="sub.source_available === false">
+                    · источник недоступен{{ sub.source_error ? ` (${sub.source_error})` : '' }}
+                  </template>
+                </span>
                 <span class="block text-sm text-slate-600">Последнее событие: {{ dateTime(sub.last_event_at) }}</span>
                 <span class="block text-sm text-slate-600">Последняя проверка: {{ dateTime(sub.last_checked_at) }}</span>
+                <span v-if="sub.last_successful_at" class="block text-sm text-slate-600">
+                  Последнее успешное обновление: {{ dateTime(sub.last_successful_at) }}
+                </span>
               </span>
               <NuxtLink v-if="sub.inn" :to="`/party/${sub.inn}`" class="btn btn--ghost">Открыть карточку</NuxtLink>
               <NuxtLink v-else-if="sub.ogrn" :to="`/party/${sub.ogrn}`" class="btn btn--ghost">Открыть карточку</NuxtLink>
