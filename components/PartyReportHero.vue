@@ -507,6 +507,7 @@ const lockedSections = computed(() =>
           <span v-if="statusReason && statusReason !== statusText" class="pr-hero__reason">— {{ statusReason }}</span>
         </span>
         <span>Срез ЕГРЮЛ: {{ sliceDate ? formatDateRu(sliceDate) : 'дата не указана' }}</span>
+        <span v-if="registry?.fetched_at">Получено: {{ formatDateTimeRu(registry.fetched_at) }}</span>
         <span v-if="report.checked_at">Проверка: {{ formatDateTimeRu(report.checked_at) }}</span>
         <span v-if="companyOgrn && !companyInn">ИНН неизвестен. Проверки по ИНН недоступны.</span>
       </p>

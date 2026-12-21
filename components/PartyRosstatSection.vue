@@ -11,7 +11,7 @@ const props = defineProps<{
   dictionaries?: PartyDictionaries
 }>()
 
-const data = computed<Record<string, any>>(() => props.section.data || {})
+const data = computed<Record<string, any>>(() => props.section.data?.resolved || props.section.data || {})
 
 const ROWS: Array<{ key: string; label: string; dictionary?: string }> = [
   { key: 'okpo', label: 'ОКПО' },
@@ -27,7 +27,7 @@ const rows = computed(() => ROWS
   .map((row) => {
     const code = String(data.value[row.key])
     if (row.dictionary) {
-      const label = codeWithLabel(props.dictionaries, row.dictionary, code)
+      const label = codeWithLabel(props.dictionaries, row.dictionary, code, data.value[`${row.key}Name`] || data.value[`${row.key}_name`])
       return { ...row, code, value: label, decoded: !label.startsWith('код ') }
     }
     return { ...row, code, value: code, decoded: false }

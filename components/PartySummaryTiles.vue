@@ -328,10 +328,10 @@ const company = computed(() => {
   const mspSec = sec('msp')
   if (mspSec && !mspSec.locked && mspSec.available !== false && mspSec.data) {
     const d = mspSec.data as Record<string, any>
-    const included = d.included === true || props.report.identity?.is_msp === true
-    if (!included) {
+    const included = d.included ?? d.is_msp ?? props.report.identity?.is_msp
+    if (included === false) {
       msp = 'Не входит в реестр МСП'
-    } else {
+    } else if (included === true) {
       const catRaw = d.category || id.msp_category
       const cat = catRaw ? (MSP_CATEGORY_LABELS[String(catRaw)] || String(catRaw)) : ''
       const datePart = d.included_date ? ` (с ${formatDateRu(d.included_date)})` : ''
@@ -362,20 +362,20 @@ const company = computed(() => {
   }
 
   const statCodes: string[] = []
-  const statCodeLine = (label: string, dict: string, value: unknown): string => {
+  const statCodeLine = (label: string, dict: string, value: unknown, row: Record<string,any>): string => {
     const code = String(value)
-    const decoded = dict === 'okpo' ? '' : dictionaryLabel(props.dictionaries, dict, code)
+    const decoded = dict === 'okpo' ? '' : row[`${dict}Name`] || row[`${dict}_name`] || dictionaryLabel(props.dictionaries, dict, code)
     return decoded ? `${label} ${decoded} (код ${code})` : `${label} ${code}`
   }
   const rosSec = sec('rosstat')
   if (rosSec && !rosSec.locked && rosSec.available !== false && rosSec.data && typeof rosSec.data === 'object') {
-    const d = rosSec.data as Record<string, any>
+    const d = (rosSec.data.resolved || rosSec.data) as Record<string, any>
     const pairs: Array<[string, string]> = [
       ['okpo', 'ОКПО'], ['okato', 'ОКАТО'], ['oktmo', 'ОКТМО'], ['okfs', 'ОКФС'], ['okogu', 'ОКОГУ'], ['okopf', 'ОКОПФ'],
     ]
     for (const [k, label] of pairs) {
       if (k === 'okopf' && isIndividual.value) continue
-      if (d[k] !== null && d[k] !== undefined && d[k] !== '') statCodes.push(statCodeLine(label, k, d[k]))
+      if (d[k] !== null && d[k] !== undefined && d[k] !== '') statCodes.push(statCodeLine(label, k, d[k], d))
     }
   }
   if (!statCodes.length && pub.stat_codes) {
@@ -389,7 +389,9 @@ const company = computed(() => {
     ]
     for (const [k, label] of pairs) {
       if (k === 'okopf' && isIndividual.value) continue
-      if (ed[k] !== null && ed[k] !== undefined && ed[k] !== '') statCodes.push(statCodeLine(label, k, ed[k]))
+      const code = ed[k] ?? ed[`${k}Code`]
+      if (code != null && code !== '') statCodes.push(statCodeLine(label, k, code, ed))
+      else if (pub[k]) statCodes.push(`${label} ${pub[k]}`)
     }
   }
 
@@ -1192,7 +1194,7 @@ const briefText = computed(() => {
               <button type="button" class="pr-linkbtn pr-see" @click="showTab('finance')">Подробнее о финансах ›</button>
             </template>
             <template v-else-if="financeState === 'unavailable'">
-              <p class="pr-compact pr-compact--bad">Источник недоступен<template v-if="financeSec?.error">: {{ financeSec.error }}</template></p>
+              <p class="pr-compact pr-compact--bad">Источник финансовых данных недоступен.</p>
               <button type="button" class="pr-linkbtn pr-see" @click="showTab('finance')">Подробнее о финансах ›</button>
             </template>
             <template v-else>

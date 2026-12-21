@@ -73,13 +73,13 @@ try {
     const page = await ctx.newPage()
     const violations = []
     for (const [name, path] of Object.entries({
-      home: '/', companies: '/companies', card: '/party/1643003031', cardOgrnOnly: '/party/1001601570080',
+      home: '/', companies: '/companies', card: '/party/1643003031', cardByOgrn: '/party/1001601570080',
       pricing: '/pricing', faq: '/faq', legal: '/legal', status: '/status', monitoring: '/monitoring',
       login: '/login', signup: '/signup', reset: '/reset-password?token=x',
     })) {
       await page.goto(`${base}${path}`, { waitUntil: 'domcontentloaded' })
       await waitHydrated(page)
-      if (name === 'card' || name === 'cardOgrnOnly') await page.locator('.rp-report').waitFor()
+      if (name === 'card' || name === 'cardByOgrn') await page.locator('.rp-report').waitFor()
       if (name === 'companies') await page.locator('.cs-list__item').first().waitFor()
       if (name === 'faq') {
         for (const btn of await page.locator('.faq__q').all()) {
@@ -92,9 +92,9 @@ try {
       if (name === 'legal' || name === 'faq') {
         assert.doesNotMatch(text, /\bAPI\b|\bSDK\b/i, `${name}: public help should not promise API/SDK`)
       }
-      if (name === 'cardOgrnOnly') {
+      if (name === 'cardByOgrn') {
         assert.match(text, /ОГРН\s*1001601570080/)
-        assert.match(text, /ИНН неизвестен/)
+        assert.match(text, /ИНН\s*1643003031/)
         assert.doesNotMatch(text, /ИНН\s*1001601570080/)
       }
       if (name === 'card') {

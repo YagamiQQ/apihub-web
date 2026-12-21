@@ -131,6 +131,39 @@ async function openMockCard(browser, report, opts = {}) {
 
 const browser = await chromium.launch()
 try {
+  await check('parity-codes-people-presence', async () => {
+    const sample = mockReport(r => {
+      r.sections.egrul = { coverage: 'ok', presence: 'present', access: 'public', available: true, source: 'egrul', data: {
+        managers: [{ name: 'ПЕРВЫЙ ТЕСТ' }, { name: 'ВТОРОЙ ТЕСТ' }], founders: [],
+        okved: '29.10', additionalOkved: [{ code:'29.10.5', text:'Контрольный вид' }],
+      } }
+      r.sections.rosstat = { coverage:'ok', presence:'present', access:'public', available:true, data: {
+        resolved: { okpo:'00123456', okato:'00123456789', okatoName:'Контрольная территория', oktmo:'00999999' },
+      } }
+      r.sections.msp = { coverage:'error', presence:'unknown', access:'restricted', locked:true, data:{ included:false } }
+      r.sections.finance = { coverage:'not_connected', presence:'unknown', access:'restricted', locked:true, data:{ years:[{year:2025,revenue:99881233}] } }
+      r.sections.founders = { coverage:'ok', presence:'present', access:'public', available:true }
+      delete r.sections.links
+      delete r.sections.relations
+      delete r.sections.graph
+      delete r.identity.is_msp
+    })
+    const { page, context } = await openMockCard(browser,sample)
+    try {
+      const text = await page.locator('.rp-report').innerText()
+      assert.match(text,/ОКПО 00123456/)
+      assert.match(text,/Контрольная территория \(код 00123456789\)/)
+      assert.match(text,/ОКТМО 00999999/)
+      assert.doesNotMatch(text,/Не входит в реестр МСП|Учредители: 0|99\s?881\s?233|ОКОГУ /)
+      await page.locator('.pr-codes__item').first().screenshot({path:`${out}/codes.png`})
+      await page.locator('#tab-founders, [data-tab="founders"]').first().click()
+      const people = await page.locator('#founders-section').innerText()
+      assert.match(people,/первый тест/i)
+      assert.match(people,/второй тест/i)
+      await page.locator('#founders-section').screenshot({path:`${out}/people.png`})
+      return { codes:3, managers:2 }
+    } finally { await context.close() }
+  })
   await check('card-3.2-live-dates-copy-noinn', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] })
     const page = await ctx.newPage()
@@ -155,12 +188,25 @@ try {
 
     await page.goto(`${base}/party/1001601570080`, { waitUntil: 'domcontentloaded' })
     await page.locator('.rp-report').waitFor()
-    const heroNoInn = await page.locator('.pr-hero').innerText()
-    assert.match(heroNoInn, /ИНН неизвестен\. Проверки по ИНН недоступны\./)
-    assert.doesNotMatch(heroNoInn, /ИНН\s*1001601570080/)
+    const byOgrn = await page.locator('.pr-hero').innerText()
+    assert.match(byOgrn, /ИНН\s*1643003031/)
+    assert.doesNotMatch(byOgrn, /ИНН\s*1001601570080/)
     assert.match(await page.title(), /ОГРН 1001601570080/)
     assert.doesNotMatch(await page.title(), /ИНН 1001601570080/)
     assert.ok((await page.locator('link[rel=canonical]').getAttribute('href')).endsWith('/party/1001601570080'))
+    const onlyOgrn = mockReport(r => {
+      delete r.inn
+      delete r.identity.inn
+      r.ogrn = r.identity.ogrn = '1047000159029'
+      r.sections = {}
+    })
+    const partial = await openMockCard(browser, onlyOgrn)
+    try {
+      const text = await partial.page.locator('.pr-hero').innerText()
+      assert.match(text, /ИНН неизвестен\. Проверки по ИНН недоступны\./)
+      assert.match(text, /ОГРН\s*1047000159029/)
+      assert.doesNotMatch(text, /ИНН\s*1047000159029/)
+    } finally { await partial.context.close() }
 
     // Demo and invalid-ID robots/404 checks
     await page.goto(`${base}/party/1643003031?demo=1`, { waitUntil: 'domcontentloaded' })

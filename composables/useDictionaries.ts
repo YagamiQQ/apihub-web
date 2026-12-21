@@ -34,14 +34,15 @@ async function fetchDictionary(
     if (!res.ok) return { name, map: {}, ok: false }
     const json: any = await res.json()
     const map: Record<string, string> = {}
-    if (Array.isArray(json?.items)) {
-      for (const item of json.items) {
-        if (item && item.code !== undefined && item.label !== undefined) {
+    const items = json?.data?.items ?? json?.items
+    if (json?.success !== false && Array.isArray(items)) {
+      for (const item of items) {
+        if (item?.code != null && item.label) {
           map[String(item.code)] = String(item.label)
         }
       }
     }
-    return { name, map, ok: true }
+    return { name, map, ok: Object.keys(map).length > 0 }
   } catch {
     return { name, map: {}, ok: false }
   }

@@ -97,7 +97,7 @@ const linkPeople = computed(() => {
 })
 
 const manager = computed<Record<string, any> | null>(() => {
-  const m = egrul.value.manager
+  const m = egrul.value.managers?.[0] || egrul.value.manager
   if (m && typeof m === 'object' && (m.name || m.fio)) return m
   const fromLink = linkPeople.value.managers[0]
   if (fromLink) return { name: fromLink.name, inn: fromLink.inn, position: fromLink.position, since: fromLink.since }
@@ -132,6 +132,8 @@ const founders = computed<Array<{ name: string; inn: string; share: string; amou
     }))
 })
 
+const otherManagers = computed(() => Array.isArray(egrul.value.managers)
+  ? egrul.value.managers.slice(1) : linkPeople.value.managers.filter(m => !egrul.value.manager && m.name !== manager.value?.name))
 const managerHistory = computed<Array<Record<string, any>>>(() => {
   const list = Array.isArray(egrul.value.manager_history) ? egrul.value.manager_history : []
   return list.map((item: any) => ({
@@ -147,11 +149,14 @@ const managerHistory = computed<Array<Record<string, any>>>(() => {
     <header class="pfo__head">
       <h2 id="pfo-title" class="pfo__title">
         <UIcon name="i-lucide-users" class="pfo__icon" aria-hidden="true" />
-        Учредители и руководитель
+        Учредители и руководители
       </h2>
       <StatusBadge :label="stateBadgeLabel(displayState)" :tone="stateTone(displayState)" />
     </header>
 
+    <ul v-if="otherManagers.length" class="space-y-2">
+      <li v-for="(person,i) in otherManagers" :key="i">{{ person.position || 'Руководитель' }}: {{ normalizeDisplayName(person.name || person.fio) }} <span v-if="person.inn">· ИНН {{ person.inn }}</span></li>
+    </ul>
     <template v-if="displayState === 'pro'">
       <div v-if="manager || founders.length" class="pfo__block pfo__block--open">
         <h3 class="pfo__subtitle">Открытые данные ЕГРЮЛ</h3>

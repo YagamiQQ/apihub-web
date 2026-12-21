@@ -62,6 +62,11 @@ export interface PartyMaskedField {
 }
 
 export interface PartySection {
+  coverage?: 'ok' | 'error' | 'not_connected' | 'partial'
+  presence?: 'present' | 'empty' | 'unknown'
+  access?: 'public' | 'restricted'
+  limitation?: string | null
+  fetched_at?: string | null
   available?: boolean
   locked?: boolean
   source?: string
@@ -522,7 +527,7 @@ export function normalizePartyReport(report: PartyCheck): PartyCheck {
 
   if (!sections.msp && (raw.msp || report.identity?.is_msp !== undefined)) {
     const m = raw.msp || {}
-    const included = m.is_msp ?? report.identity?.is_msp ?? false
+    const included = m.included ?? m.is_msp ?? report.identity?.is_msp
     sections.msp = {
       available: m.available !== false,
       locked: false,
@@ -530,7 +535,7 @@ export function normalizePartyReport(report: PartyCheck): PartyCheck {
       updated_at: m.updatedAt || null,
       as_of: null,
       data: {
-        included: Boolean(included),
+        included: typeof included === 'boolean' ? included : null,
         category: m.category ?? report.identity?.msp_category ?? null,
         included_date: m.included_date ?? null,
         excluded_date: m.excluded_date ?? null,
@@ -628,7 +633,7 @@ export function normalizePartyReport(report: PartyCheck): PartyCheck {
       locked: false,
       source: t.source || 'paytax',
       updated_at: t.updatedAt || t.updated_at || null,
-      as_of: t.as_of || (t.year ? `${t.year}-12-31` : null),
+      as_of: t.as_of || t.asOf || null,
       data: {
         year: t.year ?? (years[0]?.year ?? null),
         total: t.total ?? (years[0]?.total ?? null),
@@ -647,7 +652,7 @@ export function normalizePartyReport(report: PartyCheck): PartyCheck {
       locked: false,
       source: h.source || 'sshr',
       updated_at: h.updatedAt || h.updated_at || null,
-      as_of: h.as_of || (h.year ? `${h.year}-12-31` : null),
+      as_of: h.as_of || h.asOf || null,
       data: { year: h.year ?? null, count: h.count ?? null, avg_salary: h.avg_salary ?? h.avgSalary ?? null },
     }
   }
@@ -681,6 +686,19 @@ export function normalizePartyReport(report: PartyCheck): PartyCheck {
     }
   }
 
+  // Legacy components also read locked/data directly. Apply the same rules there.
+  for (const [key, section] of Object.entries(sections)) {
+    if (!section) continue
+    const restricted = section.locked || section.access === 'restricted' || section.limitation === 'restricted'
+    const state = sectionState(key, section)
+    if (restricted || state === 'unavailable' || section.presence === 'empty' || section.limitation === 'confirmed_empty') {
+      sections[key] = {
+        ...section, data: null, locked: state === 'pro',
+        available: state === 'unavailable' ? false : section.available,
+        masked_fields: state === 'pro' ? section.masked_fields : undefined,
+      }
+    }
+  }
   return { ...report, status, sections }
 }
 
@@ -729,8 +747,16 @@ export function sectionHasData(key: string, section: PartySection | null | undef
 
 export function sectionState(key: string, section: PartySection | null | undefined): SectionState {
   if (!section) return 'no-data'
-  if (section.source_available === false) return 'unavailable'
-  if (section.locked) return 'pro'
+  if (section.source_available === false || section.coverage === 'not_connected' || section.coverage === 'error'
+    || ['source_error','source_not_connected'].includes(section.limitation || '')) return 'unavailable'
+  if (section.presence === 'empty' || section.limitation === 'confirmed_empty') return 'no-data'
+  if (section.presence === 'unknown') {
+    // Unknown never proves a fact exists. Connected restricted sections may
+    // still provide a public preview and explicit entitlement information.
+    return section.coverage === 'ok' && section.access === 'restricted' && getPublicFields(section).length
+      ? 'pro' : 'unavailable'
+  }
+  if (section.locked || section.access === 'restricted' || section.limitation === 'restricted') return 'pro'
   if (section.available === false) return 'unavailable'
   return sectionHasData(key, section) ? 'has-data' : 'no-data'
 }
@@ -746,7 +772,7 @@ export function groupState(items: Array<{ key: string; section: PartySection | n
 }
 
 export function sectionCount(key: string, section: PartySection | null | undefined, report?: PartyCheck | null): number | null {
-  if (!section || section.locked || section.available === false) return null
+  if (!section || sectionState(key, section) !== 'has-data') return null
   const data = section.data
   if (data === null || data === undefined) return null
   const obj = data as Record<string, any>
@@ -922,10 +948,10 @@ export function buildSectionSummary(key: string, section: PartySection | null | 
       return items
     }
     case 'msp': {
-      const included = obj.included === true
+      const included = obj.included ?? obj.is_msp
       items.push({
         label: 'Реестр МСП',
-        text: included ? 'Включён в реестр МСП' : 'Не входит в реестр МСП',
+        text: included === true ? 'Включён в реестр МСП' : included === false ? 'Не входит в реестр МСП' : 'Участие не подтверждено',
       })
       if (obj.category) {
         items.push({ label: 'Категория', text: MSP_CATEGORY_LABELS[String(obj.category)] ?? String(obj.category) })

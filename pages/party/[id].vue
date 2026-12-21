@@ -403,10 +403,39 @@ function retry() {
   void reload(true)
 }
 
-// SSR: подгружаем справочники до рендера (на сервере — напрямую с gateway),
-// результат сериализуется в payload и не запрашивается повторно при гидрации.
-if (outcome.value?.ok) {
-  await loadDictionaries()
+// Получаем только нужные территориальные коды. Публичный gateway пока
+// разрешает lookup исключительно с авторизацией. Не задерживаем SSR.
+if (import.meta.client) {
+  watch(report, async (current, _, cleanup) => {
+    if (!current) return
+    const pending = new AbortController()
+    cleanup(() => pending.abort())
+    const registry = current.sections.egrul?.data || {}
+    const stats = current.sections.rosstat?.data?.resolved || current.sections.rosstat?.data || {}
+    const rows = [registry, stats]
+    if (rows.some(row => row.okopf || row.okfs || row.okogu) || current.sections.cbr_licenses?.data) {
+      await loadDictionaries()
+    }
+    if (!accessToken.value || pending.signal.aborted) return
+    await Promise.all(['okato', 'oktmo'].map(async name => {
+      const codes = [...new Set(rows.filter(row => !row[`${name}Name`] && !row[`${name}_name`])
+        .map(row => String(row[name] || row[`${name}Code`] || '')).filter(code => /^\d+$/.test(code)))]
+      if (!codes.length) return
+      try {
+        const response = await $fetch<any>(`/api/v1/dictionaries/${name}/lookup`, {
+          query: { codes: codes.join(',') }, signal: pending.signal, retry: 0,
+          headers: { Authorization: `Bearer ${accessToken.value}` },
+        })
+        if (pending.signal.aborted || response?.success === false) return
+        const result = response?.data ?? response
+        for (const item of result?.items || []) {
+          if (!codes.includes(String(item.code)) || !item.label) continue
+          const origin = [result.official === false ? 'вторичный источник' : '',result.source,result.version].filter(Boolean).join(', ')
+          dictionaries.value[name] = { ...dictionaries.value[name], [item.code]: origin ? `${item.label} · ${origin}` : item.label }
+        }
+      } catch { /* Исходный код остаётся видимым. */ }
+    }))
+  }, { immediate: true })
 }
 
 if (import.meta.server) {
@@ -747,7 +776,7 @@ const egrulData = computed<Record<string, any>>(() => egrulSection.value?.data |
 const foundersCount = computed(() => {
   const founders = Array.isArray(egrulData.value.founders) ? egrulData.value.founders.length : 0
   const managers = egrulData.value.managers?.length || (egrulData.value.manager ? 1 : 0)
-  return [founders && `Учр.: ${founders}`, managers && `Рук.: ${managers}`].filter(Boolean).join(' · ') || undefined
+  return [founders && `Учредители: ${founders}`, managers && `Руководители: ${managers}`].filter(Boolean).join(' · ') || undefined
 })
 const branchesCount = computed(() => Array.isArray(egrulData.value.branches) ? egrulData.value.branches.length : 0)
 const activitiesCount = computed(() => {

@@ -33,7 +33,7 @@ const mainOkved = computed(() => {
   return code ? { code: String(code), name: String(name || '') } : null
 })
 
-const additional = computed<Array<{ code: string; name: string }>>(() => {
+const additional = computed(() => {
   const raw = data.value.additionalOkved
     || data.value.additional_okved
     || data.value.okved_additional
@@ -43,6 +43,8 @@ const additional = computed<Array<{ code: string; name: string }>>(() => {
     .map((item: any) => ({
       code: String(item?.code || item?.okved || ''),
       name: String(item?.text || item?.name || item?.okved_name || ''),
+      version: item?.version,
+      date: item?.date,
     }))
     .filter(item => item.code || item.name)
 })
@@ -76,7 +78,7 @@ const additional = computed<Array<{ code: string; name: string }>>(() => {
       />
     </template>
     <template v-else-if="state === 'unavailable'">
-      <PartyNoDataNote text="Источник недоступен" :reason="section?.error || 'повторите проверку позже'" />
+      <PartyNoDataNote text="Источник недоступен" reason="Сведения о видах деятельности не подтверждены" />
     </template>
     <template v-else-if="mainOkved || additional.length">
       <div v-if="mainOkved" class="pac__main">
@@ -90,7 +92,9 @@ const additional = computed<Array<{ code: string; name: string }>>(() => {
         <ul class="pac__list">
           <li v-for="(item,index) in additional" :key="item.code + ':' + index" class="pac__item">
             <span class="pac__code pac__code--sm">{{ item.code || '—' }}</span>
-            <span class="pac__item-name">{{ item.name || 'Наименование не указано' }}</span>
+            <span class="pac__item-name">{{ item.name || 'Наименование не указано' }}
+              <span v-if="item.version || item.date" class="block text-sm text-slate-600">{{ [item.version && `Версия ${item.version}`, item.date].filter(Boolean).join(' · ') }}</span>
+            </span>
           </li>
         </ul>
       </div>
