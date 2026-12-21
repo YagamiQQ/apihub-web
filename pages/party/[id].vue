@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { partyPeople } from '~/utils/party-people'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   type PartyCheck,
@@ -660,6 +661,8 @@ const TAB_ALIASES: Record<string, string> = {
   banking: 'reliability',
   finance: 'finance',
   relations: 'relations',
+  graph: 'relations',
+  links: 'relations',
   founders: 'founders',
   history: 'history',
   requisites: 'requisites',
@@ -687,13 +690,20 @@ function normalizeTab(raw: unknown): string {
   return ''
 }
 
+function hashTab(): string {
+  try {
+    return normalizeTab(decodeURIComponent(window.location.hash.slice(1)))
+  } catch {
+    return ''
+  }
+}
+
 function readTabFromLocation(): string {
   const queryTab = Array.isArray(route.query.tab) ? route.query.tab[0] : route.query.tab
   const fromQuery = normalizeTab(queryTab)
   if (fromQuery) return fromQuery
   if (import.meta.client) {
-    const hash = decodeURIComponent(window.location.hash.replace(/^#/, ''))
-    const fromHash = normalizeTab(hash)
+    const fromHash = hashTab()
     if (fromHash) return fromHash
   }
   return ''
@@ -702,7 +712,7 @@ function readTabFromLocation(): string {
 function syncTabToUrl(id: string) {
   if (!import.meta.client) return
   const current = normalizeTab(Array.isArray(route.query.tab) ? route.query.tab[0] : route.query.tab)
-  const currentHashTab = normalizeTab(window.location.hash.replace(/^#/, ''))
+  const currentHashTab = hashTab()
   if (current === id && !currentHashTab) return
   void router.push({
     query: { ...route.query, tab: id },
@@ -735,7 +745,7 @@ function goToTab(id: string) {
 }
 
 function onWindowHashChange() {
-  const next = normalizeTab(window.location.hash.replace(/^#/, ''))
+  const next = hashTab()
   if (next) onTabChange(next)
 }
 
@@ -777,10 +787,9 @@ function tabFromSectionKeys(keys: string[], overrideLabel?: string): { state: Pa
 const egrulSection = computed(() => getSection(report.value, 'egrul'))
 const egrulData = computed<Record<string, any>>(() => egrulSection.value?.data || {})
 const foundersCount = computed(() => {
-  const founders = Array.isArray(egrulData.value.founders) ? egrulData.value.founders.length : 0
-  const managers = Array.isArray(egrulData.value.managers)
-    ? egrulData.value.managers.length
-    : (egrulData.value.manager ? 1 : 0)
+  const people = partyPeople(report.value)
+  const founders = people.founders.length
+  const managers = people.managers.length
   // Учредители и руководители — разные счётчики; руководитель не делает
   // компанию «с одним учредителем», если состав учредителей не раскрыт.
   return [
@@ -957,7 +966,7 @@ const tabs = computed<PartyTabItem[]>(() => {
       case 'branches': {
         const st = sectionState('egrul', egrulSection.value)
         return {
-          state: st,
+          state: st === 'has-data' && !branchesCount.value ? 'no-data' : st,
           countLabel: st === 'has-data' && branchesCount.value ? String(branchesCount.value) : (st === 'pro' ? 'PRO' : undefined),
         }
       }

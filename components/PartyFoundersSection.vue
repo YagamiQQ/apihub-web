@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { partyPeople } from '~/utils/party-people'
 import { computed } from 'vue'
 import {
   type PartyCheck,
@@ -36,7 +37,7 @@ const publicFields = computed(() => {
     ? getPublicFields(lockedFoundersSection.value)
     : getPublicFields(section.value)
   // На вкладке «Учредители» из публичных полей ЕГРЮЛ показываем только профильные.
-  const hasOpenPeople = linkPeople.value.managers.length > 0 || linkPeople.value.founders.length > 0
+  const hasOpenPeople = people.value.managers.length > 0
   const relevant = all.filter(field => {
     const hay = `${field.key} ${field.label}`
     if (!/manager|founder|director|participant|owner|share|учред|руковод|капитал/i.test(hay)) return false
@@ -47,100 +48,11 @@ const publicFields = computed(() => {
 })
 const activeLockedSection = computed(() => lockedFoundersSection.value || section.value)
 const egrul = computed<Record<string, any>>(() => section.value?.data || {})
-const relations = computed<Record<string, any>>(() => getSection(props.report, 'relations')?.data || {})
-
-/** Открытый граф `links` (free, ЕГРЮЛ): руководитель/учредители доступны без PRO. */
-const linksData = computed<Record<string, any>>(() => getSection(props.report, 'links')?.data || getSection(props.report, 'graph')?.data || {})
-
-const linkPeople = computed(() => {
-  const nodes = Array.isArray(linksData.value.nodes) ? linksData.value.nodes : []
-  const edges = Array.isArray(linksData.value.edges) ? linksData.value.edges : []
-  const byId = new Map<string, Record<string, any>>()
-  for (const node of nodes) {
-    if (node && node.id) byId.set(String(node.id), node)
-  }
-  const founders: Array<{ name: string; inn: string; share: string; amount: string }> = []
-  const managers: Array<{ name: string; inn: string; position: string; since: string }> = []
-  for (const edge of edges) {
-    const type = String(edge.type || edge.edgeType || '').toUpperCase()
-    if (!type.includes('FOUNDER') && !type.includes('MANAGER')) continue
-    const evidence = (edge.evidence && typeof edge.evidence === 'object') ? edge.evidence : {}
-    const companyInn = String(evidence.companyInn || '')
-    if (companyInn && companyInn !== String(props.report.inn || '')) continue
-    const fromId = String(edge.from ?? edge.fromKey ?? '')
-    const toId = String(edge.to ?? edge.toKey ?? '')
-    const person = byId.get(fromId) || byId.get(toId) || {}
-    const name = normalizeDisplayName(String(person.name || person.shortName || evidence.name || ''))
-    if (!name) continue
-    const inn = String(person.innfl || person.inn || evidence.innfl || '—')
-    if (type.includes('FOUNDER')) {
-      const shareRaw = evidence.share ?? evidence.sharePercent ?? evidence.share_percent
-      const amountRaw = evidence.shareAmount ?? evidence.share_amount
-      const share = shareRaw !== undefined && shareRaw !== null && String(shareRaw) !== ''
-        ? `${String(shareRaw).replace('.', ',')}%`
-        : '—'
-      const amount = amountRaw !== undefined && amountRaw !== null && String(amountRaw) !== '' && Number.isFinite(Number(amountRaw))
-        ? `${new Intl.NumberFormat('ru-RU').format(Number(amountRaw))} ₽`
-        : '—'
-      if (!founders.some(f => f.name === name)) founders.push({ name, inn, share, amount })
-    } else {
-      if (!managers.some(m => m.name === name)) {
-        managers.push({
-          name,
-          inn,
-          position: String(evidence.role || evidence.roleType || 'Руководитель'),
-          since: String(edge.validFrom || evidence.date || ''),
-        })
-      }
-    }
-  }
-  return { founders, managers }
-})
-
-const manager = computed<Record<string, any> | null>(() => {
-  const m = egrul.value.managers?.[0] || egrul.value.manager
-  if (m && typeof m === 'object' && (m.name || m.fio)) return m
-  const fromLink = linkPeople.value.managers[0]
-  if (fromLink) return { name: fromLink.name, inn: fromLink.inn, position: fromLink.position, since: fromLink.since }
-  return null
-})
-
-const founders = computed<Array<{ name: string; inn: string; share: string; amount: string }>>(() => {
-  const raw = Array.isArray(egrul.value.founders) ? egrul.value.founders : []
-  const fromEgrul = raw.map((f: any) => ({
-    name: normalizeDisplayName(f.name || f.fio || f.short_name || 'Учредитель'),
-    inn: String(f.inn || f.innfl || '—'),
-    share: f.share_percent !== undefined && f.share_percent !== null
-      ? `${f.share_percent}%`
-      : (f.share !== undefined && f.share !== null ? `${f.share}%` : '—'),
-    amount: f.share_amount !== undefined && f.share_amount !== null
-      ? `${new Intl.NumberFormat('ru-RU').format(Number(f.share_amount))} ₽`
-      : (f.shareAmount !== undefined && f.shareAmount !== null
-        ? `${new Intl.NumberFormat('ru-RU').format(Number(f.shareAmount))} ₽`
-        : '—'),
-  }))
-  if (fromEgrul.length) return fromEgrul
-  if (linkPeople.value.founders.length) return linkPeople.value.founders
-
-  const relItems = Array.isArray(relations.value.items) ? relations.value.items : []
-  return relItems
-    .filter((item: any) => /учред|founder|owner|participant/i.test(`${item.kind || ''} ${item.role || ''} ${item.basis || ''} ${item.relation_type || ''}`))
-    .map((item: any) => ({
-      name: normalizeDisplayName(item.name || item.person || item.company || 'Учредитель'),
-      inn: String(item.inn || item.innfl || '—'),
-      share: item.share_percent !== undefined && item.share_percent !== null ? `${item.share_percent}%` : '—',
-      amount: '—',
-    }))
-})
-
-const otherManagers = computed(() => Array.isArray(egrul.value.managers)
-  ? egrul.value.managers.slice(1) : linkPeople.value.managers.filter(m => !egrul.value.manager && m.name !== manager.value?.name))
-const managersCount = computed(() => {
-  if (Array.isArray(egrul.value.managers) && egrul.value.managers.length) {
-    return egrul.value.managers.filter(Boolean).length
-  }
-  return manager.value ? 1 : 0
-})
+const people = computed(() => partyPeople(props.report))
+const manager = computed(() => people.value.managers[0])
+const founders = computed(() => people.value.founders)
+const otherManagers = computed(() => people.value.managers.slice(1))
+const managersCount = computed(() => people.value.managers.length)
 const foundersCount = computed(() => founders.value.length)
 const managerHistory = computed<Array<Record<string, any>>>(() => {
   const list = Array.isArray(egrul.value.manager_history) ? egrul.value.manager_history : []

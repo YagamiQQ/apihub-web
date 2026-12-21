@@ -1,0 +1,22 @@
+{
+  "fixture": "party-check-7721581040.json",
+  "egrulEqualsDirectGraph": true,
+  "shares": [
+    [
+      "50%",
+      "5 000 ₽"
+    ],
+    [
+      "50%",
+      "5 000 ₽"
+    ]
+  ],
+  "synthetic": {
+    "homonyms": true,
+    "managers": 2,
+    "founders": 3,
+    "zeroShare": "0%",
+    "blankAmount": "—",
+    "restrictedEmptyErrorExcluded": true
+  }
+}

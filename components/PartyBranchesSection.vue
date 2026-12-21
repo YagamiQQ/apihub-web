@@ -14,12 +14,15 @@ import {
 const props = defineProps<{ report: PartyCheck }>()
 
 const section = computed<PartySection | null>(() => getSection(props.report, 'egrul'))
-const state = computed(() => sectionState('egrul', section.value))
+const state = computed(() => {
+  const source = sectionState('egrul', section.value)
+  return source === 'has-data' && !branches.value.length ? 'no-data' : source
+})
 const maskedFields = computed(() => pickMaskedFields(section.value, ['branches', 'branch', 'filials', 'filial']))
 const publicFields = computed(() => {
   const all = getPublicFields(section.value)
   const relevant = all.filter(field => /branch|filial|филиал|обособ/i.test(`${field.key} ${field.label}`))
-  return relevant.length ? relevant : all
+  return relevant
 })
 const data = computed<Record<string, any>>(() => section.value?.data || {})
 const branches = computed<Array<Record<string, any>>>(() =>
@@ -70,7 +73,7 @@ const branches = computed<Array<Record<string, any>>>(() =>
           </thead>
           <tbody>
             <tr v-for="(branch, idx) in branches" :key="idx">
-              <td><strong>{{ branch.name || 'Филиал' }}</strong></td>
+              <td><strong>{{ branch.name || branch.title || 'Филиал' }}</strong></td>
               <td>{{ branch.address || '—' }}</td>
               <td>{{ branch.kpp || '—' }}</td>
             </tr>
@@ -80,7 +83,7 @@ const branches = computed<Array<Record<string, any>>>(() =>
     </template>
     <PartyNoDataNote
       v-else
-      text="Филиалов нет"
+      :text="Array.isArray(data.branches) ? 'Филиалов нет' : 'Нет сведений о филиалах'"
       reason="Обособленные подразделения в выписке ЕГРЮЛ не указаны"
     />
   </section>

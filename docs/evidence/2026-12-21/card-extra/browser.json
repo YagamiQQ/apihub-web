@@ -1,0 +1,233 @@
+{
+  "fixture": "7721581040",
+  "browser": "156.0.8078.4",
+  "graph": {
+    "directRows": 8,
+    "filteredFounders": 2,
+    "keyboardRetryAndAddress": true,
+    "requests": 3
+  },
+  "deepLinksAndReload": {
+    "summary": {
+      "label": "Сводка1 — есть данные",
+      "heading": "Финансы 2025",
+      "chars": 2180
+    },
+    "finance": {
+      "label": "Финансы9 — есть данные",
+      "heading": "Финансы",
+      "chars": 1487
+    },
+    "relations": {
+      "label": "Связи — есть данные",
+      "heading": "Связи",
+      "chars": 1183
+    },
+    "arbitration": {
+      "label": "Арбитраж — источник недоступен",
+      "chars": 46
+    },
+    "courts-general": {
+      "label": "Суды общей юрисдикции — источник недоступен",
+      "chars": 46
+    },
+    "trademarks": {
+      "label": "Товарные знаки — источник недоступен",
+      "heading": "Товарные знаки",
+      "chars": 116
+    },
+    "leasing": {
+      "label": "Лизинг — нет данных",
+      "heading": "Лизинг",
+      "chars": 65
+    },
+    "facts": {
+      "label": "Существенные факты — нет данных",
+      "heading": "Существенные факты",
+      "chars": 108
+    },
+    "founders": {
+      "label": "Владельцы и руководствоУчредители: 2 · Руководители: 1 — есть данные",
+      "heading": "Учредители и руководители",
+      "chars": 369
+    },
+    "reliability": {
+      "label": "Надёжность1 — есть данные",
+      "heading": "Скоринг надёжности",
+      "chars": 835
+    },
+    "sanctions": {
+      "label": "Санкции — источник недоступен",
+      "heading": "Санкции",
+      "chars": 90
+    },
+    "taxes": {
+      "label": "Налоги1 — есть данные",
+      "heading": "Налоги, сотрудники и поддержка МСП",
+      "chars": 403
+    },
+    "fssp": {
+      "label": "Исполнительные производства — источник недоступен",
+      "heading": "Исполнительные производства",
+      "chars": 211
+    },
+    "history": {
+      "label": "История68 — есть данные",
+      "heading": "История",
+      "chars": 704
+    },
+    "requisites": {
+      "label": "Реквизитыесть — есть данные",
+      "heading": "Реквизиты",
+      "chars": 4402
+    },
+    "activities": {
+      "label": "Виды деятельности6 — есть данные",
+      "heading": "Виды деятельности (ОКВЭД)",
+      "chars": 711
+    },
+    "egrul": {
+      "label": "Выписка из ЕГРЮЛесть — есть данные",
+      "heading": "Выписка из ЕГРЮЛ",
+      "chars": 4260
+    },
+    "changes": {
+      "label": "Отслеживать изменения — есть данные",
+      "heading": "Отслеживание изменений",
+      "chars": 499
+    },
+    "documents": {
+      "label": "Документы и выгрузка — есть данные",
+      "heading": "Документы и выгрузка",
+      "chars": 752
+    },
+    "procurement": {
+      "label": "Госзакупки — источник недоступен",
+      "heading": "Госзакупки и РНП",
+      "chars": 148
+    },
+    "inspections": {
+      "label": "Проверки — источник недоступен",
+      "heading": "Проверки",
+      "chars": 76
+    },
+    "licenses": {
+      "label": "Лицензии — источник недоступен",
+      "heading": "Лицензии и СРО",
+      "chars": 228
+    },
+    "branches": {
+      "label": "Филиалы — есть данные",
+      "heading": "Филиалы и обособленные подразделения",
+      "chars": 118
+    },
+    "pledges": {
+      "label": "Залоги — нет данных",
+      "heading": "Залоги",
+      "chars": 107
+    },
+    "bankruptcy": {
+      "label": "Банкротство — источник недоступен",
+      "heading": "Банкротство",
+      "chars": 79
+    }
+  },
+  "aliases": {
+    "contracts": "procurement",
+    "rnp": "procurement",
+    "fns_licenses": "licenses",
+    "zalogi": "pledges",
+    "pledge": "pledges",
+    "export": "documents",
+    "courts": "arbitration",
+    "events": "history",
+    "risks": "reliability",
+    "enforcement": "fssp"
+  },
+  "back": "reliability",
+  "navigation": {
+    "Профиль": [
+      {
+        "name": "Вся отчётность",
+        "target": "finance"
+      },
+      {
+        "name": "Все реквизиты",
+        "target": "requisites"
+      },
+      {
+        "name": "Все виды деятельности (6)",
+        "target": "activities"
+      },
+      {
+        "name": "Подробнее о надёжности ›",
+        "target": "reliability"
+      },
+      {
+        "name": "Вся история ›",
+        "target": "history"
+      }
+    ],
+    "Суды и риски": [
+      {
+        "name": "Вся отчётность",
+        "target": "finance"
+      },
+      {
+        "name": "Подробнее о надёжности ›",
+        "target": "reliability"
+      }
+    ],
+    "Владельцы и связи": [
+      {
+        "name": "Вся отчётность",
+        "target": "finance"
+      },
+      {
+        "name": "Все учредители и руководители ›",
+        "target": "founders"
+      },
+      {
+        "name": "Все связи ›",
+        "target": "relations"
+      },
+      {
+        "name": "Подробнее о надёжности ›",
+        "target": "reliability"
+      }
+    ],
+    "Деятельность": [
+      {
+        "name": "Вся отчётность",
+        "target": "finance"
+      },
+      {
+        "name": "Подробнее о сотрудниках и налогах ›",
+        "target": "taxes"
+      },
+      {
+        "name": "Подробнее о лицензиях и СРО ›",
+        "target": "licenses"
+      },
+      {
+        "name": "Подробнее о надёжности ›",
+        "target": "reliability"
+      }
+    ],
+    "Активы и обязательства": [
+      {
+        "name": "Вся отчётность",
+        "target": "finance"
+      },
+      {
+        "name": "Подробнее по каждому налогу и взносу ›",
+        "target": "taxes"
+      },
+      {
+        "name": "Подробнее о надёжности ›",
+        "target": "reliability"
+      }
+    ]
+  },
+  "errors": []
+}
