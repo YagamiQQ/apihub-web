@@ -1,0 +1,227 @@
+[
+  {
+    "name": "status",
+    "width": 390,
+    "overflow": []
+  },
+  {
+    "name": "selection",
+    "width": 390,
+    "overflow": []
+  },
+  {
+    "name": "filters",
+    "width": 390,
+    "overflow": []
+  },
+  {
+    "name": "okved",
+    "width": 390,
+    "overflow": []
+  },
+  {
+    "name": "cards",
+    "width": 390,
+    "overflow": []
+  },
+  {
+    "name": "billing",
+    "width": 390,
+    "overflow": []
+  },
+  {
+    "name": "companies",
+    "width": 390,
+    "overflow": []
+  },
+  {
+    "name": "reports",
+    "width": 390,
+    "overflow": []
+  },
+  {
+    "name": "profile",
+    "width": 390,
+    "overflow": []
+  },
+  {
+    "name": "status",
+    "width": 1440,
+    "overflow": []
+  },
+  {
+    "name": "selection",
+    "width": 1440,
+    "overflow": []
+  },
+  {
+    "name": "filters",
+    "width": 1440,
+    "overflow": []
+  },
+  {
+    "name": "okved",
+    "width": 1440,
+    "overflow": []
+  },
+  {
+    "name": "cards",
+    "width": 1440,
+    "overflow": []
+  },
+  {
+    "name": "billing",
+    "width": 1440,
+    "overflow": []
+  },
+  {
+    "name": "companies",
+    "width": 1440,
+    "overflow": []
+  },
+  {
+    "name": "reports",
+    "width": 1440,
+    "overflow": []
+  },
+  {
+    "name": "profile",
+    "width": 1440,
+    "overflow": []
+  },
+  {
+    "name": "status",
+    "width": 320,
+    "overflow": []
+  },
+  {
+    "name": "selection",
+    "width": 320,
+    "overflow": []
+  },
+  {
+    "name": "filters",
+    "width": 320,
+    "overflow": []
+  },
+  {
+    "name": "okved",
+    "width": 320,
+    "overflow": []
+  },
+  {
+    "name": "cards",
+    "width": 320,
+    "overflow": []
+  },
+  {
+    "name": "billing",
+    "width": 320,
+    "overflow": []
+  },
+  {
+    "name": "companies",
+    "width": 320,
+    "overflow": []
+  },
+  {
+    "name": "reports",
+    "width": 320,
+    "overflow": []
+  },
+  {
+    "name": "profile",
+    "width": 320,
+    "overflow": []
+  },
+  {
+    "name": "status",
+    "width": 768,
+    "overflow": []
+  },
+  {
+    "name": "selection",
+    "width": 768,
+    "overflow": []
+  },
+  {
+    "name": "filters",
+    "width": 768,
+    "overflow": []
+  },
+  {
+    "name": "okved",
+    "width": 768,
+    "overflow": []
+  },
+  {
+    "name": "cards",
+    "width": 768,
+    "overflow": []
+  },
+  {
+    "name": "billing",
+    "width": 768,
+    "overflow": []
+  },
+  {
+    "name": "companies",
+    "width": 768,
+    "overflow": []
+  },
+  {
+    "name": "reports",
+    "width": 768,
+    "overflow": []
+  },
+  {
+    "name": "profile",
+    "width": 768,
+    "overflow": []
+  },
+  {
+    "name": "status",
+    "width": 1024,
+    "overflow": []
+  },
+  {
+    "name": "selection",
+    "width": 1024,
+    "overflow": []
+  },
+  {
+    "name": "filters",
+    "width": 1024,
+    "overflow": []
+  },
+  {
+    "name": "okved",
+    "width": 1024,
+    "overflow": []
+  },
+  {
+    "name": "cards",
+    "width": 1024,
+    "overflow": []
+  },
+  {
+    "name": "billing",
+    "width": 1024,
+    "overflow": []
+  },
+  {
+    "name": "companies",
+    "width": 1024,
+    "overflow": []
+  },
+  {
+    "name": "reports",
+    "width": 1024,
+    "overflow": []
+  },
+  {
+    "name": "profile",
+    "width": 1024,
+    "overflow": []
+  }
+]

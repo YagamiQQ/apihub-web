@@ -1,0 +1,125 @@
+[
+  {
+    "name": "11.6-accessible-names-and-targets-public",
+    "passed": true,
+    "value": {
+      "home": {
+        "controls": 50,
+        "small": 0
+      },
+      "companies": {
+        "controls": 72,
+        "small": 0
+      },
+      "card": {
+        "controls": 47,
+        "small": 0
+      },
+      "pricing": {
+        "controls": 32,
+        "small": 0
+      },
+      "faq": {
+        "controls": 32,
+        "small": 0
+      },
+      "legal": {
+        "controls": 26,
+        "small": 0
+      },
+      "status": {
+        "controls": 18,
+        "small": 0
+      },
+      "monitoring": {
+        "controls": 18,
+        "small": 0
+      },
+      "reset": {
+        "controls": 18,
+        "small": 0
+      }
+    }
+  },
+  {
+    "name": "11.6-auth-dialog-focus-trap-esc-x",
+    "passed": true,
+    "value": {
+      "focusTrap": true,
+      "esc": true,
+      "x": true,
+      "scrollRestored": true,
+      "focusReturned": true
+    }
+  },
+  {
+    "name": "11.6-paywall-dialog-focus-trap-esc",
+    "passed": true,
+    "value": {
+      "focusTrap": true,
+      "esc": true,
+      "x": true,
+      "focusReturned": true
+    }
+  },
+  {
+    "name": "11.6-pricing-order-dialog-focus-esc-x",
+    "passed": true,
+    "value": {
+      "focusTrap": true,
+      "esc": true,
+      "x": true,
+      "focusReturned": true
+    }
+  },
+  {
+    "name": "11.6-card-native-dialogs-tracking-correction",
+    "passed": true,
+    "value": {
+      "trackingEscFocus": true,
+      "correctionEscFocus": true
+    }
+  },
+  {
+    "name": "11.6-enter-space-activation-faq-pricing",
+    "passed": true,
+    "value": {
+      "faqSpaceEnter": true,
+      "pricingKeyboard": true
+    }
+  },
+  {
+    "name": "11.6-axe-visible-labels",
+    "passed": true,
+    "value": {
+      "home": {
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      "card": {
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      "pricing": {
+        "violations": [],
+        "incomplete": []
+      },
+      "faq": {
+        "violations": [],
+        "incomplete": []
+      },
+      "legal": {
+        "violations": [],
+        "incomplete": []
+      },
+      "status": {
+        "violations": [],
+        "incomplete": []
+      }
+    }
+  }
+]

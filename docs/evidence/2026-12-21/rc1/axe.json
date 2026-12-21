@@ -1,0 +1,468 @@
+{
+  "chromium-1440-card-axe.json": {
+    "violations": [],
+    "incomplete": [
+      {
+        "rule": "color-contrast",
+        "target": ".pr-contacts__item:nth-child(3) > .pr-mask[type=\"button\"]",
+        "reason": "Element content contains only non-text characters"
+      }
+    ]
+  },
+  "chromium-1440-companies-axe.json": {
+    "violations": [],
+    "incomplete": [
+      {
+        "rule": "color-contrast",
+        "target": "#cs-sort-select",
+        "reason": "Element's background color could not be determined due to a background image"
+      }
+    ]
+  },
+  "chromium-1440-faq-axe.json": {
+    "violations": [],
+    "incomplete": []
+  },
+  "chromium-1440-fixture-billing-axe.json": {
+    "violations": [],
+    "incomplete": [
+      {
+        "rule": "color-contrast",
+        "target": "label:nth-child(3) > select",
+        "reason": "Element's background color could not be determined due to a background image"
+      }
+    ]
+  },
+  "chromium-1440-fixture-companies-axe.json": {
+    "violations": [],
+    "incomplete": []
+  },
+  "chromium-1440-fixture-profile-axe.json": {
+    "violations": [],
+    "incomplete": []
+  },
+  "chromium-1440-fixture-reports-axe.json": {
+    "violations": [],
+    "incomplete": [
+      {
+        "rule": "color-contrast",
+        "target": "select[aria-label=\"Вид отчёта\"]",
+        "reason": "Element's background color could not be determined due to a background image"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "select[aria-label=\"Статус отчёта\"]",
+        "reason": "Element's background color could not be determined due to a background image"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "select[aria-label=\"Порядок отчётов\"]",
+        "reason": "Element's background color could not be determined due to a background image"
+      }
+    ]
+  },
+  "chromium-1440-home-axe.json": {
+    "violations": [],
+    "incomplete": [
+      {
+        "rule": "color-contrast",
+        "target": "#ls-title",
+        "reason": "Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "rule": "color-contrast",
+        "target": ".ls-lead",
+        "reason": "Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "rule": "color-contrast",
+        "target": ".ls-examples__label",
+        "reason": "Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "button[title=\"ИНН 0101000078\"]",
+        "reason": "Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "button[title=\"ИНН 0101003270\"]",
+        "reason": "Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "button[title=\"ИНН 0101004499\"]",
+        "reason": "Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "button[title=\"подсказки и список результатов\"]",
+        "reason": "Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "rule": "color-contrast",
+        "target": ".selection-entry",
+        "reason": "Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "li:nth-child(1) > .ls-feature > .ls-feature__label",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "li:nth-child(2) > .ls-feature > .ls-feature__label",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "li:nth-child(3) > .ls-feature > .ls-feature__label",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "li:nth-child(4) > .ls-feature > .ls-feature__label",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "text[y=\"212\"]",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "text[y=\"229\"]",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "text[y=\"73\"]",
+        "reason": "Element content is too short to determine if it is actual text content"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "text[y=\"117\"]",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "text[y=\"132\"]",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "text[y=\"175.26548483250778\"]",
+        "reason": "Element content is too short to determine if it is actual text content"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "text[y=\"219.26548483250778\"]",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "text[y=\"234.26548483250778\"]",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": ".prg__node-initial[y=\"340.7345151674922\"][x=\"567.5264476143827\"]",
+        "reason": "Element content is too short to determine if it is actual text content"
+      },
+      {
+        "rule": "color-contrast",
+        "target": ".prg__node-name[y=\"384.7345151674922\"][x=\"567.5264476143827\"]",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": ".prg__node-role[y=\"399.7345151674922\"][x=\"567.5264476143827\"]",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": ".prg__node-initial[y=\"340.7345151674922\"][x=\"252.47355238561724\"]",
+        "reason": "Element content is too short to determine if it is actual text content"
+      },
+      {
+        "rule": "color-contrast",
+        "target": ".prg__node-name[y=\"384.7345151674922\"][x=\"252.47355238561724\"]",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": ".prg__node-role[y=\"399.7345151674922\"][x=\"252.47355238561724\"]",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "text[y=\"175.2654848325078\"]",
+        "reason": "Element content is too short to determine if it is actual text content"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "text[y=\"219.2654848325078\"]",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "text[y=\"234.2654848325078\"]",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      }
+    ]
+  },
+  "chromium-1440-legal-axe.json": {
+    "violations": [],
+    "incomplete": []
+  },
+  "chromium-1440-monitoring-axe.json": {
+    "violations": [],
+    "incomplete": []
+  },
+  "chromium-1440-pricing-axe.json": {
+    "violations": [],
+    "incomplete": []
+  },
+  "chromium-1440-reset-axe.json": {
+    "violations": [],
+    "incomplete": []
+  },
+  "chromium-1440-status-axe.json": {
+    "violations": [],
+    "incomplete": []
+  },
+  "chromium-390-card-axe.json": {
+    "violations": [],
+    "incomplete": [
+      {
+        "rule": "color-contrast",
+        "target": ".pr-contacts__item:nth-child(3) > .pr-mask[type=\"button\"]",
+        "reason": "Element content contains only non-text characters"
+      }
+    ]
+  },
+  "chromium-390-companies-axe.json": {
+    "violations": [],
+    "incomplete": [
+      {
+        "rule": "color-contrast",
+        "target": "#cs-sort-select",
+        "reason": "Element's background color could not be determined due to a background image"
+      }
+    ]
+  },
+  "chromium-390-faq-axe.json": {
+    "violations": [],
+    "incomplete": []
+  },
+  "chromium-390-fixture-billing-axe.json": {
+    "violations": [],
+    "incomplete": [
+      {
+        "rule": "color-contrast",
+        "target": ".border-slate-300",
+        "reason": "Element's background color could not be determined due to a background image"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "label:nth-child(3) > select",
+        "reason": "Element's background color could not be determined due to a background image"
+      }
+    ]
+  },
+  "chromium-390-fixture-companies-axe.json": {
+    "violations": [],
+    "incomplete": [
+      {
+        "rule": "color-contrast",
+        "target": "select",
+        "reason": "Element's background color could not be determined due to a background image"
+      }
+    ]
+  },
+  "chromium-390-fixture-profile-axe.json": {
+    "violations": [],
+    "incomplete": [
+      {
+        "rule": "color-contrast",
+        "target": "select",
+        "reason": "Element's background color could not be determined due to a background image"
+      }
+    ]
+  },
+  "chromium-390-fixture-reports-axe.json": {
+    "violations": [],
+    "incomplete": [
+      {
+        "rule": "color-contrast",
+        "target": ".border-slate-300",
+        "reason": "Element's background color could not be determined due to a background image"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "select[aria-label=\"Вид отчёта\"]",
+        "reason": "Element's background color could not be determined due to a background image"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "select[aria-label=\"Статус отчёта\"]",
+        "reason": "Element's background color could not be determined due to a background image"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "select[aria-label=\"Порядок отчётов\"]",
+        "reason": "Element's background color could not be determined due to a background image"
+      }
+    ]
+  },
+  "chromium-390-home-axe.json": {
+    "violations": [],
+    "incomplete": [
+      {
+        "rule": "color-contrast",
+        "target": "#ls-title",
+        "reason": "Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "rule": "color-contrast",
+        "target": ".ls-lead",
+        "reason": "Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "button[title=\"ИНН 0101000078\"]",
+        "reason": "Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "button[title=\"ИНН 0101003270\"]",
+        "reason": "Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "button[title=\"ИНН 0101004499\"]",
+        "reason": "Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "button[title=\"подсказки и список результатов\"]",
+        "reason": "Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "rule": "color-contrast",
+        "target": ".selection-entry",
+        "reason": "Element's background color could not be determined because element contains an image node"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "li:nth-child(1) > .ls-feature > .ls-feature__label",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "li:nth-child(2) > .ls-feature > .ls-feature__label",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "text[y=\"212\"]",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "text[y=\"229\"]",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "text[y=\"73\"]",
+        "reason": "Element content is too short to determine if it is actual text content"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "text[y=\"117\"]",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "text[y=\"132\"]",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "text[y=\"219.26548483250778\"]",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "text[y=\"234.26548483250778\"]",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": ".prg__node-initial[y=\"340.7345151674922\"][x=\"567.5264476143827\"]",
+        "reason": "Element content is too short to determine if it is actual text content"
+      },
+      {
+        "rule": "color-contrast",
+        "target": ".prg__node-name[y=\"384.7345151674922\"][x=\"567.5264476143827\"]",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": ".prg__node-role[y=\"399.7345151674922\"][x=\"567.5264476143827\"]",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": ".prg__node-initial[y=\"340.7345151674922\"][x=\"252.47355238561724\"]",
+        "reason": "Element content is too short to determine if it is actual text content"
+      },
+      {
+        "rule": "color-contrast",
+        "target": ".prg__node-name[y=\"384.7345151674922\"][x=\"252.47355238561724\"]",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": ".prg__node-role[y=\"399.7345151674922\"][x=\"252.47355238561724\"]",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "text[y=\"219.2654848325078\"]",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": "text[y=\"234.2654848325078\"]",
+        "reason": "Element's background color could not be determined because it is overlapped by another element"
+      },
+      {
+        "rule": "color-contrast",
+        "target": ".prg__scroll-hint",
+        "reason": "Element's background color could not be determined because it's partially obscured by another element"
+      }
+    ]
+  },
+  "chromium-390-legal-axe.json": {
+    "violations": [],
+    "incomplete": []
+  },
+  "chromium-390-monitoring-axe.json": {
+    "violations": [],
+    "incomplete": []
+  },
+  "chromium-390-pricing-axe.json": {
+    "violations": [],
+    "incomplete": []
+  },
+  "chromium-390-reset-axe.json": {
+    "violations": [],
+    "incomplete": []
+  },
+  "chromium-390-status-axe.json": {
+    "violations": [],
+    "incomplete": []
+  }
+}

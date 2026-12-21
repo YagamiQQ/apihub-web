@@ -1,0 +1,15 @@
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+browser.newPage: Target page, context or browser has been closed
+Browser logs:
+
+<launching> ~/Library/Caches/ms-playwright/webkit-2370/pw_run.sh --inspector-pipe --headless --no-startup-window
+<launched> pid=64771
+[pid=64771][err] ~/Library/Caches/ms-playwright/webkit-2370/pw_run.sh: line 7: 64777 Segmentation fault: 11  DYLD_FRAMEWORK_PATH="$DYLIB_PATH" DYLD_LIBRARY_PATH="$DYLIB_PATH" "$PLAYWRIGHT" "$@"
+    at ~/Desktop/apihub/apihub-web/scripts/verify-release-web.mjs:47:34 {
+  log: []
+}
+
+Node.js v26.11.1

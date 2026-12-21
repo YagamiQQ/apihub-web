@@ -1,0 +1,81 @@
+{
+  "companies": 100,
+  "gatewayCardMs": {
+    "count": 100,
+    "min": 12.5,
+    "p50": 25.4,
+    "p95": 52.8,
+    "max": 110.4
+  },
+  "opaqueOutput": {
+    "bffBytes": 35544,
+    "payloadBytes": 19411
+  },
+  "criticalScenarios": {
+    "A1": {
+      "innFinanceYears": 12,
+      "ogrnFinanceYears": 12,
+      "innRisk": "LOW",
+      "ogrnRisk": "LOW"
+    },
+    "A2": {
+      "regDate": "2000-04-04",
+      "ogrnDate": "2002-09-20",
+      "selectionRegDate": "2002-09-20"
+    },
+    "A3": {
+      "liquidatedStatus": {
+        "active": false,
+        "code": "LIQUIDATED",
+        "reason": "Ликвидация юридического лица",
+        "category": null,
+        "source": "egrul",
+        "in_msp": false,
+        "is_msp": null
+      },
+      "bankruptCount": 5
+    },
+    "A7": {
+      "okvedStatus": 200,
+      "filteredSearchStatus": 200
+    }
+  },
+  "browserSample": 4,
+  "browserClickToCardMs": {
+    "min": 148.8,
+    "p50": 173.5,
+    "p95": 247.6,
+    "max": 247.6
+  },
+  "browserSamples": [
+    {
+      "viewport": "1440",
+      "id": "0105004267",
+      "clickToUrlMs": 117.2,
+      "clickToCardMs": 247.6
+    },
+    {
+      "viewport": "1440",
+      "id": "1602002575",
+      "clickToUrlMs": 85.1,
+      "clickToCardMs": 173.5
+    },
+    {
+      "viewport": "390",
+      "id": "0105004267",
+      "clickToUrlMs": 123.3,
+      "clickToCardMs": 205.6
+    },
+    {
+      "viewport": "390",
+      "id": "1602002575",
+      "clickToUrlMs": 81.8,
+      "clickToCardMs": 148.8
+    }
+  ],
+  "pageErrors": [],
+  "checks": 714,
+  "failures": [
+    "A2: selection registration_date expected 2000-04-04, got 2002-09-20"
+  ]
+}

@@ -1,0 +1,292 @@
+[
+  {
+    "name": "/docs/find-party",
+    "passed": true,
+    "result": {
+      "status": 302,
+      "target": "/faq"
+    }
+  },
+  {
+    "name": "/products/find-party",
+    "passed": true,
+    "result": {
+      "status": 302,
+      "target": "/faq"
+    }
+  },
+  {
+    "name": "/docs",
+    "passed": true,
+    "result": {
+      "status": 404
+    }
+  },
+  {
+    "name": "/docs/nonexistent",
+    "passed": true,
+    "result": {
+      "status": 404
+    }
+  },
+  {
+    "name": "/design-system",
+    "passed": true,
+    "result": {
+      "status": 404
+    }
+  },
+  {
+    "name": "/products/auto",
+    "passed": true,
+    "result": {
+      "status": 410
+    }
+  },
+  {
+    "name": "/products/clean",
+    "passed": true,
+    "result": {
+      "status": 410
+    }
+  },
+  {
+    "name": "/products/suggestions",
+    "passed": true,
+    "result": {
+      "status": 410
+    }
+  },
+  {
+    "name": "/products/email-company",
+    "passed": true,
+    "result": {
+      "status": 410
+    }
+  },
+  {
+    "name": "/admin/catalog",
+    "passed": true,
+    "result": {
+      "status": 302,
+      "target": "/login"
+    }
+  },
+  {
+    "name": "/products/party-check",
+    "passed": true,
+    "result": {
+      "status": 302,
+      "target": "/#ls-title"
+    }
+  },
+  {
+    "name": "/products/party-check?inn=1643003031",
+    "passed": true,
+    "result": {
+      "status": 302,
+      "target": "/party/1643003031"
+    }
+  },
+  {
+    "name": "/products/party-check?ogrn=1001601570080",
+    "passed": true,
+    "result": {
+      "status": 302,
+      "target": "/party/1001601570080"
+    }
+  },
+  {
+    "name": "/party/invalid",
+    "passed": true,
+    "result": {
+      "status": 404
+    }
+  },
+  {
+    "name": "/admin/status",
+    "passed": true,
+    "result": {
+      "status": 302,
+      "target": "/login"
+    }
+  },
+  {
+    "name": "firefox-390-home",
+    "passed": true,
+    "result": {
+      "width": 390,
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "controls": 58
+    }
+  },
+  {
+    "name": "firefox-390-card",
+    "passed": true,
+    "result": {
+      "width": 390,
+      "title": "АО \"АЗНАКАЕВСКИЙ ЗАВОД НЕФТЕМАШ\" — ИНН 1643003031 — проверка контрагента | ApiHub",
+      "controls": 66
+    }
+  },
+  {
+    "name": "firefox-390-companies",
+    "passed": true,
+    "result": {
+      "width": 390,
+      "title": "Подбор компаний по фильтрам — ApiHub",
+      "controls": 70
+    }
+  },
+  {
+    "name": "firefox-390-faq",
+    "passed": true,
+    "result": {
+      "width": 390,
+      "title": "Частые вопросы — ApiHub",
+      "controls": 39
+    }
+  },
+  {
+    "name": "firefox-390-pricing",
+    "passed": true,
+    "result": {
+      "width": 390,
+      "title": "Тарифы на проверку контрагентов — ApiHub",
+      "controls": 41
+    }
+  },
+  {
+    "name": "firefox-390-legal",
+    "passed": true,
+    "result": {
+      "width": 390,
+      "title": "Правовая информация — ApiHub",
+      "controls": 33
+    }
+  },
+  {
+    "name": "firefox-390-status",
+    "passed": true,
+    "result": {
+      "width": 390,
+      "title": "Статус сервиса — ApiHub",
+      "controls": 25
+    }
+  },
+  {
+    "name": "firefox-390-monitoring",
+    "passed": true,
+    "result": {
+      "width": 390,
+      "title": "Мониторинг организаций — ApiHub",
+      "controls": 25
+    }
+  },
+  {
+    "name": "firefox-390-reset",
+    "passed": true,
+    "result": {
+      "width": 390,
+      "title": "Сброс пароля — ApiHub",
+      "controls": 25
+    }
+  },
+  {
+    "name": "firefox-390-auth",
+    "passed": true
+  },
+  {
+    "name": "firefox-390-pageerrors",
+    "passed": true
+  },
+  {
+    "name": "firefox-1440-home",
+    "passed": true,
+    "result": {
+      "width": 1440,
+      "title": "Проверка контрагента по ИНН, ОГРН или названию — ApiHub",
+      "controls": 58
+    }
+  },
+  {
+    "name": "firefox-1440-card",
+    "passed": true,
+    "result": {
+      "width": 1440,
+      "title": "АО \"АЗНАКАЕВСКИЙ ЗАВОД НЕФТЕМАШ\" — ИНН 1643003031 — проверка контрагента | ApiHub",
+      "controls": 87
+    }
+  },
+  {
+    "name": "firefox-1440-companies",
+    "passed": true,
+    "result": {
+      "width": 1440,
+      "title": "Подбор компаний по фильтрам — ApiHub",
+      "controls": 70
+    }
+  },
+  {
+    "name": "firefox-1440-faq",
+    "passed": true,
+    "result": {
+      "width": 1440,
+      "title": "Частые вопросы — ApiHub",
+      "controls": 39
+    }
+  },
+  {
+    "name": "firefox-1440-pricing",
+    "passed": true,
+    "result": {
+      "width": 1440,
+      "title": "Тарифы на проверку контрагентов — ApiHub",
+      "controls": 41
+    }
+  },
+  {
+    "name": "firefox-1440-legal",
+    "passed": true,
+    "result": {
+      "width": 1440,
+      "title": "Правовая информация — ApiHub",
+      "controls": 33
+    }
+  },
+  {
+    "name": "firefox-1440-status",
+    "passed": true,
+    "result": {
+      "width": 1440,
+      "title": "Статус сервиса — ApiHub",
+      "controls": 25
+    }
+  },
+  {
+    "name": "firefox-1440-monitoring",
+    "passed": true,
+    "result": {
+      "width": 1440,
+      "title": "Мониторинг организаций — ApiHub",
+      "controls": 25
+    }
+  },
+  {
+    "name": "firefox-1440-reset",
+    "passed": true,
+    "result": {
+      "width": 1440,
+      "title": "Сброс пароля — ApiHub",
+      "controls": 25
+    }
+  },
+  {
+    "name": "firefox-1440-auth",
+    "passed": true
+  },
+  {
+    "name": "firefox-1440-pageerrors",
+    "passed": true
+  }
+]

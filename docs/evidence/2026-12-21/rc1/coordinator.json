@@ -1,0 +1,436 @@
+[
+  {
+    "change-id": "party-release-readiness",
+    "task": "3.1",
+    "status": "partial",
+    "commits": [
+      "0eddfb0"
+    ],
+    "files_touched": [
+      "pages/index.vue",
+      "scripts/verify-release-search.mjs"
+    ],
+    "checks_run": [
+      "verify-release-search",
+      "verify-release-resilience"
+    ],
+    "evidence": "12 сочетаний движка и ширины: отмена начатого запроса, стрелки, Enter, несовпадение номера, без ИНН, возврат.",
+    "artifacts": [
+      "docs/evidence/2026-12-21/rc1/search.json",
+      "docs/evidence/2026-12-21/rc1/resilience.json"
+    ],
+    "open_questions": [
+      "9 из 10 за 30 с не проверены."
+    ]
+  },
+  {
+    "change-id": "party-release-readiness",
+    "task": "3.5",
+    "status": "partial",
+    "commits": [
+      "de2afef",
+      "01e9d18",
+      "0eddfb0"
+    ],
+    "files_touched": [
+      "assets/css/legacy.css",
+      "assets/css/main.css",
+      "components/ErrorState.vue",
+      "components/PartyStickyPaywall.vue",
+      "components/StatusBadge.vue",
+      "scripts/party-selection-audit.mjs",
+      "scripts/verify-party-user-flow.mjs",
+      "pages/party/[id].vue",
+      "pages/index.vue",
+      "scripts/verify-release-search.mjs"
+    ],
+    "checks_run": [
+      "verify-web-layout",
+      "party-selection-audit",
+      "verify-release-a11y",
+      "verify-party-user-flow"
+    ],
+    "evidence": "45/45, 7/7. Панель в потоке, токены и размеры действий. На стенде 713/714, ошибка A2.",
+    "artifacts": [
+      "docs/evidence/2026-12-21/rc1/layout.json",
+      "docs/evidence/2026-12-21/rc1/audit.json",
+      "docs/evidence/2026-12-21/rc1/labels.json",
+      "docs/evidence/2026-12-21/rc1/a11y.json",
+      "docs/evidence/2026-12-21/rc1/flow.json"
+    ],
+    "open_questions": [
+      "Нужны ручные 200%, клавиатура, диктор и контраст."
+    ]
+  },
+  {
+    "change-id": "party-release-readiness",
+    "task": "3.8",
+    "status": "partial",
+    "commits": [
+      "6a809d1"
+    ],
+    "files_touched": [
+      "nuxt.config.ts",
+      "scripts/inventory-web-roles.mjs",
+      "scripts/verify-release-states.mjs",
+      "scripts/verify-release-web.mjs"
+    ],
+    "checks_run": [
+      "verify-release-web",
+      "verify-release-states",
+      "axe-core"
+    ],
+    "evidence": "Chromium 83/83, Firefox 37/37, пустая выдача и семь ошибок; axe serious/critical=0.",
+    "artifacts": [
+      "docs/evidence/2026-12-21/rc1/chromium.json",
+      "docs/evidence/2026-12-21/rc1/firefox.json",
+      "docs/evidence/2026-12-21/rc1/webkit.txt",
+      "docs/evidence/2026-12-21/rc1/states.json",
+      "docs/evidence/2026-12-21/rc1/axe.json",
+      "docs/evidence/2026-12-21/rc1/screens/"
+    ],
+    "open_questions": [
+      "WebKit 2370 SIGSEGV, согласование снимков и ручная проверка incomplete."
+    ]
+  },
+  {
+    "change-id": "party-release-readiness",
+    "task": "11.7",
+    "status": "partial",
+    "commits": [
+      "117f68d",
+      "ddac867"
+    ],
+    "files_touched": [
+      "pages/admin/catalog.vue",
+      "pages/design-system.vue",
+      "pages/docs/[slug].vue",
+      "pages/faq.vue",
+      "pages/legal.vue",
+      "pages/products/email-company.vue",
+      "pages/products/find-party.vue",
+      "pages/products/suggestions.vue",
+      "components/PartySummaryTiles.vue",
+      "pages/index.vue",
+      "pages/party/[id].vue",
+      "scripts/verify-release-card-extra.mjs"
+    ],
+    "checks_run": [
+      "verify-release-texts",
+      "verify-release-web",
+      "rg"
+    ],
+    "evidence": "Сняты обещания закрытого каталога, ГИР БО, не подтверждённые источниками утверждения сводки.",
+    "artifacts": [
+      "docs/evidence/2026-12-21/rc1/texts.json",
+      "docs/evidence/2026-12-21/rc1/../editorial/README.md"
+    ],
+    "open_questions": [
+      "Письма, данные каталога и владельцы редакторской матрицы."
+    ]
+  },
+  {
+    "change-id": "party-release-readiness",
+    "task": "12.2",
+    "status": "partial",
+    "commits": [
+      "2c389ed",
+      "ddac867"
+    ],
+    "files_touched": [
+      "components/PartyBranchesSection.vue",
+      "components/PartyFoundersSection.vue",
+      "components/PartySummaryTiles.vue",
+      "pages/party/[id].vue",
+      "scripts/verify-release-card-extra.mjs",
+      "utils/party-people.ts",
+      "pages/index.vue"
+    ],
+    "checks_run": [
+      "verify-release-card-extra"
+    ],
+    "evidence": "25 вкладок с reload, 18 переходов сводки с повторами, исправлены счётчики и филиалы.",
+    "artifacts": [
+      "docs/evidence/2026-12-21/rc1/card/browser.json"
+    ],
+    "open_questions": [
+      "Нет матрицы всех прав и действий; без данных не везде найден отдельный заголовок."
+    ]
+  },
+  {
+    "change-id": "party-release-readiness",
+    "task": "12.3",
+    "status": "partial",
+    "commits": [
+      "2c389ed"
+    ],
+    "files_touched": [
+      "components/PartyBranchesSection.vue",
+      "components/PartyFoundersSection.vue",
+      "components/PartySummaryTiles.vue",
+      "pages/party/[id].vue",
+      "scripts/verify-release-card-extra.mjs",
+      "utils/party-people.ts"
+    ],
+    "checks_run": [
+      "verify-release-card-extra"
+    ],
+    "evidence": "8 прямых связей, фильтр, клавиатура, список, адрес, тёзки, лимит, 503 и повтор, петля в расчёте.",
+    "artifacts": [
+      "docs/evidence/2026-12-21/rc1/card/browser.json",
+      "docs/evidence/2026-12-21/rc1/card/people.json"
+    ],
+    "open_questions": [
+      "Нужны живой корпус, циклы в UI и проверка содержимого выписки."
+    ]
+  },
+  {
+    "change-id": "party-release-readiness",
+    "task": "4.7",
+    "status": "partial",
+    "commits": [
+      "f8586e1",
+      "2de8bcc"
+    ],
+    "files_touched": [
+      "components/WorkspaceActions.vue",
+      "scripts/verify-release-commerce.mjs"
+    ],
+    "checks_run": [
+      "verify-release-commerce"
+    ],
+    "evidence": "Две порции, 121 ключ, отзыв, повтор, порядок CSV, версия и истечение по таймеру на фикстуре.",
+    "artifacts": [
+      "docs/evidence/2026-12-21/rc1/commerce/checks.json"
+    ],
+    "open_questions": [
+      "Сверить c backend limit=100 при 121 ключе, серверную сортировку, версию, истечение и права на многостраничной выборке."
+    ]
+  },
+  {
+    "change-id": "party-release-readiness",
+    "task": "6.5",
+    "status": "partial",
+    "commits": [
+      "f8586e1",
+      "2de8bcc"
+    ],
+    "files_touched": [
+      "components/WorkspaceActions.vue",
+      "scripts/verify-release-commerce.mjs"
+    ],
+    "checks_run": [
+      "verify-release-commerce"
+    ],
+    "evidence": "PAYG и PRO Start: цена, один POST при двойном клике, счёт, ссылка в историю, reload без нового заказа.",
+    "artifacts": [
+      "docs/evidence/2026-12-21/rc1/commerce/checks.json"
+    ],
+    "open_questions": [
+      "Тестовая оплата, активация, платный результат и история с реальным gateway."
+    ]
+  },
+  {
+    "change-id": "party-release-readiness",
+    "task": "8.4",
+    "status": "partial",
+    "commits": [
+      "1c6a8ac",
+      "6a809d1"
+    ],
+    "files_touched": [
+      "components/AdminServiceStatus.vue",
+      "pages/admin/status.vue",
+      "pages/status.vue",
+      "server/routes/api/monitoring/health.get.ts",
+      "nuxt.config.ts",
+      "scripts/inventory-web-roles.mjs",
+      "scripts/verify-release-states.mjs",
+      "scripts/verify-release-web.mjs"
+    ],
+    "checks_run": [
+      "verify-release-web",
+      "inventory-web-roles",
+      "verify-web-layout"
+    ],
+    "evidence": "Разделены /status и /admin/status; убран публичный apiBase. На стенде недоступен мониторинг, контрольные статусы на фикстуре.",
+    "artifacts": [
+      "docs/evidence/2026-12-21/rc1/health.json",
+      "docs/evidence/2026-12-21/rc1/actions.json",
+      "docs/evidence/2026-12-21/rc1/layout.json"
+    ],
+    "open_questions": [
+      "Проверить живую деградацию и время проверки источника, подтвердить поддержку."
+    ]
+  },
+  {
+    "change-id": "party-release-readiness",
+    "task": "9.5",
+    "status": "partial",
+    "commits": [
+      "0eddfb0"
+    ],
+    "files_touched": [
+      "pages/index.vue",
+      "scripts/verify-release-search.mjs"
+    ],
+    "checks_run": [
+      "measure-release-mobile"
+    ],
+    "evidence": "6 маршрутов, максимум LCP 1980 мс, CLS 0,06769, предзагрузка ссылок демо отключена.",
+    "artifacts": [
+      "docs/evidence/2026-12-21/rc1/lab.json"
+    ],
+    "open_questions": [
+      "Нет согласованного сбора и p75 INP; снижения числа запросов на главной не зафиксировано."
+    ]
+  },
+  {
+    "change-id": "party-release-readiness",
+    "task": "12.5",
+    "status": "partial",
+    "commits": [
+      "2c389ed",
+      "8cf24d6",
+      "ddac867"
+    ],
+    "files_touched": [
+      "components/PartyBranchesSection.vue",
+      "components/PartyFoundersSection.vue",
+      "components/PartySummaryTiles.vue",
+      "pages/party/[id].vue",
+      "scripts/verify-release-card-extra.mjs",
+      "utils/party-people.ts",
+      "pages/index.vue"
+    ],
+    "checks_run": [
+      "verify-release-card-extra"
+    ],
+    "evidence": "12 алиасов; убраны статические утверждения, подмена отсутствия сведений нулём и ссылки на нерелевантные проверки.",
+    "artifacts": [
+      "docs/evidence/2026-12-21/rc1/card/browser.json"
+    ],
+    "open_questions": [
+      "Назначение владельцев и контроль доступности всех специализированных разделов."
+    ]
+  },
+  {
+    "change-id": "party-release-readiness",
+    "task": "14.1",
+    "status": "partial",
+    "commits": [
+      "79547c8",
+      "6a809d1"
+    ],
+    "files_touched": [
+      ".github/workflows/party-release.yml",
+      "scripts/inventory-web-roles.mjs",
+      "scripts/release-actions.mjs",
+      "nuxt.config.ts",
+      "scripts/verify-release-states.mjs",
+      "scripts/verify-release-web.mjs"
+    ],
+    "checks_run": [
+      "inventory-web-roles"
+    ],
+    "evidence": "8 ролей, 34 состояния, 1052 видимых и 456 скрытых элементов.",
+    "artifacts": [
+      "docs/evidence/2026-12-21/rc1/actions.json"
+    ],
+    "open_questions": [
+      "548 неоднозначных, 478 без кандидата; письма и полный обход тупиков."
+    ]
+  },
+  {
+    "change-id": "party-release-readiness",
+    "task": "15.4",
+    "status": "partial",
+    "commits": [
+      "2c389ed",
+      "0eddfb0",
+      "ddac867"
+    ],
+    "files_touched": [
+      "components/PartyBranchesSection.vue",
+      "components/PartyFoundersSection.vue",
+      "components/PartySummaryTiles.vue",
+      "pages/party/[id].vue",
+      "scripts/verify-release-card-extra.mjs",
+      "utils/party-people.ts",
+      "pages/index.vue",
+      "scripts/verify-release-search.mjs"
+    ],
+    "checks_run": [
+      "verify-release-card-extra",
+      "verify-release-search",
+      "verify-party-user-flow"
+    ],
+    "evidence": "Доли 50%, суммы 5000 ₽, нули, ограничения, отсутствие МСП. A2: в подборе дата ОГРН вместо даты регистрации.",
+    "artifacts": [
+      "docs/evidence/2026-12-21/rc1/card/people.json",
+      "docs/evidence/2026-12-21/rc1/search.json",
+      "docs/evidence/2026-12-21/rc1/flow.json"
+    ],
+    "open_questions": [
+      "Нужны документы, сверка уведомлений, файлов, производных, исправлений и отзывов."
+    ]
+  },
+  {
+    "change-id": "party-release-readiness",
+    "task": "16.3",
+    "status": "partial",
+    "commits": [
+      "79547c8",
+      "6a809d1"
+    ],
+    "files_touched": [
+      ".github/workflows/party-release.yml",
+      "scripts/inventory-web-roles.mjs",
+      "scripts/release-actions.mjs",
+      "nuxt.config.ts",
+      "scripts/verify-release-states.mjs",
+      "scripts/verify-release-web.mjs"
+    ],
+    "checks_run": [
+      "inventory-web-roles"
+    ],
+    "evidence": "Пять действий reports.* проверены мышью, Enter, касанием; проверка включена в CI.",
+    "artifacts": [
+      "docs/evidence/2026-12-21/rc1/actions.json"
+    ],
+    "open_questions": [
+      "Общий реестр и прочие экраны; удалённый CI не запускался."
+    ]
+  },
+  {
+    "change-id": "party-release-readiness",
+    "task": "8.2",
+    "status": "blocked",
+    "commits": [
+      "117f68d"
+    ],
+    "files_touched": [
+      "pages/admin/catalog.vue",
+      "pages/design-system.vue",
+      "pages/docs/[slug].vue",
+      "pages/faq.vue",
+      "pages/legal.vue",
+      "pages/products/email-company.vue",
+      "pages/products/find-party.vue",
+      "pages/products/suggestions.vue"
+    ],
+    "checks_run": [
+      "verify-release-web",
+      "verify-release-texts"
+    ],
+    "evidence": "Шесть якорей /legal, неподтверждённые редакции не опубликованы.",
+    "artifacts": [
+      "docs/evidence/2026-12-21/rc1/../editorial/README.md",
+      "docs/evidence/2026-12-21/rc1/chromium.json",
+      "docs/evidence/2026-12-21/rc1/firefox.json"
+    ],
+    "open_questions": [
+      "8.1: подпись, реквизиты и контракт версионного согласия."
+    ]
+  }
+]

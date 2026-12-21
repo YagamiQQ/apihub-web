@@ -1,0 +1,193 @@
+[
+  {
+    "code": 200,
+    "expected": "Ничего не найдено",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            [
+              "#cs-sort-select"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "code": 400,
+    "expected": "Проверьте значения",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            [
+              "#cs-sort-select"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "code": 401,
+    "expected": "Сеанс завершён",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            [
+              "#cs-sort-select"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "code": 402,
+    "expected": "Лимит подбора",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            [
+              "#cs-sort-select"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "code": 403,
+    "expected": "нет доступа",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            [
+              "#cs-sort-select"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "code": 404,
+    "expected": "не найден",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            [
+              "#cs-sort-select"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "code": 429,
+    "expected": "Слишком много",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            [
+              "#cs-sort-select"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "code": 503,
+    "expected": "Источник временно",
+    "axe": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "targets": [
+            [
+              "#cs-sort-select"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "actions": [
+      "UI-407",
+      "UI-410"
+    ],
+    "home": "stale cleared, keyboard selection, back"
+  },
+  {
+    "actions": [
+      "UI-456",
+      "UI-457",
+      "UI-459"
+    ],
+    "account": 1,
+    "events": true,
+    "limit": 402,
+    "deletes": 1,
+    "patches": [
+      {
+        "paused": true
+      },
+      {
+        "paused": false
+      },
+      {
+        "eventTypes": [
+          "MANAGER_CHANGED"
+        ]
+      }
+    ]
+  },
+  {
+    "actions": [
+      "UI-456",
+      "UI-457",
+      "UI-459"
+    ],
+    "account": 2,
+    "events": true,
+    "limit": 402,
+    "deletes": 1,
+    "patches": [
+      {
+        "paused": true
+      },
+      {
+        "paused": false
+      },
+      {
+        "eventTypes": [
+          "MANAGER_CHANGED"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,47 @@
+{
+  "fixture": true,
+  "checks": {
+    "payg": {
+      "checksCount": 1,
+      "amount": 15,
+      "posts": 1,
+      "reloadReads": 1,
+      "invoice": true
+    },
+    "start": {
+      "checksCount": 100,
+      "amount": 990,
+      "posts": 1,
+      "reloadReads": 1,
+      "invoice": true
+    },
+    "export": {
+      "batches": [
+        0,
+        100,
+        0,
+        100
+      ],
+      "selected": 121,
+      "excluded": [
+        0,
+        20
+      ],
+      "fields": [
+        "inn",
+        "ogrn",
+        "name",
+        "status",
+        "revenue"
+      ],
+      "limit": 100,
+      "duplicateRejected": true,
+      "cancelled": true,
+      "revokedExpiryHidden": true,
+      "version": "fixture-v1",
+      "sort": "date_desc",
+      "sameCsvOnRetry": true,
+      "expiredAfterClockAdvance": true
+    }
+  }
+}
