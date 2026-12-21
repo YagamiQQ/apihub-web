@@ -11,6 +11,11 @@ import { proxyRequest } from 'h3'
  */
 export default defineEventHandler((event) => {
   const config = useRuntimeConfig()
+  // Browser calls this route same-origin; gateway CORS allowlist is for direct
+  // calls and must not reject server-side proxy POST/PATCH requests from a
+  // local/staging web origin (e.g. 127.0.0.1:3100 vs SITE_URL).
+  delete event.node.req.headers.origin
+  delete event.node.req.headers.referer
   const targetUrl = config.gatewayBase + event.path
   return proxyRequest(event, targetUrl)
 })

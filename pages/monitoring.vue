@@ -41,6 +41,8 @@ interface MonitoringEvent {
   description?: string
   date?: string
   source?: string
+  before?: string | null
+  after?: string | null
   details?: Record<string, unknown> | null
   created_at?: string | null
   notified?: boolean
@@ -155,8 +157,13 @@ function statusBadgeClass(sub: MonitoringSubscription): string {
 function sourceErrorText(error?: string | null): string {
   const raw = String(error || '').trim()
   if (!raw) return 'данные не подтверждены источником'
-  const label = SOURCE_ERROR_LABELS[raw.toUpperCase()]
-  return label || 'данные не подтверждены источником'
+  const upper = raw.toUpperCase()
+  const label = SOURCE_ERROR_LABELS[upper]
+  if (label) return label
+  for (const [key, value] of Object.entries(SOURCE_ERROR_LABELS)) {
+    if (upper.includes(key)) return value
+  }
+  return 'данные не подтверждены источником'
 }
 function subscriptionStatusText(value?: string | null): string {
   const raw = String(value || '').toUpperCase()
@@ -244,6 +251,117 @@ function toggleSettings(sub: MonitoringSubscription) {
 function eventTypeLabel(type?: string): string {
   const key = String(type || '').toUpperCase()
   return EVENT_TYPE_LABELS[key] || type || 'Событие'
+}
+
+interface EventDiffRow {
+  field: string
+  before: string
+  after: string
+}
+
+const DIFF_FIELD_LABELS: Record<string, string> = {
+  address: 'Адрес',
+  manager: 'Руководитель',
+  director: 'Руководитель',
+  founder: 'Учредитель',
+  founders: 'Учредители',
+  status: 'Статус',
+  name: 'Наименование',
+  shortname: 'Наименование',
+  capital: 'Уставный капитал',
+  okved: 'ОКВЭД',
+  position: 'Должность',
+  role: 'Должность',
+  license: 'Лицензия',
+  licenses: 'Лицензии',
+  phone: 'Телефон',
+  email: 'Email',
+  site: 'Сайт',
+  website: 'Сайт',
+  value: 'Значение',
+}
+
+function diffFieldLabel(key: string): string {
+  const raw = String(key || '').trim()
+  if (!raw) return 'Значение'
+  if (/[а-яё]/i.test(raw)) return raw
+  const normalized = raw.replace(/[_\-\s]/g, '').toLowerCase()
+  return DIFF_FIELD_LABELS[normalized] || raw
+}
+
+function parseMaybeJson(value: unknown): unknown {
+  if (typeof value !== 'string') return value
+  const text = value.trim()
+  if (!text || !/^[\[{]/.test(text)) return value
+  try { return JSON.parse(text) } catch { return value }
+}
+
+function diffScalar(value: unknown): string {
+  if (value === null || value === undefined) return ''
+  if (typeof value === 'string') return value
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value)
+  try { return JSON.stringify(value) } catch { return String(value) }
+}
+
+function normalizeDiffRows(beforeRaw: unknown, afterRaw: unknown): EventDiffRow[] {
+  const before = parseMaybeJson(beforeRaw)
+  const after = parseMaybeJson(afterRaw)
+  if (
+    before && after
+    && typeof before === 'object' && typeof after === 'object'
+    && !Array.isArray(before) && !Array.isArray(after)
+  ) {
+    const keys = Array.from(new Set([...Object.keys(before as object), ...Object.keys(after as object)]))
+    return keys
+      .map(key => ({
+        field: diffFieldLabel(key),
+        before: diffScalar((before as Record<string, unknown>)[key]),
+        after: diffScalar((after as Record<string, unknown>)[key]),
+      }))
+      .filter(row => row.before || row.after)
+  }
+  const beforeText = diffScalar(before)
+  const afterText = diffScalar(after)
+  if (!beforeText && !afterText) return []
+  return [{ field: 'Значение', before: beforeText, after: afterText }]
+}
+
+function parseDescriptionDiff(text: string): EventDiffRow[] {
+  const raw = String(text || '').trim()
+  if (!raw) return []
+  const arrow = raw.match(/^(.+?)\s*(?:→|->|=>)\s*(.+)$/)
+  if (arrow) return [{ field: 'Значение', before: arrow[1].trim(), after: arrow[2].trim() }]
+  const wasBecame = raw.match(/было\s*[:—-]?\s*(.+?)[;,]\s*стало\s*[:—-]?\s*(.+)$/i)
+  if (wasBecame) return [{ field: 'Значение', before: wasBecame[1].trim(), after: wasBecame[2].trim() }]
+  return []
+}
+
+function eventDiffRows(ev: MonitoringEvent): EventDiffRow[] {
+  const details = ev.details && typeof ev.details === 'object' ? ev.details as Record<string, any> : {}
+  const raw = ev as unknown as Record<string, any>
+  const before = raw.before ?? details.before ?? details.old ?? details.oldValue ?? details.old_value
+    ?? details.previous ?? details.previousValue ?? details.previous_value ?? details.from
+  const after = raw.after ?? details.after ?? details.new ?? details.newValue ?? details.new_value
+    ?? details.current ?? details.currentValue ?? details.current_value ?? details.to
+  if (before !== undefined || after !== undefined) {
+    const rows = normalizeDiffRows(before, after)
+    if (rows.length) return rows
+  }
+  const changes = details.changes ?? details.fieldChanges ?? details.field_changes ?? details.diff
+  if (Array.isArray(changes)) {
+    const rows = changes
+      .map((item: any) => {
+        if (!item || typeof item !== 'object') return null
+        const field = diffFieldLabel(String(item.field ?? item.label ?? item.name ?? item.key ?? 'Значение'))
+        const beforeText = diffScalar(item.before ?? item.old ?? item.from ?? item.previous ?? item.old_value ?? '')
+        const afterText = diffScalar(item.after ?? item.new ?? item.to ?? item.current ?? item.new_value ?? '')
+        if (!beforeText && !afterText) return null
+        return { field, before: beforeText, after: afterText }
+      })
+      .filter((row): row is EventDiffRow => Boolean(row))
+    if (rows.length) return rows
+  }
+  return parseDescriptionDiff(ev.description || details.original_description || '')
 }
 
 function formatDateTime(value?: string | null): string {
@@ -708,6 +826,7 @@ async function runCheck(sub?: MonitoringSubscription) {
       actionError.value = details
         ? `Источник недоступен или данные не подтверждены — ${details}. Остальные подписки не затронуты.`
         : 'Источник недоступен или данные не подтверждены. Повторите проверку позже.'
+      await loadSubscriptions(true)
       return
     }
     if (typeof checked !== 'number') {
@@ -889,6 +1008,7 @@ onMounted(async () => {
               v-if="sub.source_available === false"
               class="mon-card__source"
               role="status"
+              data-testid="mon-source-unavailable"
             >
               Источник недоступен: {{ sourceErrorText(sub.source_error) }}.
               Остальные данные подписки сохраняются.
@@ -905,7 +1025,7 @@ onMounted(async () => {
               </div>
               <div>
                 <dt>Последнее успешное обновление</dt>
-                <dd>{{ formatDateTime(sub.last_successful_at) }}</dd>
+                <dd data-testid="mon-last-successful">{{ formatDateTime(sub.last_successful_at) }}</dd>
               </div>
               <div>
                 <dt>Последнее событие</dt>
@@ -1049,7 +1169,24 @@ onMounted(async () => {
                   <p v-if="ev.version" class="mon-event__desc">Версия записи: {{ ev.version }}</p>
                   <p v-if="ev.details?.correction_grn" class="mon-event__desc">ГРН исправления: {{ ev.details.correction_grn }}</p>
                   <p v-if="ev.details?.invalid_grn" class="mon-event__desc">ГРН аннулирования: {{ ev.details.invalid_grn }}</p>
-                  <p class="mon-event__desc">Значения до и после изменения отдельно не переданы.</p>
+                  <dl
+                    v-if="eventDiffRows(ev).length"
+                    class="mon-event__diff"
+                    data-testid="mon-event-diff"
+                  >
+                    <div
+                      v-for="(row, rIdx) in eventDiffRows(ev)"
+                      :key="`${ev.id || idx}-diff-${rIdx}`"
+                      class="mon-event__diff-row"
+                    >
+                      <dt>{{ row.field }}</dt>
+                      <dd>
+                        <span class="mon-diff__before" data-diff="before">До: {{ row.before || '—' }}</span>
+                        <span class="mon-diff__after" data-diff="after">После: {{ row.after || '—' }}</span>
+                      </dd>
+                    </div>
+                  </dl>
+                  <p v-else-if="!ev.description" class="mon-event__desc">Детали изменения источником не переданы.</p>
                   <p class="mon-event__meta">
                     <span v-if="ev.source">Источник: {{ ev.source }}</span>
                     <span v-if="notificationLabel(ev)">{{ notificationLabel(ev) }}</span>
@@ -1590,6 +1727,38 @@ onMounted(async () => {
   font-size: 11.5px;
   color: var(--text-mute);
 }
+.mon-event__diff {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-subtle);
+}
+.mon-event__diff-row {
+  display: grid;
+  grid-template-columns: minmax(80px, 160px) minmax(0, 1fr);
+  gap: 4px 10px;
+  min-width: 0;
+}
+.mon-event__diff-row dt {
+  color: var(--text-mute);
+  font-size: 11.5px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.mon-event__diff-row dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 12.5px;
+}
+.mon-diff__before { color: var(--text-soft); }
+.mon-diff__after { color: var(--text); font-weight: 600; }
 
 @media (max-width: 600px) {
   .mon {
@@ -1606,6 +1775,9 @@ onMounted(async () => {
 
   .mon-card__actions .mon-btn {
     flex: 1 1 auto;
+  }
+  .mon-event__diff-row {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

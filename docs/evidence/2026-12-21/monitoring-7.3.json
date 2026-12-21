@@ -1,0 +1,66 @@
+[
+  {
+    "name": "7.3-setup-two-pro-accounts",
+    "passed": true,
+    "value": {
+      "a": 98,
+      "b": 99,
+      "pro": true
+    }
+  },
+  {
+    "name": "7.3-live-account-a-desktop-1440",
+    "passed": true,
+    "value": {
+      "dialogText": "× Отслеживать изменения? ПАО СБЕРБАНК · ОГРН 1027700699124 ОтслеживатьОтмена",
+      "check": "ok",
+      "liveEvents": 3,
+      "lastSuccessful": true,
+      "sourceUnavailable": true,
+      "unsubscribed": true,
+      "eventsBefore": 3,
+      "eventsAfter": 3,
+      "viewport": 1440
+    }
+  },
+  {
+    "name": "7.3-two-accounts-isolation",
+    "passed": true,
+    "value": {
+      "isolated": true,
+      "bSeesA": false,
+      "aSurvived": true
+    }
+  },
+  {
+    "name": "7.3-live-account-b-mobile-390",
+    "passed": true,
+    "value": {
+      "dialogText": "× Отслеживать изменения? ООО МОН ТИПЫ · ОГРН 1027700567850 ОтслеживатьОтмена",
+      "check": "ok",
+      "liveEvents": 2,
+      "lastSuccessful": true,
+      "sourceUnavailable": true,
+      "unsubscribed": true,
+      "eventsBefore": 2,
+      "eventsAfter": 2,
+      "viewport": 390
+    }
+  },
+  {
+    "name": "7.3-before-after-fixture-1440",
+    "passed": true,
+    "value": {
+      "viewport": 1440,
+      "diffs": 2
+    }
+  },
+  {
+    "name": "7.3-before-after-fixture-390",
+    "passed": true,
+    "value": {
+      "viewport": 390,
+      "diffs": 2
+    }
+  }
+]
