@@ -45,7 +45,7 @@ const emit = defineEmits<{ retry: [] }>()
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  padding: 18px 20px;
+  padding: var(--space-4) var(--space-5);
   border: 1px solid var(--bad-border);
   border-left: 4px solid var(--bad);
   border-radius: var(--radius-sm);
@@ -62,8 +62,8 @@ const emit = defineEmits<{ retry: [] }>()
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
+  min-height: var(--control-min-height);
+  padding: 0 var(--space-4);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   background: var(--surface);

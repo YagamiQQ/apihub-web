@@ -177,7 +177,7 @@ try {
     critical(!m.overflow, `A10 ${viewport.name}: horizontal overflow on /companies`)
     critical(await page.locator('a[href^="/docs"], a[href^="/products/find-party"]').count() === 0,
       `A12 ${viewport.name}: developer documentation links remain in page navigation`)
-    critical(await page.locator('.psp--visible').count() === 0,
+    critical(await page.locator('.psp:visible').count() === 0,
       `A10 ${viewport.name}: sticky paywall overlay visible on /companies`)
     report.checks[`viewport-${viewport.name}`] = {
       ...m,

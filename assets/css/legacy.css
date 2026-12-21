@@ -163,6 +163,9 @@
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
+  --control-min-height: 44px;
+  --table-cell-padding: var(--space-3) var(--space-4);
+  --table-heading-bg: #f6f8fb;
   --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;

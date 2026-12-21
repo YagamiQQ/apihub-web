@@ -251,14 +251,14 @@ input.border-0 {
   width: 100%;
   min-width: 520px;
   border-collapse: collapse;
-  font-size: 13.5px;
+  font-size: var(--text-sm);
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
 }
 
 .b4-table th,
 .b4-table td {
-  padding: 11px 16px;
+  padding: var(--table-cell-padding);
   border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
@@ -266,10 +266,10 @@ input.border-0 {
 }
 
 .b4-table thead th {
-  background: #f6f8fb;
+  background: var(--table-heading-bg);
   color: var(--text-mute);
   font-family: var(--font-sans);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;

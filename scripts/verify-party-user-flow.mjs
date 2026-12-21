@@ -322,7 +322,7 @@ async function cardSnapshot(page) {
   return page.evaluate(() => {
     const root = document.querySelector('.rp-report')
     const text = (root?.innerText || '').replace(/\s+/g, ' ').trim()
-    const fixedOverlays = Array.from(document.querySelectorAll('.psp--visible, .rp-sticky-paywall--visible'))
+    const fixedOverlays = Array.from(document.querySelectorAll('.psp, .rp-sticky-paywall--visible'))
       .filter(el => getComputedStyle(el).position === 'fixed')
       .map(el => {
         const r = el.getBoundingClientRect()

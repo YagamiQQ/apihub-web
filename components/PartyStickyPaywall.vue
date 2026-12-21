@@ -1,29 +1,6 @@
-<script setup lang="ts">
-import { onMounted, ref } from 'vue'
-
-defineEmits<{ (e: 'close'): void }>()
-
-const rootRef = ref<HTMLElement | null>(null)
-const ready = ref(false)
-
-function onMountedReady() {
-  if (!import.meta.client) return
-  requestAnimationFrame(() => {
-    ready.value = true
-  })
-}
-
-onMounted(() => {
-  ready.value = false
-  onMountedReady()
-})
-</script>
-
 <template>
   <div
-    ref="rootRef"
     class="psp"
-    :class="{ 'psp--visible': ready }"
     role="region"
     aria-label="Уведомление о скрытых данных"
   >
@@ -42,16 +19,6 @@ onMounted(() => {
   background: var(--desk-ink);
   color: #fff;
   font-family: var(--font-sans);
-  opacity: 0;
-  transform: translateY(100%);
-  transition: opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-}
-
-.psp--visible {
-  opacity: 1;
-  transform: none;
-  pointer-events: auto;
 }
 
 .psp__inner {
@@ -80,7 +47,7 @@ onMounted(() => {
   flex: none;
   align-items: center;
   justify-content: center;
-  min-height: 36px;
+  min-height: var(--control-min-height);
   padding: 0 16px;
   border: 0;
   border-radius: 4px;

@@ -24,7 +24,7 @@ const props = withDefaults(defineProps<{
   align-items: center;
   gap: 6px;
   max-width: 100%;
-  padding: 2px 8px;
+  padding: 2px var(--space-2);
   border: 1px solid var(--line);
   border-radius: 4px;
   background: var(--bg-muted);
