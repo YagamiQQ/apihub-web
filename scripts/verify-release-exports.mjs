@@ -194,7 +194,9 @@ try {
     try {
       await page.goto(`${base}/companies?q=Ромашка`, { waitUntil: 'domcontentloaded' })
       await page.locator('.cs-list__item').first().waitFor()
-      await page.locator('.cs-select__all input').check()
+      assert.equal(await page.getByText('В сравнение').count(), 0)
+      assert.equal(await page.locator('.cs-pick input, .cs-compare').count(), 0)
+      await page.getByRole('button', { name: 'Собрать выборку по фильтрам' }).click()
       await page.getByRole('heading', { name: 'Выгрузка выборки' }).waitFor()
       await page.waitForTimeout(150)
       const value = await fn({ page, items })

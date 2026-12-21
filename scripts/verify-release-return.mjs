@@ -18,15 +18,18 @@ try {
         revenue_year: '2023', revenue: i === 2 ? null : 0, profit: -1500, status: 'ACTIVE',
       }))
       return route.fulfill({ json: { success: true, data: {
-        items, total: items.length, available: true, counts_mode: 'at_least', sort_degraded: true, sort_applied: 'region',
+        items, total: items.length, available: true, counts_mode: 'exact', sort_degraded: true, sort_applied: 'region',
       } } })
     })
     const url = `${base}/companies?revenue_year=2023`
     await page.goto(url)
     const rows = page.locator('.cs-list__item')
     await rows.nth(9).waitFor()
-    assert.match(await page.locator('.cs-results').innerText(), /не менее 20/)
+    assert.match(await page.locator('.cs-results').innerText(), /Найдено: 20/)
     await page.getByText('Фактическая сортировка: по коду региона', { exact: false }).waitFor()
+    // Чистая выдача подбора: без чекбоксов «В сравнение» и без таблицы сравнения.
+    assert.equal(await rows.first().locator('input').count(), 0)
+    assert.equal(await page.locator('.cs-pick, .cs-select, #cs-comparison, .cs-compare').count(), 0)
     if (width === 390) {
       await page.locator('.cs-filters-btn').click()
       await page.locator('#cs-mobile-filters [id$="legend-bfo"]').click()
@@ -36,8 +39,9 @@ try {
       await page.getByText('Изменения фильтров отменены.').waitFor()
       assert.equal(page.url(), url)
     }
-    await page.locator('.cs-select__all input').check()
-    await rows.first().locator('input').uncheck()
+    await page.getByRole('button', { name: 'Собрать выборку по фильтрам' }).click()
+    await page.getByText('Выборка по фильтрам готова: 20 компаний.').waitFor()
+    await page.getByRole('heading', { name: 'Выгрузка выборки' }).waitFor()
     await rows.nth(9).scrollIntoViewIfNeeded()
     const top = await page.evaluate(() => scrollY)
     assert.ok(top > 0)
@@ -47,19 +51,12 @@ try {
     await rows.nth(9).waitFor()
     await page.waitForFunction(y => Math.abs(scrollY - y) < 3, top, { timeout: 5000 })
     assert.equal(page.url(), url)
-    assert.equal(await page.locator('.cs-pick input:checked').count(), 19)
-    assert.equal(await rows.first().locator('input').isChecked(), false)
+    // Выборка и прокрутка восстанавливаются после возврата из карточки.
+    await page.getByRole('heading', { name: 'Выгрузка выборки' }).waitFor()
+    assert.match(await page.locator('.wa--selection').innerText(), /Доступно для выгрузки:\s*20 компаний/)
+    assert.equal(await page.locator('.cs-list__item input').count(), 0)
     assert.ok(requests.length && requests.every(year => year === '2023'))
-    await page.locator('.cs-select__btn--primary').click()
-    assert.equal(await page.locator('.cs-compare thead th').count(), 20)
-    await page.locator('.cs-select').getByText('Снять выбор').click()
-    for (const i of [1, 2, 3]) await rows.nth(i).locator('input').check()
-    await page.locator('.cs-select__btn--primary').click()
-    const values = label => page.locator('.cs-compare__table tr').filter({ hasText: label }).locator('td').allInnerTexts()
-    assert.deepEqual(await values('Год отчётности'), ['2023', '2023', '2023'])
-    assert.deepEqual(await values('Выручка'), ['0', 'Нет данных', '0'])
-    assert.deepEqual((await values('Прибыль')).map(v => v.replace(/\s/g,'')), ['-1500','-1500','-1500'])
-    results.push({ width, top, requests, selected: 19 })
+    results.push({ width, top, requests, selected: 20 })
     await page.close()
   }
   await writeFile(`${out}/return.json`, JSON.stringify(results, null, 2))

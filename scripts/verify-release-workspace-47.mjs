@@ -103,7 +103,7 @@ async function ensureOpen(details) {
     return job
   }
 try {
-  await check('selection: select all filtered, exclude one, compare and show composition change', async () => {
+  await check('selection: collect all filtered, save list and keep clean results UI', async () => {
     await api('party/lists').then(async r => {
       for (const l of r.json?.data || []) {
         if (String(l.name).startsWith('RC 4.7 ') || String(l.name).startsWith('RC import ')) {
@@ -119,17 +119,14 @@ try {
     const selection = await api(`party/selection?limit=20&q=${encodeURIComponent(query)}`)
     const ids = (selection.json?.data?.items || []).map(row => String(row.ogrn || row.inn))
     assert.equal(ids.length, itemsTotal)
-    await page.getByRole('button', { name: 'Выбрать все по фильтрам' }).click()
-    await page.getByText(`Выбраны все компании: ${itemsTotal}.`).waitFor()
-    assert.equal(await page.locator('.cs-pick input:checked').count(), itemsTotal)
-    await page.locator('.cs-pick input').last().uncheck()
-    assert.equal(await page.locator('.cs-pick input:checked').count(), itemsTotal - 1)
-    selected = ids.slice(0, -1)
-    excluded = ids[ids.length - 1]
-    await page.getByRole('button', { name: 'Сравнить', exact: true }).click()
-    const compare = page.locator('#cs-comparison')
-    await compare.locator('table').first().waitFor()
-    await compare.getByText(`По данным текущей страницы · ${itemsTotal - 1} из ${itemsTotal - 1}`).waitFor()
+    // В выдаче нет чекбоксов «В сравнение» и таблицы сравнения.
+    assert.equal(await page.getByText('В сравнение').count(), 0)
+    assert.equal(await page.locator('.cs-pick input').count(), 0)
+    assert.equal(await page.locator('#cs-comparison, .cs-compare').count(), 0)
+    await page.getByRole('button', { name: 'Собрать выборку по фильтрам' }).click()
+    await page.getByText(`Выборка по фильтрам готова: ${itemsTotal} компаний.`).waitFor()
+    selected = ids
+    excluded = ''
     await page.getByRole('heading', { name: 'Выгрузка выборки' }).waitFor()
     await page.getByLabel('Название списка', { exact: true }).fill(listName)
     await page.getByRole('button', { name: 'Сохранить список' }).click()
@@ -141,7 +138,7 @@ try {
     assert.deepEqual([...savedList.selected_keys].sort(), [...selected].sort())
     assert.equal(savedList.filters.q, query)
     assert.ok(savedList.criteria_version?.startsWith('selection-v1/'))
-    return { total: itemsTotal, selected: selected.length, excluded, version: savedList.version }
+    return { total: itemsTotal, selected: selected.length, version: savedList.version }
   })
 
   await check('export CSV: snapshot filters/version/fields/sort/limit, owner-only download and expiry headers', async () => {
@@ -173,7 +170,6 @@ try {
     assert.match(filename, /\.csv$/i)
     const csv = await readFile(await download.path(), 'utf8')
     for (const id of selected) assert.ok(csv.includes(id), `CSV missing ${id}`)
-    assert.ok(!csv.includes(excluded), 'CSV must not contain excluded ID')
     assert.match(csv, /selection_export/)
     assert.match(csv, /criteria_version/)
     assert.match(csv, /selection-v1\//)
@@ -188,9 +184,8 @@ try {
   async function prepareSelectionExport(format) {
     await page.goto(`${web}/companies?q=${encodeURIComponent(query)}`)
     await page.locator('.cs-list__item').first().waitFor()
-    await page.getByRole('button', { name: 'Выбрать все по фильтрам' }).click()
-    await page.getByText(`Выбраны все компании: ${itemsTotal}.`).waitFor()
-    await page.locator('.cs-pick input').last().uncheck()
+    await page.getByRole('button', { name: 'Собрать выборку по фильтрам' }).click()
+    await page.getByText(`Выборка по фильтрам готова: ${itemsTotal} компаний.`).waitFor()
     await page.getByRole('heading', { name: 'Выгрузка выборки' }).waitFor()
     const details = page.locator('.wa--selection')
     if (format) await details.locator('select[aria-label="Формат выгрузки"]').selectOption(format)
@@ -381,8 +376,7 @@ try {
     })
     await p.goto(`${web}/companies?q=${encodeURIComponent(query)}`)
     await p.locator('.cs-list__item').first().waitFor()
-    await p.locator('.cs-pick input').nth(0).check()
-    await p.locator('.cs-pick input').nth(1).check()
+    await p.getByRole('button', { name: 'Собрать выборку по фильтрам' }).click()
     await p.getByRole('heading', { name: 'Выгрузка выборки' }).waitFor()
     await p.getByLabel('Название списка', { exact: true }).fill(`err-${suffix}`)
     const cases = [

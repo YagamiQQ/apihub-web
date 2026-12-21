@@ -133,22 +133,17 @@ try {
   }
   await page.clock.install()
   await page.goto(`${base}/companies?q=Фикстура&sort=date_desc`)
-  const picks = page.locator('.cs-pick input')
-  await picks.first().check()
-  await button('Выбрать все по фильтрам').click()
-  await page.getByText(/Не удалось подтвердить полный состав/).waitFor()
-  assert.equal(await page.locator('.cs-pick input:checked').count(), 1)
+  await button('Собрать выборку по фильтрам').click()
+  await page.getByText(/Не удалось подтвердить полный состав выборки/).waitFor()
+  assert.equal(await page.locator('.wa--selection').count(), 0)
   duplicate = false
-  await button('Выбрать все по фильтрам').click()
-  await page.getByText(/Выбраны все компании: 123/).waitFor()
-  await picks.first().uncheck()
-  await button('Страница 2').click()
-  await page.getByRole('checkbox', { name: /Фикстура 20$/ }).uncheck()
+  await button('Собрать выборку по фильтрам').click()
+  await page.getByText(/Выборка по фильтрам готова: 123/).waitFor()
   await page.getByRole('heading', { name: 'Выгрузка выборки' }).waitFor()
-  await page.getByText(/Доступно для выгрузки:\s*121/).waitFor()
+  await page.getByText(/Доступно для выгрузки:\s*123/).waitFor()
   await page.getByRole('checkbox', { name: 'Выручка', exact: true }).check()
   await button('Выгрузить выборку').click()
-  const expected = rows.filter((_, i) => i !== 0 && i !== 20).map(row => row.ogrn)
+  const expected = rows.map(row => row.ogrn)
   const file = await download('Скачать файл')
   assert.deepEqual(batches, [0, 100, 0, 100])
   assert.deepEqual(snapshot.selected_keys, expected)
@@ -169,7 +164,7 @@ try {
   await page.getByText(/Срок хранения истёк/).waitFor()
   assert.equal(await button('Скачать файл').count(), 0)
   await button('Повторить выгрузку').waitFor()
-  checks.export = { batches, selected: expected.length, excluded: [0, 20], fields: snapshot.fields,
+  checks.export = { batches, selected: expected.length, fields: snapshot.fields,
     limit: snapshot.limit, duplicateRejected: true, cancelled: true, revokedExpiryHidden: true,
     version: job.criteria_version, sort: snapshot.sort, sameCsvOnRetry: true, expiredAfterClockAdvance: true }
   assert.deepEqual(errors, [])
