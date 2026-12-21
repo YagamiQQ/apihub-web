@@ -24,7 +24,8 @@ const lockedFoundersSection = computed<PartySection | null>(() =>
   foundersSection.value?.locked ? foundersSection.value : null,
 )
 const state = computed(() => sectionState('egrul', section.value))
-const displayState = computed(() => (lockedFoundersSection.value ? 'pro' : state.value))
+const foundersState = computed(() => sectionState('founders', lockedFoundersSection.value))
+const displayState = computed(() => (lockedFoundersSection.value ? foundersState.value : state.value))
 const maskedFields = computed(() =>
   lockedFoundersSection.value
     ? getMaskedFields(lockedFoundersSection.value)
@@ -134,6 +135,13 @@ const founders = computed<Array<{ name: string; inn: string; share: string; amou
 
 const otherManagers = computed(() => Array.isArray(egrul.value.managers)
   ? egrul.value.managers.slice(1) : linkPeople.value.managers.filter(m => !egrul.value.manager && m.name !== manager.value?.name))
+const managersCount = computed(() => {
+  if (Array.isArray(egrul.value.managers) && egrul.value.managers.length) {
+    return egrul.value.managers.filter(Boolean).length
+  }
+  return manager.value ? 1 : 0
+})
+const foundersCount = computed(() => founders.value.length)
 const managerHistory = computed<Array<Record<string, any>>>(() => {
   const list = Array.isArray(egrul.value.manager_history) ? egrul.value.manager_history : []
   return list.map((item: any) => ({
@@ -153,6 +161,15 @@ const managerHistory = computed<Array<Record<string, any>>>(() => {
       </h2>
       <StatusBadge :label="stateBadgeLabel(displayState)" :tone="stateTone(displayState)" />
     </header>
+
+    <div v-if="displayState !== 'pro'" class="pfo__counts" data-testid="founders-counts">
+      <span data-people="founders" :data-founders-count="foundersCount">
+        Учредители: {{ foundersCount ? foundersCount : 'не раскрыты' }}
+      </span>
+      <span data-people="managers" :data-managers-count="managersCount">
+        Руководители: {{ managersCount }}
+      </span>
+    </div>
 
     <ul v-if="otherManagers.length" class="space-y-2">
       <li v-for="(person,i) in otherManagers" :key="i">{{ person.position || 'Руководитель' }}: {{ normalizeDisplayName(person.name || person.fio) }} <span v-if="person.inn">· ИНН {{ person.inn }}</span></li>
@@ -210,13 +227,13 @@ const managerHistory = computed<Array<Record<string, any>>>(() => {
       />
     </template>
 
-    <template v-else-if="state === 'unavailable'">
-      <PartyNoDataNote text="Источник недоступен" :reason="section?.error || 'повторите проверку позже'" />
+    <template v-else-if="displayState === 'unavailable'">
+      <PartyNoDataNote text="Источник недоступен" :reason="activeLockedSection?.error || section?.error || 'повторите проверку позже'" />
     </template>
 
     <template v-else>
       <div class="pfo__block">
-        <h3 class="pfo__subtitle">Руководитель</h3>
+        <h3 class="pfo__subtitle">Руководитель<span v-if="managersCount"> · {{ managersCount }}</span></h3>
         <dl v-if="manager" class="pfo__kv">
           <div class="pfo__kv-row">
             <dt>ФИО</dt>
@@ -243,7 +260,10 @@ const managerHistory = computed<Array<Record<string, any>>>(() => {
       </div>
 
       <div class="pfo__block">
-        <h3 class="pfo__subtitle">Учредители</h3>
+        <h3 class="pfo__subtitle">Учредители<span v-if="foundersCount"> · {{ foundersCount }}</span></h3>
+        <p v-if="!foundersCount" class="pfo__note" data-founders-empty>
+          Сведения об учредителях в выписке не раскрыты. Отсутствие записи в ЕГРЮЛ не означает отсутствие акционеров или бенефициаров.
+        </p>
         <div v-if="founders.length" class="b4-table-wrap" tabindex="0">
           <table class="b4-table">
             <caption class="visually-hidden">Учредители компании с долями</caption>
@@ -267,8 +287,8 @@ const managerHistory = computed<Array<Record<string, any>>>(() => {
         </div>
         <PartyNoDataNote
           v-else
-          text="Нет данных об учредителях"
-          :reason="state === 'no-data' ? 'Источник ЕГРЮЛ не содержит сведений' : 'Учредители в выписке не указаны'"
+          text="Сведения об учредителях не раскрыты"
+          :reason="state === 'no-data' ? 'Источник ЕГРЮЛ не содержит сведений' : 'В выписке ЕГРЮЛ состав учредителей не указан'"
         />
       </div>
 
@@ -320,6 +340,15 @@ const managerHistory = computed<Array<Record<string, any>>>(() => {
 }
 .pfo__icon { width: 18px; height: 18px; flex: none; color: #346df1; }
 .pfo__block { min-width: 0; }
+.pfo__counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  color: #35383b;
+  font-size: 13px;
+  line-height: 18px;
+}
+.pfo__note { margin: 0 0 10px; color: var(--text-soft); font-size: 13px; line-height: 1.5; }
 .pfo__block--open { display: flex; flex-direction: column; gap: 10px; }
 .pfo__subtitle {
   display: flex;

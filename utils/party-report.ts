@@ -214,6 +214,9 @@ export const SECTION_BLOCK_LABELS: Record<string, string> = {
   trademarks: 'Товарные знаки',
   enforcement: 'Исполнительные производства',
   fns_licenses: 'Лицензии ФНС',
+  contacts: 'Контакты',
+  msp_support: 'Поддержка МСП',
+  bank: 'Банк и банковские проверки',
   check_flags: 'Риск-флаги ФНС',
 }
 
@@ -725,7 +728,16 @@ export function sectionHasData(key: string, section: PartySection | null | undef
     case 'licenses':
     case 'registries':
     case 'events':
+    case 'msp_support':
       return Array.isArray(obj.items) && obj.items.length > 0
+    case 'contacts':
+      return Boolean(
+        (Array.isArray(obj.phones) && obj.phones.length)
+        || (Array.isArray(obj.emails) && obj.emails.length)
+        || (Array.isArray(obj.sites) && obj.sites.length)
+        || obj.phone || obj.email || obj.site || obj.website
+        || (Array.isArray(obj.items) && obj.items.length)
+      )
     case 'graph':
     case 'links':
     case 'relations':
@@ -809,11 +821,10 @@ export function sectionCount(key: string, section: PartySection | null | undefin
       return typeof obj.total === 'number' ? obj.total : null
     case 'events':
       return Array.isArray(obj.items) ? obj.items.length : null
-    case 'egrul': {
-      const founders = Array.isArray(obj.founders) ? obj.founders.length : 0
-      const branches = Array.isArray(obj.branches) ? obj.branches.length : 0
-      return founders + branches
-    }
+    case 'egrul':
+      // У выписки нет единого счётчика сущностей: учредители, руководители
+      // и филиалы считаются отдельно в своих блоках.
+      return null
     default:
       return null
   }
@@ -1075,6 +1086,28 @@ export function buildSectionSummary(key: string, section: PartySection | null | 
     }
     case 'events': {
       if (Array.isArray(obj.items)) items.push({ label: 'Событий', text: String(obj.items.length) })
+      return items
+    }
+    case 'contacts': {
+      const phones = Array.isArray(obj.phones) ? obj.phones : (obj.phone ? [obj.phone] : [])
+      const emails = Array.isArray(obj.emails) ? obj.emails : (obj.email ? [obj.email] : [])
+      const sites = Array.isArray(obj.sites) ? obj.sites : (obj.site ? [obj.site] : (obj.website ? [obj.website] : []))
+      if (phones.length) items.push({ label: 'Телефоны', text: phones.map(String).join(', ') })
+      if (emails.length) items.push({ label: 'Email', text: emails.map(String).join(', ') })
+      if (sites.length) items.push({ label: 'Сайты', text: sites.map(String).join(', ') })
+      if (Array.isArray(obj.items)) items.push({ label: 'Контактов', text: String(obj.items.length) })
+      return items
+    }
+    case 'msp_support': {
+      if (Array.isArray(obj.items)) items.push({ label: 'Записей о поддержке МСП', text: String(obj.items.length) })
+      if (Array.isArray(obj.records)) items.push({ label: 'Записей о поддержке МСП', text: String(obj.records.length) })
+      return items
+    }
+    case 'bank': {
+      if (obj.bank?.name) items.push({ label: 'Банк', text: String(obj.bank.name) })
+      if (typeof obj.warning_list === 'boolean') {
+        items.push({ label: 'Warning-list ЦБ', text: obj.warning_list ? 'Обнаружено' : 'Не обнаружено' })
+      }
       return items
     }
     default:

@@ -10,6 +10,7 @@ import {
   stateBadgeLabel,
   stateTone,
 } from '~/utils/party-report'
+import { buildOkvedView, okvedTypeLabel } from '~/utils/okved'
 
 const props = defineProps<{ report: PartyCheck }>()
 
@@ -22,31 +23,22 @@ const publicFields = computed(() => {
   return relevant.length ? relevant : all
 })
 const data = computed<Record<string, any>>(() => section.value?.data || {})
-
-const mainOkved = computed(() => {
-  const code = data.value.okved || props.report.identity?.okved || ''
-  const name = data.value.okved_name
-    || data.value.okvedText
-    || data.value.okved_text
-    || props.report.identity?.okved_name
-    || ''
-  return code ? { code: String(code), name: String(name || '') } : null
+const publicMap = computed<Record<string, string>>(() => {
+  const map: Record<string, string> = {}
+  for (const field of publicFields.value) map[field.key] = String(field.value ?? '')
+  return map
 })
-
-const additional = computed(() => {
-  const raw = data.value.additionalOkved
-    || data.value.additional_okved
-    || data.value.okved_additional
-    || []
-  if (!Array.isArray(raw)) return []
-  return raw
-    .map((item: any) => ({
-      code: String(item?.code || item?.okved || ''),
-      name: String(item?.text || item?.name || item?.okved_name || ''),
-      version: item?.version,
-      date: item?.date,
-    }))
-    .filter(item => item.code || item.name)
+const view = computed(() => buildOkvedView(data.value, props.report.identity, publicMap.value))
+const mainOkved = computed(() => view.value.main)
+const additional = computed(() => view.value.additional)
+const typeCounts = computed(() => {
+  const list = additional.value
+  const report = list.filter(item => item.infoType === 'report').length
+  const applicant = list.filter(item => item.infoType === 'applicant').length
+  const parts: string[] = []
+  if (report) parts.push(`отчётный: ${report}`)
+  if (applicant) parts.push(`заявительный: ${applicant}`)
+  return parts.join(' · ')
 })
 </script>
 
@@ -81,17 +73,20 @@ const additional = computed(() => {
       <PartyNoDataNote text="Источник недоступен" reason="Сведения о видах деятельности не подтверждены" />
     </template>
     <template v-else-if="mainOkved || additional.length">
-      <div v-if="mainOkved" class="pac__main">
+      <div v-if="mainOkved" class="pac__main" data-okved-main>
         <span class="pac__badge">Основной</span>
         <span class="pac__code">{{ mainOkved.code }}</span>
         <p class="pac__name">{{ mainOkved.name || 'Наименование вида деятельности не указано' }}</p>
+        <span v-if="okvedTypeLabel(mainOkved.infoType)" class="pac__type" :data-okved-type="mainOkved.infoType">{{ okvedTypeLabel(mainOkved.infoType) }}</span>
       </div>
 
       <div v-if="additional.length" class="pac__extra">
         <h3 class="pac__subtitle">Дополнительные виды деятельности — {{ additional.length }}</h3>
-        <ul class="pac__list">
-          <li v-for="(item,index) in additional" :key="item.code + ':' + index" class="pac__item">
+        <p v-if="typeCounts" class="pac__types" data-okved-types>{{ typeCounts }}</p>
+        <ul class="pac__list" data-okved-additional>
+          <li v-for="(item,index) in additional" :key="item.code + ':' + item.infoType + ':' + index" class="pac__item">
             <span class="pac__code pac__code--sm">{{ item.code || '—' }}</span>
+            <span v-if="okvedTypeLabel(item.infoType)" class="pac__type" :data-okved-type="item.infoType">{{ okvedTypeLabel(item.infoType) }}</span>
             <span class="pac__item-name">{{ item.name || 'Наименование не указано' }}
               <span v-if="item.version || item.date" class="block text-sm text-slate-600">{{ [item.version && `Версия ${item.version}`, item.date].filter(Boolean).join(' · ') }}</span>
             </span>
@@ -187,6 +182,20 @@ const additional = computed(() => {
 .pac__item { display: flex; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: 1px solid #ececec; font-size: 14px; line-height: 19px; }
 .pac__item:last-child { border-bottom: 0; }
 .pac__item-name { color: var(--text); overflow-wrap: anywhere; }
+.pac__type {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border: 1px solid #c9dbff;
+  border-radius: 3px;
+  background: #eef3ff;
+  color: #2452b8;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.pac__types { margin: -6px 0 10px; color: var(--text-mute); font-size: 12px; line-height: 16px; }
 .pac__note { margin: 0; color: var(--text-soft); font-size: 13px; }
 @media (max-width: 640px) {
   .pac { padding: 12px; gap: 14px; }

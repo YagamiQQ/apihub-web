@@ -4,6 +4,7 @@ import {
   type PartyCheck,
   type PartySection,
   formatDateRu,
+  sectionState,
   sourceLabel,
 } from '~/utils/party-report'
 
@@ -13,9 +14,7 @@ const props = defineProps<{
 }>()
 
 /** Free-просмотр (egrul закрыт): финансовые метрики как у Rusprofile под замком. */
-const freeView = computed(() => Boolean(
-  props.report.sections?.egrul?.locked && props.report.sections?.egrul?.source_available !== false,
-))
+const freeView = computed(() => sectionState('egrul', props.report.sections?.egrul) === 'pro')
 
 const data = computed<Record<string, any>>(() => props.section.data || {})
 
@@ -93,7 +92,7 @@ const sourceDate = computed(() => {
 
 <template>
   <div class="pfs">
-    <template v-if="freeView || section.locked">
+    <template v-if="freeView">
       <div class="pfs__locked">
         <div class="pfs__locked-head">
           <span class="pfs__locked-ico" aria-hidden="true">

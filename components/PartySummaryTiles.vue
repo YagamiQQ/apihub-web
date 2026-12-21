@@ -24,6 +24,8 @@ import {
   sourceLabel,
   taxModeLabel,
 } from '~/utils/party-report'
+import { buildOkvedView } from '~/utils/okved'
+import { extractContacts } from '~/utils/contacts'
 
 const props = defineProps<{
   report: PartyCheck
@@ -157,7 +159,7 @@ function lowercaseFirst(text: string): string {
 const egrulSec = computed(() => sec('egrul'))
 const egrulState = computed(() => stateOf('egrul', egrulSec.value))
 /** Бесплатный/не-PRO просмотр: egrul-секция закрыта, значит чувствительные free-поля маскируем как Rusprofile. */
-const freeView = computed(() => Boolean(egrulSec.value?.locked && egrulSec.value?.source_available !== false))
+const freeView = computed(() => egrulState.value === 'pro')
 const egrulData = computed<Record<string, any>>(() => {
   const s = egrulSec.value
   return s && !s.locked && s.available !== false && s.data && typeof s.data === 'object' ? s.data : {}
@@ -263,6 +265,20 @@ const company = computed(() => {
     if (idx > 0) manager = { position: value.slice(0, idx).trim(), name: value.slice(idx + 1).trim() }
     else manager = { position: 'Руководитель', name: value.trim() }
   }
+  if (!manager && Array.isArray(ed.managers)) {
+    const first = ed.managers.find((item: any) => item && (item.name || item.fio))
+    if (first) {
+      const name = normalizeDisplayName(first.name || first.fio || '')
+      if (name) {
+        manager = {
+          position: String(first.position || first.role || 'Руководитель'),
+          name,
+          inn: first.inn || first.innfl ? String(first.inn || first.innfl) : undefined,
+          since: first.since || first.date ? String(first.since || first.date) : undefined,
+        }
+      }
+    }
+  }
 
   const ogrn = String(ed.ogrn || id.ogrn || props.report.ogrn || pub.ogrn || '')
   const regDate = formatDateAny(ed.registration_date || ed.dateReg || ed.date_reg || pub.registration_date || '')
@@ -290,24 +306,21 @@ const company = computed(() => {
   const personName = String(id.name?.full_with_opf || id.name?.short_with_opf || '')
   const address = String(ed.address || id.address || pub.address || '')
 
-  let okvedCode = String(ed.okved || id.okved || '')
-  let okvedName = String(ed.okved_name || ed.okvedText || id.okved_name || '')
+  const okvedView = buildOkvedView(ed, props.report.identity, pub)
+  let okvedCode = String(okvedView.main?.code || ed.okved || id.okved || '')
+  let okvedName = String(okvedView.main?.name || ed.okved_name || ed.okvedText || id.okved_name || '')
   const pubOkved = pub.okved || ''
-  if (pubOkved) {
+  if (!okvedCode && !okvedName && pubOkved) {
     const m = pubOkved.match(/^(\d+(?:\.\d+)*)\s*[—–-]\s*(.+)$/)
     if (m) {
       okvedCode = m[1]
       okvedName = m[2]
-    } else if (!okvedCode && !okvedName) {
+    } else {
       okvedName = pubOkved
     }
   }
-
-  const rawAdditional = ed.additionalOkved ?? ed.additional_okved
-  const extraCount = Array.isArray(rawAdditional)
-    ? rawAdditional.length
-    : (typeof rawAdditional === 'number' ? rawAdditional : 0)
-  const activitiesCount = (okvedCode || okvedName ? 1 : 0) + extraCount
+  const activitiesCount = (okvedCode || okvedName ? 1 : 0) + okvedView.counts.additional
+  const activitiesTypes = okvedView.counts
 
   const taxAuthority = formatInlineDates(String(ed.tax_authority || ed.taxAuthority || ed.taxOffice || pub.tax_authority || ''))
 
@@ -407,6 +420,7 @@ const company = computed(() => {
 
   return {
     ogrn, regDate, ogrnDate, innKpp, capital, personName, address, okvedCode, okvedName, activitiesCount,
+    activitiesTypes,
     taxAuthority, taxMode, taxModeMask, msp, manager, headcountText, headcountMask,
     salaryText, salaryMask, statCodes,
   }
@@ -421,33 +435,37 @@ interface ContactItem {
   mask?: PartyMaskedField
 }
 
+const contactsSec = computed(() => sec('contacts'))
+const contactsState = computed<SectionState>(() => stateOf('contacts', contactsSec.value))
+const contactsMasks = computed(() => {
+  const own = pickMasks('contacts', ['phone', 'email', 'website', 'site', 'address'], 4, contactsSec.value)
+  if (own.length) return own
+  return egrulMasks.value.filter(mf => ['phone', 'email', 'website', 'site'].includes(String(mf.key || '').toLowerCase()))
+})
+const contactsPublic = computed(() => publicOf('contacts', contactsSec.value).slice(0, 4))
+const showContactsTile = computed(() => Boolean(contactsSec.value))
 const contacts = computed<ContactItem[]>(() => {
   const out: ContactItem[] = []
+  const push = (item: ContactItem) => {
+    if (!item.value) return
+    if (out.some(existing => existing.label === item.label && existing.value === item.value)) return
+    out.push(item)
+  }
   const c = egrulData.value.contacts
   if (c && typeof c === 'object') {
-    const phones = Array.isArray(c.phones) ? c.phones : (c.phone ? [c.phone] : [])
-    for (const p of phones.slice(0, 2)) {
-      const val = String(p)
-      out.push({ label: 'Телефон', value: val, href: `tel:${val.replace(/[^\d+]/g, '')}` })
+    for (const entry of extractContacts(c).slice(0, 6)) {
+      push({ label: entry.label, value: entry.value, href: entry.href })
     }
-    const rawEmails = c.emails ?? c.email
-    const emails = Array.isArray(rawEmails) ? rawEmails : (rawEmails ? [rawEmails] : [])
-    for (const e of emails.slice(0, 2)) {
-      const val = String(e)
-      out.push({ label: 'Email', value: val, href: `mailto:${val}` })
-    }
-    const rawSites = c.sites ?? c.site ?? c.websites
-    const sites = Array.isArray(rawSites) ? rawSites : (rawSites ? [rawSites] : [])
-    for (const s of sites.slice(0, 2)) {
-      const val = String(s)
-      const href = /^https?:\/\//i.test(val) ? val : `https://${val}`
-      out.push({ label: 'Сайт', value: val, href })
+  }
+  if (contactsState.value === 'has-data') {
+    for (const entry of extractContacts(contactsSec.value?.data).slice(0, 6)) {
+      push({ label: entry.label, value: entry.value, href: entry.href })
     }
   }
   for (const mf of egrulMasks.value) {
     const k = String(mf.key || '').toLowerCase()
     if (['phone', 'email', 'website', 'site'].includes(k)) {
-      out.push({ label: mf.label || 'Контакт', value: mf.value, mask: mf })
+      push({ label: mf.label || 'Контакт', value: mf.value, mask: mf })
     }
   }
   return out
@@ -510,8 +528,25 @@ const financeMasks = computed(() => pickMasks('finance', ['revenue', 'net_profit
 
 const foundersSec = computed(() => sec('founders'))
 const foundersState = computed<SectionState>(() => {
-  if (foundersSec.value) return stateOf('founders', foundersSec.value)
-  return egrulState.value === 'pro' ? 'pro' : egrulState.value
+  if (foundersSec.value) {
+    const st = stateOf('founders', foundersSec.value)
+    if (st === 'pro' || st === 'unavailable') return st
+    if (st === 'has-data') return st
+    // Секция без данных не должна скрывать открытые учредители из ЕГРЮЛ,
+    // но подтверждённо пустой результат оставляем пустым.
+    if (foundersSec.value.presence === 'empty' || foundersSec.value.limitation === 'confirmed_empty') return 'no-data'
+    return stateOf('egrul', egrulSec.value)
+  }
+  return egrulState.value
+})
+const managersCount = computed(() => {
+  const rawManagers = egrulData.value.managers
+  if (Array.isArray(rawManagers)) {
+    const count = rawManagers.filter(Boolean).length
+    if (count) return count
+  }
+  if (egrulData.value.manager) return 1
+  return linkPeople.value.managers.length
 })
 const foundersItems = computed<Array<{ name: string; inn: string; share: string; amount: string }>>(() => {
   const raw = Array.isArray(egrulData.value.founders) ? egrulData.value.founders : []
@@ -650,7 +685,9 @@ const courtsItems = computed<Array<Record<string, any>>>(() =>
 )
 const courtsTotal = computed<number | null>(() => {
   if (courtsState.value !== 'has-data') return null
-  return finite(courtsSummary.value.total) ?? courtsAllItems.value.length
+  const fromSummary = finite(courtsSummary.value.total)
+  if (fromSummary !== null) return fromSummary
+  return Array.isArray(courtsData.value.items) ? courtsAllItems.value.length : null
 })
 const courtsAmount = computed<number | null>(() => finite(courtsSummary.value.total_amount))
 const courtsMasks = computed(() => pickMasks('courts', ['role', 'status', 'case_number', 'amount', 'outcome'], 4, courtsSec.value))
@@ -727,13 +764,14 @@ const taxByType = computed<Array<Record<string, any>>>(() => taxCurrent.value?.b
 const taxContrib = computed(() => taxByType.value
   .filter((i: any) => /взнос|страхов|социаль/i.test(String(i.type || i.name || '')))
   .reduce((sum: number, i: any) => sum + Number(i.amount || 0), 0))
-const taxOwn = computed(() => {
-  const total = finite(taxCurrent.value?.total) ?? 0
+const taxOwn = computed<number | null>(() => {
+  const total = finite(taxCurrent.value?.total)
   if (taxByType.value.length) {
     const own = taxByType.value
       .filter((i: any) => !/взнос|страхов|социаль/i.test(String(i.type || i.name || '')))
       .reduce((sum: number, i: any) => sum + Number(i.amount || 0), 0)
     if (own > 0) return own
+    if (total === null) return null
     return Math.max(0, total - taxContrib.value)
   }
   return total
@@ -788,24 +826,76 @@ const pledgeSec = computed(() => pledgeKey.value ? sec(pledgeKey.value) : null)
 const pledgeState = computed<SectionState>(() => pledgeSec.value ? stateOf(pledgeKey.value, pledgeSec.value) : 'no-data')
 const pledgeMasks = computed(() => pledgeKey.value ? pickMasks(pledgeKey.value, ['pledgee', 'subject', 'amount', 'number'], 4, pledgeSec.value) : [])
 
-const licenseEntries = computed(() => ['licenses', 'cbr', 'fns_licenses'].map(key => ({ key, section: sec(key) })).filter(e => e.section))
+const licenseEntries = computed(() => ['licenses', 'fns_licenses'].map(key => ({ key, section: sec(key) })).filter(e => e.section))
 const licensesState = computed(() => groupStateOf(licenseEntries.value))
 const licenseData = computed<Record<string, any>>(() => {
-  const s = sec('licenses')
-  return s && !s.locked && s.available !== false && s.data && typeof s.data === 'object' ? s.data : {}
+  for (const key of ['licenses', 'fns_licenses']) {
+    const s = sec(key)
+    if (s && !s.locked && s.available !== false && s.data && typeof s.data === 'object') return s.data
+  }
+  return {}
 })
 const licenseItems = computed<Array<Record<string, any>>>(() => Array.isArray(licenseData.value.items) ? licenseData.value.items : [])
-const cbrData = computed<Record<string, any>>(() => {
-  const s = sec('cbr')
-  return s && !s.locked && s.available !== false && s.data && typeof s.data === 'object' ? s.data : {}
-})
 const licensesMasks = computed<PartyMaskedField[]>(() => {
-  for (const key of ['licenses', 'cbr', 'fns_licenses']) {
+  for (const key of ['licenses', 'fns_licenses']) {
     const list = pickMasks(key, ['activity', 'number', 'authority', 'status', 'records'], 4, sec(key))
     if (list.length) return list
   }
   return []
 })
+const registriesSec = computed(() => sec('registries'))
+const registriesState = computed(() => stateOf('registries', registriesSec.value))
+const registriesData = computed<Record<string, any>>(() => {
+  const s = registriesSec.value
+  return s && !s.locked && s.available !== false && s.data && typeof s.data === 'object' ? s.data : {}
+})
+const registriesItems = computed<Array<Record<string, any>>>(() => {
+  const d = registriesData.value
+  if (Array.isArray(d.items)) return d.items
+  if (Array.isArray(d.registries)) return d.registries
+  return []
+})
+const registriesCount = computed<number | null>(() => {
+  if (registriesState.value !== 'has-data') return null
+  return registriesItems.value.length
+})
+const registriesMasks = computed(() => pickMasks('registries', ['registry', 'status', 'number', 'date'], 4, registriesSec.value))
+const licensesAndSroState = computed<SectionState>(() => {
+  const states = [licensesState.value, registriesState.value]
+  if (states.includes('has-data')) return 'has-data'
+  if (states.includes('pro')) return 'pro'
+  if (states.includes('unavailable')) return 'unavailable'
+  return 'no-data'
+})
+const licensesSroMasks = computed(() => [...licensesMasks.value, ...registriesMasks.value].slice(0, 4))
+
+/* ===== Сотрудники и поддержка МСП ===== */
+
+const supportSec = computed(() => sec('msp_support'))
+const supportState = computed<SectionState>(() => stateOf('msp_support', supportSec.value))
+const supportData = computed<Record<string, any>>(() => {
+  const s = supportSec.value
+  return s && !s.locked && s.available !== false && s.data && typeof s.data === 'object' ? s.data : {}
+})
+const supportItems = computed<Array<Record<string, any>>>(() => {
+  const d = supportData.value
+  const raw = d.items ?? d.records ?? d.measures ?? d.support ?? d.entries
+  if (!Array.isArray(raw)) return []
+  return raw
+    .map((item: any) => {
+      if (typeof item === 'string') return { title: item }
+      if (!item || typeof item !== 'object') return null
+      return {
+        title: String(item.title || item.name || item.measure || item.support_type || item.kind || item.type || 'Мера поддержки'),
+        authority: String(item.authority || item.organ || item.agency || item.operator || ''),
+        status: String(item.status || item.state || ''),
+        date: String(item.date || item.included_date || item.start_date || ''),
+      }
+    })
+    .filter((item): item is Record<string, any> => Boolean(item))
+})
+const supportMasks = computed(() => pickMasks('msp_support', ['support', 'type', 'amount', 'date', 'authority', 'records'], 4, supportSec.value))
+const headcountMasks = computed(() => pickMasks('headcount', ['count', 'avg_salary', 'year'], 3, hcSec.value))
 
 /* ===== Надёжность (aside) ===== */
 
@@ -840,24 +930,6 @@ const RUSPROFILE_REGISTRIES = [
   'Недостоверность учредителя',
   'Недостоверность адреса',
 ]
-
-const registriesSec = computed(() => sec('registries'))
-const registriesState = computed(() => stateOf('registries', registriesSec.value))
-const registriesData = computed<Record<string, any>>(() => {
-  const s = registriesSec.value
-  return s && !s.locked && s.available !== false && s.data && typeof s.data === 'object' ? s.data : {}
-})
-const registriesItems = computed<Array<Record<string, any>>>(() => {
-  const d = registriesData.value
-  if (Array.isArray(d.items)) return d.items
-  if (Array.isArray(d.registries)) return d.registries
-  return []
-})
-const registriesCount = computed<number | null>(() => {
-  if (registriesState.value !== 'has-data') return null
-  return registriesItems.value.length
-})
-const registriesMasks = computed(() => pickMasks('registries', ['registry', 'status', 'number', 'date'], 4, registriesSec.value))
 
 /* ===== Риски сотрудничества (aside) ===== */
 
@@ -1009,6 +1081,12 @@ const briefText = computed(() => {
       <h2 id="pr-ci-title" class="pr-tile__title">
         {{ isIndividual ? 'Реквизиты ИП' : 'Реквизиты компании' }}
       </h2>
+      <p v-if="egrulState === 'unavailable'" class="pr-compact pr-compact--bad" data-testid="egrul-unavailable">
+        Источник ЕГРЮЛ недоступен — реквизиты не подтверждены.
+      </p>
+      <p v-else-if="egrulState === 'no-data'" class="pr-compact" data-testid="egrul-empty">
+        Сведения ЕГРЮЛ не найдены.
+      </p>
       <div class="pr-ci__cols">
         <div class="pr-ci__col">
           <div class="pr-ci__grid2">
@@ -1051,26 +1129,6 @@ const briefText = computed(() => {
             <div v-if="company.manager.since" class="pr-ci__sub">с {{ formatDateAny(company.manager.since) }} г.</div>
           </div>
 
-          <div v-if="company.headcountText || company.headcountMask || hcCountMask" class="pr-ci__row pr-ci__row--section">
-            <div class="pr-ci__label">Среднесписочная численность</div>
-            <div v-if="company.headcountText" class="pr-ci__value pr-ci__value--light">{{ company.headcountText }}</div>
-            <button v-else-if="company.headcountMask" type="button" class="pr-mask pr-ci__mask" @click="openFreeMask('Среднесписочная численность', egrulSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ company.headcountMask }}</button>
-            <button v-else-if="hcCountMask" type="button" class="pr-mask pr-ci__mask" @click="openMask(hcCountMask, 'Среднесписочная численность')" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ hcCountMask.value }}</button>
-          </div>
-
-          <div v-if="company.salaryText || company.salaryMask || hcSalaryMask" class="pr-ci__row pr-ci__row--section">
-            <div class="pr-ci__label">Среднемесячная зарплата</div>
-            <div v-if="company.salaryText" class="pr-ci__value pr-ci__value--light">{{ company.salaryText }}</div>
-            <button v-else-if="company.salaryMask" type="button" class="pr-mask pr-ci__mask" @click="openFreeMask('Среднемесячная зарплата', egrulSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ company.salaryMask }}</button>
-            <button v-else-if="hcSalaryMask" type="button" class="pr-mask pr-ci__mask" @click="openMask(hcSalaryMask, 'Среднемесячная зарплата')" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ hcSalaryMask.value }}</button>
-          </div>
-
-          <div v-if="company.taxMode || company.taxModeMask" class="pr-ci__row pr-ci__row--section">
-            <div class="pr-ci__label">Специальный налоговый режим</div>
-            <div v-if="company.taxMode" class="pr-ci__value pr-ci__value--light">{{ company.taxMode }}</div>
-            <button v-else type="button" class="pr-mask pr-ci__mask" @click="openFreeMask('Специальный налоговый режим', egrulSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ company.taxModeMask }}</button>
-          </div>
-
           <div v-if="company.msp" class="pr-ci__row pr-ci__row--section">
             <div class="pr-ci__label">Реестр МСП</div>
             <div class="pr-ci__value pr-ci__value--light">{{ company.msp }}</div>
@@ -1083,9 +1141,21 @@ const briefText = computed(() => {
             <div class="pr-ci__value pr-ci__value--light">
               {{ company.okvedName }}<template v-if="company.okvedCode"> ({{ company.okvedCode }})</template>
             </div>
-            <button v-if="company.activitiesCount > 0" type="button" class="pr-linkbtn pr-ci__inline-link" @click="showTab('activities')">
+            <button
+              v-if="company.activitiesCount > 0"
+              type="button"
+              class="pr-linkbtn pr-ci__inline-link"
+              data-testid="okved-total"
+              :data-okved-total="company.activitiesCount"
+              @click="showTab('activities')"
+            >
               Все виды деятельности ({{ company.activitiesCount }})
             </button>
+            <p v-if="company.activitiesCount > 1" class="pr-ci__sub" data-testid="okved-types">
+              <template v-if="company.activitiesTypes.report">Отчётный: {{ company.activitiesTypes.report }}</template>
+              <template v-if="company.activitiesTypes.report && company.activitiesTypes.applicant"> · </template>
+              <template v-if="company.activitiesTypes.applicant">Заявительный: {{ company.activitiesTypes.applicant }}</template>
+            </p>
           </div>
 
           <div v-if="company.taxAuthority" class="pr-ci__row pr-ci__row--section">
@@ -1123,6 +1193,53 @@ const briefText = computed(() => {
           </p>
         </div>
       </div>
+    </section>
+
+    <section v-if="group==='profile' && showContactsTile" class="pr-tile" data-tile="contacts" aria-labelledby="pr-contacts-title">
+      <h2 id="pr-contacts-title" class="pr-tile__title">Контакты</h2>
+      <template v-if="contactsState === 'has-data'">
+        <ul v-if="contacts.length" class="pr-contacts">
+          <li v-for="(item, idx) in contacts" :key="`sct-${item.label}-${idx}`" class="pr-contacts__item">
+            <span class="pr-contacts__label">{{ item.label }}:</span>
+            <a v-if="item.href" :href="item.href" class="pr-link">{{ item.value }}</a>
+            <span v-else>{{ item.value }}</span>
+          </li>
+        </ul>
+        <p v-else class="pr-compact">Контакты не переданы</p>
+      </template>
+      <template v-else-if="contactsState === 'pro'">
+        <dl v-if="contactsPublic.length" class="pr-pub-list">
+          <div v-for="f in contactsPublic" :key="f.key" class="pr-pub-list__row">
+            <dt>{{ f.label }}</dt><dd>{{ f.value }}</dd>
+          </div>
+        </dl>
+        <div v-if="contactsMasks.length && !contacts.length" class="pr-mask-grid">
+          <div v-for="field in contactsMasks.slice(0, 4)" :key="field.key" class="pr-mask-grid__item">
+            <span class="pr-mask-grid__label">{{ field.label }}</span>
+            <button type="button" class="pr-mask" @click="openMask(field, 'Контакты', contactsSec?.preview || egrulSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ field.value }}</button>
+          </div>
+        </div>
+        <ul v-else-if="contacts.length" class="pr-contacts">
+          <li v-for="(item, idx) in contacts" :key="`scp-${item.label}-${idx}`" class="pr-contacts__item">
+            <span class="pr-contacts__label">{{ item.label }}:</span>
+            <button
+              v-if="item.mask"
+              type="button"
+              class="pr-mask"
+              @click="openMask(item.mask, 'Контакты', contactsSec?.preview || egrulSec?.preview)"
+              title="Доступно в полной версии. Нажмите, чтобы подключить."
+            >{{ item.value }}</button>
+            <span v-else>{{ item.value }}</span>
+          </li>
+        </ul>
+        <p v-else class="pr-compact">Доступно в тарифе PRO</p>
+      </template>
+      <template v-else-if="contactsState === 'unavailable'">
+        <p class="pr-compact pr-compact--bad">Источник контактов недоступен</p>
+      </template>
+      <template v-else>
+        <p class="pr-compact">Контакты не найдены</p>
+      </template>
     </section>
 
     <div class="pr-tiles__wrapper">
@@ -1207,6 +1324,10 @@ const briefText = computed(() => {
           <section v-if="group==='owners' && !isIndividual" class="pr-tile" data-tile="founders" aria-labelledby="pr-founders-title">
             <h2 id="pr-founders-title" class="pr-tile__title">Учредители и бенефициары</h2>
             <template v-if="foundersState === 'has-data'">
+              <div class="pr-counts" data-testid="founders-counts-summary">
+                <span data-people="founders" :data-founders-count="foundersItems.length">Учредители: {{ foundersItems.length ? foundersItems.length : 'не раскрыты' }}</span>
+                <span data-people="managers" :data-managers-count="managersCount">Руководители: {{ managersCount }}</span>
+              </div>
               <p v-if="company.manager" class="pr-text">
                 Руководитель: {{ company.manager.position }} — {{ company.manager.name }}<template v-if="company.manager.inn"> · ИНН {{ company.manager.inn }}</template>
               </p>
@@ -1222,7 +1343,7 @@ const briefText = computed(() => {
                   </li>
                 </ul>
               </template>
-              <p v-else-if="!company.manager" class="pr-compact">Нет данных об учредителях</p>
+              <p v-else class="pr-compact">Сведения об учредителях в выписке не раскрыты — это не означает отсутствие акционеров или бенефициаров.</p>
               <button type="button" class="pr-linkbtn pr-see" @click="showTab('founders')">Все учредители и руководители ›</button>
             </template>
             <template v-else-if="foundersState === 'pro'">
@@ -1253,12 +1374,12 @@ const briefText = computed(() => {
             <h2 id="pr-fssp-title" class="pr-tile__title">Исполнительные производства</h2>
             <template v-if="fsspState === 'has-data'">
               <p class="pr-lead">
-                {{ (fsspTotal || 0) > 0 ? 'Найдены сведения о наличии исполнительных производств в отношении компании:' : 'Исполнительных производств в отношении компании не найдено.' }}
+                {{ fsspTotal !== null && fsspTotal > 0 ? 'Найдены сведения о наличии исполнительных производств в отношении компании:' : 'Исполнительных производств в отношении компании не найдено.' }}
               </p>
               <div class="pr-kpi pr-kpi--2">
                 <div class="pr-kpi__item">
                   <div class="pr-kpi__stat-label">Производств</div>
-                  <div class="pr-kpi__num24">{{ fsspTotal ?? 0 }}</div>
+                  <div class="pr-kpi__num24">{{ fsspTotal ?? '—' }}</div>
                 </div>
                 <div class="pr-kpi__item">
                   <div class="pr-kpi__stat-label">Сумма</div>
@@ -1335,17 +1456,17 @@ const briefText = computed(() => {
               <div class="pr-kpi pr-kpi--2">
                 <div class="pr-kpi__item">
                   <div class="pr-kpi__stat-label">Контрактов</div>
-                  <div class="pr-kpi__num24">{{ contractsData.total ?? 0 }}</div>
+                  <div class="pr-kpi__num24">{{ contractsData.total ?? '—' }}</div>
                 </div>
                 <div class="pr-kpi__item">
                   <div class="pr-kpi__stat-label">Сумма</div>
-                  <div class="pr-kpi__num24">{{ moneyText(contractsData.amount) }}</div>
+                  <div class="pr-kpi__num24">{{ contractsData.amount !== null && contractsData.amount !== undefined ? moneyText(contractsData.amount) : '—' }}</div>
                 </div>
               </div>
               <dl class="pr-kv-rows">
-                <div class="pr-kv-rows__row"><dt>Как поставщик</dt><dd>{{ contractsData.as_supplier_count ?? 0 }}<template v-if="contractsData.as_supplier_amount"> · {{ moneyText(contractsData.as_supplier_amount) }}</template></dd></div>
-                <div class="pr-kv-rows__row"><dt>Как заказчик</dt><dd>{{ contractsData.as_customer_count ?? 0 }}<template v-if="contractsData.as_customer_amount"> · {{ moneyText(contractsData.as_customer_amount) }}</template></dd></div>
-                <div class="pr-kv-rows__row"><dt>В РНП ФАС</dt><dd>{{ rnpData.in_rnp ? 'Да' : 'Нет' }}</dd></div>
+                <div class="pr-kv-rows__row"><dt>Как поставщик</dt><dd>{{ contractsData.as_supplier_count ?? '—' }}<template v-if="contractsData.as_supplier_amount"> · {{ moneyText(contractsData.as_supplier_amount) }}</template></dd></div>
+                <div class="pr-kv-rows__row"><dt>Как заказчик</dt><dd>{{ contractsData.as_customer_count ?? '—' }}<template v-if="contractsData.as_customer_amount"> · {{ moneyText(contractsData.as_customer_amount) }}</template></dd></div>
+                <div class="pr-kv-rows__row"><dt>В РНП ФАС</dt><dd>{{ typeof rnpData.in_rnp === 'boolean' ? (rnpData.in_rnp ? 'Да' : 'Нет') : '—' }}</dd></div>
               </dl>
               <button type="button" class="pr-linkbtn pr-see" @click="showTab('procurement')">Подробнее о госзакупках ›</button>
             </template>
@@ -1372,15 +1493,15 @@ const briefText = computed(() => {
               <div class="pr-kpi pr-kpi--3">
                 <div class="pr-kpi__item">
                   <div class="pr-kpi__stat-label">Всего</div>
-                  <div class="pr-kpi__num24">{{ inspData.total ?? 0 }}</div>
+                  <div class="pr-kpi__num24">{{ inspData.total ?? '—' }}</div>
                 </div>
                 <div class="pr-kpi__item">
                   <div class="pr-kpi__stat-label">Плановых</div>
-                  <div class="pr-kpi__num24">{{ inspData.planned ?? 0 }}</div>
+                  <div class="pr-kpi__num24">{{ inspData.planned ?? '—' }}</div>
                 </div>
                 <div class="pr-kpi__item">
                   <div class="pr-kpi__stat-label">Внеплановых</div>
-                  <div class="pr-kpi__num24">{{ inspData.unplanned ?? 0 }}</div>
+                  <div class="pr-kpi__num24">{{ inspData.unplanned ?? '—' }}</div>
                 </div>
               </div>
               <p v-if="inspData.violations" class="pr-compact">С нарушениями: {{ inspData.violations }}</p>
@@ -1426,13 +1547,13 @@ const briefText = computed(() => {
             <template v-if="courtsState === 'has-data'">
               <p class="pr-lead">Арбитражные дела с участием компании</p>
               <p class="pr-big-line">
-                <strong>{{ courtsTotal ?? 0 }}</strong> {{ plural(courtsTotal ?? 0, 'дело', 'дела', 'дел') }}
+                <strong>{{ courtsTotal ?? '—' }}</strong> {{ plural(courtsTotal ?? 0, 'дело', 'дела', 'дел') }}
                 <template v-if="courtsAmount !== null"> на сумму <strong>{{ moneyText(courtsAmount) }}</strong></template>
               </p>
               <div class="pr-role-row">
-                <span><strong>{{ courtsSummary.as_defendant ?? 0 }}</strong> Ответчик</span>
-                <span><strong>{{ courtsSummary.as_plaintiff ?? 0 }}</strong> Истец</span>
-                <span><strong>{{ courtsSummary.as_other ?? 0 }}</strong> Иные роли</span>
+                <span><strong>{{ courtsSummary.as_defendant ?? '—' }}</strong> Ответчик</span>
+                <span><strong>{{ courtsSummary.as_plaintiff ?? '—' }}</strong> Истец</span>
+                <span><strong>{{ courtsSummary.as_other ?? '—' }}</strong> Иные роли</span>
               </div>
               <ul v-if="courtsItems.length" class="pr-mini-list">
                 <li v-for="(item, idx) in courtsItems" :key="`${item.case_no || idx}-${idx}`" class="pr-mini-list__item">
@@ -1507,7 +1628,7 @@ const briefText = computed(() => {
               <div class="pr-kpi pr-kpi--3">
                 <div class="pr-kpi__item">
                   <div class="pr-kpi__stat-label">Налоги</div>
-                  <div class="pr-kpi__num24">{{ moneyText(taxOwn) }}</div>
+                  <div class="pr-kpi__num24">{{ taxOwn !== null ? moneyText(taxOwn) : '—' }}</div>
                 </div>
                 <div class="pr-kpi__item">
                   <div class="pr-kpi__stat-label">Взносы</div>
@@ -1638,35 +1759,128 @@ const briefText = computed(() => {
             <template v-else><p class="pr-compact">Нет данных</p></template>
           </section>
 
-          <!-- Лицензии -->
-          <section v-if="group==='business'" class="pr-tile" data-tile="licenses" aria-labelledby="pr-lic-title">
-            <h2 id="pr-lic-title" class="pr-tile__title">Лицензии</h2>
-            <template v-if="licensesState === 'has-data'">
-              <p class="pr-lead">Лицензий: {{ licenseItems.length }}</p>
-              <ul v-if="licenseItems.length" class="pr-mini-list">
-                <li v-for="(item, idx) in licenseItems.slice(0, 2)" :key="`${item.number || idx}-${idx}`" class="pr-mini-list__item">
-                  <span class="pr-mini-list__title">{{ item.activity || 'Лицензия' }}{{ item.number ? ` · ${item.number}` : '' }}</span>
-                  <span class="pr-mini-list__meta">{{ [item.authority, item.status].filter(Boolean).join(' · ') }}</span>
-                </li>
-              </ul>
-              <p v-if="cbrData.warning_list !== undefined" class="pr-compact">
-                Warning-list ЦБ: {{ cbrData.warning_list ? 'обнаружено' : 'не обнаружено' }}
-              </p>
-            </template>
-            <template v-else-if="licensesState === 'pro'">
-              <p class="pr-lead">Доступно в тарифе PRO</p>
-              <div v-if="licensesMasks.length" class="pr-mask-grid">
-                <div v-for="field in licensesMasks" :key="field.key" class="pr-mask-grid__item">
-                  <span class="pr-mask-grid__label">{{ field.label }}</span>
-                  <button type="button" class="pr-mask" @click="openMask(field, 'Лицензии', sec('licenses')?.preview || sec('cbr')?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ field.value }}</button>
+          <!-- Сотрудники и налоговый режим -->
+          <section v-if="group==='business'" class="pr-tile" data-tile="headcount" aria-labelledby="pr-hc-title">
+            <h2 id="pr-hc-title" class="pr-tile__title">Сотрудники и налоговый режим</h2>
+            <template v-if="hcState === 'has-data'">
+              <div class="pr-kpi pr-kpi--2">
+                <div class="pr-kpi__item">
+                  <div class="pr-kpi__stat-label">Среднесписочная численность<template v-if="hcData.year"> за {{ hcData.year }} год</template></div>
+                  <div v-if="company.headcountMask" class="pr-kpi__num24">
+                    <button type="button" class="pr-mask" @click="openFreeMask('Среднесписочная численность', egrulSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ company.headcountMask }}</button>
+                  </div>
+                  <div v-else-if="company.headcountText" class="pr-kpi__num24" data-testid="headcount-value">{{ company.headcountText }}</div>
+                  <div v-else class="pr-kpi__num24">—</div>
+                </div>
+                <div class="pr-kpi__item">
+                  <div class="pr-kpi__stat-label">Среднемесячная зарплата</div>
+                  <div v-if="company.salaryMask" class="pr-kpi__num24">
+                    <button type="button" class="pr-mask" @click="openFreeMask('Среднемесячная зарплата', egrulSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ company.salaryMask }}</button>
+                  </div>
+                  <div v-else-if="company.salaryText" class="pr-kpi__num24">{{ company.salaryText }}</div>
+                  <div v-else class="pr-kpi__num24">—</div>
                 </div>
               </div>
             </template>
-            <template v-else-if="licensesState === 'unavailable'">
-              <p class="pr-compact pr-compact--bad">Источник недоступен</p>
+            <template v-else-if="hcState === 'pro'">
+              <p class="pr-lead">Доступно в тарифе PRO</p>
+              <div v-if="headcountMasks.length" class="pr-mask-grid">
+                <div v-for="field in headcountMasks" :key="field.key" class="pr-mask-grid__item">
+                  <span class="pr-mask-grid__label">{{ field.label }}</span>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Сотрудники', hcSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ field.value }}</button>
+                </div>
+              </div>
             </template>
-            <template v-else><p class="pr-compact">Нет данных</p></template>
-            <button type="button" class="pr-linkbtn pr-see" @click="showTab('licenses')">Подробнее о лицензиях ›</button>
+            <template v-else-if="hcState === 'unavailable'">
+              <p class="pr-compact pr-compact--bad">Источник данных о сотрудниках недоступен</p>
+            </template>
+            <template v-else>
+              <p class="pr-compact">Нет данных о сотрудниках</p>
+            </template>
+            <p v-if="company.taxMode" class="pr-text" data-testid="tax-mode">
+              Специальный налоговый режим: {{ company.taxMode }}
+            </p>
+            <p v-else-if="company.taxModeMask" class="pr-text">
+              Специальный налоговый режим:
+              <button type="button" class="pr-mask" @click="openFreeMask('Специальный налоговый режим', egrulSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ company.taxModeMask }}</button>
+            </p>
+            <button type="button" class="pr-linkbtn pr-see" @click="showTab('taxes')">Подробнее о сотрудниках и налогах ›</button>
+          </section>
+
+          <!-- Поддержка МСП -->
+          <section v-if="group==='business' && supportSec" class="pr-tile" data-tile="msp_support" aria-labelledby="pr-support-title">
+            <h2 id="pr-support-title" class="pr-tile__title">Поддержка МСП</h2>
+            <template v-if="supportState === 'has-data'">
+              <p class="pr-lead">Записей о поддержке МСП: {{ supportItems.length }}</p>
+              <ul v-if="supportItems.length" class="pr-mini-list">
+                <li v-for="(item, idx) in supportItems.slice(0, 3)" :key="`${item.title}-${idx}`" class="pr-mini-list__item">
+                  <span class="pr-mini-list__title">{{ item.title }}</span>
+                  <span class="pr-mini-list__meta">{{ [item.authority, item.status, item.date ? formatDateRu(item.date) : ''].filter(Boolean).join(' · ') }}</span>
+                </li>
+              </ul>
+              <p v-else class="pr-compact">Записи о поддержке МСП не найдены</p>
+            </template>
+            <template v-else-if="supportState === 'pro'">
+              <p class="pr-lead">Доступно в тарифе PRO</p>
+              <div v-if="supportMasks.length" class="pr-mask-grid">
+                <div v-for="field in supportMasks" :key="field.key" class="pr-mask-grid__item">
+                  <span class="pr-mask-grid__label">{{ field.label }}</span>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Поддержка МСП', supportSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ field.value }}</button>
+                </div>
+              </div>
+              <p v-else class="pr-compact">Доступно в тарифе PRO</p>
+            </template>
+            <template v-else-if="supportState === 'unavailable'">
+              <p class="pr-compact pr-compact--bad">Источник поддержки МСП недоступен</p>
+            </template>
+            <template v-else>
+              <p class="pr-compact">Записи о поддержке МСП не найдены</p>
+            </template>
+            <button type="button" class="pr-linkbtn pr-see" @click="showTab('taxes')">Подробнее о поддержке МСП ›</button>
+          </section>
+
+          <!-- Лицензии и СРО -->
+          <section v-if="group==='business'" class="pr-tile" data-tile="licenses" aria-labelledby="pr-lic-title">
+            <h2 id="pr-lic-title" class="pr-tile__title">Лицензии и СРО</h2>
+            <template v-if="licensesAndSroState === 'has-data'">
+              <template v-if="licensesState === 'has-data'">
+                <p class="pr-lead">Лицензий: {{ licenseItems.length }}</p>
+                <ul v-if="licenseItems.length" class="pr-mini-list">
+                  <li v-for="(item, idx) in licenseItems.slice(0, 2)" :key="`${item.number || idx}-${idx}`" class="pr-mini-list__item">
+                    <span class="pr-mini-list__title">{{ item.activity || 'Лицензия' }}{{ item.number ? ` · ${item.number}` : '' }}</span>
+                    <span class="pr-mini-list__meta">{{ [item.authority, item.status].filter(Boolean).join(' · ') }}</span>
+                  </li>
+                </ul>
+                <p v-else class="pr-compact">Лицензий не найдено</p>
+              </template>
+              <template v-if="registriesState === 'has-data'">
+                <p class="pr-lead">Реестры и СРО: {{ registriesItems.length }}</p>
+                <ul v-if="registriesItems.length" class="pr-mini-list">
+                  <li v-for="(item, idx) in registriesItems.slice(0, 3)" :key="`sro-${idx}`" class="pr-mini-list__item">
+                    <span class="pr-mini-list__title">{{ item.title || item.name || item.registry || 'Реестр' }}</span>
+                    <span class="pr-mini-list__meta">{{ [item.registry, item.status, item.date ? formatDateRu(item.date) : ''].filter(Boolean).join(' · ') }}</span>
+                  </li>
+                </ul>
+                <p v-else class="pr-compact">Записей в реестрах и СРО не найдено</p>
+              </template>
+              <template v-if="licensesState !== 'has-data' && registriesState !== 'has-data'">
+                <p class="pr-compact">Нет данных о лицензиях и СРО</p>
+              </template>
+            </template>
+            <template v-else-if="licensesAndSroState === 'pro'">
+              <p class="pr-lead">Доступно в тарифе PRO</p>
+              <div v-if="licensesSroMasks.length" class="pr-mask-grid">
+                <div v-for="field in licensesSroMasks" :key="field.key" class="pr-mask-grid__item">
+                  <span class="pr-mask-grid__label">{{ field.label }}</span>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Лицензии и СРО', sec('licenses')?.preview || registriesSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ field.value }}</button>
+                </div>
+              </div>
+            </template>
+            <template v-else-if="licensesAndSroState === 'unavailable'">
+              <p class="pr-compact pr-compact--bad">Источник лицензий или реестров недоступен</p>
+            </template>
+            <template v-else><p class="pr-compact">Лицензии и записи СРО не найдены</p></template>
+            <button type="button" class="pr-linkbtn pr-see" @click="showTab('licenses')">Подробнее о лицензиях и СРО ›</button>
           </section>
         </div>
       </div>
@@ -1879,6 +2093,15 @@ const briefText = computed(() => {
 .pr-codes { display: flex; flex-direction: column; gap: 2px; }
 .pr-codes__item { color: var(--pr-text); font-size: 14px; font-weight: 300; line-height: 19px; }
 .pr-contacts { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.pr-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 10px;
+  color: var(--pr-text);
+  font-size: 13px;
+  line-height: 18px;
+}
 .pr-contacts__item { color: var(--pr-text); font-size: 14px; font-weight: 300; line-height: 20px; overflow-wrap: anywhere; }
 .pr-contacts__label { margin-right: 4px; color: var(--pr-mute); font-weight: 400; }
 

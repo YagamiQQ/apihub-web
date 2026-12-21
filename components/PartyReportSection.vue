@@ -46,6 +46,9 @@ const SECTION_ICONS: Record<string, string> = {
   facts: 'i-lucide-file-check',
   sanctions: 'i-lucide-ban',
   trademarks: 'i-lucide-badge',
+  contacts: 'i-lucide-phone',
+  msp_support: 'i-lucide-hand-heart',
+  bank: 'i-lucide-landmark',
 }
 
 const props = defineProps<{
@@ -57,9 +60,7 @@ const props = defineProps<{
   overrideSections?: Record<string, PartySection | null>
 }>()
 
-const freeView = computed(() => Boolean(
-  props.report.sections?.egrul?.locked && props.report.sections?.egrul?.source_available !== false,
-))
+const freeView = computed(() => sectionState('egrul', props.report.sections?.egrul) === 'pro')
 
 function resolveSection(key: string): PartySection | null {
   if (props.overrideSections && Object.prototype.hasOwnProperty.call(props.overrideSections, key)) {
@@ -99,7 +100,7 @@ const blocks = computed<Block[]>(() =>
 
 function paywallVariant(key: string): 'rows' | 'table' | 'chart' {
   if (key === 'finance') return 'chart'
-  if (['courts', 'fssp', 'contracts', 'inspections', 'licenses', 'cbr', 'rnp', 'registries', 'events', 'rosstat'].includes(key)) return 'table'
+  if (['courts', 'fssp', 'contracts', 'inspections', 'licenses', 'cbr', 'bank', 'rnp', 'registries', 'events', 'rosstat', 'msp_support', 'contacts'].includes(key)) return 'table'
   return 'rows'
 }
 
@@ -289,6 +290,14 @@ const overallState = computed(() =>
           />
           <PartyEventsSection
             v-else-if="block.key === 'events'"
+            :section="block.section!"
+          />
+          <PartyContactsSection
+            v-else-if="block.key === 'contacts'"
+            :section="block.section!"
+          />
+          <PartySupportSection
+            v-else-if="block.key === 'msp_support'"
             :section="block.section!"
           />
 

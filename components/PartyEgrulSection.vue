@@ -14,6 +14,7 @@ import {
   type EgrulRow,
   buildEgrulView,
 } from '~/utils/egrul-view'
+import { okvedTypeLabel } from '~/utils/okved'
 
 const props = defineProps<{
   section: PartySection
@@ -143,6 +144,7 @@ function visibleList<T>(key: string, list: T[], limit: number): T[] {
 
 function okvedMeta(item: EgrulOkvedItem): string {
   return [
+    okvedTypeLabel(item.infoType),
     item.date ? `Дата: ${item.date}` : '',
     item.version ? `Версия: ${item.version}` : '',
     item.extra,
@@ -242,8 +244,8 @@ const sections = computed<ViewSection[]>(() => {
     addCards('founders', 'Учредители', 'i-lucide-users', v.founders, {
       limit: 4,
       always: true,
-      emptyText: 'Нет данных',
-      emptyReason: 'Учредители в выписке не указаны',
+      emptyText: 'Сведения об учредителях не раскрыты',
+      emptyReason: 'В выписке ЕГРЮЛ состав учредителей не указан',
     })
   }
   addCards('licenses', 'Лицензии', 'i-lucide-badge-check', v.licenses, { limit: 4 })
@@ -409,21 +411,23 @@ const sections = computed<ViewSection[]>(() => {
 
         <!-- ОКВЭД -->
         <template v-else-if="s.kind === 'okved'">
-          <div v-if="s.main" class="peg__okved-main">
+          <div v-if="s.main" class="peg__okved-main" data-okved-main>
             <span class="peg__tag">Основной</span>
             <span class="peg__code">{{ s.main.code || '—' }}</span>
             <span class="peg__okved-name">{{ s.main.name || 'Наименование не указано' }}</span>
+            <span v-if="okvedTypeLabel(s.main.infoType)" class="peg__okved-type" :data-okved-type="s.main.infoType">{{ okvedTypeLabel(s.main.infoType) }}</span>
             <span v-if="okvedMeta(s.main)" class="peg__meta">{{ okvedMeta(s.main) }}</span>
           </div>
           <template v-if="s.additional.length">
             <p class="peg__okved-caption">Дополнительные виды деятельности — {{ s.additional.length }}</p>
-            <ul class="peg__okved-list">
+            <ul class="peg__okved-list" data-okved-additional>
               <li
                 v-for="(item, idx) in visibleList('okved', s.additional, 10)"
-                :key="`okved-${idx}-${item.code}`"
+                :key="`okved-${idx}-${item.code}-${item.infoType || ''}`"
                 class="peg__okved-item"
               >
                 <span class="peg__code peg__code--sm">{{ item.code || '—' }}</span>
+                <span v-if="okvedTypeLabel(item.infoType)" class="peg__okved-type" :data-okved-type="item.infoType">{{ okvedTypeLabel(item.infoType) }}</span>
                 <span class="peg__okved-name">{{ item.name || 'Наименование не указано' }}</span>
                 <span v-if="okvedMeta(item)" class="peg__meta">{{ okvedMeta(item) }}</span>
               </li>
@@ -740,6 +744,20 @@ const sections = computed<ViewSection[]>(() => {
   white-space: nowrap;
 }
 .peg__code--sm { flex: none; color: #346df1; font-size: 12px; }
+.peg__okved-type {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border: 1px solid #c9dbff;
+  border-radius: 3px;
+  background: #eef3ff;
+  color: #2452b8;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
 .peg__okved-name { flex: 1 1 240px; min-width: 0; color: #35383b; font-size: 14px; line-height: 19px; overflow-wrap: anywhere; }
 .peg__okved-caption { margin: 14px 0 6px; color: #66656a; font-size: 12px; line-height: 16px; }
 .peg__okved-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid #ececec; }

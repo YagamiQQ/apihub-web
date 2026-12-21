@@ -1,0 +1,74 @@
+[
+  {
+    "name": "4.2-no-founders-manager-separate-counter",
+    "passed": true,
+    "value": {
+      "founders": 0,
+      "managers": 1,
+      "note": "disclosed=false"
+    }
+  },
+  {
+    "name": "4.2-multiple-people-and-typed-okved",
+    "passed": true,
+    "value": {
+      "okvedTotal": 5,
+      "main": 1,
+      "additional": 4,
+      "founders": 2,
+      "managers": 2
+    }
+  },
+  {
+    "name": "4.3-grouping-employees-contacts-support-sro-bank",
+    "passed": true,
+    "value": {
+      "employees": 106,
+      "support": 2,
+      "licenses": 1,
+      "sro": 1,
+      "bankSeparated": true,
+      "contacts": true
+    }
+  },
+  {
+    "name": "4.4-unknown-states-no-false-zeros-or-locks",
+    "passed": true,
+    "value": {
+      "secretLeaked": false,
+      "masks": 0,
+      "proCta": 0
+    }
+  },
+  {
+    "name": "4.4-confirmed-empty-vs-unknown",
+    "passed": true,
+    "value": {
+      "confirmedEmpty": true
+    }
+  },
+  {
+    "name": "4.4-free-vs-full-access-no-leaks",
+    "passed": true,
+    "value": {
+      "freeLeaked": false,
+      "fullValuesVisible": true
+    }
+  },
+  {
+    "name": "4.4-free-locked-egrul-unknown-not-false-lock",
+    "passed": true,
+    "value": {
+      "lockShown": false,
+      "leaked": false
+    }
+  },
+  {
+    "name": "4.2-4.4-ogrn-only-empty-result",
+    "passed": true,
+    "value": {
+      "noInn": true,
+      "foundersUnknown": true
+    }
+  }
+]

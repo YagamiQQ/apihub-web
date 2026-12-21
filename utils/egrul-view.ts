@@ -14,6 +14,7 @@ import {
   formatDateRu,
   normalizeDisplayName,
 } from '~/utils/party-report'
+import { type OkvedInfoType, normalizeOkvedInfoType } from '~/utils/okved'
 
 export interface EgrulRow {
   label: string
@@ -51,6 +52,7 @@ export interface EgrulOkvedItem {
   date: string
   version: string
   extra: string
+  infoType?: OkvedInfoType
 }
 
 export interface EgrulView {
@@ -821,18 +823,32 @@ function normalizeBranch(raw: AnyObj, idx: number, defaultKind: string | null): 
   }
 }
 
+const OKVED_TYPE_KEYS = [
+  'type', 'kind', 'infoType', 'info_type', 'recordType', 'record_type',
+  'sourceType', 'source_type', 'typeCode', 'type_code',
+  'вид', 'видСвед', 'вид_свед', 'тип', 'типСвед', 'тип_свед',
+  'ВидСвед', 'ТипСвед', 'Тип', 'Вид',
+] as const
+
+function readOkvedType(r: Reader): OkvedInfoType {
+  const raw = r.take(...OKVED_TYPE_KEYS)
+  return normalizeOkvedInfoType(raw)
+}
+
 function normalizeOkvedMain(value: any, nameValue: any, dateValue: any, versionValue?: any): EgrulOkvedItem | null {
   let code = ''
   let name = ''
   let date = ''
   let version = ''
   let extra = ''
+  let infoType: OkvedInfoType = 'unknown'
   if (isPlainObject(value)) {
     const r = makeReader(value)
     code = plainText(r.take('code', 'okved', 'okvedCode', 'kod', 'КодОКВЭД', 'КодОКВЭДОсн', 'Код'))
     name = plainText(r.take('name', 'text', 'title', 'okvedName', 'okvedText', 'naim', 'НаимОКВЭД', 'Наименование', 'Текст'))
     date = dateValueText(r.take('date', 'okvedDate', 'Дата', 'ДатаЗаписи', 'ДатаВып'))
     version = plainText(r.take('version', 'okvedVersion', 'Версия', 'ВерсияОКВЭД'))
+    infoType = readOkvedType(r)
     const extraRowsList = extraRows(r)
     extra = extraRowsList.map(row => row.text || row.label).filter(Boolean).join('; ')
   } else {
@@ -842,7 +858,7 @@ function normalizeOkvedMain(value: any, nameValue: any, dateValue: any, versionV
   if (!date && !isEmpty(dateValue)) date = dateValueText(dateValue)
   if (!version && !isEmpty(versionValue)) version = detailedText(versionValue)
   if (!code && !name && !date && !version && !extra) return null
-  return { code, name, date, version, extra }
+  return { code, name, date, version, extra, infoType }
 }
 
 function normalizeOkvedItems(raw: any): EgrulOkvedItem[] {
@@ -851,7 +867,7 @@ function normalizeOkvedItems(raw: any): EgrulOkvedItem[] {
     if (Object.keys(record).length === 1 && typeof record.name === 'string' && !record.code) {
       // Примитивная строка, обёрнутая recordsFrom.
       const text = record.name.trim()
-      if (text) out.push({ code: '', name: text, date: '', version: '', extra: '' })
+      if (text) out.push({ code: '', name: text, date: '', version: '', extra: '', infoType: 'unknown' })
       continue
     }
     const r = makeReader(record)
@@ -859,16 +875,25 @@ function normalizeOkvedItems(raw: any): EgrulOkvedItem[] {
     const name = plainText(r.take('name', 'text', 'title', 'okvedName', 'okvedText', 'naim', 'НаимОКВЭД', 'Наименование', 'Текст'))
     const date = dateValueText(r.take('date', 'okvedDate', 'Дата', 'ДатаЗаписи', 'ДатаВып'))
     const version = plainText(r.take('version', 'okvedVersion', 'Версия', 'ВерсияОКВЭД'))
+    const infoType = readOkvedType(r)
     const extraParts: string[] = []
     for (const row of extraRows(r)) {
       const val = row.text || (row.list ? row.list.join(', ') : '') || (row.amount !== undefined ? String(row.amount) : '')
       if (val) extraParts.push(`${row.label}: ${val}`)
     }
     if (code || name || date || version || extraParts.length) {
-      out.push({ code, name, date, version, extra: extraParts.join('; ') })
+      out.push({ code, name, date, version, extra: extraParts.join('; '), infoType })
     }
   }
-  return out
+  const seen = new Set<string>()
+  return out.filter((item) => {
+    const key = item.code
+      ? `${item.code.trim()}|${item.infoType || 'unknown'}`
+      : `${item.name.trim().toLowerCase()}|${item.infoType || 'unknown'}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
 }
 
 function normalizeAuthority(raw: any, title: string): Array<{ title: string; rows: EgrulRow[] }> {

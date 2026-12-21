@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { trapDialogFocus } from '~/utils/focus-trap'
-import { formatDateRu, formatDateTimeRu, type PartyCheck } from '~/utils/party-report'
+import {
+  formatDateRu,
+  formatDateTimeRu,
+  type PartyCheck,
+  sectionState,
+} from '~/utils/party-report'
 
 const props = defineProps<{
   report: PartyCheck
@@ -264,7 +269,10 @@ async function subscribe() {
       return
     }
     tracked.value = true
-    setMessage('Компания добавлена в отслеживаемые.', 'success')
+    setMessage('Компания добавлена в отслеживаемые.', 'success', {
+      to: `/monitoring${trackingIdentifier.value ? `?subject=${encodeURIComponent(trackingIdentifier.value)}` : ''}`,
+      label: 'Открыть мониторинг',
+    })
   } catch {
     setMessage('Не удалось оформить подписку. Проверьте подключение к интернету и повторите попытку.', 'error')
   }
@@ -442,7 +450,8 @@ const statusText = computed(() => {
 })
 
 const lockedSections = computed(() =>
-  Object.values(props.report.sections || {}).filter(section => section?.locked).length,
+  Object.entries(props.report.sections || {})
+    .filter(([key, section]) => sectionState(key, section) === 'pro').length,
 )
 </script>
 

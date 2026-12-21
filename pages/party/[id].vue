@@ -21,6 +21,7 @@ import {
   normalizePartyReport,
   pluralRu,
 } from '~/utils/party-report'
+import { buildOkvedView } from '~/utils/okved'
 import {
   hashPartyToken,
   partyCacheKey,
@@ -777,16 +778,20 @@ const egrulSection = computed(() => getSection(report.value, 'egrul'))
 const egrulData = computed<Record<string, any>>(() => egrulSection.value?.data || {})
 const foundersCount = computed(() => {
   const founders = Array.isArray(egrulData.value.founders) ? egrulData.value.founders.length : 0
-  const managers = egrulData.value.managers?.length || (egrulData.value.manager ? 1 : 0)
-  return [founders && `Учредители: ${founders}`, managers && `Руководители: ${managers}`].filter(Boolean).join(' · ') || undefined
+  const managers = Array.isArray(egrulData.value.managers)
+    ? egrulData.value.managers.length
+    : (egrulData.value.manager ? 1 : 0)
+  // Учредители и руководители — разные счётчики; руководитель не делает
+  // компанию «с одним учредителем», если состав учредителей не раскрыт.
+  return [
+    founders ? `Учредители: ${founders}` : 'Учредители не раскрыты',
+    managers ? `Руководители: ${managers}` : '',
+  ].filter(Boolean).join(' · ') || undefined
 })
 const branchesCount = computed(() => Array.isArray(egrulData.value.branches) ? egrulData.value.branches.length : 0)
 const activitiesCount = computed(() => {
-  const extra = Array.isArray(egrulData.value.additionalOkved)
-    ? egrulData.value.additionalOkved.length
-    : (Array.isArray(egrulData.value.additional_okved) ? egrulData.value.additional_okved.length : 0)
-  const main = egrulData.value.okved || report.value?.identity?.okved ? 1 : 0
-  return main + extra
+  const view = buildOkvedView(egrulData.value, report.value?.identity)
+  return view.counts.total
 })
 
 const courtsSection = computed<PartySection | null>(() => getSection(report.value, 'courts'))
@@ -845,12 +850,11 @@ const courtsSplit = computed(() => {
 const generalCourtsState = computed(() => {
   const section = courtsSection.value
   if (!section) return 'no-data'
-  // В locked-секции судов нет отдельного признака СОЮ — не дублируем вкладку
-  // арбитража пустой/повторяющейся PRO-заглушкой.
-  if (section.locked) {
-    return section.source_available === false ? 'no-data' : (courtsSplit.value.general ? 'pro' : 'no-data')
+  const st = sectionState('courts', section)
+  if (st === 'unavailable' || st === 'no-data') return st
+  if (st === 'pro') {
+    return courtsSplit.value.general ? 'pro' : 'no-data'
   }
-  if (section.available === false) return 'unavailable'
   return courtsSplit.value.general ? sectionState('courts', courtsSplit.value.general) : 'no-data'
 })
 
@@ -931,7 +935,7 @@ const tabs = computed<PartyTabItem[]>(() => {
       case 'sanctions':
         return extraTabState(['sanctions'])
       case 'taxes':
-        return tabFromSectionKeys(['taxes', 'headcount', 'debt'])
+        return tabFromSectionKeys(['taxes', 'headcount', 'debt', 'msp_support'])
       case 'procurement':
         return tabFromSectionKeys(['contracts', 'rnp'])
       case 'fssp':
@@ -949,7 +953,7 @@ const tabs = computed<PartyTabItem[]>(() => {
       case 'inspections':
         return tabFromSectionKeys(['inspections'])
       case 'licenses':
-        return tabFromSectionKeys(['licenses', 'cbr', 'fns_licenses'])
+        return tabFromSectionKeys(['licenses', 'fns_licenses', 'registries'])
       case 'branches': {
         const st = sectionState('egrul', egrulSection.value)
         return {
@@ -967,7 +971,7 @@ const tabs = computed<PartyTabItem[]>(() => {
         return eventsState
       }
       case 'requisites':
-        return tabFromSectionKeys(['egrul', 'msp', 'rosstat', 'registries'])
+        return tabFromSectionKeys(['egrul', 'contacts', 'msp', 'rosstat'])
       case 'activities': {
         const st = sectionState('egrul', egrulSection.value)
         return {
@@ -1518,8 +1522,8 @@ const riskList = computed(() => report.value?.risks || [])
             </section>
             <PartyReportSection
               id="risks"
-              title="Риски и банкротство"
-              :keys="['risks', 'bankruptcy']"
+              title="Риски, банкротство и банковские проверки"
+              :keys="['risks', 'bankruptcy', 'cbr', 'bank']"
               :report="report"
               :dictionaries="dictionaries"
             />
@@ -1542,8 +1546,8 @@ const riskList = computed(() => report.value?.risks || [])
           <div v-else-if="activeTab === 'taxes'" class="rp-tab-body">
             <PartyReportSection
               id="taxes"
-              title="Налоги и обязательные платежи"
-              :keys="['taxes', 'headcount', 'debt']"
+              title="Налоги, сотрудники и поддержка МСП"
+              :keys="['taxes', 'headcount', 'debt', 'msp_support']"
               :report="report"
               :dictionaries="dictionaries"
             />
@@ -1586,8 +1590,8 @@ const riskList = computed(() => report.value?.risks || [])
           <div v-else-if="activeTab === 'licenses'" class="rp-tab-body">
             <PartyReportSection
               id="licenses"
-              title="Лицензии и банк"
-              :keys="['licenses', 'cbr']"
+              title="Лицензии и СРО"
+              :keys="['licenses', 'fns_licenses', 'registries']"
               :report="report"
               :dictionaries="dictionaries"
             />
@@ -1637,7 +1641,7 @@ const riskList = computed(() => report.value?.risks || [])
             <PartyReportSection
               id="egrul"
               title="Реквизиты"
-              :keys="['egrul', 'msp', 'rosstat', 'registries']"
+              :keys="['egrul', 'contacts', 'msp', 'rosstat']"
               :report="report"
               :dictionaries="dictionaries"
             />
