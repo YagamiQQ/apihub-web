@@ -13,7 +13,7 @@ useHead({
 })
 
 interface SearchItem {
-  inn: string
+  inn?: string | null
   ogrn?: string | null
   name: string
   short_name?: string | null
@@ -22,7 +22,7 @@ interface SearchItem {
   region?: string | null
   region_name?: string | null
   okved?: string | null
-  is_msp: boolean
+  is_msp?: boolean | null
   source?: string | null
 }
 
@@ -296,10 +296,11 @@ function parseQuery(raw: string): ParsedQuery {
 }
 
 function sourceLabel(source?: string | null): string {
-  if (!source) return 'ЕГРЮЛ'
+  if (!source) return 'Источник не указан'
   const map: Record<string, string> = {
     egrul: 'ЕГРЮЛ',
-    egrul_msp: 'ЕГРЮЛ',
+    egrul_msp: 'ЕГРЮЛ и реестр МСП',
+    party_search: 'Поисковый индекс',
     msp: 'Реестр МСП',
     bfo: 'БФО',
   }
@@ -330,7 +331,9 @@ function reportPath(item: { inn?: string | null; ogrn?: string | null }): string
 function isSearchItem(value: unknown): value is SearchItem {
   if (!value || typeof value !== 'object') return false
   const item = value as Record<string, unknown>
-  return typeof item.inn === 'string' && item.inn.length > 0 && typeof item.name === 'string' && item.name.length > 0
+  const validInn = typeof item.inn === 'string' && /^\d{10}$/.test(item.inn)
+  const validOgrn = typeof item.ogrn === 'string' && /^\d{13}$/.test(item.ogrn)
+  return (validInn || (!item.inn && validOgrn)) && typeof item.name === 'string' && !!item.name.trim()
 }
 
 function headers(): Record<string, string> {
@@ -379,14 +382,15 @@ async function requestSearch(
         payload = null
       }
       const code = typeof payload?.error?.code === 'string' ? payload.error.code : `HTTP_${response.status}`
-      const message =
-        typeof payload?.error?.message === 'string'
-          ? payload.error.message
-          : response.status === 404
-            ? 'По запросу ничего не найдено.'
-            : response.status === 400
-              ? 'Некорректный поисковый запрос.'
-              : `Сервис вернул ошибку ${response.status}.`
+      const messages: Record<number, string> = {
+        400: 'Некорректный поисковый запрос.',
+        401: 'Сеанс завершён. Войдите снова.',
+        402: 'Лимит поиска исчерпан. Проверьте условия тарифа.',
+        403: 'Для этого запроса недостаточно прав.',
+        404: 'По запросу ничего не найдено.',
+        429: 'Слишком много запросов. Повторите поиск позже.',
+      }
+      const message = messages[response.status] || 'Не удалось получить данные из реестра.'
       throw new SearchRequestError(response.status, code, message)
     }
     const json = await response.json().catch(() => null)
@@ -529,6 +533,7 @@ function onInput(event: Event) {
 }
 
 function onInputKeydown(event: KeyboardEvent) {
+  if (event.isComposing) return
   if (event.key === 'Escape') {
     if (suggestTimer || suggestionsOpen.value || suggestionsLoading.value) {
       event.preventDefault()
@@ -536,15 +541,20 @@ function onInputKeydown(event: KeyboardEvent) {
     }
     return
   }
-  if (!suggestionsOpen.value || !suggestions.value.length) return
-  if (event.key === 'ArrowDown') {
+  const popular = !query.value.trim()
+  const count = popular ? POPULAR_QUERIES.length : suggestions.value.length
+  if (!suggestionsOpen.value || !count) return
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     event.preventDefault()
-    activeIndex.value = (activeIndex.value + 1) % suggestions.value.length
-  } else if (event.key === 'ArrowUp') {
-    event.preventDefault()
-    activeIndex.value = activeIndex.value <= 0 ? suggestions.value.length - 1 : activeIndex.value - 1
+    activeIndex.value = event.key === 'ArrowDown'
+      ? (activeIndex.value + 1) % count
+      : activeIndex.value <= 0 ? count - 1 : activeIndex.value - 1
+    void nextTick(() => {
+      if (activeOptionId.value) document.getElementById(activeOptionId.value)?.scrollIntoView({ block: 'nearest' })
+    })
   } else if (event.key === 'Enter' && activeIndex.value >= 0) {
     event.preventDefault()
+    if (popular) return selectPopular(POPULAR_QUERIES[activeIndex.value])
     const item = suggestions.value[activeIndex.value]
     if (item) selectSuggestion(item)
   }
@@ -556,6 +566,7 @@ function onInputFocus() {
     blurTimer = null
   }
   const q = query.value.trim()
+  if (isSubmitting.value || (/^[\d\s-]+$/.test(q) && normalizeDigits(q).length >= 10)) return
   if (!q) {
     suggestions.value = []
     suggestionsError.value = ''
@@ -582,14 +593,13 @@ function selectPopular(value: string) {
 function onInputBlur() {
   if (blurTimer) clearTimeout(blurTimer)
   blurTimer = setTimeout(() => {
-    suggestionsOpen.value = false
-    activeIndex.value = -1
+    stopSuggestions(true)
   }, 160)
 }
 
 function selectSuggestion(item: SearchItem) {
   stopSuggestions(true)
-  query.value = item.inn || item.name
+  query.value = item.inn || item.ogrn || item.name
   fieldError.value = ''
   void router.push(reportPath(item))
 }
@@ -818,8 +828,11 @@ function applyExample(example: { query: string }) {
 }
 
 const activeOptionId = computed(() =>
-  suggestionsOpen.value && activeIndex.value >= 0 ? `ls-opt-${activeIndex.value}` : undefined,
+  suggestionsOpen.value && activeIndex.value >= 0
+    ? `ls-${query.value.trim() ? 'opt' : 'pop'}-${activeIndex.value}` : undefined,
 )
+const listOpen = computed(() => suggestionsOpen.value && !suggestionsLoading.value
+  && (!query.value.trim() || suggestions.value.length > 0))
 
 const describedBy = computed(() => {
   if (fieldError.value) return 'ls-field-error'
@@ -865,8 +878,7 @@ onBeforeUnmount(() => {
         <h1 id="ls-title" class="ls-title">Проверка контрагентов<span>.</span></h1>
         <div class="ls-hero__intro">
           <p class="ls-lead">
-            Найдите российское юридическое лицо по ИНН, ОГРН или названию. Сверьте реквизиты и статус на дату среза ЕГРЮЛ.
-            Доступны ЕГРЮЛ, реестр МСП и открытые наборы ФНС и Росстата — состав и дата среза указаны в карточке.
+            Найдите российское юридическое лицо по ИНН, ОГРН или названию. Сверьте статус и реквизиты по ЕГРЮЛ. В карточке указаны доступные источники и даты срезов.
           </p>
         </div>
 
@@ -890,8 +902,8 @@ onBeforeUnmount(() => {
                 role="combobox"
                 aria-autocomplete="list"
                 aria-haspopup="listbox"
-                :aria-controls="suggestionsOpen && !suggestionsLoading ? 'ls-suggestions' : undefined"
-                :aria-expanded="suggestionsOpen && !suggestionsLoading"
+                :aria-controls="listOpen ? 'ls-options' : undefined"
+                :aria-expanded="listOpen"
                 :aria-activedescendant="activeOptionId"
                 :aria-invalid="fieldError ? 'true' : undefined"
                 :aria-describedby="describedBy"
@@ -918,28 +930,26 @@ onBeforeUnmount(() => {
                 <div
                   v-if="suggestionsOpen && !suggestionsLoading && !query.trim()"
                   class="ls-suggest__popular"
-                  role="listbox"
-                  aria-label="Популярные запросы"
                 >
-                  <p class="ls-suggest__popular-title">Популярные запросы</p>
-                  <ul class="ls-suggest__popular-list">
-                    <li v-for="(name, index) in POPULAR_QUERIES" :key="name">
-                      <button
+                  <p class="ls-suggest__popular-title">Примеры поиска</p>
+                  <ul id="ls-options" class="ls-suggest__popular-list" role="listbox" aria-label="Примеры поиска">
+                    <li v-for="(name, index) in POPULAR_QUERIES" :key="name"
                         :id="`ls-pop-${index}`"
-                        type="button"
+                        role="option"
+                        :aria-selected="activeIndex === index"
                         class="ls-suggest__popular-item"
                         @mousedown.prevent
                         @click="selectPopular(name)"
                       >
                         <UIcon name="i-lucide-trending-up" aria-hidden="true" />
                         <span>{{ name }}</span>
-                      </button>
                     </li>
                   </ul>
                 </div>
                 <ul
                   v-else-if="suggestionsOpen && !suggestionsLoading && suggestions.length"
                   class="ls-suggest__list"
+                  id="ls-options"
                   role="listbox"
                   aria-label="Найденные компании"
                 >
@@ -1006,10 +1016,11 @@ onBeforeUnmount(() => {
         </NuxtLink>
         </div>
         <aside v-if="resultState === 'idle'" class="sample-report" aria-label="Пример финансовой аналитики">
-          <div class="sample-heading"><strong>ООО «Северный Ветер»</strong><span>Демоданные</span></div>
-          <FinancialComparison :years="EXAMPLE_REVENUE.map((r,i) => ({year:r.year,revenue:r.value,profit:EXAMPLE_PROFIT[i].value}))">
-            <NuxtLink to="/party/7017097811?demo=1">Открыть отчёт <UIcon name="i-lucide-arrow-up-right" /></NuxtLink>
-          </FinancialComparison>
+          <div class="sample-heading">
+            <strong>ООО «Северный Ветер»</strong>
+            <NuxtLink no-prefetch to="/party/7017097811?demo=1">Открыть демоотчёт <UIcon name="i-lucide-arrow-up-right" /></NuxtLink>
+          </div>
+          <FinancialComparison :years="EXAMPLE_REVENUE.map((r,i) => ({year:r.year,revenue:r.value,profit:EXAMPLE_PROFIT[i].value}))" />
         </aside>
       </div>
     </section>
@@ -1018,6 +1029,7 @@ onBeforeUnmount(() => {
         <ul class="ls-features" aria-label="Разделы проверки в примере отчёта">
           <li v-for="feature in FEATURES" :key="feature.label">
             <NuxtLink
+              no-prefetch
               :to="feature.to"
               class="ls-feature"
             >
@@ -1088,7 +1100,7 @@ onBeforeUnmount(() => {
               <p class="ls-results__count">Найдено компаний: {{ resultTotal }}</p>
             </div>
             <ul class="ls-results__list">
-              <li v-for="item in results" :key="item.inn">
+              <li v-for="item in results" :key="item.ogrn || item.inn">
                 <NuxtLink :to="reportPath(item)" class="ls-card">
                   <span class="ls-card__top">
                     <span class="ls-card__name">{{ searchDisplayName(item) }}</span>
@@ -1100,9 +1112,7 @@ onBeforeUnmount(() => {
                     <template v-if="item.okved"><span>ОКВЭД {{ item.okved }}</span></template>
                   </span>
                   <span class="ls-card__badges">
-                    <span class="ls-chip" :class="{ 'ls-chip--muted': !item.is_msp }">
-                      {{ item.is_msp ? 'В реестре МСП' : 'Не входит в МСП' }}
-                    </span>
+                    <span v-if="item.is_msp === true" class="ls-chip">В реестре МСП</span>
                     <SourceBadge v-if="item.source" :source="sourceLabel(item.source)" />
                   </span>
                   <span class="ls-card__go">
@@ -1646,6 +1656,7 @@ onBeforeUnmount(() => {
   color: var(--text);
   box-shadow: 0 12px 30px rgba(20, 40, 80, 0.14);
 }
+.ls-suggest [role="listbox"] { max-height: min(45dvh, 360px); overflow-y: auto; }
 .ls-suggest__list { margin: 0; padding: 4px; list-style: none; }
 .ls-suggest__item {
   display: flex;
@@ -1672,7 +1683,7 @@ onBeforeUnmount(() => {
 .ls-suggest__popular-title { margin: 0 8px 6px; color: var(--text-mute); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
 .ls-suggest__popular-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
 .ls-suggest__popular-item { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 36px; padding: 6px 10px; border: 0; border-radius: 5px; background: transparent; color: var(--text); font-family: var(--font-sans); font-size: 14px; font-weight: 500; text-align: left; cursor: pointer; }
-.ls-suggest__popular-item:hover, .ls-suggest__popular-item:focus-visible { background: var(--brand-bg); color: var(--brand); outline: none; }
+.ls-suggest__popular-item:hover, .ls-suggest__popular-item[aria-selected="true"] { background: var(--brand-bg); color: var(--brand); }
 .ls-suggest__popular-item .iconify { color: var(--brand); flex: 0 0 auto; }
 @media (max-width: 640px) { .ls-suggest__popular-list { grid-template-columns: minmax(0, 1fr); } }
 .ls-suggest__meta--cell { font-family: var(--font-sans); font-size: 13px; line-height: 18px; color: var(--text-soft); }
@@ -2935,7 +2946,8 @@ onBeforeUnmount(() => {
 .sample-heading strong { font:500 17px Rubik,var(--font-sans) }
 .sample-heading span { font-size:13px; color:var(--ink-secondary) }
 .sample-report :deep(.compare) { border-radius:0; padding:20px 24px; background:#192747 }
-.sample-report a { display:inline-flex; gap:4px; align-items:center; min-height:36px; color:var(--signal) }
+.sample-report a { display:inline-flex; gap:4px; align-items:center; min-height:44px; color:var(--signal) }
+.search-workspace :is(.ls-example,.ls-suggest__popular-item) { min-height:44px }
 .sample-report a:hover { text-decoration:underline }
 .year-values div { display:flex; justify-content:space-between; border-top:1px solid var(--desk-line); padding:12px 0 }
 .year-values dd { font-weight:600 }
