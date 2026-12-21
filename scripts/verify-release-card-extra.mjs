@@ -136,6 +136,7 @@ try {
   for (let i = 0; i < 5; i++) {
     const group = groups.nth(i)
     await group.click()
+    assert.doesNotMatch(await summary.innerText(), /Организация не включена в реестр иностранных агентов|Проверить наличие решений о блокировке|Подробнее о лицензиях и СРО/)
     const label = await group.innerText()
     navigation[label] = []
     const count = await buttons.count()

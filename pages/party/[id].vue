@@ -1597,7 +1597,7 @@ const riskList = computed(() => report.value?.risks || [])
           <div v-else-if="activeTab === 'licenses'" class="rp-tab-body">
             <PartyReportSection
               id="licenses"
-              title="Лицензии и СРО"
+              title="Лицензии и реестры"
               :keys="['licenses', 'fns_licenses', 'registries']"
               :report="report"
               :dictionaries="dictionaries"

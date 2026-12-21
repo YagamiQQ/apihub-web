@@ -141,7 +141,6 @@ const showProfit = ref(false)
 const MINI_RISKS = [
   { label: 'Статус ЕГРЮЛ', value: 'Действующая', tone: 'ok' },
   { label: 'Недоимка', value: '0 ₽', tone: 'ok' },
-  { label: 'Арбитраж', value: '0 дел', tone: 'ok' },
 ]
 
 const NEWS_ITEMS = [

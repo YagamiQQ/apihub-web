@@ -816,63 +816,30 @@ const scoringScore = computed<number | null>(() => finite(props.report.scoring?.
 const scoringGrade = computed(() => props.report.scoring?.grade ? String(props.report.scoring.grade) : '')
 const riskList = computed(() => Array.isArray(props.report.risks) ? props.report.risks : [])
 
-/* ===== Реестры ФНС (aside) ===== */
-
-const RUSPROFILE_REGISTRIES = [
-  'Недобросовестные поставщики',
-  'Дисквалифицированные лица',
-  'Массовый руководитель',
-  'Массовый учредитель',
-  'Налоговая задолженность',
-  'Недостоверность руководителя',
-  'Недостоверность учредителя',
-  'Недостоверность адреса',
-]
-
 /* ===== Риски сотрудничества (aside) ===== */
 
 interface CoopRow {
   key: string
   title: string
   text: string
-  state: SectionState
-  tab: string | null
 }
 
-function coopRow(key: string, tab: string | null, title: string,
-                  describe: (data: Record<string, any>) => string, checkText: string): CoopRow {
+function coopRow(key: string, title: string, describe: (data: Record<string, any>) => string): CoopRow | null {
   const s = sec(key)
-  const st = stateOf(key, s)
-  if (st === 'has-data' && s?.data && typeof s.data === 'object') {
-    return { key, title, state: st, tab, text: describe(s.data as Record<string, any>) }
-  }
-  return { key, title, state: st === 'has-data' ? 'no-data' : st, tab, text: checkText }
-}
-
-function coopStaticRow(key: string, title: string, text: string): CoopRow {
-  return { key, title, state: 'no-data', tab: 'requisites', text }
+  if (stateOf(key, s) !== 'has-data' || !s?.data || typeof s.data !== 'object') return null
+  return { key, title, text: describe(s.data as Record<string, any>) }
 }
 
 const coopRows = computed<CoopRow[]>(() => [
-  coopRow('bankruptcy', 'bankruptcy', 'Банкротство',
-    d => d.has_bankruptcy ? 'Есть сообщения о банкротстве' : 'Сообщений о банкротстве не обнаружено',
-    'Проверьте наличие сведений о банкротстве юридического лица'),
-  coopStaticRow('bank_accounts', 'Банковские счета',
-    'Проверить наличие решений о блокировке банковских счетов налоговыми органами'),
-  coopStaticRow('interim', 'Обеспечительные меры',
-    'Применяются ли обеспечительные меры в отношении организации за налоговые правонарушения?'),
-  coopRow('sanctions', 'sanctions', 'Санкционные списки', d => {
-    const matches = Array.isArray(d.matches) ? d.matches.length : Number(d.count || 0)
+  coopRow('bankruptcy', 'Банкротство',
+    d => d.has_bankruptcy === true ? 'Есть сообщения о банкротстве' : d.has_bankruptcy === false
+      ? 'Сообщений о банкротстве не обнаружено' : 'Наличие сообщений не установлено'),
+  coopRow('sanctions', 'Санкционные списки', d => {
+    const matches = finite(d.count) ?? (Array.isArray(d.matches) ? d.matches.length : null)
+    if (matches === null) return 'Число совпадений не указано'
     return matches > 0 ? 'Обнаружены совпадения' : 'Совпадений не найдено'
-  }, 'Проверка нахождения организации и связанных с ней лиц в санкционных списках'),
-  coopStaticRow('reg_docs', 'Документы для госрегистрации',
-    'Сведения о заявлениях о ликвидации, реорганизации, смене адреса, руководителя или уставного капитала'),
-  coopRow('cbr', 'reliability', 'Чёрный список ЦБ',
-    d => d.warning_list ? 'Организация в warning-list ЦБ' : 'Не включена в warning-list ЦБ',
-    'Проверка надёжности организации на основе данных о подозрительных операциях'),
-  coopStaticRow('foreign_agent', 'Статус иностранного агента',
-    'Организация не включена в реестр иностранных агентов Минюста России'),
-])
+  }),
+].filter((row): row is CoopRow => row !== null))
 
 /* ===== События (aside) ===== */
 
@@ -1736,7 +1703,7 @@ const briefText = computed(() => {
 
           <!-- Лицензии и СРО -->
           <section v-if="group==='business'" class="pr-tile" data-tile="licenses" aria-labelledby="pr-lic-title">
-            <h2 id="pr-lic-title" class="pr-tile__title">Лицензии и СРО</h2>
+            <h2 id="pr-lic-title" class="pr-tile__title">Лицензии и реестры</h2>
             <template v-if="licensesAndSroState === 'has-data'">
               <template v-if="licensesState === 'has-data'">
                 <p class="pr-lead">Лицензий: {{ licenseItems.length }}</p>
@@ -1749,17 +1716,17 @@ const briefText = computed(() => {
                 <p v-else class="pr-compact">Лицензий не найдено</p>
               </template>
               <template v-if="registriesState === 'has-data'">
-                <p class="pr-lead">Реестры и СРО: {{ registriesItems.length }}</p>
+                <p class="pr-lead">Записей в реестрах: {{ registriesItems.length }}</p>
                 <ul v-if="registriesItems.length" class="pr-mini-list">
                   <li v-for="(item, idx) in registriesItems.slice(0, 3)" :key="`sro-${idx}`" class="pr-mini-list__item">
                     <span class="pr-mini-list__title">{{ item.title || item.name || item.registry || 'Реестр' }}</span>
                     <span class="pr-mini-list__meta">{{ [item.registry, item.status, item.date ? formatDateRu(item.date) : ''].filter(Boolean).join(' · ') }}</span>
                   </li>
                 </ul>
-                <p v-else class="pr-compact">Записей в реестрах и СРО не найдено</p>
+                <p v-else class="pr-compact">Записей в реестрах не передано</p>
               </template>
               <template v-if="licensesState !== 'has-data' && registriesState !== 'has-data'">
-                <p class="pr-compact">Нет данных о лицензиях и СРО</p>
+                <p class="pr-compact">Нет данных о лицензиях и реестрах</p>
               </template>
             </template>
             <template v-else-if="licensesAndSroState === 'pro'">
@@ -1767,15 +1734,15 @@ const briefText = computed(() => {
               <div v-if="licensesSroMasks.length" class="pr-mask-grid">
                 <div v-for="field in licensesSroMasks" :key="field.key" class="pr-mask-grid__item">
                   <span class="pr-mask-grid__label">{{ field.label }}</span>
-                  <button type="button" class="pr-mask" @click="openMask(field, 'Лицензии и СРО', sec('licenses')?.preview || registriesSec?.preview)" title="Доступно в полной версии. Нажмите, чтобы подключить.">{{ field.value }}</button>
+                  <button type="button" class="pr-mask" @click="openMask(field, 'Лицензии и реестры', sec('licenses')?.preview || registriesSec?.preview)" title="Условия доступа">{{ field.value }}</button>
                 </div>
               </div>
             </template>
             <template v-else-if="licensesAndSroState === 'unavailable'">
               <p class="pr-compact pr-compact--bad">Источник лицензий или реестров недоступен</p>
             </template>
-            <template v-else><p class="pr-compact">Лицензии и записи СРО не найдены</p></template>
-            <button type="button" class="pr-linkbtn pr-see" @click="showTab('licenses')">Подробнее о лицензиях и СРО ›</button>
+            <template v-else><p class="pr-compact">Нет данных о лицензиях и реестрах</p></template>
+            <button type="button" class="pr-linkbtn pr-see" @click="showTab('licenses')">Подробнее о лицензиях и реестрах ›</button>
           </section>
         </div>
       </div>
@@ -1815,8 +1782,8 @@ const briefText = computed(() => {
         </section>
 
         <!-- Реестры ФНС -->
-        <section v-if="group==='profile'" class="pr-tile" data-tile="reesters" aria-labelledby="pr-reg-title">
-          <h2 id="pr-reg-title" class="pr-tile__title">Реестры ФНС</h2>
+        <section v-if="group==='profile' && ['has-data', 'pro'].includes(registriesState)" class="pr-tile" data-tile="reesters" aria-labelledby="pr-reg-title">
+          <h2 id="pr-reg-title" class="pr-tile__title">Записи в реестрах</h2>
           <template v-if="registriesState === 'has-data'">
             <template v-if="registriesItems.length">
               <ul class="pr-mini-list">
@@ -1829,26 +1796,17 @@ const briefText = computed(() => {
             <p v-else class="pr-compact">Записей не найдено</p>
           </template>
           <template v-else>
-            <ul class="pr-reg-list">
-              <li v-for="item in RUSPROFILE_REGISTRIES" :key="item" class="pr-reg-list__item">{{ item }}</li>
-            </ul>
-            <button type="button" class="pr-btn-sm" @click="openFreeMask('Реестры ФНС', registriesSec?.preview)">Проверить</button>
+            <button type="button" class="pr-btn-sm" @click="openFreeMask('Записи в реестрах', registriesSec?.preview)">Условия доступа</button>
           </template>
         </section>
 
         <!-- Риски сотрудничества -->
-        <section v-if="group==='claims'" class="pr-tile" data-tile="risks" aria-labelledby="pr-coop-title">
+        <section v-if="group==='claims' && coopRows.length" class="pr-tile" data-tile="risks" aria-labelledby="pr-coop-title">
           <h2 id="pr-coop-title" class="pr-tile__title">Риски сотрудничества</h2>
           <ul class="pr-coop">
             <li v-for="row in coopRows" :key="row.key" class="pr-coop__item">
               <div class="pr-coop__title">{{ row.title }}</div>
-              <div class="pr-coop__text" :class="{ 'pr-compact--bad': row.state === 'unavailable' }">{{ row.text }}</div>
-              <button
-                v-if="row.state !== 'has-data' && row.tab"
-                type="button"
-                class="pr-btn-sm"
-                @click="showTab(row.tab)"
-              >Проверить</button>
+              <div class="pr-coop__text">{{ row.text }}</div>
             </li>
           </ul>
         </section>
