@@ -23,7 +23,6 @@ export default defineNuxtConfig({
     // В docker-compose задаётся как http://apihub-gateway:8080.
     gatewayBase: process.env.GATEWAY_BASE || 'http://localhost:8080',
     public: {
-      apiBase: process.env.API_BASE || 'http://localhost:8080',
       // TTL серверного/клиентского кэша карточки /party/[id], секунды (60–300).
       partyCacheTtl: Number(process.env.PARTY_CACHE_TTL || 120),
       // Версия правил в ключе кэша (меняется при изменении состава/правил отчёта).

@@ -28,6 +28,7 @@ for (const [path, status, target] of [
   ['/products/party-check?inn=1643003031', 302, '/party/1643003031'],
   ['/products/party-check?ogrn=1001601570080', 302, '/party/1001601570080'],
   ['/party/invalid', 404],
+  ['/admin/status', 302, '/login'],
 ]) {
   await check(path, async () => {
     const r = await fetch(base + path, { redirect: 'manual' })
@@ -88,10 +89,21 @@ for (const engine of [chromium, firefox, webkit]) {
       const main = [390, 1440].includes(width)
       for (const [id, path] of Object.entries({
         home: '/', card: '/party/1643003031', companies: '/companies?q=1643003031',
-        ...main && { faq: '/faq', pricing: '/pricing', legal: '/legal', monitoring: '/monitoring', reset: '/reset-password' },
+        ...main && { faq: '/faq', pricing: '/pricing', legal: '/legal', status: '/status', monitoring: '/monitoring', reset: '/reset-password' },
       })) {
         await check(`${prefix}-${id}`, async () => {
           await go(path)
+          if (id === 'status') {
+            await page.locator('.availability').waitFor()
+            assert.equal(await page.locator('.status-grid, a[href="/admin/status"]').count(), 0)
+            const html = (await page.content()).replaceAll(`${new URL(base).origin}/_nuxt/`, '/_nuxt/')
+            assert.doesNotMatch(html, /worker_unreachable|127\.0\.0\.1|localhost:|Bearer /)
+            const health = await (await page.request.get(`${base}/api/monitoring/health`)).json()
+            assert.ok(Object.keys(health).every(k => ['status', 'updated', 'checked', 'monitoringUnavailable'].includes(k)))
+            assert.ok([null, 'UP', 'DOWN', 'DEGRADED'].includes(health.status))
+            assert.ok(Number.isFinite(Date.parse(health.updated)))
+            if (health.status) assert.ok(Number.isFinite(Date.parse(health.checked)))
+          }
           if (id === 'companies') await page.locator('.csc').first().waitFor({ timeout: 21000 })
           if (id === 'card') {
             await page.locator('.rp-report').waitFor()

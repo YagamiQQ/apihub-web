@@ -1,6 +1,7 @@
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
 
 const base = process.env.WEB_BASE || 'http://127.0.0.1:3100'
 const out = process.env.OUT_DIR || '/tmp/rc-states'
@@ -22,7 +23,18 @@ try {
     assert.doesNotMatch(await page.locator('body').innerText(), /INTERNAL_ERROR_SENTINEL/)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), viewport.width)
     await page.screenshot({ path: `${out}/selection-${code}.png`, animations: 'disabled', fullPage: true })
-    results.push({ code, expected })
+    await page.addScriptTag({ path: createRequire(import.meta.url).resolve('axe-core/axe.min.js') })
+    const axe = await page.evaluate(async () => {
+      const { violations, incomplete } = await window.axe.run(document, {
+        runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+      })
+      return {
+        violations: violations.map(({ id, impact }) => ({ id, impact })),
+        incomplete: incomplete.map(({ id, nodes }) => ({ id, targets: nodes.map(n => n.target) })),
+      }
+    })
+    assert.deepEqual(axe.violations.filter(v => ['serious', 'critical'].includes(v.impact)), [])
+    results.push({ code, expected, axe })
   }
   const item = { inn: '1643003031', ogrn: '1001601570080', name: 'АО Пример', type: 'LEGAL', status: 'ACTIVE' }
   await page.route('**/api/v1/party/search**', r => r.fulfill({ json: { success: true, data: { items: [item], total: 1 } } }))

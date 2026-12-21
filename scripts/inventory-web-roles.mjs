@@ -79,7 +79,7 @@ async function attachCommon(page, role) {
   await page.route('**/api/v1/party/monitoring', route => role === 'expired' ? json(route, { message: 'forbidden' }, 403) : json(route, { success: true, data: role === 'payer' ? [{ id: 's1', inn: '1643003031', name: 'АО Тест', active: true }] : [] }))
   await page.route('**/api/v1/party/corrections**', route => json(route, { success: true, data: { items: role === 'payer' ? [{ id: 'c1', field: 'address', status: 'RECEIVED', basis: 'Выписка', createdAt: '2026-12-19T10:00:00' }] : [], journal: [] } }))
   await page.route('**/api/v1/admin/partycheck/corrections', route => json(route, { success: true, data: { items: role === 'admin' ? [{ id: 'corr-1', inn: '7707083893', field: 'address', basis: 'Выписка', status: 'RECEIVED', createdAt: '2026-12-19T10:00:00' }] : [], journal: [] } }))
-  await page.route('**/api/monitoring/health', route => json(route, role === 'admin'
+  await page.route('**/api/monitoring/health', route => json(route, role === 'admin' && route.request().headers().authorization
     ? { overallStatus: 'UP', servicesUp: 1, servicesTotal: 1, services: { egrul: { name: 'egrul', displayName: 'ЕГРЮЛ', status: 'UP', lastChecked: '2026-12-20T10:00:00Z', uptimePercent: 99.9, lifetimeUptimePercent: 99.9, totalDownHuman: '0s', totalMonitoredHuman: '1d', responseTimeMs: 12, totalChecks: 10, downChecks: 0, totalDownMs: 0, totalMonitoredMs: 86400000 } } }
     : { status: 'UP', checked: '2026-12-20T10:00:00Z' }))
 }
@@ -91,7 +91,7 @@ try {
     ['user', ['/account?tab=companies', '/account?tab=reports', '/account?tab=billing', '/account?tab=profile', '/monitoring'], true],
     ['payer', ['/account?tab=companies', '/account?tab=billing', '/monitoring'], true],
     ['expired', ['/account?tab=companies', '/account?tab=billing', '/monitoring'], true],
-    ['admin', ['/status', '/account?tab=profile'], true],
+    ['admin', ['/status', '/admin/status', '/account?tab=profile'], true],
     ['support', ['/account?tab=profile'], true],
     ['supply', ['/account?tab=profile'], true],
     ['finance', ['/account?tab=profile'], true],
@@ -115,8 +115,19 @@ try {
     const pages = {}
     for (const path of routes) {
       console.log(role, path)
-      await page.goto(`${base}${path.startsWith('/party/') ? '/' : path}`, { waitUntil: 'domcontentloaded' })
+      if (path === '/admin/status') {
+        await page.locator('a[href="/admin/status"]').tap()
+        await page.locator('.status-card').first().waitFor()
+        assert.equal(new URL(page.url()).pathname, path)
+      } else {
+        await page.goto(`${base}${path.startsWith('/party/') ? '/' : path}`, { waitUntil: 'domcontentloaded' })
+      }
       await wait(page)
+      if (path === '/status') {
+        await page.locator('.availability').waitFor()
+        assert.equal(await page.locator('.status-grid').count(), 0)
+        assert.equal(await page.locator('a[href="/admin/status"]').count(), Number(role === 'admin'))
+      }
       if (path.startsWith('/party/')) {
         await page.locator('#ls-query').fill(item.inn)
         await page.locator('#ls-query').press('Enter')
