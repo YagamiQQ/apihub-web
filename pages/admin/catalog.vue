@@ -85,7 +85,7 @@ function addGroup() {
   if (!id) return
   if (draft.value.groups.some(g => g.id === id)) { alert('Группа с таким id уже есть'); return }
   draft.value.groups.push({
-    id, icon: '📦', title: `API ${id}`,
+    id, icon: '📦', title: `Группа ${id}`,
     sort: draft.value.groups.length + 1, items: [],
   })
   expanded.value[id] = true
@@ -238,8 +238,8 @@ const snippets = [
       <div>
         <h1 class="adm__h1">Админ-панель</h1>
         <p class="adm__hint">
-          Здесь ты управляешь каталогом API (шапка сайта) и документацией каждого метода
-          (страницы <code>/docs/&lt;slug&gt;</code>).
+          Редактор каталога и документации. В этой версии сайта каталог скрыт,
+          публичные страницы документации недоступны.
         </p>
       </div>
       <div class="adm__actions">
@@ -253,16 +253,15 @@ const snippets = [
         1. Структура каталога
       </button>
       <button class="adm-tab" :class="{ active: tab==='docs' }" @click="tab='docs'">
-        2. Документация API
+        2. Документация
       </button>
     </div>
 
     <!-- ==================== TAB 1: STRUCTURE ==================== -->
     <div v-show="tab==='structure'" class="container adm__pane">
       <div class="adm-card adm-card--info">
-        <b>Как это работает:</b> группы и их методы — это пункты дропдауна «Каталог API» в шапке.
-        Slug метода используется в URL: <code>/docs/&lt;slug&gt;</code>. После правок нажми
-        «Сохранить каталог».
+        Группы объединяют методы. Slug связывает метод с документацией.
+        После правок нажмите «Сохранить каталог».
       </div>
 
       <div class="adm__pane-head">
@@ -352,15 +351,14 @@ const snippets = [
     <!-- ==================== TAB 2: DOCS ==================== -->
     <div v-show="tab==='docs'" class="container adm__pane">
       <div class="adm-card adm-card--info">
-        <b>Как это работает:</b> выбери API слева — откроется markdown-редактор. Всё что напишешь
-        в поле слева появится на странице <code>/docs/&lt;slug&gt;</code> после нажатия
-        «Сохранить markdown». Справа — живой предпросмотр.
+        Выберите метод слева. Отредактируйте текст, проверьте его справа
+        и нажмите «Сохранить markdown».
       </div>
 
       <div class="docs-grid">
-        <!-- ЛЕВО: список API -->
+        <!-- ЛЕВО: список методов -->
         <aside class="docs-list">
-          <div class="docs-list__head">Методы API</div>
+          <div class="docs-list__head">Методы</div>
           <div v-for="g in draft.groups" :key="g.id">
             <div class="docs-list__group">
               <img v-if="isImageIcon(g.icon)" :src="g.icon" class="docs-list__icon-img" />
@@ -388,9 +386,6 @@ const snippets = [
                   {{ selectedApi?.name }}
                   <code class="docs-editor__slug">{{ selectedSlug }}</code>
                 </div>
-                <div class="docs-editor__path">
-                  → публикуется на <a :href="`/docs/${selectedSlug}`" target="_blank"><code>/docs/{{ selectedSlug }}</code></a>
-                </div>
               </div>
               <div class="docs-editor__actions">
                 <span v-if="docDirty" class="adm__badge adm__badge--warn">есть несохранённые правки</span>
@@ -416,14 +411,14 @@ const snippets = [
                           placeholder="# Обзор..."></textarea>
               </div>
               <div class="doc-editor">
-                <div class="doc-editor__label">Предпросмотр (как увидит пользователь)</div>
+                <div class="doc-editor__label">Предпросмотр</div>
                 <div class="doc-editor__preview doc-body__left" v-html="docPreviewHtml"></div>
               </div>
             </div>
 
             <div v-if="selectedDraftItem" class="doc-editor" style="margin-top:24px">
               <div class="doc-editor__label">
-                JSON-пример ответа (рендерится в сайдбаре страницы /docs/{{ selectedSlug }} внутри <code>data</code>)
+                Пример ответа в формате JSON
               </div>
               <textarea v-model="selectedDraftItem.responseExample" class="doc-editor__textarea"
                         spellcheck="false" style="min-height:160px; font-family: ui-monospace, monospace;"

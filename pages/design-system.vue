@@ -29,7 +29,7 @@ const statuses = [
   { label: 'Ликвидирована', tone: 'bad' as const },
   { label: 'Требует проверки', tone: 'warn' as const },
   { label: 'Демо-пример', tone: 'neutral' as const },
-  { label: 'Ответ API', tone: 'brand' as const },
+  { label: 'Ответ сервиса', tone: 'brand' as const },
 ]
 
 const risks = [
@@ -101,9 +101,9 @@ const sizes = [
         <h2 id="ds-provenance" class="ds-section__title">Источники, даты и суммы</h2>
         <div class="ds-row">
           <SourceBadge source="ЕГРЮЛ" updated-at="2026-12-15T09:30:00Z" />
-          <SourceBadge source="ГИР БО" as-of="2025-12-31" />
+          <SourceBadge source="Пример источника" as-of="2025-12-31" />
           <SourceBadge source="БФО" :available="false" reason="источник не отвечает" />
-          <SourceBadge source="ГИР БО" stale as-of="2022-12-31" />
+          <SourceBadge source="Пример источника" stale as-of="2022-12-31" />
         </div>
         <div class="ds-row">
           <DateValue :value="'2026-12-15'" />
