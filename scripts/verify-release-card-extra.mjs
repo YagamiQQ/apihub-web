@@ -7,7 +7,7 @@ import { chromium } from 'playwright'
 import { build } from 'esbuild'
 
 const fixture = JSON.parse(await readFile('fixtures/party-check-7721581040.json', 'utf8'))
-const out = 'docs/evidence/2026-12-21/card-extra'
+const out = process.env.OUT_DIR || 'design/out/card-extra'
 await mkdir(out, { recursive: true })
 const bundle = await build({ entryPoints: ['utils/party-people.ts'], bundle: true, write: false, format: 'esm' })
 const { partyPeople } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].contents).toString('base64')}`)
@@ -123,7 +123,7 @@ try {
     await tab.waitFor()
     console.log(id)
   }
-  const aliases = { contracts: 'procurement', rnp: 'procurement', fns_licenses: 'licenses', zalogi: 'pledges',
+  const aliases = { graph: 'relations', links: 'relations', contracts: 'procurement', rnp: 'procurement', fns_licenses: 'licenses', zalogi: 'pledges',
     pledge: 'pledges', export: 'documents', courts: 'arbitration', events: 'history', risks: 'reliability', enforcement: 'fssp' }
   for (const [id, target] of Object.entries(aliases)) await open(id, target)
   await page.goBack()
