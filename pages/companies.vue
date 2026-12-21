@@ -61,30 +61,47 @@ onBeforeRouteLeave((to, from) => {
   } : null
 })
 const comparing = ref(false)
-const itemId = (row: SelectionItem) => `${row.inn}:${row.ogrn}`
+const itemId = (row: SelectionItem) => String(row.ogrn || row.inn || '')
 const chosen = computed(() => items.value.filter(row => picked.value.includes(itemId(row))))
 const selectionNotice = ref('')
-watch(items, rows => {
-  if (!rows.length && !response.value) return
-  const valid = new Set(rows.map(itemId))
-  const kept = picked.value.filter(id => valid.has(id))
-  if (kept.length !== picked.value.length) {
-    selectionNotice.value = 'Сняты отметки с компаний, которых нет на этой странице.'
-    picked.value = kept
+const snapshotFilters = computed(() => {
+  const { limit, offset, ...params } = filtersToParams(filters.value, PAGE_LIMIT, 0)
+  return params
+})
+const selecting = ref(false)
+watch(snapshotFilters, (next,prev) => {
+  if (picked.value.length && JSON.stringify(next) !== JSON.stringify(prev)) {
+    clearPicked()
+    selectionNotice.value = 'Условия изменились. Выбор компаний сброшен.'
   }
 })
-const comparisonFields = [
-  ['inn', 'ИНН'], ['ogrn', 'ОГРН'], ['region_name', 'Регион'], ['okved', 'ОКВЭД'],
-  ['revenue_year', 'Год отчётности'], ['revenue', 'Выручка, ₽'], ['profit', 'Прибыль, ₽'],
-  ['employees', 'Сотрудники'],
-] as const
-function comparisonValue(row: SelectionItem, key: typeof comparisonFields[number][0]): string {
-  const raw = (row as any)[key]
-  if (raw === null || raw === undefined || raw === '') return 'Нет данных'
-  return typeof raw === 'number' ? raw.toLocaleString('ru-RU') : String(raw)
+async function selectFiltered() {
+  const seq = requestSeq
+  const ids = new Set<string>()
+  selecting.value = true
+  try {
+    for (let offset = 0; ; offset += 100) {
+      const result = await $fetch<any>('/api/v1/party/selection', { query: filtersToParams(filters.value,100,offset), signal: controller?.signal, retry: 0 })
+      if (seq !== requestSeq) return
+      const batch = normalizeSelectionResponse(result)
+      if (!batch.available || batch.total !== total.value || !batch.items.length) throw new Error()
+      for (const row of batch.items) ids.add(itemId(row))
+      if (ids.has('') || ids.size !== offset + batch.items.length || ids.size > 500) throw new Error()
+      if (ids.size === total.value && batch.items.length < 100) break
+      if (batch.items.length < 100 || ids.size > total.value) throw new Error()
+      if (ids.size === total.value) break
+    }
+    if (items.value.some(row => !ids.has(itemId(row)))) throw new Error()
+    picked.value = [...ids]
+    comparing.value = false
+    selectionNotice.value = `Выбраны все компании: ${ids.size}. Снимите отметки у исключений.`
+  } catch {
+    if (seq === requestSeq) selectionNotice.value = 'Не удалось подтвердить полный состав. Выбор сохранён. Уточните фильтры.'
+  } finally { selecting.value = false }
 }
 const compareHint = computed(() => {
-  const n = chosen.value.length
+  const n = picked.value.length
+  if (n > 10) return `Выбрано: ${n}. Для сравнения оставьте до 10 компаний.`
   if (n === 0) return 'Отметьте «В сравнение» у двух или более компаний — покажем их показатели рядом.'
   if (n === 1) return 'Выбрано: 1. Отметьте ещё хотя бы одну компанию, чтобы сравнить.'
   if (comparing.value) return `Выбрано: ${n}. Сравнение открыто ниже.`
@@ -93,12 +110,13 @@ const compareHint = computed(() => {
 function togglePick(id: string) {
   selectionNotice.value = ''
   picked.value = picked.value.includes(id) ? picked.value.filter(value => value !== id) : [...picked.value, id]
-  comparing.value = comparing.value && picked.value.length >= 2
+  comparing.value = comparing.value && picked.value.length >= 2 && picked.value.length <= 10
 }
 function toggleAll() {
   selectionNotice.value = ''
-  picked.value = chosen.value.length === items.value.length ? [] : items.value.map(itemId)
-  comparing.value = comparing.value && picked.value.length >= 2
+  const ids = items.value.map(itemId)
+  picked.value = chosen.value.length === items.value.length ? picked.value.filter(id => !ids.includes(id)) : [...new Set([...picked.value, ...ids])]
+  comparing.value = false
 }
 function clearPicked() {
   picked.value = []
@@ -677,26 +695,30 @@ onBeforeUnmount(() => {
                       type="checkbox"
                       :checked="chosen.length === items.length && items.length > 0"
                       :indeterminate="chosen.length > 0 && chosen.length < items.length"
+                      :disabled="selecting"
                       @change="toggleAll"
                     >
                     <span>Выбрать все на странице</span>
                   </label>
                   <p class="cs-select__hint" aria-live="polite">{{ compareHint }}</p>
+                  <button v-if="total <= 500" class="cs-select__btn cs-select__btn--ghost" :disabled="selecting" @click="selectFiltered">{{ selecting ? 'Проверяем состав…' : 'Выбрать все по фильтрам' }}</button>
+                  <p v-else class="cs-select__hint">Для выбора всех уточните условия до 500 компаний.</p>
                 </div>
                 <div class="cs-select__actions">
                   <button
                     type="button"
                     class="cs-select__btn cs-select__btn--primary"
-                    :disabled="chosen.length < 2"
-                    :aria-expanded="comparing && chosen.length >= 2"
+                    :disabled="selecting || picked.length < 2 || picked.length > 10"
+                    :aria-expanded="comparing && picked.length >= 2"
                     aria-controls="cs-comparison"
                     @click="comparing = !comparing"
                   >
                     <UIcon name="i-lucide-columns-3" aria-hidden="true" />
-                    <span>{{ comparing && chosen.length >= 2 ? 'Скрыть сравнение' : 'Сравнить' }}</span>
+                    <span>{{ comparing && picked.length >= 2 ? 'Скрыть сравнение' : 'Сравнить' }}</span>
                   </button>
                   <button
-                    v-if="chosen.length"
+                    v-if="picked.length"
+                    :disabled="selecting"
                     type="button"
                     class="cs-select__btn cs-select__btn--ghost"
                     @click="clearPicked"
@@ -705,8 +727,9 @@ onBeforeUnmount(() => {
                   </button>
                 </div>
               </div>
+              <LazyWorkspaceActions v-if="picked.length" :key="picked.join(',')" :ids="picked" :filters="snapshotFilters" />
               <section
-                v-if="comparing && chosen.length >= 2"
+                v-if="comparing && picked.length >= 2 && picked.length <= 10"
                 id="cs-comparison"
                 class="cs-compare"
                 aria-labelledby="cs-compare-title"
@@ -721,22 +744,7 @@ onBeforeUnmount(() => {
                     <span>Скрыть</span>
                   </button>
                 </header>
-                <div class="cs-compare__scroll" tabindex="0" role="region" aria-label="Таблица сравнения компаний">
-                  <table class="cs-compare__table">
-                    <thead>
-                      <tr>
-                        <th scope="col">Показатель</th>
-                        <th v-for="row in chosen" :key="itemId(row)" scope="col">{{ row.name || 'Без названия' }}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr v-for="[key, label] in comparisonFields" :key="key">
-                        <th scope="row">{{ label }}</th>
-                        <td v-for="row in chosen" :key="itemId(row)">{{ comparisonValue(row, key) }}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
+                <LazyWorkspaceCompare :key="picked.join(',')" :ids="picked" />
               </section>
               <ul class="cs-list">
                 <li
@@ -749,6 +757,7 @@ onBeforeUnmount(() => {
                     <input
                       type="checkbox"
                       :checked="picked.includes(itemId(item))"
+                      :disabled="selecting"
                       :aria-label="`В сравнение: ${item.name || item.inn || item.ogrn}`"
                       @change="togglePick(itemId(item))"
                     >

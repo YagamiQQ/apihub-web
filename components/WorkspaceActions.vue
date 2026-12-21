@@ -1,0 +1,86 @@
+<script setup lang="ts">
+const props = defineProps<{ ids: string[]; filters?: Record<string,string>; listName?: string }>()
+const { accessToken, setReturnTo } = useAuth()
+const route = useRoute()
+const { request, run, error, busy, download } = useWorkspace()
+const name = ref(props.listName || '')
+const existing = ref('')
+const lists = ref<{ id: string; name: string }[]>([])
+const format = ref('csv')
+const options = { inn: 'ИНН', ogrn: 'ОГРН', name: 'Название', status: 'Статус', okved: 'ОКВЭД', registration_date: 'Регистрация', finance_year: 'Год отчётности', revenue: 'Выручка', tax: 'Уплаченные налоги', headcount: 'Численность' }
+const fields = ref(['inn','ogrn','name','status'])
+const saved = ref('')
+const job = ref<{ id: string; status: string; format: string; selected_count: number; expires_at?: string }>()
+const states: Record<string,string> = { QUEUED: 'В очереди', PROCESSING: 'Формируется', COMPLETED: 'Готово', FAILED: 'Ошибка', CANCELLED: 'Отменено', EXPIRED: 'Срок хранения истёк' }
+const snapshot = computed(() => ({
+  selected_keys: props.ids, name: name.value || 'Подборка', fields: fields.value,
+  filters: props.filters || {}, sort: props.filters?.sort, limit: Math.min(props.ids.length,100),
+}))
+watch(() => JSON.stringify(snapshot.value), () => { saved.value = ''; job.value = undefined })
+function open(event: Event) {
+  if ((event.target as HTMLDetailsElement).open && accessToken.value && !props.listName) {
+    run(async () => { lists.value = await request('party/lists') })
+  }
+}
+function save() {
+  run(async () => {
+    const data = existing.value
+      ? await request(`party/lists/${existing.value}/items`, 'POST', { keys: props.ids })
+      : await request('party/lists', 'POST', snapshot.value, JSON.stringify(snapshot.value))
+    saved.value = data.name || 'Мои компании'
+    if (!existing.value && data.id) lists.value.unshift(data)
+  })
+}
+function create() {
+  run(async () => {
+    const body = { ...snapshot.value, format: format.value }
+    job.value = await request('party/exports','POST',body,JSON.stringify(body))
+  })
+}
+function update(op = '') {
+  const id = job.value?.id
+  if (!id || (op === 'cancel' && !confirm('Отозвать файл выгрузки?'))) return
+  run(async () => {
+    const path = `party/exports/${id}`
+    if (op === 'download') return download(`${path}/download`, `selection-${id}.${job.value?.format}`)
+    job.value = await request(op ? `${path}/${op}` : path, op ? 'POST' : 'GET', undefined, op ? `${op}:${id}` : undefined)
+  })
+}
+</script>
+
+<template>
+  <details class="min-w-0 bg-white rounded-lg border px-4 my-3" @toggle.self="open">
+    <summary class="cursor-pointer font-semibold py-3">{{ listName ? 'Выгрузить список' : 'Сохранить в список или выгрузить' }} · {{ ids.length }}</summary>
+    <NuxtLink v-if="!accessToken" to="/login" class="btn btn--ghost mb-4" @click="setReturnTo(route.fullPath)">Войти для сохранения</NuxtLink>
+    <fieldset v-else class="space-y-3 pb-4 min-w-0" :disabled="busy">
+      <template v-if="!listName">
+        <label v-if="lists.length" class="block">Список
+          <select v-model="existing" class="block max-w-full border p-2 rounded-lg min-h-11"><option value="">Новый список</option><option v-for="l in lists" :key="l.id" :value="l.id">{{ l.name }}</option></select>
+        </label>
+        <label v-if="!existing" class="block">Название списка<input v-model.trim="name" maxlength="100" class="block border p-2 rounded-lg w-full min-h-11"></label>
+      </template>
+      <div class="flex flex-wrap gap-x-4">
+        <label v-for="(label,key) in options" :key="key" class="inline-flex items-center gap-2 min-h-11"><input v-model="fields" type="checkbox" :value="key">{{ label }}</label>
+      </div>
+      <div class="flex gap-2 flex-wrap">
+        <button v-if="!listName" class="btn btn--primary" :disabled="!!saved || (!existing && (!name || !fields.length))" @click="save">{{ existing ? 'Добавить в список' : 'Сохранить список' }}</button>
+        <select v-model="format" aria-label="Формат выгрузки" class="border rounded-lg px-2 min-h-11"><option value="csv">CSV</option><option value="xlsx">XLSX</option><option value="pdf">PDF</option></select>
+        <button class="btn btn--ghost" :disabled="!fields.length || ids.length > 500" @click="create">Выгрузить выбранные · 0 ₽</button>
+      </div>
+      <p class="text-sm text-slate-600">До 500 компаний и 5 000 строк с учётом сведений об источниках. Файл появится в разделе «Отчёты».</p>
+      <p v-if="saved" role="status">Сохранено: <NuxtLink class="underline" to="/account">{{ saved }}</NuxtLink></p>
+      <p v-if="busy" role="status">Выполняем запрос…</p>
+      <p v-if="error" role="alert" class="text-red-800">{{ error }}</p>
+      <div v-if="job" class="space-y-2">
+        <p role="status">{{ states[job.status] }} · {{ job.format }} · Выбрано: {{ job.selected_count }} <span v-if="job.expires_at">· Хранение до {{ new Date(job.expires_at).toLocaleString('ru-RU') }}</span></p>
+        <div class="flex flex-wrap gap-2">
+          <button v-if="job.status === 'COMPLETED'" class="btn btn--primary" @click="update('download')">Скачать файл</button>
+          <button v-else-if="['QUEUED','PROCESSING'].includes(job.status)" class="btn btn--ghost" @click="update()">Обновить статус</button>
+          <button v-if="['FAILED','CANCELLED','EXPIRED'].includes(job.status)" class="btn btn--ghost" @click="update('retry')">Повторить выгрузку</button>
+          <button v-else class="btn btn--ghost" @click="update('cancel')">Отменить выгрузку</button>
+          <NuxtLink class="btn btn--ghost" to="/account?tab=reports">Мои отчёты</NuxtLink>
+        </div>
+      </div>
+    </fieldset>
+  </details>
+</template>

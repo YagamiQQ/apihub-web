@@ -227,6 +227,8 @@ watch(accessToken, (token, prev) => {
 
         <!-- Мои компании -->
         <template v-if="current.key === 'companies'">
+          <AccountLists :key="accessToken" />
+          <h3 class="font-semibold text-lg">Отслеживаемые компании</h3>
           <p v-if="subsState === 'loading'" role="status">Загружаем ваши компании…</p>
           <div v-else-if="subsState === 'pro'" role="status" class="space-y-2">
             <p>Отслеживание компаний доступно в тарифах PRO.</p>
@@ -270,14 +272,12 @@ watch(accessToken, (token, prev) => {
             <NuxtLink no-prefetch to="/companies" class="btn btn--ghost">Подбор</NuxtLink>
             <NuxtLink to="/monitoring" class="btn btn--ghost">Управлять мониторингом</NuxtLink>
           </div>
-          <p class="text-sm text-slate-600">
-            Избранное, сохранённые списки и импорт файлов в этой версии недоступны.
-          </p>
         </template>
 
         <!-- Отчёты -->
         <template v-else-if="current.key === 'reports'">
-          <p>Чтобы скачать отчёт, откройте карточку компании и выберите «Документы и выгрузка». Файлы сохраняются на вашем устройстве.</p>
+          <AccountReports :key="accessToken" />
+          <p>В карточке компании также доступен раздел «Документы и выгрузка».</p>
           <p class="text-sm text-slate-600">
             Проверку можно повторить по ИНН/ОГРН, а закрывающие документы по оплаченным заказам доступны в разделе «Тариф и оплата».
           </p>
@@ -335,6 +335,7 @@ watch(accessToken, (token, prev) => {
             <p role="status">{{ notice }}</p>
             <button type="submit" class="btn btn--primary" :disabled="saving">{{ saving ? 'Сохраняем…' : 'Изменить пароль' }}</button>
           </form>
+          <AccountLifecycle :key="accessToken" />
           <NuxtLink v-if="user.admin" to="/admin/corrections" class="btn btn--ghost">Администрирование обращений</NuxtLink>
           <AccountCorrections />
           <div>

@@ -1269,6 +1269,8 @@ const riskList = computed(() => report.value?.risks || [])
 
       <div v-else-if="state === 'success' && report" class="rp-report">
         <PartyReportHero ref="hero" :report="report" />
+        <LazyWorkspaceActions v-if="!demoMode && !isIndividual && (report.ogrn || report.inn)"
+          :key="companyId" :ids="[report.ogrn || report.inn]" />
 
         <PartyTabs :items="visibleTabs" :model-value="activeTab" @update:model-value="onTabChange" />
 

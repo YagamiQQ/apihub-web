@@ -1,0 +1,154 @@
+// Local isolated RC stack only. Creates disposable accounts via Mailpit.
+import { chromium } from 'playwright'
+import { mkdir, writeFile, readFile } from 'node:fs/promises'
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+
+const web = process.env.WEB_BASE || 'http://127.0.0.1:14800'
+assert.match(web, /^http:\/\/127\.0\.0\.1:\d+$/)
+const mail = 'http://127.0.0.1:18025'
+const out = process.env.OUT_DIR || 'design/out/workspace'
+await mkdir(out, { recursive: true })
+const browser = await chromium.launch()
+const results = []
+const password = `A1!${randomUUID()}`
+const address = () => `rc-web-${randomUUID()}@example.invalid`
+async function code(email) {
+  const list = await (await fetch(`${mail}/api/v1/messages?limit=30`)).json()
+  const msg = list.messages.find(m => m.To.some(t => t.Address === email))
+  assert.ok(msg, 'Mailpit did not receive confirmation')
+  const body = await (await fetch(`${mail}/api/v1/message/${msg.ID}`)).json()
+  return `${body.Text} ${body.HTML}`.match(/\b\d{6}\b/)[0]
+}
+async function account() {
+  const email = address()
+  async function auth(action, data) {
+    const r = await fetch(`${web}/api/v1/auth/${action}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+    assert.ok(r.ok, `${action}: ${r.status}`)
+    return r.json()
+  }
+  const user = await auth('register', { email, password })
+  const { accessToken } = user.accessToken ? user : await auth('verify-email', { email, code: await code(email) })
+  assert.ok(accessToken)
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true })
+  await page.context().addCookies([{ url: web, name: 'accessToken', value: accessToken }])
+  page.setDefaultTimeout(6500)
+  page.on('dialog', d => d.accept())
+  page.on('pageerror', e => console.error(e.message))
+  page.on('response', async r => {
+    if (r.status() >= 400 && r.url().includes('/api/v1/')) {
+      const body = await r.json().catch(() => null)
+      console.log(r.status(), new URL(r.url()).pathname, body?.error?.code || body?.code)
+    }
+  })
+  return { page, token: accessToken }
+}
+async function check(name, fn) {
+  try {
+    await fn()
+    results.push({ name, passed: true })
+    console.log('PASS', name)
+  } catch (e) {
+    console.error('FAIL', name, e.message.slice(0,320))
+    results.push({ name, passed: false })
+    process.exitCode = 1
+  }
+  await writeFile(`${out}/checks.json`, JSON.stringify(results, null, 2))
+}
+try {
+  const { page: p } = await account()
+  const b = await account()
+  const button = name => p.getByRole('button',{name, exact:true})
+  const visible = text => p.getByText(text).first().waitFor()
+  const shot = async name => {
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await p.locator('.cabinet-panel').screenshot({ path: `${out}/${name}.png` })
+  }
+  const keys = ['7707083893','1047000159029','7736050003','7704217370']
+  await check('import and list',async () => {
+    await p.goto(`${web}/account`)
+    await p.getByText('Импорт ИНН и ОГРН').tap()
+    await p.locator('input[type=file]').setInputFiles({ name: 'rc.csv', mimeType:'text/csv',buffer: Buffer.from(['ИНН', ...keys,keys[0],'bad'].join('\n')) })
+    await button('Проверить файл').tap()
+    await visible(/Принято: 4 · Повторов: 1 · Ошибок: 1/)
+    await shot('import')
+    await button('Сохранить как список').tap()
+    await visible(/rc.csv · 4/)
+  })
+  await check('rename, reload, remove',async () => {
+    await p.getByText(/rc.csv · 4/).tap()
+    await p.getByLabel('Название списка',{exact:true}).fill('Поставщики')
+    await button('Переименовать').tap()
+    await visible(/Поставщики · 4/)
+    await p.reload()
+    await p.getByText(/Поставщики · 4/).tap()
+    await button(`Убрать ${keys[3]}`).tap()
+    await visible(/Поставщики · 3/)
+    await shot('list')
+  })
+  await check('selection fixture → live comparison, save and export',async () => {
+    await p.route('**/api/v1/party/selection?*',r => r.fulfill({ json:{success:true,data:{available:true,total:4,limit:20,offset:0,items:keys.map((k,i)=>({name:`Тест ${i}`,inn:k.length===10?k:null,ogrn:k.length===13?k:null}))}} }))
+    await p.goto(`${web}/companies`)
+    await button('Выбрать все по фильтрам').tap()
+    await p.locator('.cs-pick input').last().uncheck()
+    await button('Сравнить').tap()
+    await p.locator('#cs-comparison tbody').waitFor()
+    assert.equal(await p.locator('#cs-comparison thead th').count(),4)
+    await p.locator('#cs-comparison').screenshot({ path:`${out}/compare.png` })
+    await p.getByText(/Сохранить в список или выгрузить/).tap()
+    await p.getByLabel('Название списка',{exact:true}).fill('Выбор')
+    await button('Сохранить список').tap()
+    await visible(/Сохранено:/)
+    await button('Выгрузить выбранные · 0 ₽').tap()
+    await visible(/Выбрано: 3/ )
+    await p.locator('details[open]').getByText(/Выбрано: 3/).waitFor()
+    if (await button('Обновить статус').isVisible()) await button('Обновить статус').tap()
+    const [download] = await Promise.all([p.waitForEvent('download'),button('Скачать файл').tap()])
+    const csv = await readFile(await download.path(),'utf8')
+    for (const id of keys.slice(0,3)) assert.ok(csv.includes(id))
+    assert.ok(!csv.includes(keys[3]))
+  })
+  await check('reports, download, cancel and retry',async () => {
+    await p.goto(`${web}/account?tab=reports`)
+    await button('Скачать').waitFor()
+    await shot('reports')
+    await Promise.all([p.waitForEvent('download'),button('Скачать').tap()])
+    await button('Отменить выгрузку').tap()
+    await button('Повторить выгрузку').tap()
+    await visible(/Отчётов: 2/)
+  })
+  await check('second owner',async () => {
+    await b.page.goto(`${web}/account`)
+    await b.page.getByText(/Пока нет списков/).waitFor()
+    await b.page.goto(`${web}/account?tab=reports`)
+    await b.page.getByText(/Отчётов по этим условиям нет/).waitFor()
+  })
+  await check('notifications and personal export',async () => {
+    await p.goto(`${web}/account?tab=profile`)
+    await button('Отключить уведомления по почте').tap()
+    await button('Включить уведомления по почте').waitFor()
+    await p.reload()
+    await button('Включить уведомления по почте').waitFor()
+    const [d] = await Promise.all([p.waitForEvent('download'),button('Скачать свои данные').tap()])
+    assert.ok(JSON.parse(await readFile(await d.path(),'utf8')).profile.email)
+  })
+  await check('change email and invalidate sessions',async () => {
+    const email = address()
+    await p.getByLabel('Новая почта').fill(email)
+    await p.getByLabel('Пароль для смены почты').fill(password)
+    await button('Получить код').tap()
+    await p.getByLabel('Код из письма').waitFor()
+    await p.getByLabel('Код из письма').fill(await code(email))
+    await button('Подтвердить смену почты').tap()
+    await p.waitForURL(`${web}/`)
+  })
+  await check('close disposable second account',async () => {
+    await b.page.goto(`${web}/account?tab=profile`)
+    await b.page.getByText('Закрытие аккаунта').tap()
+    await b.page.getByLabel('Пароль для закрытия').focus()
+    await b.page.getByLabel('Пароль для закрытия').fill(password)
+    await b.page.getByRole('button',{name:'Закрыть аккаунт'}).tap()
+    await b.page.waitForURL(`${web}/`)
+    assert.equal((await fetch(`${web}/api/v1/account/me`,{headers:{Authorization:`Bearer ${b.token}`}})).status,401)
+  })
+} finally { await browser.close() }
