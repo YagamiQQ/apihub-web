@@ -11,7 +11,13 @@ const options = { inn: 'ИНН', ogrn: 'ОГРН', name: 'Название', sta
 const fields = ref(['inn','ogrn','name','status'])
 const saved = ref('')
 watch(existing, () => { saved.value = '' })
-const job = ref<{ id: string; status: string; format: string; selected_count: number; expires_at?: string }>()
+type ExportJob = {
+  id: string; status: string; format: string; selected_count: number; expires_at?: string
+  filename?: string; criteria_version?: string; sort?: string; limit?: number
+  fields?: string[]; filters?: Record<string, unknown>; error_message?: string
+}
+const job = ref<ExportJob>()
+const downloaded = ref<{ filename: string; expiresAt: string }>()
 let attempts = 0
 watch(job, (current, previous, cleanup) => {
   if (!current || !['QUEUED','PROCESSING'].includes(current.status)) return
@@ -21,11 +27,25 @@ watch(job, (current, previous, cleanup) => {
   cleanup(() => clearTimeout(timer))
 })
 const states: Record<string,string> = { QUEUED: 'В очереди', PROCESSING: 'Формируется', COMPLETED: 'Готово', FAILED: 'Ошибка', CANCELLED: 'Отменено', EXPIRED: 'Срок хранения истёк' }
+const filterLabels: Record<string,string> = {
+  q: 'Поиск', type: 'Тип', status: 'Статус', region: 'Регион', region_district: 'Район',
+  okved: 'ОКВЭД', okved_q: 'Поиск ОКВЭД', okved_scope: 'Область ОКВЭД', category: 'МСП',
+  categories: 'МСП', is_msp: 'МСП', revenue_year: 'Год отчётности', revenue_from: 'Выручка от',
+  revenue_to: 'Выручка до', profit_from: 'Прибыль от', profit_to: 'Прибыль до',
+  employees_from: 'Сотрудников от', employees_to: 'Сотрудников до', date_from: 'Регистрация с',
+  date_to: 'Регистрация по', has_phone: 'Телефон', has_email: 'Почта', has_website: 'Сайт',
+  sort: 'Сортировка',
+}
+const jobFilterText = computed(() => Object.entries(job.value?.filters || {})
+  .filter(([key, value]) => value !== null && value !== undefined && value !== '' && key !== 'sort')
+  .map(([key, value]) => `${filterLabels[key] || key}: ${Array.isArray(value) ? value.join(', ') : String(value)}`)
+  .join(' · '))
+const jobFieldsText = computed(() => (job.value?.fields || []).map(key => options[key as keyof typeof options] || key).join(', '))
 const snapshot = computed(() => ({
   selected_keys: props.ids, name: name.value || 'Подборка', fields: fields.value,
   filters: props.filters || {}, sort: props.filters?.sort, limit: Math.min(props.ids.length,100),
 }))
-watch(() => JSON.stringify(snapshot.value), () => { saved.value = ''; job.value = undefined })
+watch(() => JSON.stringify(snapshot.value), () => { saved.value = ''; job.value = undefined; downloaded.value = undefined })
 function open(event: Event) {
   if ((event.target as HTMLDetailsElement).open && accessToken.value && !props.listName) {
     run(async () => { lists.value = await request('party/lists') })
@@ -42,6 +62,7 @@ function save() {
 }
 function create() {
   run(async () => {
+    downloaded.value = undefined
     const body = props.listId
       ? { list_id: props.listId, fields: fields.value, format: format.value }
       : { ...snapshot.value, format: format.value }
@@ -53,7 +74,12 @@ function update(op = '') {
   if (!id || (op === 'cancel' && !confirm('Отозвать файл выгрузки?'))) return
   run(async () => {
     const path = `party/exports/${id}`
-    if (op === 'download') return download(`${path}/download`, `selection-${id}.${job.value?.format}`)
+    if (op === 'download') {
+      const info = await download(`${path}/download`, job.value?.filename || `selection-${id}.${job.value?.format}`)
+      downloaded.value = info
+      if (info.expiresAt) job.value!.expires_at = info.expiresAt
+      return
+    }
     job.value = await request(op ? `${path}/${op}` : path, op ? 'POST' : 'GET', undefined, op ? `${op}:${id}` : undefined)
   })
 }
@@ -84,6 +110,12 @@ function update(op = '') {
       <p v-if="error" role="alert" class="text-red-800">{{ error }}</p>
       <div v-if="job" class="space-y-2">
         <p role="status">{{ states[job.status] }} · {{ job.format }} · Выбрано: {{ job.selected_count }} <span v-if="job.expires_at">· Хранение до {{ new Date(job.expires_at).toLocaleString('ru-RU') }}</span></p>
+        <p v-if="job.criteria_version || job.fields?.length || job.sort || job.limit" class="text-sm text-slate-600">
+          Снимок выгрузки: правила {{ job.criteria_version || '—' }} · полей: {{ job.fields?.length ?? '—' }} ({{ jobFieldsText }}) · сортировка: {{ job.sort || '—' }} · лимит: {{ job.limit ?? '—' }} · ID: {{ job.selected_count }}
+        </p>
+        <p v-if="jobFilterText" class="text-sm text-slate-600">Сохранённые условия: {{ jobFilterText }}</p>
+        <p v-if="job.status === 'FAILED' && job.error_message" role="alert" class="text-red-800">{{ job.error_message }}</p>
+        <p v-if="downloaded" role="status" class="text-sm">Файл скачан: {{ downloaded.filename }}<span v-if="downloaded.expiresAt"> · доступен до {{ new Date(downloaded.expiresAt).toLocaleString('ru-RU') }}</span></p>
         <div class="flex flex-wrap gap-2">
           <button v-if="job.status === 'COMPLETED'" class="btn btn--primary" @click="update('download')">Скачать файл</button>
           <button v-else-if="['QUEUED','PROCESSING'].includes(job.status)" class="btn btn--ghost" @click="update()">Обновить статус</button>

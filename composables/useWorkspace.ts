@@ -62,14 +62,41 @@ export function useWorkspace() {
     } finally { busy.value = false }
   }
 
-  async function download(path: string, filename: string) {
-    const blob = await api<Blob>(`/api/v1/${path}`, { responseType: 'blob', cache: 'no-store', retry: 0, signal: controller.signal })
-    if (!blob.size || blob.type.includes('text/html')) throw new Error()
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(blob)
-    link.download = filename
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+  function filenameFromDisposition(value: string | null): string {
+    if (!value) return ''
+    const utf = /filename\*=UTF-8''([^;]+)/i.exec(value)
+    if (utf?.[1]) {
+      try { return decodeURIComponent(utf[1].trim().replace(/^"|"$/g, '')) } catch { /* ignore */ }
+    }
+    const plain = /filename="?([^";]+)"?/i.exec(value)
+    return plain?.[1]?.trim() || ''
   }
+
+  async function download(path: string, fallback = 'export') {
+    let responseHeaders: Headers | null = null
+    const blob = await api<Blob>(`/api/v1/${path}`, {
+      responseType: 'blob',
+      cache: 'no-store',
+      retry: 0,
+      signal: controller.signal,
+      onResponse(context: any) {
+        responseHeaders = context?.response?.headers ?? null
+      },
+    })
+    if (!(blob instanceof Blob) || !blob.size || blob.type.includes('text/html')) throw new Error()
+    const filename = filenameFromDisposition(responseHeaders?.get('content-disposition') ?? null) || fallback
+    const expiresAt = responseHeaders?.get('x-export-expires-at') || ''
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = filename
+    link.rel = 'noopener'
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 30000)
+    return { filename, expiresAt }
+  }
+
   return { request, run, error, busy, download }
 }

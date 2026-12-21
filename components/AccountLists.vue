@@ -1,7 +1,9 @@
 <script setup lang="ts">
 type List = {
   id: string; name: string; version: number; selected_keys: string[]; updated_at: string
-  filters: Record<string,string>; sort: string; items?: { name?: string; inn?: string; ogrn?: string }[]
+  filters: Record<string, unknown>; sort?: string; limit?: number; fields?: string[]; criteria_version?: string
+  missing_keys?: string[]; item_count?: number
+  items?: { name?: string; inn?: string; ogrn?: string }[]
 }
 const { request, run, busy, error } = useWorkspace()
 const emit = defineEmits<{ settled: [] }>()
@@ -10,7 +12,7 @@ const loaded = ref(false)
 const search = ref('')
 const sort = ref('date')
 const names = reactive<Record<string,string>>({})
-const delta = ref<{ list_id: string; added: string[]; removed: string[]; current_total: number; current_keys: string[] }>()
+const delta = ref<{ list_id: string; added: string[]; removed: string[]; changed: boolean; current_total: number; current_keys: string[] }>()
 const filtered = computed(() => lists.value.filter(l =>
   [l.name,...l.selected_keys,...(l.items || []).map(i => i.name)].join(' ').toLowerCase().includes(search.value.toLowerCase())
 ).sort((a,b) => sort.value === 'name' ? a.name.localeCompare(b.name,'ru') : b.updated_at.localeCompare(a.updated_at)))
@@ -26,13 +28,42 @@ onMounted(async () => {
   await run(load)
   emit('settled')
 })
+function reconcileRun(data: any) {
+  const items = Array.isArray(data?.selection?.items) ? data.selection.items : []
+  if (!items.length) return data
+  const idKeys = (item: any) => [item?.inn, item?.ogrn].filter(Boolean).map(String)
+  const displayKey = (item: any) => String(item.ogrn || item.inn || '')
+  const saved = new Set<string>((data.saved_keys || []).map(String))
+  const added: string[] = []
+  for (const raw of data.added || []) {
+    const key = String(raw)
+    const item = items.find((i: any) => idKeys(i).includes(key))
+    if (item) {
+      if (idKeys(item).some(k => saved.has(k))) continue
+      const label = displayKey(item)
+      if (label && !added.includes(label)) added.push(label)
+    } else if (!saved.has(key) && !added.includes(key)) {
+      added.push(key)
+    }
+  }
+  const current = new Set(items.flatMap(idKeys))
+  const removed = Array.from(new Set<string>((data.removed || []).map(String)))
+    .filter(key => !current.has(key))
+  return {
+    ...data,
+    added,
+    removed,
+    changed: added.length > 0 || removed.length > 0,
+    current_keys: items.map(displayKey).filter(Boolean),
+  }
+}
 function edit(l: List, op: 'rename'|'remove'|'delete'|'run', key?: string) {
   if (op === 'delete' && !confirm(`Удалить список «${l.name}»?`)) return
   if (op === 'remove' && !confirm(`Убрать ${key} из списка?`)) return
   run(async () => {
     const url = `party/lists/${l.id}`
     if (op === 'run') {
-      delta.value = await request(`${url}/run`)
+      delta.value = reconcileRun(await request(`${url}/run`))
       return
     }
     try {
@@ -44,6 +75,59 @@ function edit(l: List, op: 'rename'|'remove'|'delete'|'run', key?: string) {
     }
     await load()
   })
+}
+const filterLabels: Record<string,string> = {
+  q: 'Поиск', type: 'Тип', status: 'Статус', region: 'Регион', region_district: 'Район',
+  okved: 'ОКВЭД', okved_q: 'Поиск ОКВЭД', is_msp: 'МСП', categories: 'МСП', revenue_year: 'Год',
+  revenue_from: 'Выручка от', revenue_to: 'Выручка до', profit_from: 'Прибыль от', profit_to: 'Прибыль до',
+  employees_from: 'Сотрудников от', employees_to: 'Сотрудников до', date_from: 'Дата с', date_to: 'Дата по',
+  has_phone: 'Телефон', has_email: 'Почта', has_website: 'Сайт',
+}
+function text(value: unknown): string {
+  return Array.isArray(value) ? value.join(', ') : String(value)
+}
+function filterEntries(l: List) {
+  return Object.entries(l.filters || {})
+    .filter(([key, value]) => !['sort','order','limit','offset'].includes(key) && value !== null && value !== undefined && text(value) !== '')
+    .map(([key, value]) => `${filterLabels[key] || key}: ${text(value)}`)
+}
+function searchQuery(filters: Record<string, unknown>): Record<string, string> {
+  const query: Record<string, string> = {}
+  const copy = (key: string, source: unknown) => {
+    if (source === null || source === undefined) return
+    const value = text(source).trim()
+    if (value && value !== 'ALL') query[key] = value
+  }
+  copy('q', filters.q)
+  if (filters.type && String(filters.type).toLowerCase() !== 'all') query.type = String(filters.type).toLowerCase()
+  if (filters.status !== undefined) copy('status', Array.isArray(filters.status) ? filters.status.map(v => String(v).toLowerCase()) : String(filters.status).toLowerCase())
+  copy('region', filters.region)
+  copy('okved', filters.okved)
+  copy('okved_q', filters.okved_q)
+  if (filters.okved_scope) query.okved_scope = String(filters.okved_scope).toLowerCase()
+  copy('date_from', filters.date_from)
+  copy('date_to', filters.date_to)
+  if (filters.categories !== undefined) copy('categories', filters.categories)
+  else if (filters.is_msp !== undefined) query.categories = String(filters.is_msp) === 'true' ? 'micro,small,medium' : 'none'
+  copy('revenue_year', filters.revenue_year)
+  copy('revenue_from', filters.revenue_from)
+  copy('revenue_to', filters.revenue_to)
+  copy('profit_from', filters.profit_from)
+  copy('profit_to', filters.profit_to)
+  copy('employees_from', filters.employees_from)
+  copy('employees_to', filters.employees_to)
+  if (filters.has_phone === true || filters.has_phone === 'true') query.has_phone = 'true'
+  if (filters.has_email === true || filters.has_email === 'true') query.has_email = 'true'
+  if (filters.has_website === true || filters.has_website === 'true') query.has_website = 'true'
+  if (filters.sort) query.sort = String(filters.sort)
+  if (filters.order) query.order = String(filters.order)
+  return query
+}
+function hasFilters(l: List) {
+  return Object.entries(l.filters || {}).some(([key, value]) => !['sort','order'].includes(key) && value !== null && value !== undefined && text(value) !== '')
+}
+function openSearch(l: List) {
+  return { path: '/companies', query: searchQuery(l.filters || {}) }
 }
 const file = ref<File>()
 const imported = ref<any>()
@@ -91,12 +175,21 @@ function save() {
     </div>
     <p v-if="lists.length && !filtered.length">Списки не найдены.</p>
     <details v-for="l in filtered" :key="l.id" class="border-t">
-      <summary class="cursor-pointer font-semibold py-3">{{ l.name }} · {{ l.selected_keys.length }}</summary>
+      <summary class="cursor-pointer font-semibold py-3">{{ l.name }} · {{ l.selected_keys.length }}<span v-if="l.version" class="font-normal text-sm text-slate-600"> · v{{ l.version }}</span></summary>
       <div class="flex flex-wrap gap-2">
         <input v-model.trim="names[l.id]" aria-label="Название списка" maxlength="100" class="min-w-0 flex-auto border p-2 rounded-lg min-h-11">
         <button class="btn btn--ghost" :disabled="busy || !names[l.id] || names[l.id] === l.name" @click="edit(l,'rename')">Переименовать</button>
         <button class="btn btn--ghost" :disabled="busy" @click="edit(l,'delete')">Удалить список</button>
       </div>
+      <p v-if="l.criteria_version || l.sort || l.limit || l.fields?.length" class="text-sm text-slate-600">
+        <span v-if="l.criteria_version">Правила подбора: {{ l.criteria_version }}</span>
+        <span v-if="l.sort"> · сортировка: {{ l.sort }}</span>
+        <span v-if="l.limit"> · лимит: {{ l.limit }}</span>
+        <span v-if="l.fields?.length"> · полей: {{ l.fields.length }}</span>
+      </p>
+      <p v-if="filterEntries(l).length" class="text-sm text-slate-600">Сохранённые условия: {{ filterEntries(l).join(' · ') }}</p>
+      <p v-if="l.missing_keys?.length" class="text-sm text-amber-800">Не найдено в реестре: {{ l.missing_keys.join(', ') }}</p>
+      <NuxtLink v-if="hasFilters(l)" class="btn btn--ghost my-2" :to="openSearch(l)">Открыть поиск с условиями</NuxtLink>
       <ul class="max-h-80 overflow-auto divide-y my-3">
         <li v-for="id in l.selected_keys" :key="id" class="flex items-center justify-between flex-wrap gap-2 py-1">
           <NuxtLink no-prefetch class="underline py-2" :to="`/party/${id}`">{{ l.items?.find(i => i.inn === id || i.ogrn === id)?.name || 'Без названия' }} · {{ id }}</NuxtLink>
@@ -104,9 +197,11 @@ function save() {
         </li>
       </ul>
       <button v-if="Object.keys(l.filters || {}).some(k => k !== 'sort')" class="btn btn--ghost" :disabled="busy" @click="edit(l,'run')">Повторить поиск</button>
-      <div v-if="delta?.list_id === l.id" role="status">
+      <div v-if="delta?.list_id === l.id" role="status" class="space-y-1 py-2">
         <p>Найдено: {{ delta.current_total }}. На полученной странице добавлено: {{ delta.added.length }}, отсутствует из списка: {{ delta.removed.length }}. Сохранённый состав не менялся.</p>
-        <NuxtLink v-for="id in delta.current_keys" :key="id" no-prefetch class="inline-block p-3 underline" :to="`/party/${id}`">{{ id }}</NuxtLink>
+        <p v-if="delta.added.length">Появились в выдаче: <template v-for="(id, index) in delta.added" :key="id"><NuxtLink no-prefetch class="inline-block p-2 underline" :to="`/party/${id}`">{{ id }}</NuxtLink><span v-if="index < delta.added.length - 1">, </span></template></p>
+        <p v-if="delta.removed.length">Больше не найдены: <template v-for="(id, index) in delta.removed" :key="id"><span class="inline-block p-2">{{ id }}</span><span v-if="index < delta.removed.length - 1">, </span></template></p>
+        <p>Текущая выдача ({{ delta.current_keys.length }}): <template v-for="(id, index) in delta.current_keys" :key="id"><NuxtLink no-prefetch class="inline-block p-3 underline" :to="`/party/${id}`">{{ id }}</NuxtLink><span v-if="index < delta.current_keys.length - 1">, </span></template></p>
       </div>
       <WorkspaceActions v-if="l.selected_keys.length" :key="l.version" :ids="l.selected_keys" :list-id="l.id" :list-name="l.name" />
     </details>
