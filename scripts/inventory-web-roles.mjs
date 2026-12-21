@@ -14,12 +14,12 @@ const wait = async page => {
 }
 const inventory = async page => page.evaluate(() => {
   const visible = el => {
-    if (el.closest('details:not([open])')) return false
+    if (el.closest('details:not([open])') && el.localName !== 'summary') return false
     if (typeof el.checkVisibility === 'function' && !el.checkVisibility({ checkVisibilityCSS: true })) return false
     const r = el.getBoundingClientRect()
     return r.width > 0 && r.height > 0
   }
-  const els = [...document.querySelectorAll('button, a[href], input, select, textarea, [role="button"], [role="tab"]')]
+  const els = [...document.querySelectorAll('button, a[href], input, select, textarea, summary, [role="button"], [role="tab"]')]
   const hidden = els.filter(el => el.closest('dialog:not([open])') || !visible(el))
   const shown = els.filter(el => !hidden.includes(el))
   const items = shown.map(el => ({
@@ -40,6 +40,16 @@ const inventory = async page => page.evaluate(() => {
 })
 const harness = { free: false }
 async function attachCommon(page, role) {
+  const permissions = {
+    support: ['sources:read','corrections:manage','notifications:manage'],
+    supply: ['sources:read','tasks:retry'],
+    finance: ['orders:reconcile','orders:refund'],
+    admin: ['sources:read','corrections:manage','notifications:manage','orders:reconcile','orders:refund','tasks:retry','roles:assign'],
+  }
+  await page.route('**/api/v1/operator/me', route => json(route, { permissions: permissions[role] ? ['status:read','audit:read',...permissions[role]] : [] }))
+  await page.route('**/api/v1/party/lists', route => json(route, { success:true,data:[] }))
+  await page.route('**/api/v1/account/reports*', route => json(route, { items:[],totalPages:0 }))
+  await page.route('**/api/v1/account/notifications', route => json(route, { emailEnabled:true }))
   const me = role === 'admin'
     ? { id: 9, email: 'rc-admin@local.test', balance: 0, emailVerified: true, admin: true }
     : role === 'expired'
@@ -74,6 +84,9 @@ try {
     ['payer', ['/account?tab=companies', '/account?tab=billing', '/monitoring'], true],
     ['expired', ['/account?tab=companies', '/account?tab=billing', '/monitoring'], true],
     ['admin', ['/status', '/account?tab=profile'], true],
+    ['support', ['/account?tab=profile'], true],
+    ['supply', ['/account?tab=profile'], true],
+    ['finance', ['/account?tab=profile'], true],
   ]) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true })
     if (withCookie) await ctx.addCookies([{ url: base, name: 'accessToken', value: `inv-${role}` }])
@@ -87,6 +100,13 @@ try {
       await wait(page)
       if (path.startsWith('/party/')) await page.locator('.rp-report').waitFor()
       if (path.startsWith('/companies')) await page.locator('.cs-list__item').first().waitFor()
+      if (['admin','support','supply','finance'].includes(role) && path.includes('profile')) {
+        await page.getByText('Действия с указанием основания').tap()
+        for (const [label,roles] of [['Изменить роль',['admin']],['Повторить задачу',['admin','supply']],['Сверка заказов',['finance','admin']],['Ошибки доставки',['support','admin']]]) {
+          if (await page.getByRole('button',{name:label,exact:true}).isVisible() !== roles.includes(role)) throw new Error(`${role}: ${label}`)
+        }
+        await page.screenshot({path:`${out}/${role}.png`,fullPage:true})
+      }
       pages[path] = await inventory(page)
     }
     if (role === 'admin') {

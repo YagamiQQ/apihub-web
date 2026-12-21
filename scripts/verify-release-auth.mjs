@@ -217,6 +217,9 @@ try {
       : { id: 1, email: 'a@example.invalid', balance: 100, emailVerified: true }
     const config = { profileA: true }
     await page.route('**/api/v1/account/me', route => json(route, meFor(tokenOf(route))))
+    await page.route('**/api/v1/account/notifications', route => json(route, { emailEnabled: true }))
+    await page.route('**/api/v1/operator/me', route => json(route, { permissions: [] }))
+    await page.route('**/api/v1/party/corrections**', route => json(route, { success: true, data: { items: [] } }))
     await page.route('**/api/v1/account/suggest-subscription', route => json(route, { plan: 'FREE', checkProPlan: 'NONE' }))
     await page.route('**/api/v1/account/orders', route => json(route, { orders: [], total: 0 }))
     await page.route('**/api/v1/account/operations**', route => {

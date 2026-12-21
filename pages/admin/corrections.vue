@@ -9,6 +9,8 @@ interface Correction {
   ogrn?: string
   field?: string
   correctedValue?: string
+  previousValue?: string
+  previous_value?: string
   basis?: string
   author?: string
   status?: string
@@ -243,6 +245,7 @@ onMounted(() => { void loadList() })
             <p class="text-sm">Статус: <strong>{{ statusNames[selected.status || ''] || selected.status }}</strong> · {{ dateTime(selected.createdAt) }}</p>
             <p class="text-sm break-all">Субъект: ИНН {{ selected.inn || '—' }} · ОГРН {{ selected.ogrn || '—' }}<template v-if="selected.subjectKey"> · ключ {{ selected.subjectKey }}</template></p>
             <p class="text-sm break-all">Поле: {{ fieldNames[selected.field || ''] || selected.field }}</p>
+            <p v-if="selected.previousValue != null || selected.previous_value != null" class="text-sm break-all">Предыдущее значение: {{ selected.previousValue ?? selected.previous_value }}</p>
             <p class="text-sm break-all">Новое значение: {{ selected.correctedValue || '— (удаление/ограничение)' }}</p>
             <p class="text-sm break-all">Основание: {{ selected.basis || '—' }}</p>
             <p class="text-sm">Автор: {{ selected.author || '—' }}</p>

@@ -177,7 +177,8 @@ function dateTime(value?: string | null) {
 }
 
 function reloadFor(sectionKey: string) {
-  if (sectionKey === 'companies') void loadSubs()
+  // First authenticated party requests may provision a subscription. Load
+  // monitoring after lists settle, including when the lists request fails.
   if (sectionKey === 'billing') { void loadPlan() }
 }
 onMounted(() => {
@@ -189,7 +190,9 @@ watch(current, section => {
   notice.value = ''
   reloadFor(section.key)
 })
+const sessionVersion = ref(0)
 watch(accessToken, (token, prev) => {
+  sessionVersion.value++
   clearPasswords()
   notice.value = ''
   subs.value = []
@@ -227,7 +230,7 @@ watch(accessToken, (token, prev) => {
 
         <!-- Мои компании -->
         <template v-if="current.key === 'companies'">
-          <AccountLists :key="accessToken" />
+          <AccountLists :key="`lists-${sessionVersion}`" @settled="loadSubs" />
           <h3 class="font-semibold text-lg">Отслеживаемые компании</h3>
           <p v-if="subsState === 'loading'" role="status">Загружаем ваши компании…</p>
           <div v-else-if="subsState === 'pro'" role="status" class="space-y-2">
@@ -252,7 +255,7 @@ watch(accessToken, (token, prev) => {
                 <span class="block text-sm text-slate-600">
                   Статус: {{ subStatusText(sub) }}
                   <template v-if="sub.source_available === false">
-                    · источник недоступен{{ sub.source_error ? ` (${sub.source_error})` : '' }}
+                    · источник недоступен
                   </template>
                 </span>
                 <span class="block text-sm text-slate-600">Последнее событие: {{ dateTime(sub.last_event_at) }}</span>
@@ -276,7 +279,7 @@ watch(accessToken, (token, prev) => {
 
         <!-- Отчёты -->
         <template v-else-if="current.key === 'reports'">
-          <AccountReports :key="accessToken" />
+          <AccountReports :key="`reports-${sessionVersion}`" />
           <p>В карточке компании также доступен раздел «Документы и выгрузка».</p>
           <p class="text-sm text-slate-600">
             Проверку можно повторить по ИНН/ОГРН, а закрывающие документы по оплаченным заказам доступны в разделе «Тариф и оплата».
@@ -335,8 +338,8 @@ watch(accessToken, (token, prev) => {
             <p role="status">{{ notice }}</p>
             <button type="submit" class="btn btn--primary" :disabled="saving">{{ saving ? 'Сохраняем…' : 'Изменить пароль' }}</button>
           </form>
-          <AccountLifecycle :key="accessToken" />
-          <NuxtLink v-if="user.admin" to="/admin/corrections" class="btn btn--ghost">Администрирование обращений</NuxtLink>
+          <AccountLifecycle :key="`profile-${sessionVersion}`" />
+          <LazyAccountOperator :key="`operator-${sessionVersion}`" />
           <AccountCorrections />
           <div>
             <button type="button" class="btn btn--ghost" @click="logout">Выйти из аккаунта</button>

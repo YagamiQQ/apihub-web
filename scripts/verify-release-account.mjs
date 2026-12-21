@@ -85,6 +85,9 @@ const json = (route, body, status = 200) => route.fulfill({ status, contentType:
 async function accountHandler(route, state) {
   const url = new URL(route.request().url())
   const path = url.pathname
+  if (path === '/api/v1/account/notifications') { await json(route, { emailEnabled: true }); return true }
+  if (path === '/api/v1/account/reports') { await json(route, { items: [], totalPages: 0 }); return true }
+  if (path === '/api/v1/party/lists') { await json(route, { success: true, data: [] }); return true }
   if (path === '/api/v1/account/me') { await json(route, state.user); return true }
   if (path === '/api/v1/account/suggest-subscription') {
     if (state.planStatus) { await json(route, { message: 'denied' }, state.planStatus); return true }
@@ -334,7 +337,7 @@ try {
     }, async ({ page }) => {
       await page.goto(`${base}/party/1643003031`, { waitUntil: 'domcontentloaded' })
       await page.locator('.rp-report').waitFor()
-      await page.waitForFunction(() => !!document.getElementById('__nuxt')?.__vue_app__)
+      await page.waitForFunction(() => document.getElementById('__nuxt')?.__vue_app__?.$nuxt?.isHydrating === false)
       await page.locator('[data-track-toggle]').click()
       await page.locator('dialog[open] #login-email').waitFor()
       await page.locator('#login-email').fill('bad-email')

@@ -143,6 +143,11 @@ for (const engine of [chromium, firefox, webkit]) {
           await page.route('**/api/v1/account/billing-profile*', r => r.fulfill({ status: 403, json: {} }))
           await page.route('**/api/v1/account/suggest-subscription*', r => r.fulfill({ status: 403, json: {} }))
           await page.route('**/api/v1/party/monitoring*', r => r.fulfill({ status: 403, json: {} }))
+          await page.route('**/api/v1/party/lists', r => r.fulfill({ status: 403, json: {} }))
+          await page.route('**/api/v1/party/corrections**', r => r.fulfill({ status: 403, json: {} }))
+          await page.route('**/api/v1/account/reports*', r => r.fulfill({ status: 403, json: {} }))
+          await page.route('**/api/v1/account/notifications', r => r.fulfill({ status: 403, json: {} }))
+          await page.route('**/api/v1/operator/me', r => r.fulfill({ json: { permissions: [] } }))
           await page.context().addCookies([{ url: base, name: 'accessToken', value: 'fixture' }])
           for (const tab of ['companies', 'reports', 'billing', 'profile']) {
             await check(`${prefix}-fixture-${tab}`, async () => {
