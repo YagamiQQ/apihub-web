@@ -1,10 +1,14 @@
 #!/usr/bin/env node
 /** 14.1 role-based DOM action inventory (guest, user, payer, expired, operator/admin). */
 import { chromium } from 'playwright'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, writeFile, readFile } from 'node:fs/promises'
+import assert from 'node:assert/strict'
+import { encodePartyEnvelope } from '../utils/party-envelope.ts'
+import { checkReports, matchVue } from './release-actions.mjs'
 
 const base = (process.env.WEB_BASE || 'http://127.0.0.1:3100').replace(/\/$/, '')
-const out = process.env.OUT_DIR || '/tmp/release-inventory'
+assert.match(base, /^http:\/\/(127\.0\.0\.1|localhost):\d+$/)
+const out = process.env.OUT_DIR || 'design/out/release-inventory'
 await mkdir(out, { recursive: true })
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
 const wait = async page => {
@@ -19,26 +23,30 @@ const inventory = async page => page.evaluate(() => {
     const r = el.getBoundingClientRect()
     return r.width > 0 && r.height > 0
   }
-  const els = [...document.querySelectorAll('button, a[href], input, select, textarea, summary, [role="button"], [role="tab"]')]
+  const els = [...document.querySelectorAll('button, a[href], input, select, textarea, summary, [role="button"], [role="tab"], [role="link"], [role="option"], [role="menuitem"], [role="checkbox"], [tabindex="0"]')]
   const hidden = els.filter(el => el.closest('dialog:not([open])') || !visible(el))
   const shown = els.filter(el => !hidden.includes(el))
-  const items = shown.map(el => ({
+  const describe = el => ({
+    inReportRow: location.pathname === '/account' && new URLSearchParams(location.search).get('tab') === 'reports' && el.closest('article') ? true : undefined,
     tag: el.tagName.toLowerCase(),
     type: el.getAttribute('role') || el.getAttribute('type') || (el.tagName === 'A' ? 'link' : ''),
     name: (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.labels?.[0]?.innerText || el.innerText || el.getAttribute('title') || el.getAttribute('placeholder') || '').replace(/\s+/g, ' ').trim().slice(0, 90),
     href: el.getAttribute('href') || undefined,
-    disabled: !!el.disabled || el.getAttribute('aria-disabled') === 'true',
-  }))
+    disabled: el.matches(':disabled') || el.getAttribute('aria-disabled') === 'true',
+  })
+  const items = shown.map(describe)
   const unnamed = items.filter(i => !i.name && !['input', 'select', 'textarea'].includes(i.tag))
   return {
     count: items.length,
     hidden: hidden.length,
+    hiddenItems: hidden.map(describe),
     unnamed: unnamed.map(i => `${i.tag}:${i.type}`),
     byTag: items.reduce((acc, i) => { acc[i.tag] = (acc[i.tag] || 0) + 1; return acc }, {}),
     items,
   }
 })
-const harness = { free: false }
+const card = JSON.parse(await readFile('fixtures/party-site-reorg/check/7017097811.json')).data
+const item = {inn:'7017097811',name:'АО Пример',type:'LEGAL',status:'ACTIVE'}
 async function attachCommon(page, role) {
   const permissions = {
     support: ['sources:read','corrections:manage','notifications:manage'],
@@ -76,10 +84,10 @@ async function attachCommon(page, role) {
     : { status: 'UP', checked: '2026-12-20T10:00:00Z' }))
 }
 const browser = await chromium.launch()
-const report = { generatedAt: new Date().toISOString(), base, roles: {} }
+const report = { generatedAt: new Date().toISOString(), base, roles: {}, tests: [], rights: {} }
 try {
   for (const [role, routes, withCookie] of [
-    ['guest', ['/', '/companies', '/party/1643003031', '/pricing', '/faq', '/legal', '/status', '/monitoring'], false],
+    ['guest', ['/', '/companies', '/party/7017097811', '/pricing', '/faq', '/legal', '/status', '/monitoring'], false],
     ['user', ['/account?tab=companies', '/account?tab=reports', '/account?tab=billing', '/account?tab=profile', '/monitoring'], true],
     ['payer', ['/account?tab=companies', '/account?tab=billing', '/monitoring'], true],
     ['expired', ['/account?tab=companies', '/account?tab=billing', '/monitoring'], true],
@@ -88,32 +96,70 @@ try {
     ['supply', ['/account?tab=profile'], true],
     ['finance', ['/account?tab=profile'], true],
   ]) {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true })
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, serviceWorkers:'block' })
+    await ctx.route('**/*', route => {
+      const req = route.request()
+      const url = new URL(req.url())
+      if (url.origin !== base) return route.abort()
+      if (url.pathname.startsWith('/api/')) return json(route, {}, 403)
+      return req.method() === 'GET' ? route.continue() : route.abort()
+    })
     if (withCookie) await ctx.addCookies([{ url: base, name: 'accessToken', value: `inv-${role}` }])
     const page = await ctx.newPage()
+    page.setDefaultTimeout(9000)
     const errors = []
     page.on('pageerror', e => errors.push(e.message))
     if (role !== 'guest') await attachCommon(page, role)
+    await page.route('**/api/v1/party/{selection,search}**', route => json(route,{success:true,data:{items:[item],total:1,available:true}}))
+    await page.route('**/api/party-card**', route => json(route,{ok:true,status:200,env:encodePartyEnvelope(card)}))
     const pages = {}
     for (const path of routes) {
-      await page.goto(`${base}${path}`, { waitUntil: 'domcontentloaded' })
+      console.log(role, path)
+      await page.goto(`${base}${path.startsWith('/party/') ? '/' : path}`, { waitUntil: 'domcontentloaded' })
       await wait(page)
-      if (path.startsWith('/party/')) await page.locator('.rp-report').waitFor()
+      if (path.startsWith('/party/')) {
+        await page.locator('#ls-query').fill(item.inn)
+        await page.locator('#ls-query').press('Enter')
+        await page.waitForURL(base + path)
+        await page.locator('.rp-report').waitFor()
+      }
       if (path.startsWith('/companies')) await page.locator('.cs-list__item').first().waitFor()
+      if (path.includes('tab=billing')) {
+        const label = {user:'Скачать CSV за период',payer:'Скачать Чек PAY-1',expired:'Повторить'}[role]
+        await page.getByRole('button',{name:label,exact:true}).waitFor()
+        assert.equal(await page.getByRole('button',{name:'Скачать Чек PAY-1'}).count(),Number(role==='payer'))
+        assert.equal(await page.getByRole('button',{name:'Скачать CSV за период'}).count(),Number(role!=='expired'))
+      }
+      if (role === 'user' && path.includes('profile')) {
+        await page.getByText('Новое обращение',{exact:true}).waitFor()
+        assert.equal(await page.getByText('Рабочее место оператора').count(),0)
+      }
       if (['admin','support','supply','finance'].includes(role) && path.includes('profile')) {
+        await page.getByText('Действия с указанием основания').waitFor()
+        pages[path+'#closed'] = await inventory(page)
         await page.getByText('Действия с указанием основания').tap()
-        for (const [label,roles] of [['Изменить роль',['admin']],['Повторить задачу',['admin','supply']],['Сверка заказов',['finance','admin']],['Ошибки доставки',['support','admin']]]) {
-          if (await page.getByRole('button',{name:label,exact:true}).isVisible() !== roles.includes(role)) throw new Error(`${role}: ${label}`)
-        }
+        const expected = ['Очереди']
+        if (role !== 'finance') expected.push('Поставки')
+        if (['admin','support'].includes(role)) expected.push('Ошибки доставки')
+        if (['admin','finance'].includes(role)) expected.push('Сверка заказов')
+        expected.push('Журнал действий')
+        if (['admin','finance'].includes(role)) expected.push('Открыть заказ')
+        if (['admin','supply'].includes(role)) expected.push('Повторить задачу')
+        if (role === 'admin') expected.push('Изменить роль')
+        const panel = page.locator('fieldset').filter({hasText:'Действия с указанием основания'})
+        const buttons = panel.getByRole('button')
+        await buttons.last().waitFor()
+        assert.deepEqual(await buttons.allInnerTexts(),expected,role)
+        report.rights[role] = expected
         await page.screenshot({path:`${out}/${role}.png`,fullPage:true})
       }
       pages[path] = await inventory(page)
     }
-    if (role === 'admin') {
-      await page.goto(`${base}/account?tab=profile`, { waitUntil: 'domcontentloaded' })
-      await wait(page)
+    if (role === 'user') await checkReports(page, base, pages, inventory, report.tests)
+    if (['admin','support','finance','supply'].includes(role)) {
       const link = page.getByRole('link', { name: 'Администрирование обращений' })
-      if (await link.count()) {
+      assert.equal(await link.count(), Number(['admin','support'].includes(role)))
+      if (role === 'admin') {
         await link.click()
         await page.waitForFunction(() => location.pathname === '/admin/corrections')
         await page.getByRole('button', { name: /№ corr-1/ }).waitFor()
@@ -126,6 +172,7 @@ try {
     }
     await ctx.close()
   }
+  await matchVue(report, out)
   await writeFile(`${out}/dom-inventory.json`, JSON.stringify(report, null, 2))
   if (Object.values(report.roles).some(role => role.pageErrors.length || Object.values(role.pages).some(p => p.unnamed.length))) process.exitCode = 1
   console.log(JSON.stringify(Object.fromEntries(Object.entries(report.roles).map(([r, v]) => [r, { pages: Object.keys(v.pages).length, actions: Object.values(v.pages).reduce((s, p) => s + p.count, 0), unnamed: Object.values(v.pages).reduce((s, p) => s + p.unnamed.length, 0), pageErrors: v.pageErrors.length }])), null, 2))

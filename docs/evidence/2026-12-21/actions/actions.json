@@ -1,0 +1,186 @@
+{
+  "stats": {
+    "vue": 599,
+    "visible": 1030,
+    "hidden": 447,
+    "uniqueCandidate": 468,
+    "ambiguous": 532,
+    "unmatched": 477
+  },
+  "roles": {
+    "guest": {
+      "states": 8,
+      "visible": 256,
+      "pageErrors": []
+    },
+    "user": {
+      "states": 9,
+      "visible": 251,
+      "pageErrors": []
+    },
+    "payer": {
+      "states": 3,
+      "visible": 81,
+      "pageErrors": []
+    },
+    "expired": {
+      "states": 3,
+      "visible": 74,
+      "pageErrors": []
+    },
+    "admin": {
+      "states": 4,
+      "visible": 130,
+      "pageErrors": []
+    },
+    "support": {
+      "states": 2,
+      "visible": 80,
+      "pageErrors": []
+    },
+    "supply": {
+      "states": 2,
+      "visible": 78,
+      "pageErrors": []
+    },
+    "finance": {
+      "states": 2,
+      "visible": 80,
+      "pageErrors": []
+    }
+  },
+  "rights": {
+    "admin": [
+      "Очереди",
+      "Поставки",
+      "Ошибки доставки",
+      "Сверка заказов",
+      "Журнал действий",
+      "Открыть заказ",
+      "Повторить задачу",
+      "Изменить роль"
+    ],
+    "support": [
+      "Очереди",
+      "Поставки",
+      "Ошибки доставки",
+      "Журнал действий"
+    ],
+    "supply": [
+      "Очереди",
+      "Поставки",
+      "Журнал действий",
+      "Повторить задачу"
+    ],
+    "finance": [
+      "Очереди",
+      "Сверка заказов",
+      "Журнал действий",
+      "Открыть заказ"
+    ]
+  },
+  "bindings": [
+    {
+      "id": "reports.download",
+      "file": "components/AccountReports.vue",
+      "line": 70,
+      "name": "Скачать",
+      "states": [
+        "/account?tab=reports#READY"
+      ]
+    },
+    {
+      "id": "reports.retry",
+      "file": "components/AccountReports.vue",
+      "line": 71,
+      "name": "Повторить выгрузку",
+      "states": [
+        "/account?tab=reports#FAILED"
+      ]
+    },
+    {
+      "id": "reports.cancel",
+      "file": "components/AccountReports.vue",
+      "line": 72,
+      "name": "Отменить выгрузку",
+      "states": [
+        "/account?tab=reports#QUEUED",
+        "/account?tab=reports#READY"
+      ]
+    },
+    {
+      "id": "reports.refresh",
+      "file": "components/AccountReports.vue",
+      "line": 73,
+      "name": "Обновить статус",
+      "states": [
+        "/account?tab=reports#QUEUED"
+      ]
+    },
+    {
+      "id": "reports.open",
+      "file": "components/AccountReports.vue",
+      "line": 74,
+      "name": "Открыть карточку",
+      "states": [
+        "/account?tab=reports#FAILED",
+        "/account?tab=reports#QUEUED",
+        "/account?tab=reports#READY",
+        "/account?tab=reports#CANCELLED"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "mode": "click",
+      "ids": [
+        "reports.retry",
+        "reports.cancel",
+        "reports.refresh",
+        "reports.download",
+        "reports.open"
+      ],
+      "calls": [
+        "POST /export-1/retry",
+        "GET /export-1",
+        "GET /export-1/download",
+        "POST /export-1/cancel"
+      ],
+      "expected": "FAILED → QUEUED → READY → CSV → dismiss → READY → confirm → CANCELLED → card → Back → CANCELLED"
+    },
+    {
+      "mode": "Enter",
+      "ids": [
+        "reports.retry",
+        "reports.cancel",
+        "reports.refresh",
+        "reports.download",
+        "reports.open"
+      ],
+      "calls": [
+        "POST /export-1/retry",
+        "GET /export-1",
+        "GET /export-1/download",
+        "POST /export-1/cancel"
+      ],
+      "expected": "FAILED → QUEUED → READY → CSV → dismiss → READY → confirm → CANCELLED → card → Back → CANCELLED"
+    },
+    {
+      "mode": "tap",
+      "ids": [
+        "reports.retry",
+        "reports.cancel",
+        "reports.refresh",
+        "reports.download",
+        "reports.open"
+      ],
+      "calls": [
+        "POST /export-1/retry",
+        "GET /export-1",
+        "GET /export-1/download",
+        "POST /export-1/cancel"
+      ],
+      "expected": "FAILED → QUEUED → READY → CSV → dismiss → READY → confirm → CANCELLED → card → Back → CANCELLED"
+    }
+  ]
+}
